@@ -1,5 +1,7 @@
 # From a shell rehearsal to small Solr PRs
 
+> **[Current work and finish criteria](../upgrade-solrj/README.md)** · This is the upstream contribution sequence. Fork implementation follows the delivery plan.
+
 24 December 2026 · [Wish list](wishlist.md) · [Workload evidence](workload-rehearsal.md) · [V2 design](v2-command-contract.md) · [Endpoint inventory](v2-source-index.md)
 
 The first reviewable change is a **public, synthetic test of a command whose reply disappears**. Use an existing asynchronous collection command on main so the test can land independently of the upgrade coordinator. Exercise the experimental upgrade in a second fork-only fixture. A test that proves a limitation may end as an investigation report. It need not generate a production patch.

@@ -1,4 +1,4 @@
-# UPGRADEINDEX coordinator wishlist and PR roadmap
+# Writable UPGRADEINDEX acceptance and contribution roadmap
 
 25 December 2026 · [Coordination assessment](async-command-coordination-scope.md) · [API inventory](v2-coordination-inventory.csv) · [Workload wishlist](wishlist.md) · [Related PRs](pr-sequence.md)
 
@@ -18,20 +18,22 @@ Finish one experimental writable collection upgrade with ordinary Solr update se
 
 ### Starting point
 
-* [Tested integration `965936546552`](replication-repair-direct-run-20261224.md) passed 130 planned executions and three focused checks in direct Linux runs. The [Round 5 evidence](round-five-and-create-20261224.md) separates Java overlap from the wrapper's narrower stale-version observation. The wrapper still lacks its same-batch witness.
-* [Checkpoint `1541ef603bd6`](https://github.com/nick-boss-tech/solr/commit/1541ef603bd674db4f05dedb3732964ba0681b41) combines the retained-status reader and independent search traffic. [Only three test files changed](https://github.com/nick-boss-tech/solr/compare/965936546552807daf7c77c35965705aa3586b3e...1541ef603bd674db4f05dedb3732964ba0681b41). Linux verification of these changes is pending. The [previous 6B assignment](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6b-demo-20261225.json) stopped before integrating reply loss with the real fixture. It is released. Continue under the new assignments below.
-* The [offline witness checker](round-six/README.md) uses synthetic input. The [U7 progress draft](https://github.com/nick-boss-tech/solr/commit/fa638e4250390f30d2d9f3c276eb65e60e926a79) is separate, untested and disconnected from cluster status. Keep both experiments outside the production change.
+The [shared delivery plan](../upgrade-solrj/README.md) owns the next assignment and handoff. This page defines the upgrade acceptance tests. The [earlier integration](replication-repair-direct-run-20261224.md) and [Round 5 comparison](round-five-and-create-20261224.md) are historical. The narrower wrapper same-batch criterion remains separate.
+
+The [safety report](https://github.com/nick-boss-tech/solr/blob/9675f820e1d2a30602a8bf25af171b5f5a5748c9/records/report/writable-upgrade-r6a-safety-resumed-20261225.json) records the repaired 6A base `a090058c8f6e682e59923a0265acf518fef1d8ef`. The [first reconnect job](https://github.com/nick-boss-tech/solr/blob/9675f820e1d2a30602a8bf25af171b5f5a5748c9/records/report/writable-upgrade-r6b-reconnect-20261225.json) and [resumption](https://github.com/nick-boss-tech/solr/blob/9675f820e1d2a30602a8bf25af171b5f5a5748c9/records/report/writable-upgrade-r6b-reconnect-resumed-20261225.json) paused. Use the continuation in the shared plan. Never branch from the paused report or the original demonstration checkpoint.
 
 ### Development assignments
 
-Budget **4–7 engineering days** if the fixture is available and the checks reveal no larger replica problem. This estimate excludes queue time, upstream review and deployment. Work in order. An open board record can still have an unmet prerequisite.
+[Current jobs and dependencies](../upgrade-solrj/README.md#work-in-order) · [Evidence and exceptions](../upgrade-solrj/backlog.md#board-routing)
 
-| Slice and assignment | Start from | Deliver on the fork | Estimate |
-| --- | --- | --- | --- |
-| [6A+ · Correctness](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6a-plus-20261225.json) | `writable-upgrade-r6b-demo` at `1541ef603bd674db4f05dedb3732964ba0681b41` | `writable-upgrade-r6a-plus` | 1–2 days |
-| [6B · Reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-20261225.json) | Verified 6A+ output | `writable-upgrade-r6b-reconnect` | 1–2 days |
-| [6C · Refactor](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6c-refactor-20261225.json) | Verified 6B demonstration | `writable-upgrade-r6c-refactor` | 1–2 days |
-| [6D · Operator contract](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6d-contract-20261225.json) | Verified 6C output | `writable-upgrade-r6d-contract` | 1 day |
+| Step | Required input | Output branch and exit |
+| --- | --- | --- |
+| 6A+ with safety repair | Original integration and historical controls | Keep the repaired safety base in 6B ancestry. Retain the regression checks below. |
+| 6B | Reconciled safety base and test-only reconnect changes | `writable-upgrade-r6b-reconnect` with full two-mode proof and final implementation report |
+| 6C | Accepted 6B commit | `writable-upgrade-r6c-refactor` with equivalent results and fresh full proof |
+| 6D | Accepted 6C commit | `writable-upgrade-r6d-contract` with the tested operator guide and U7 decision |
+
+The [offline witness checker](round-six/README.md) is synthetic. The [U7 draft](https://github.com/nick-boss-tech/solr/commit/fa638e4250390f30d2d9f3c276eb65e60e926a79) is separate and untested. Keep both outside the production change.
 
 ### 6A+ correctness
 

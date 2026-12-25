@@ -1,5 +1,7 @@
 # Which fields can we rebuild, and what will writers see?
 
+> **[Current work and finish criteria](upgrade-solrj/README.md)** · All six experiments now have [owners, triggers and stopping conditions](upgrade-solrj/backlog.md#six-research-entries). They are outside the current completion criteria.
+
 25 December 2026 · AI-assisted roadmap research · [Original screen](discovery-cross-stream-pr-opportunities-2026-12-25.md) · [Community discussion notes](community-discovery-upgrade-solrj-2026-12-25.md) · [Upgrade plan](writable-upgrade-2026-12-24/upgrade-coordinator-roadmap.md) · [SolrJ delivery map](solrj-update-delivery-map-20261222.md)
 
 **Start with two small comparisons.** Can a rewrite change a stored list even when every field count matches? Can an application tell which edits took effect when an upgrade changes a document version? Both questions can be investigated with existing interfaces. The first could change a decision to rebuild from source. The second could change how clients handle conflicts during maintenance.

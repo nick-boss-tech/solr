@@ -8,20 +8,20 @@
 
 ## Round 6 priorities
 
-Use the [delivery plan](upgrade-coordinator-roadmap.md#round-6-delivery-plan) for dependencies, output branches and test requirements. The numbered wishlist below records broader goals. A slice can provide evidence for part of an item while the item remains open.
+Choose work from the [shared delivery plan](../upgrade-solrj/README.md). Use the [acceptance tests](upgrade-coordinator-roadmap.md#round-6-delivery-plan) for details. These item numbers preserve the original scope.
 
-| Assignment | Wishlist items | What to finish now | What stays open |
-| --- | --- | --- | --- |
-| [6A+ · Correctness](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6a-plus-20261225.json) | 04, 18 | Verify the merged tests. Check the last hard commit as well as the searcher, version protection and requested chain forwarding. Keep both counter paths covered. | Matched TEST runs and host-loss durability |
-| [6B · Reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-20261225.json) | 02, 04, 07 | Prove one execution under real rewrite traffic. Reconnect by ID from another node, compare retained results and verify each copy and policy. | Restart recovery, safe takeover and the separate wrapper overlap question |
-| [6C · Refactor](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6c-refactor-20261225.json) | 02, 07, 08 | Separate planning from shard execution. Keep one lifecycle and preserve terminal results, uncertain children and ownership rules. | General async helper migration in 06 and any new progress service |
-| [6D · Operator contract](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6d-contract-20261225.json) | 02, 07, 08 | Check generated and raw clients, permissions, retention, failure handling and the operator guide. Record remaining compatibility gaps. | Any untested version pairs, public API changes and U7 implementation |
+| Work | Wishlist items | Boundary |
+| --- | --- | --- |
+| 6A+ and safety | 04, 18 | Keep both counter paths and durable checks. A real-format fixture does not prove host-loss durability. |
+| 6B and 6C | 02, 04, 07, 08 | Prove reconnect and cleanup, then preserve behavior during extraction. Restart takeover is separate. |
+| 6D | 02, 07, 08 | Test and explain the operator contract. Keep document retry research in the SolrJ track. |
+| After this round | [Six follow-ups](../upgrade-solrj/backlog.md) | Promote a comparison only when its answer would change a decision. |
 
 **Stop after 6D.** Give the operator a concrete next step for each observed outcome. If the existing status cannot answer a necessary question, describe the smallest cross-node progress experiment that could. Keep expired, missing or unreadable evidence distinct from zero progress. Never turn uncertainty into permission to repeat a mutation.
 
 ### Evidence carried forward
 
-* 01 passed in the [offline rehearsal](workload-rehearsal.md). The [direct integration run](replication-repair-direct-run-20261224.md) covers executor counts, cleanup and both counter paths on its own revision. The [new checkpoint](https://github.com/nick-boss-tech/solr/commit/1541ef603bd674db4f05dedb3732964ba0681b41) still needs Linux proof.
+* 01 passed in the [offline rehearsal](workload-rehearsal.md). The [direct integration run](replication-repair-direct-run-20261224.md) covers its own revision. Follow the [repaired baseline and continuation](upgrade-coordinator-roadmap.md#starting-point) for the next handoff.
 * 04 and 15 have [disposable workload evidence](round-five-and-create-20261224.md). The Java fixture witnessed same-batch overlap. The wrapper captured a stale-version re-add after acknowledgement, while its stricter same-batch condition remains unmet. The [offline checker](round-six/README.md) does not establish real capture or throughput. Shared TEST stays on hold.
 * 03 remains with the [existing forwarding assignment][streams]. Keep 05–06, wider SolrJ retry work, stress tooling and automatic recovery outside this sequence. Look up current work on the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records).
 

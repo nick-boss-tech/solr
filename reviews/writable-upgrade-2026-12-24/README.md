@@ -1,15 +1,10 @@
 # One writable collection upgrade under load
 
-**Round 6 · 25 December 2026** · [Delivery plan](upgrade-coordinator-roadmap.md#round-6-delivery-plan) · [Wishlist priorities](wishlist.md#round-6-priorities) · [Verification and handoff](upgrade-coordinator-roadmap.md#verification-and-handoff)
+**[Start with the two-track delivery plan](../upgrade-solrj/README.md)** for current assignments and proof requirements. This directory holds upgrade tests, design history and evidence.
 
-| Order | Assignment | Evidence needed before advancing |
-| --- | --- | --- |
-| 1 | [6A+ · Reconcile correctness](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6a-plus-20261225.json) | Both command modes, real backup, last hard commit and safe version checks |
-| 2 | [6B · Demonstrate reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-20261225.json) | Lost reply during writes and searches, same ID, validation and cleanup outcomes |
-| 3 | [6C · Refactor the coordinator](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6c-refactor-20261225.json) | One lifecycle and unchanged behavior under the 6B cases |
-| 4 | [6D · Verify the operator contract](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6d-contract-20261225.json) | HTTP and generated SolrJ agree, with a recovery example and a recorded U7 decision |
+[Round 6 acceptance](upgrade-coordinator-roadmap.md#round-6-delivery-plan) · [Verification and handoff](upgrade-coordinator-roadmap.md#verification-and-handoff) · [Later work](../upgrade-solrj/backlog.md) · [SolrJ client updates](../solrj-retry-index.md)
 
-Start at [`1541ef603bd6`](https://github.com/nick-boss-tech/solr/commit/1541ef603bd674db4f05dedb3732964ba0681b41), the [paused test-only integration](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6b-demo-20261225.json). Its Java changes await Linux proof. Each subsequent job uses the verified output of the preceding one. Check the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records) for claims and receipts. An open assignment alone does not satisfy a dependency.
+The generated client in 6D observes the original upgrade. Ordinary SolrJ document delivery has its own work plan. Each track can finish independently. The original six-job status script and the older build tables below are historical.
 
 [The direct Linux run](replication-repair-direct-run-20261224.md) covered [`965936546552`](https://github.com/nick-boss-tech/solr/commit/965936546552807daf7c77c35965705aa3586b3e). The [Round 5 report](round-five-and-create-20261224.md) separates target-version evidence from the unmet wrapper same-batch criterion. The [offline witness contract](round-six/README.md) contains synthetic checks only. U7 implementation and shared TEST remain on hold.
 

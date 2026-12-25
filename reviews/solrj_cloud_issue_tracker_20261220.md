@@ -1,5 +1,7 @@
 # SolrJ Cloud retry and availability issue tracker
 
+> **[Current work and finish criteria](upgrade-solrj/README.md)** · Evidence index. Older status and priority labels describe the revisions reviewed.
+
 > **21 December, replica loss.** [The Jetty trace](solrj-jetty-connection-liveness-20261221.md) separates PR 5098 from PR 5543. The [Apache comparison](solrj-apache-jetty-replica-cut-20261221.md) explains the older Cloud retry. The default add remains unresolved. See [wishlist packages 4–6](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages) and the [retry index](solrj-retry-index.md).
 
 **Read recovery update.** [The r18c XML and execution plan](solrj_read_gate_followup_20261220.md) record one candidate increment and a 503 during the injected lookup failure, versus two increments and a successful control read. Both recovered. Fresh alias controls, complete receipts and a real outage comparison are still distinct questions.

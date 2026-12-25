@@ -1,5 +1,7 @@
 # SolrJ retry overhaul: assignment wishlist
 
+> **[Current work and finish criteria](upgrade-solrj/README.md)** · Assignment history and experiments. Use the [SolrJ delivery plan](solrj-retry-index.md#delivery-plan) for J1 through J3.
+
 **24 December follow-up.** The [writable upgrade and V2 wish list](writable-upgrade-2026-12-24/wishlist.md) applies the retry and delivery controls to a two-replica workload. Its [shell checks](writable-upgrade-2026-12-24/shell-acceptance.md) distinguish client retries, core recovery and collection maintenance.
 
 > **22 December delivery update.** The [matched real-server review](solrj-mixed-delivery-receipt-review-20261222.md) records successful responses with iterator documents absent in selected requests on both heads, and XML errors after partial effects. The two seeded runs agree; the intended mixed-input contract and real-world frequency remain open. The separate iterator retry investigation is not covered by this initial-delivery test.

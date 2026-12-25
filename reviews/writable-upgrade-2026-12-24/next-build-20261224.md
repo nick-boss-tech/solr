@@ -1,5 +1,7 @@
 # Writable upgrade build and test plan · round four
 
+> **[Current work and finish criteria](../upgrade-solrj/README.md)** · Historical build instructions. Verify the current assignment and gate before choosing commands.
+
 **Ready for a direct Linux build.** Use [`writable-upgrade-integration-r4`](https://github.com/nick-boss-tech/solr/commit/ab845ae43d8f031808a49fe5e1956036b2f4c9f8) at `ab845ae43d8f031808a49fe5e1956036b2f4c9f8`. This candidate has no Linux result yet. The [59 prior executions](upgrade-rc3-20261224/README.md) and [two-node rehearsal](disposable-cloud-rehearsal-20261224.md) cover the unchanged parent `3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7`. The earlier rehearsal could not establish write overlap.
 
 [Handoff](handoff-after-cloud-rehearsal.md) · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [Wish list](wishlist.md) · [Source changes](https://github.com/nick-boss-tech/solr/compare/3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7...ab845ae43d8f031808a49fe5e1956036b2f4c9f8)

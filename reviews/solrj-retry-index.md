@@ -2,6 +2,32 @@
 
 22 December 2026 · Reading guide for the fork’s `code-review` branch · [Wishlist](solrj_retry_overhaul_assignment_wishlist_20261218.md) · [Issue tracker](solrj_cloud_issue_tracker_20261220.md) · [Workboard map](solrj_retry_workboard_map_20261220.md)
 
+**[Start with the two-track delivery plan](upgrade-solrj/README.md)** for the current job. This track covers document delivery. Generated requests for upgrade submission and status belong to [6D](writable-upgrade-2026-12-24/upgrade-coordinator-roadmap.md#6d-contract). [Earlier queue and six follow-ups](upgrade-solrj/backlog.md)
+
+## Delivery plan
+
+### J1 Request reuse
+
+**Test developer, then Linux gate worker.** Start from refreshed Apache main. Record the exact base and compare it with the [clearing logic](https://github.com/apache/solr/blob/004522363321349776d0082f0573027d718d536b/solr/solrj/src/java/org/apache/solr/client/solrj/request/UpdateRequest.java#L67-L88) and [JavaBin writer](https://github.com/apache/solr/blob/004522363321349776d0082f0573027d718d536b/solr/solrj/src/java/org/apache/solr/client/solrj/request/JavaBinUpdateRequestCodec.java#L70-L91) at the planning revision. The [paired observations](solrj-mixed-delivery-receipt-review-20261222.md) justify a focused assertion. The contract question is whether a newly supplied iterator after clearing an add behaves like a fresh one.
+
+* Prepare test-only work on `solrj-cleared-request-regression`. Use independent requests, distinct IDs and a counting iterator. Compare fresh iterator with add → clear → set fresh iterator. Exercise JavaBin and XML over direct HTTP, general Cloud and Cloud with routing enabled. Record the actual route, writer, body, iterator consumption, response and leader-visible IDs. A routing option alone cannot prove the direct route ran.
+* Require exactly one new document, no discarded ID and no repeated serialization. Protect map-only, iterator-only, empty, delete-only, per-item options, retained map references and the previously installed iterator as separate controls. Do not pre-buffer the iterator or silently settle the two-active-source contract.
+* Publish a separate gate with fixed seeds and fresh logs and XML per leg. The predicted negative is the absent new JavaBin document after reuse while the fresh control succeeds. Compile errors, setup failures, unrelated assertions and skips leave it unresolved. If the current base passes, confirm the path and explain the difference. Stop if the case is no longer reachable.
+
+### J2 One delivery decision
+
+**Client developer and independent reviewer.** Use the actual J1 test head and receipt. If the omission is real, distinguish the newly installed iterator from old contents retained across `clear()`. Assess the [compatibility choices](solrj-update-design-decisions-20261222.md). If the behavior is agreed and separable, prepare a single fix with a migration note, identical regression on both sides, focused and surrounding tests, formatting, tidy and root proof. Verify the final head and review the actual public caller. Starting to deliver previously omitted writes is user-visible.
+
+If fixing reuse also changes two active sources, stop at a reproducer, the competing contracts and one maintainer question. If the issue is gone, archive the evidence and close this case. A decision to stop does not count as a shipped fix. XML framing after a partial effect and iterator-plus-delete routing remain independent cases.
+
+### J3 Partial replay
+
+**Retry reviewer.** Complete a short decision record even if J1 closes without a patch. Use the [split-update evidence](solrj-update-survey-20261222.md), [availability tradeoffs](solrj-retry-tradeoff-premise-review-20261220.md) and [observed delivery paths](solrj-update-delivery-map-20261222.md). Compare the default, refusing an ambiguous whole-batch replay and recovering only a proven-unsent route. Record effects on each shard, unfinished siblings, body availability, outage recovery and the caller-visible consequence. If evidence cannot distinguish choices, name the single missing comparison and route it through the [existing queue](upgrade-solrj/backlog.md#board-routing).
+
+End this round with an explicit keep, narrow-change or defer recommendation, its strongest counterexample and the remaining maintainer choice. Keep the transport and request-policy holds. No blanket replay change, new protocol, retry release or public post follows from J1. Final proof and independent review of a broader candidate still require a selected head and current evidence.
+
+## Evidence guide
+
 **Start with the point at which the failure happened.** A failed HTTP attempt, a partially applied Cloud update and a failed refresh after a successful response give SolrJ different information. The same retry rule is unsafe across all three.
 
 | Question | Read first | Decision or limit |

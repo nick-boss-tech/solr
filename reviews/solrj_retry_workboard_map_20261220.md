@@ -1,5 +1,7 @@
 # Retry wishlist: prioritized workboard map
 
+> **[Current work and finish criteria](upgrade-solrj/README.md)** · Historical priorities. Check the [routing table](upgrade-solrj/backlog.md#board-routing) before taking an older assignment.
+
 > **21 December update.** [Packages 4–6](solrj_retry_overhaul_assignment_wishlist_20261218.md#work-packages) link the [Jetty trace](solrj-jetty-connection-liveness-20261221.md), the [Apache comparison](solrj-apache-jetty-replica-cut-20261221.md) and the replay contract. Package 5’s [headers](solrj-jetty-headers-r2-20261221.md) and [reservation](solrj-jetty-admission-r2-20261221.md) gates are complete. See the [retry index](solrj-retry-index.md).
 
 **Execution update.** [The read evidence review and gate list](solrj_read_gate_followup_20261220.md) supersede the earlier r18c status below. Linux receives discrete execution gates with the reminders in each assignment. The existing investigation entries track unanswered questions. Posting a gate establishes neither execution nor a passing result.

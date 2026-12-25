@@ -1,5 +1,7 @@
 # Writable index upgrade and SolrJ retries: scope and decision map
 
+> **[Current work and finish criteria](upgrade-solrj/README.md)** · This map preserves design boundaries and historical evidence. It does not select the next job.
+
 [Integrated upgrade progress](writable-upgrade-2026-12-24/progress-20261224.md) · [Workstream index](writable-upgrade-2026-12-24/README.md) · [Original six jobs](writable-upgrade-2026-12-24/status.ps1)
 
 24 December 2026 · AI-assisted assessment · No design recommendations or new tests. Board snapshot `d797495ec4145aedf9700edb9d1406b92f2910c2`; archive baseline `91c96e88ce5c49ed8cdff4c2abcb7c821539aa5b`. These are snapshots, not promises of current ownership or future results. This map joins the evidence; it does not merge branches or assignments.
