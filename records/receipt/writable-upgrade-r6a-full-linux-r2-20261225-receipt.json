@@ -1,0 +1,77 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T03:11:09Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/377d85aaf6470a3c514ae12f32460de50a402f13/reduced-evidence/README.md",
+  "exclusions": "Legs 2 through 9 not run after the first-leg failure.",
+  "head": "d387f67fc83d4ef47721f979b7cecb75fd8cd86c",
+  "id": "writable-upgrade-r6a-full-linux-r2-20261225-receipt",
+  "job": "writable-upgrade-r6a-full-linux-r2-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25081 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/377d85aaf6470a3c514ae12f32460de50a402f13/reduced-evidence/README.md",
+      "exit_code": 1,
+      "name": "leg 1",
+      "notes": "69 tests, 7 failures, 0 errors and 0 skips; all failures in ActionTest reported incompatible id field index options."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25082 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 2",
+      "notes": "Not run: stopped after first-leg failure."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 3",
+      "notes": "Not run: stopped after first-leg failure."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25083 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 4",
+      "notes": "Not run: stopped after first-leg failure."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25084 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 5",
+      "notes": "Not run: stopped after first-leg failure."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25085 --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 6",
+      "notes": "Not run: stopped after first-leg failure."
+    },
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 7",
+      "notes": "Not run: stopped after first-leg failure."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 8",
+      "notes": "Not run: stopped after first-leg failure."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "not run",
+      "exit_code": null,
+      "name": "leg 9",
+      "notes": "Not run: stopped after first-leg failure."
+    }
+  ],
+  "notes": "Clean isolated Linux checkout, JDK 21.0.13, host flock, security manager enabled and fresh XML. The new missing-version test used an incompatible Lucene StringField for id and left field metadata that broke later tests in randomized order. Test-only repair and new exact-head gate required; no in-place retry. Raw logs and XML remain private; published XML extracts omit internal metadata.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
