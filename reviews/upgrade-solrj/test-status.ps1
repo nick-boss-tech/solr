@@ -58,4 +58,10 @@ Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Verified 6C'
 $row = Read-ExampleStatus
 Assert-StatusValue (@($row.Dependency).Count) 1
 Assert-StatusValue $row.Dependency 'Full proof for 6C. Check replacements'
+$job = 'writable-upgrade-r6d-contract-full-linux-r1-example'
+$plan = $plan.Replace('Verified 6C','Verified 6D')
+$row = Read-ExampleStatus
+Assert-StatusValue $row.TrackDirection 'Verified 6D'
+Assert-StatusValue (@($row.Dependency).Count) 1
+Assert-StatusValue $row.Dependency 'Full proof for 6D. Check replacements'
 Write-Output 'Status checks passed.'
