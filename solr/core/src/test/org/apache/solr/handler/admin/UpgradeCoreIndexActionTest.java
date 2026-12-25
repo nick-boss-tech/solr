@@ -504,11 +504,19 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
                 else assertU(adoc("id", "9001", "title", "replacement"));
                 assertU(commit("openSearcher", "true"));
                 try {
-                  Long version =
-                      passCore.getUpdateHandler().getUpdateLog().getVersionInfo()
-                          .lookupVersion(new BytesRef("9001"));
-                  assertNotNull(version);
-                  actualVersion.set(version);
+                  if (delete) {
+                    assertQ(req("q", "id:9001"), "//result[@numFound='0']");
+                    Long version =
+                        passCore.getUpdateHandler().getUpdateLog().getVersionInfo()
+                            .lookupVersion(new BytesRef("9001"));
+                    assertNotNull("Expected a deletion version before the upgrade resumes", version);
+                    actualVersion.set(version);
+                  } else {
+                    assertQ(req("q", "id:9001"), "//result[@numFound='1']");
+                    assertQ(
+                        req("q", "id:9001 AND title:replacement"), "//result[@numFound='1']");
+                    actualVersion.set(singleLiveVersion(passCore));
+                  }
                 } catch (Exception e) {
                   throw new RuntimeException(e);
                 }
@@ -522,17 +530,18 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     }
     assertTrue("Concurrent change must happen after the pass reader is opened", changed.get());
     if (delete) {
-      assertTrue(actualVersion.get() < 0);
       assertQ(req("q", "id:9001"), "//result[@numFound='0']");
+      assertTrue(actualVersion.get() < 0);
     } else {
+      assertQ(
+          req("q", "id:9001", "fl", "id,title,_version_"),
+          "//result[@numFound='1']/doc/str[@name='title'][.='replacement']");
       assertTrue(actualVersion.get() > 1);
-      assertQ(req("q", "id:9001 AND title:replacement"), "//result[@numFound='1']");
       assertEquals(actualVersion.get(), singleLiveVersion(core));
     }
-    assertEquals(
-        actualVersion.get(),
-        core.getUpdateHandler().getUpdateLog().getVersionInfo().lookupVersion(new BytesRef("9001"))
-            .longValue());
+    Long lookupVersion =
+        core.getUpdateHandler().getUpdateLog().getVersionInfo().lookupVersion(new BytesRef("9001"));
+    assertEquals("Final update-log lookup", Long.valueOf(actualVersion.get()), lookupVersion);
     if (reject) assertNotNull("Unsafe re-add must be rejected", failure);
     else assertNull("Exact version chain should complete", failure);
   }
