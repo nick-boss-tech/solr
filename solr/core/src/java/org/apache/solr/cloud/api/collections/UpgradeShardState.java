@@ -19,8 +19,8 @@ package org.apache.solr.cloud.api.collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.solr.cloud.api.collections.UpgradeCollectionIndexCmd.ShardPlan;
-import org.apache.solr.common.cloud.Replica;
+import org.apache.solr.cloud.api.collections.UpgradePlan.ShardPlan;
+import org.apache.solr.cloud.api.collections.UpgradePlan.Target;
 import org.apache.solr.common.util.SimpleOrderedMap;
 
 /** Bounded to one entry per writer. Only the executing command mutates this state. */
@@ -58,8 +58,8 @@ final class UpgradeShardState {
     private boolean unknown;
     Policy policy = Policy.UNTOUCHED;
 
-    Child(Replica target) {
-      node = target.getNodeName();
+    Child(Target target) {
+      node = target.nodeName();
     }
 
     void dispatched(String asyncId) {
@@ -103,15 +103,15 @@ final class UpgradeShardState {
   UpgradeShardState(ShardPlan plan, String owner) {
     this.plan = plan;
     this.owner = owner;
-    for (Replica writer : plan.writers()) {
-      if (children.put(writer.getCoreName(), new Child(writer)) != null) {
-        throw new IllegalArgumentException("Ambiguous upgrade core " + writer.getCoreName());
+    for (Target writer : plan.writers()) {
+      if (children.put(writer.coreName(), new Child(writer)) != null) {
+        throw new IllegalArgumentException("Ambiguous upgrade core " + writer.coreName());
       }
     }
   }
 
-  Child child(Replica replica) {
-    return children.get(replica.getCoreName());
+  Child child(Target replica) {
+    return children.get(replica.coreName());
   }
 
   /** Only called after successful checkOnly on every copy with stable topology. */
@@ -124,19 +124,20 @@ final class UpgradeShardState {
     phase = Phase.CLEANUP;
   }
 
-  List<Replica> ownedWriters() {
+  List<Target> ownedWriters() {
     return plan.writers().stream()
         .filter(replica -> child(replica).policy == Policy.OWNED)
         .toList();
   }
 
-  SimpleOrderedMap<Object> result() {
+  /** Only the command's final snapshot can infer failure from an unfinished cleanup. */
+  SimpleOrderedMap<Object> result(boolean terminal) {
     var result = new SimpleOrderedMap<Object>();
     result.add("phase", phase.name());
     boolean validated = phase == Phase.CLEANUP || phase == Phase.COMPLETE;
     result.add("validation", validated ? "VALIDATED" : "PENDING");
     if (validated) {
-      result.add("validatedReplicas", plan.replicas().stream().map(Replica::getCoreName).toList());
+      result.add("validatedReplicas", plan.replicas().stream().map(Target::coreName).toList());
     }
     boolean unresolved =
         children.values().stream()
@@ -146,8 +147,11 @@ final class UpgradeShardState {
         "cleanup",
         switch (phase) {
           case COMPLETE -> "COMPLETE";
-          case CLEANUP -> "FAILED";
-          default -> unresolved ? "DEFERRED" : "NOT_REQUIRED";
+          case CLEANUP -> terminal ? "FAILED" : "IN_PROGRESS";
+          default -> {
+            if (!unresolved) yield "NOT_REQUIRED";
+            yield terminal ? "DEFERRED" : "PENDING";
+          }
         });
     Map<String, Object> outcomes = new LinkedHashMap<>();
     children.forEach((core, child) -> outcomes.put(core, child.result()));

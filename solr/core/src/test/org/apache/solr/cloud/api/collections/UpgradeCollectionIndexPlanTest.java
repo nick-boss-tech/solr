@@ -24,6 +24,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.cloud.api.collections.UpgradePlan.ShardPlan;
+import org.apache.solr.cloud.api.collections.UpgradePlan.Target;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
@@ -50,14 +52,39 @@ public class UpgradeCollectionIndexPlanTest extends SolrTestCaseJ4 {
             Map.entry(nrt, List.of(nrt, otherNrt)),
             Map.entry(tlog, List.of(tlog, otherNrt, nrt)))) {
       Slice shard = shard(scenario.getKey(), all);
-      var plan = UpgradeCollectionIndexCmd.ShardPlan.create(shard);
-      assertEquals(scenario.getValue(), plan.writers());
-      assertEquals(all, plan.replicas());
+      var plan = ShardPlan.create(shard);
+      assertEquals(scenario.getValue().stream().map(Target::of).toList(), plan.writers());
+      assertEquals(all.stream().map(Target::of).toList(), plan.replicas());
     }
-    expectThrows(
-        SolrException.class, () -> UpgradeCollectionIndexCmd.ShardPlan.create(shard(pull, all)));
-    expectThrows(
-        SolrException.class, () -> UpgradeCollectionIndexCmd.ShardPlan.create(shard(null, all)));
+    expectThrows(SolrException.class, () -> ShardPlan.create(shard(pull, all)));
+    expectThrows(SolrException.class, () -> ShardPlan.create(shard(null, all)));
+  }
+
+  @Test
+  public void testPlanFreezesOrderButRechecksMembership() {
+    Replica leader = replica("leader", Replica.Type.TLOG, Replica.State.ACTIVE);
+    Replica follower = replica("follower", Replica.Type.NRT, Replica.State.ACTIVE);
+    Replica pull = replica("pull", Replica.Type.PULL, Replica.State.ACTIVE);
+    var copies = new ArrayList<>(List.of(pull, follower, leader));
+    Slice shard = shard(leader, copies);
+    DocCollection collection = mock(DocCollection.class);
+    when(collection.getSlices()).thenReturn(List.of(shard));
+    ClusterState state = mock(ClusterState.class);
+    when(state.getCollectionOrNull("books")).thenReturn(collection);
+    when(state.getLiveNodes()).thenReturn(Set.of("leader-node", "follower-node", "pull-node"));
+
+    UpgradePlan plan = new UpgradePlan(state, "books");
+    ShardPlan original = plan.shards().getFirst();
+    expectThrows(UnsupportedOperationException.class, () -> plan.shards().clear());
+    expectThrows(UnsupportedOperationException.class, () -> original.writers().clear());
+    expectThrows(UnsupportedOperationException.class, () -> original.replicas().clear());
+    copies.addLast(copies.removeFirst());
+    assertSame(collection, plan.requireUnchangedTopology(state));
+    copies.removeLast();
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
+    assertEquals(List.of(Target.of(leader), Target.of(follower)), original.writers());
+    assertEquals(
+        List.of(Target.of(pull), Target.of(follower), Target.of(leader)), original.replicas());
   }
 
   @Test
@@ -67,9 +94,15 @@ public class UpgradeCollectionIndexPlanTest extends SolrTestCaseJ4 {
     Slice shard = shard(first, List.of(first, second));
     DocCollection collection = mock(DocCollection.class);
     when(collection.getSlices()).thenReturn(List.of(shard));
-    Map<String, String> before = UpgradeCollectionIndexCmd.topology(collection);
+    ClusterState state = mock(ClusterState.class);
+    when(state.getCollectionOrNull("books")).thenReturn(collection);
+    when(state.getLiveNodes()).thenReturn(Set.of("core_node1-node", "core_node2-node"));
+    UpgradePlan plan = new UpgradePlan(state, "books");
     when(shard.getLeader()).thenReturn(second);
-    assertNotEquals(before, UpgradeCollectionIndexCmd.topology(collection));
+    assertEquals(Target.of(first), plan.shards().getFirst().writers().getFirst());
+    SolrException failure =
+        expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
+    assertEquals(500, failure.code());
   }
 
   @Test
@@ -83,54 +116,35 @@ public class UpgradeCollectionIndexPlanTest extends SolrTestCaseJ4 {
     when(state.getCollectionOrNull("books")).thenReturn(collection);
     when(state.getLiveNodes()).thenReturn(Set.of("leader-node", "follower-node"));
     when(collection.getSlices()).thenReturn(List.of(shard));
-    Map<String, String> expected = UpgradeCollectionIndexCmd.topology(collection);
-    assertSame(
-        collection, UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    UpgradePlan plan = new UpgradePlan(state, "books");
+    assertSame(collection, plan.requireUnchangedTopology(state));
 
     when(shard.getLeader()).thenReturn(follower);
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(shard.getLeader()).thenReturn(leader);
     Replica changedType = replica("follower", Replica.Type.PULL, Replica.State.ACTIVE);
     when(shard.getReplicas()).thenReturn(List.of(leader, changedType));
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(shard.getReplicas()).thenReturn(List.of(leader, follower));
     when(state.getLiveNodes()).thenReturn(Set.of("leader-node"));
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(state.getLiveNodes()).thenReturn(Set.of("leader-node", "follower-node"));
     Replica recovering = replica("follower", Replica.Type.TLOG, Replica.State.RECOVERING);
     when(shard.getReplicas()).thenReturn(List.of(leader, recovering));
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(shard.getReplicas()).thenReturn(List.of(leader, follower));
     when(shard.getState()).thenReturn(Slice.State.INACTIVE);
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(shard.getState()).thenReturn(Slice.State.ACTIVE);
     when(collection.isReadOnly()).thenReturn(true);
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(collection.isReadOnly()).thenReturn(false);
     when(shard.getLeader()).thenReturn(null);
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(collection.getSlices()).thenReturn(List.of());
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
     when(state.getCollectionOrNull("books")).thenReturn(null);
-    expectThrows(
-        SolrException.class,
-        () -> UpgradeCollectionIndexCmd.requireUnchangedTopology(state, "books", expected));
+    expectThrows(SolrException.class, () -> plan.requireUnchangedTopology(state));
   }
 
   @Test
@@ -146,52 +160,50 @@ public class UpgradeCollectionIndexPlanTest extends SolrTestCaseJ4 {
     when(collection.getSlice("shard1")).thenReturn(shard);
     when(shard.getReplica("first")).thenReturn(first);
     when(shard.getReplica("second")).thenReturn(second);
-    var plan = UpgradeCollectionIndexCmd.ShardPlan.create(shard);
+    UpgradePlan plan = new UpgradePlan(state, "books");
+    ShardPlan original = plan.shards().getFirst();
     // A different shard becomes inactive; neither restoration target has changed.
     Slice otherShard = mock(Slice.class);
     when(otherShard.getState()).thenReturn(Slice.State.INACTIVE);
     when(collection.getSlices()).thenReturn(List.of(shard, otherShard));
-    List<Replica> sent = new ArrayList<>();
+    List<Target> sent = new ArrayList<>();
     Exception failure =
-        UpgradeCollectionIndexCmd.restorePolicies(
-            List.of(first, second),
-            replica ->
-                UpgradeCollectionIndexCmd.requireStableRestorationTarget(
-                    state, "books", plan, replica),
+        UpgradeShardExecutor.restorePolicies(
+            original.writers(),
+            replica -> plan.requireStableRestorationTarget(state, original, replica),
             replica -> {
               sent.add(replica);
               when(shard.getReplica("second"))
                   .thenReturn(replica("second", Replica.Type.PULL, Replica.State.ACTIVE));
             });
-    assertEquals(List.of(first), sent);
+    assertEquals(List.of(Target.of(first)), sent);
     assertNotNull(failure);
     assertTrue(failure.getMessage().contains("target changed"));
   }
 
   @Test
   public void testRestorationContinuesAndCollectsFailures() {
-    Replica first = replica("first", Replica.Type.NRT, Replica.State.ACTIVE);
-    Replica second = replica("second", Replica.Type.NRT, Replica.State.ACTIVE);
-    Replica third = replica("third", Replica.Type.NRT, Replica.State.ACTIVE);
-    List<Replica> attempted = new ArrayList<>();
+    Target first = Target.of(replica("first", Replica.Type.NRT, Replica.State.ACTIVE));
+    Target second = Target.of(replica("second", Replica.Type.NRT, Replica.State.ACTIVE));
+    Target third = Target.of(replica("third", Replica.Type.NRT, Replica.State.ACTIVE));
+    List<Target> attempted = new ArrayList<>();
     Exception failure =
-        UpgradeCollectionIndexCmd.restorePolicies(
+        UpgradeShardExecutor.restorePolicies(
             List.of(first, second, third),
             replica -> {},
             replica -> {
               attempted.add(replica);
-              if (replica != second) throw new IllegalStateException(replica.getName());
+              if (replica != second) throw new IllegalStateException(replica.name());
             });
     assertEquals(List.of(first, second, third), attempted);
     assertEquals("first", failure.getMessage());
     assertEquals(1, failure.getSuppressed().length);
     assertEquals("third", failure.getSuppressed()[0].getMessage());
-    assertNull(
-        UpgradeCollectionIndexCmd.restorePolicies(List.of(first), replica -> {}, replica -> {}));
+    assertNull(UpgradeShardExecutor.restorePolicies(List.of(first), replica -> {}, replica -> {}));
     attempted.clear();
     int[] checks = {0};
     failure =
-        UpgradeCollectionIndexCmd.restorePolicies(
+        UpgradeShardExecutor.restorePolicies(
             List.of(first, second, third),
             replica -> {
               if (++checks[0] != 2) throw new IllegalStateException("stale");

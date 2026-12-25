@@ -30,7 +30,11 @@ import java.util.Set;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.client.solrj.cloud.SolrCloudManager;
 import org.apache.solr.client.solrj.response.SolrResponseBase;
+import org.apache.solr.cloud.api.collections.UpgradePlan.ShardPlan;
+import org.apache.solr.cloud.api.collections.UpgradePlan.Target;
 import org.apache.solr.cloud.api.collections.UpgradeShardState.Child;
+import org.apache.solr.cloud.api.collections.UpgradeShardState.Phase;
+import org.apache.solr.cloud.api.collections.UpgradeShardState.Policy;
 import org.apache.solr.cloud.api.collections.UpgradeShardState.State;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ClusterState;
@@ -55,6 +59,8 @@ import org.junit.Test;
 public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
   private static final String COLLECTION = "books";
   private static final String REQUEST = "parent-";
+  private final List<String> enables = new ArrayList<>();
+  private final List<String> checks = new ArrayList<>();
   private final List<String> writes = new ArrayList<>();
   private final List<String> restores = new ArrayList<>();
   private final NamedList<Object> results = new NamedList<>();
@@ -72,7 +78,8 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
   private String unsupported;
   private String lostRestore;
   private boolean changeLeader;
-  private boolean stall;
+  private boolean changeLeaderAfterPreflight;
+  private String stalledCore;
 
   @BeforeClass
   public static void checkMockito() {
@@ -92,7 +99,8 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
     for (Slice shard : List.of(first, next, last)) {
       when(collection.getSlice(shard.getName())).thenReturn(shard);
     }
-    when(state.getLiveNodes()).thenReturn(Set.of("a-node", "b-node", "c-node", "d-node"));
+    when(state.getLiveNodes())
+        .thenReturn(Set.of("a-node", "b-node", "c-node", "d-node", "t-node", "p-node"));
     when(state.getCollectionOrNull(COLLECTION)).thenReturn(collection);
     when(context.getZkStateReader()).thenReturn(reader);
     when(reader.getClusterState()).thenReturn(state);
@@ -169,12 +177,12 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
   }
 
   private void execute() throws Exception {
-    var command =
-        new UpgradeCollectionIndexCmd(context) {
+    var executor =
+        new UpgradeShardExecutor(context) {
           @Override
           NamedList<Object> send(
-              AdminCmdContext cmd, Replica replica, ModifiableSolrParams params, Child child) {
-            String core = replica.getCoreName();
+              AdminCmdContext cmd, Target replica, ModifiableSolrParams params, Child child) {
+            String core = replica.coreName();
             if (child != null) {
               assertEquals(State.PENDING, child.state());
               writes.add(core);
@@ -190,13 +198,18 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
             if (params.getBool("checkPolicyOwnership", false)) {
               assertTrue(params.getBool("checkOnly", false));
               assertNull(params.get("latestVersionMergePolicy"));
+              if (changeLeaderAfterPreflight && core.equals("d")) {
+                Replica replacement = first.getReplica("b");
+                when(first.getLeader()).thenReturn(replacement);
+              }
               if (!core.equals(unsupported))
                 result.add("latestVersionMergePolicyOwnerSupported", true);
               return result;
             }
             if (params.getBool("checkOnly", false)) {
               assertEquals(State.COMPLETED, active.state());
-              result.add("indexUpgraded", !stall);
+              checks.add(core);
+              result.add("indexUpgraded", !core.equals(stalledCore));
               return result;
             }
             String token = params.get("latestVersionMergePolicyOwner");
@@ -206,6 +219,7 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
             assertEquals(owner, token);
             boolean enable = "enable".equals(params.get("latestVersionMergePolicy"));
             if (enable) {
+              enables.add(core);
               if (core.equals(lostEnable)) throw lost;
             } else {
               restores.add(core);
@@ -221,10 +235,11 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
             return result;
           }
         };
-    command.call(
-        new AdminCmdContext(CollectionAction.UPGRADEINDEX, REQUEST),
-        new ZkNodeProps("name", COLLECTION, "replicaConvergenceTimeoutSecs", "1"),
-        results);
+    new UpgradeCollectionIndexCmd(executor)
+        .call(
+            new AdminCmdContext(CollectionAction.UPGRADEINDEX, REQUEST),
+            new ZkNodeProps("name", COLLECTION, "replicaConvergenceTimeoutSecs", "1"),
+            results);
   }
 
   private Map<?, ?> shardResult(String name) {
@@ -233,6 +248,62 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
 
   private Map<?, ?> childResult(String name, String core) {
     return (Map<?, ?>) ((Map<?, ?>) shardResult(name).get("children")).get(core);
+  }
+
+  @Test
+  public void testWritersRunLeaderFirstButConvergenceChecksEveryCopy() throws Exception {
+    Replica leader = first.getReplica("b");
+    Replica follower = first.getReplica("a");
+    Replica tlog = replicatingFollower("t", Replica.Type.TLOG);
+    Replica pull = replicatingFollower("p", Replica.Type.PULL);
+    when(first.getLeader()).thenReturn(leader);
+    when(first.getReplicas()).thenReturn(List.of(tlog, follower, pull, leader));
+    execute();
+    assertEquals(List.of("b", "a", "c", "d"), enables);
+    assertEquals(enables, writes);
+    assertEquals(writes, restores);
+    assertEquals(List.of("t", "a", "p", "b", "c", "d"), checks);
+    assertEquals(List.of("t", "a", "p", "b"), shardResult("first").get("validatedReplicas"));
+    assertEquals(
+        List.of("b", "a"),
+        new ArrayList<>(((Map<?, ?>) shardResult("first").get("children")).keySet()));
+  }
+
+  private static Replica replicatingFollower(String name, Replica.Type type) {
+    return new Replica(
+        name,
+        name + "-node",
+        COLLECTION,
+        "first",
+        name,
+        Replica.State.ACTIVE,
+        type,
+        Map.of("base_url", "http://localhost:8983/solr"));
+  }
+
+  @Test
+  public void testCleanupInProgressIsNotTerminalFailure() {
+    ShardPlan plan = ShardPlan.create(first);
+    var shard = new UpgradeShardState(plan, "owner");
+    for (Target writer : plan.writers()) {
+      Child child = shard.child(writer);
+      child.policy = Policy.OWNED;
+      child.completed();
+    }
+    shard.validated();
+    shard.child(plan.writers().getFirst()).policy = Policy.RESTORED;
+    var running = shard.result(/* terminal= */ false);
+    assertEquals("CLEANUP", running.get("phase"));
+    assertEquals("VALIDATED", running.get("validation"));
+    assertEquals("IN_PROGRESS", running.get("cleanup"));
+    assertEquals("owner", running.get("policyOwner"));
+    assertEquals("FAILED", shard.result(/* terminal= */ true).get("cleanup"));
+    shard.child(plan.writers().getLast()).policy = Policy.RESTORED;
+    shard.phase = Phase.COMPLETE;
+    var done = shard.result(/* terminal= */ true);
+    assertEquals("COMPLETE", done.get("cleanup"));
+    assertNull(done.get("policyOwner"));
+    assertEquals("IN_PROGRESS", running.get("cleanup"));
   }
 
   @Test
@@ -247,6 +318,17 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
     assertEquals(List.of("a", "b"), shardResult("first").get("validatedReplicas"));
     assertEquals("COMPLETE", shardResult("first").get("cleanup"));
     assertNull(shardResult("first").get("policyOwner"));
+  }
+
+  @Test
+  public void testLeaderChangeAfterLastProbeStopsBeforeProtection() {
+    changeLeaderAfterPreflight = true;
+    SolrException failure = expectThrows(SolrException.class, this::execute);
+    assertTrue(failure.getMessage().contains("topology changed"));
+    assertTrue(enables.isEmpty());
+    assertTrue(writes.isEmpty());
+    assertEquals("PENDING", shardResult("first").get("phase"));
+    assertEquals("NOT_REQUIRED", shardResult("first").get("cleanup"));
   }
 
   @Test
@@ -297,6 +379,10 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
     assertEquals("UPGRADE", shardResult("next").get("phase"));
     assertEquals("DEFERRED", shardResult("next").get("cleanup"));
     assertEquals("PENDING", shardResult("last").get("phase"));
+    assertEquals("NOT_REQUIRED", shardResult("last").get("cleanup"));
+    assertEquals("UNTOUCHED", childResult("last", "d").get("policy"));
+    assertEquals(owner, shardResult("next").get("policyOwner"));
+    assertNull(shardResult("next").get("validatedReplicas"));
     Map<?, ?> child = childResult("next", "c");
     assertTrue(dispatched.startsWith(REQUEST));
     assertEquals(dispatched, child.get("id"));
@@ -307,7 +393,7 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
 
   @Test
   public void testStalledConvergenceDefersRestoration() {
-    stall = true;
+    stalledCore = "b";
     SolrException failure = expectThrows(SolrException.class, this::execute);
     assertTrue(failure.getCause().getMessage().contains("Timed out"));
     assertTrue(restores.isEmpty());
@@ -315,6 +401,23 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
     assertEquals("PENDING", shardResult("first").get("validation"));
     assertEquals("COMPLETED", childResult("first", "b").get("state"));
     assertEquals("DEFERRED", shardResult("first").get("cleanup"));
+  }
+
+  @Test
+  public void testPendingPullFollowerAloneDefersCleanup() {
+    var copies = new ArrayList<>(first.getReplicas());
+    copies.add(replicatingFollower("p", Replica.Type.PULL));
+    when(first.getReplicas()).thenReturn(copies);
+    stalledCore = "p";
+    SolrException failure = expectThrows(SolrException.class, this::execute);
+    assertEquals(
+        "Timed out waiting for upgraded replicas in shard first: [p]",
+        failure.getCause().getMessage());
+    assertEquals(List.of("a", "b"), writes);
+    assertEquals(List.of("a", "b", "p"), checks);
+    assertTrue(restores.isEmpty());
+    assertEquals("DEFERRED", shardResult("first").get("cleanup"));
+    assertEquals("PENDING", shardResult("next").get("phase"));
   }
 
   @Test
