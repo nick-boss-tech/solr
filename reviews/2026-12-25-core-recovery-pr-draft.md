@@ -1,45 +1,62 @@
-# Draft PR: SOLR-16398: Migrate v2 core recovery APIs to JAX-RS
+# Draft PR for review
 
-For Nick's review only. Compare [apache/solr main](https://github.com/apache/solr/tree/004522363321349776d0082f0573027d718d536b) with [the fork candidate](https://github.com/nick-boss-tech/solr/tree/b88733913fd2aacc1c17f50dd9f153eb0e7238af) on `solr-16398-core-recovery-readiness`. See the [second review](2026-12-25-core-recovery-r9-premise-review.md) before opening a PR.
+**Title**  SOLR-16398: Add JAX-RS endpoints for v2 core recovery
+
+**Base**  [apache/solr main at `004522363321349776d0082f0573027d718d536b`](https://github.com/apache/solr/tree/004522363321349776d0082f0573027d718d536b)
+
+**Head**  [nick-boss-tech/solr solr-16398-core-recovery-readiness at `049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c`](https://github.com/nick-boss-tech/solr/tree/049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c)
+
+[Premise review and evidence assessment](2026-12-25-core-recovery-r11-premise-review.md) · [Source diff](https://github.com/nick-boss-tech/solr/compare/004522363321349776d0082f0573027d718d536b...049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c)
+
+Only the text below the rule belongs in the PR body. No upstream PR has been opened.
 
 ---
 
-🤖 *AI-written on behalf of Nick Shanin.*
+🤖 *AI text below* 🤖 *(posted on behalf of Nick Shanin)*
 
-**Draft.** Codex substantially contributed to the code, tests and documentation. Human review and understanding of all changes are unconfirmed.
+**Draft.** Human review and understanding of all changes are unconfirmed. AI substantially contributed to the code, tests and documentation. Seven commits credit Codex. Six earlier commits lack tool attribution.
 
 https://issues.apache.org/jira/browse/SOLR-16398
 
 ## Description
 
-The command-style v2 core recovery APIs translate requests to v1 CoreAdmin actions. Add JAX-RS endpoints and generated SolrJ requests for preparing and requesting core recovery.
+**The v2 recovery commands forward to v1 CoreAdmin.** This change adds two JAX-RS endpoints and generated SolrJ requests. V1 delegates to the shared code and keeps its validation and async handling.
 
 ## Solution
 
-- `POST /api/cores/{coreName}/prep-recovery` (`CoresApi.PrepareCoreRecovery`) checks a replica in the receiving core's shard. The path names the receiving core, usually the leader. The body supplies `coreNodeName` and `state`. Preparation normally waits for that state. An active leader checking itself with `onlyIfLeader=true` may satisfy a request for `recovering` while remaining active.
-- `checkLive=true` waits for a live node and `false` waits for a non-live node. Omit it to skip that check. Supplying either value requires `nodeName`. Any supplied node must match the observed replica. A mismatch produces a synchronous 400 or a failed task if already accepted.
-- `POST /api/cores/{coreName}/request-recovery` (`CoresApi.RequestCoreRecovery`) requests recovery for that core with no body. Acknowledgement does not establish that recovery started or completed.
-- Send both requests to the node hosting the receiving core. Both take optional `async` in the query. Poll the returned `requestid` at `GET /api/node/commands/{requestId}` on that node. IDs do not survive a restart. Rule-based authorization requires `core-admin-edit` to submit and `core-admin-read` to poll.
-- Both reject standalone mode (400) and missing cores (404) before registering a task. V1 retains its separate validation and async handling.
+**Send each POST to the SolrCloud node hosting the named core.**
 
-## Open questions
+| Path | SolrJ request | Behavior |
+| --- | --- | --- |
+| `/api/cores/{coreName}/prep-recovery` | `CoresApi.PrepareCoreRecovery` | Wait for the replica `coreNodeName` in this core's shard to reach `state`. Both body fields are required. |
+| `/api/cores/{coreName}/request-recovery` | `CoresApi.RequestCoreRecovery` | Ask the named core to recover. No body. Solr can acknowledge the request and still skip recovery. |
 
-With `onlyIfLeader=true`, a follower currently returns 400 on the synchronous cached-state path. Async submission can succeed before the worker detects the conflict. I propose checking that condition before queuing and again during execution, returning 409 for a known follower and leaving v1 unchanged. The replica state and liveness conditions would remain waits.
+For preparation, Solr gets the replica's node from cluster state. If supplied, `nodeName` must match. `checkLive` waits for a live node (`true`) or a non-live node (`false`). Omit it to skip this check.
 
-The command-style v2 endpoints remain registered. I favor retiring them with migration notes, as in the core buffer migration. Do direct callers need a transition period?
+With `onlyIfLeader=true`, a follower returns 409 before queuing. Solr checks leadership again at execution and on state callbacks. An active leader checking itself can satisfy a wait for `recovering` and stay active. The separate `onlyIfLeaderActive` flag waits for the receiving core to publish `active`.
+
+Both endpoints reject standalone mode (400) and a missing core (404) before queuing. For `?async=<id>`, poll `GET /api/node/commands/{requestId}` on the same node with the returned `requestid`. Rule-based authorization requires `core-admin-edit` to submit and `core-admin-read` to poll.
+
+## Compatibility
+
+**The old POST commands on `/api/cores/{coreName}` still delegate to v1.** This protects direct callers but leaves two v2 forms with different validation. I favor retiring those commands with migration notes, as in the [buffer migration](https://github.com/apache/solr/pull/5498#issuecomment-7733701130). Do callers need a transition release?
 
 ## Tests
 
-**Verification failed on this candidate.** The new v1 preparation test saw a failed async task. That stopped the method before it exercised the successful request-recovery calls.
-
 <details>
-<summary>Linux verification at b88733913fd2aacc1c17f50dd9f153eb0e7238af</summary>
+<summary>Linux verification at 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c</summary>
 
-On JDK 21 with seed `16398DEC122026`, 60 of 61 focused tests passed. One failed, with no errors or skips. See the [receipt](https://github.com/nick-boss-tech/solr/blob/418385504b81c751028e60905a3d92b3e0a7b20b/records/receipt/solr-16398-core-recovery-linux-r9-20261225-receipt.json), [JUnit failure](https://github.com/nick-boss-tech/solr/blob/1567eec23fc39d92da31dbd75f9c27a1c0f78b72/evidence/leg5/TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest.xml#L4-L15) and [evidence](https://github.com/nick-boss-tech/solr/tree/1567eec23fc39d92da31dbd75f9c27a1c0f78b72/evidence).
+25 December 2026, JDK 21, seed `16398DEC122026`. **68 focused tests passed, with no failures, errors or skips.**
 
-- The generated v2 preparation call completed. The following v1 `PREPRECOVERY` request omitted `nodeName` and its task reported `failed`. The test did not capture the worker exception. The next check should supply the replica's actual node as the internal caller does and report the task error on failure.
-- The controlled watcher test passed. Restoring the earlier preparation implementation with the same test produced [500 instead of the expected 400](https://github.com/nick-boss-tech/solr/blob/1567eec23fc39d92da31dbd75f9c27a1c0f78b72/evidence/leg9-rerun/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml#L4-L6) on a separate run after a Gradle lock timeout. This models a single callback.
-- Tidy left the checkout clean. OpenAPI generation and compilation with Error Prone enabled passed. The core, API and root checks exited 0 with tests excluded. The root run included reference-guide subproject tasks despite `-Prefguide.include=false`. No claim of a full passing run is made.
+- `PrepareCoreRecoveryAPITest` (7) and `RequestCoreRecoveryAPITest` (2) exercise both APIs and v1 compatibility.
+- `PrepareCoreRecoveryWatcherTest` (5), `CoreRecoveryV2StandaloneTest` (2) and `CoreRecoveryV2PermissionTest` (1) cover validation and permissions.
+- `TestPrepRecovery` (2), `V2CoreAPIMappingTest` (3), `CoreAdminOperationTest` (44) and `CoreAdminHandlerActionTest` (2) also passed.
+
+Restoring only [the earlier preparation implementation](https://github.com/nick-boss-tech/solr/blob/862a6038b5d3609fcaa4b682fd617291b5b67326/evidence/control-diff.patch) made the unchanged follower test [receive 400 instead of 409](https://github.com/nick-boss-tech/solr/blob/862a6038b5d3609fcaa4b682fd617291b5b67326/evidence/leg11-rerun/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml#L4-L11) on retry after a Gradle lock timeout. Both revisions include the new API.
+
+Tidy left a clean tree. OpenAPI generation and compilation with Error Prone enabled used cached outputs. Focused tests ran uncached. Core, API and root checks passed with tests excluded. No full suite, Antora build or site-link checks.
+
+[Receipt](https://github.com/nick-boss-tech/solr/blob/6aa1f002df67d4c3d3c780a80a2397b245531ce5/records/receipt/solr-16398-core-recovery-linux-r11-20261225-receipt.json) · [Evidence](https://github.com/nick-boss-tech/solr/tree/862a6038b5d3609fcaa4b682fd617291b5b67326/evidence)
 
 </details>
 
