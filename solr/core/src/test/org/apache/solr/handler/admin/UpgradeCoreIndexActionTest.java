@@ -521,14 +521,17 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
                   if (delete) {
                     assertQ(req("q", "id:9001"), "//result[@numFound='0']");
                     Long version =
-                        passCore.getUpdateHandler().getUpdateLog().getVersionInfo()
+                        passCore
+                            .getUpdateHandler()
+                            .getUpdateLog()
+                            .getVersionInfo()
                             .lookupVersion(new BytesRef("9001"));
-                    assertNotNull("Expected a deletion version before the upgrade resumes", version);
+                    assertNotNull(
+                        "Expected a deletion version before the upgrade resumes", version);
                     actualVersion.set(version);
                   } else {
                     assertQ(req("q", "id:9001"), "//result[@numFound='1']");
-                    assertQ(
-                        req("q", "id:9001 AND title:replacement"), "//result[@numFound='1']");
+                    assertQ(req("q", "id:9001 AND title:replacement"), "//result[@numFound='1']");
                     actualVersion.set(singleLiveVersion(passCore));
                   }
                 } catch (Exception e) {
