@@ -6,12 +6,12 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $track = if ($Job -like 'solrj-*') { 'SolrJ update delivery' } else { 'Writable UPGRADEINDEX' }
-$rows = [regex]::Matches($Plan, '(?m)^\| \*\*' + $track + '\*\* \| \*\*(Paused|Active (?:6[B-D]|J[1-3]))\*\* ')
+$rows = [regex]::Matches($Plan, '(?m)^\| \*\*' + $track + '\*\* \| \*\*(Paused|(?:Active|Verified) (?:6[B-D]|J[1-3]))\*\* ')
 $direction = if (!$Current -or $rows.Count -ne 1) { 'Unknown' }
     elseif ($rows[0].Groups[1].Value -eq 'Paused') { 'HELD' }
     else { $rows[0].Groups[1].Value }
 $depends = switch -Wildcard ($Job) {
-    '*-r6c-*' { 'Wait for accepted 6B head, full gate and report' }
+    '*-r6c-*' { 'Verify accepted 6B head, full gate and report before claiming' }
     '*-r6d-*' { 'Wait for accepted 6C head, full gate and report' }
     '*-focus-*' { 'Focused evidence only'; break }
     '*-full-*' { 'Full proof for 6B. Check replacements'; break }

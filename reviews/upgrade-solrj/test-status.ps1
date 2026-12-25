@@ -43,7 +43,9 @@ Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Active J1'
 $plan = $plan.Replace('Active J1','Paused')
 Assert-StatusValue (Read-ExampleStatus).TrackDirection 'HELD'
 $job = 'writable-upgrade-r6c-example'
-Assert-StatusValue (Read-ExampleStatus).Dependency 'Wait for accepted 6B head, full gate and report'
+Assert-StatusValue (Read-ExampleStatus).Dependency 'Verify accepted 6B head, full gate and report before claiming'
+$plan = $plan.Replace('Active 6B','Verified 6B')
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Verified 6B'
 $job = 'writable-upgrade-r6d-example'
 Assert-StatusValue (Read-ExampleStatus).Dependency 'Wait for accepted 6C head, full gate and report'
 Write-Output 'Status checks passed.'
