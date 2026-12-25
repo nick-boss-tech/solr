@@ -1,0 +1,188 @@
+{
+  "author_host": "phone-agent-2",
+  "created_utc": "2026-12-25T21:09:41Z",
+  "evidence_archive": "evidence-solr-16398-core-recovery-linux-r12-phone-agent-2-20261225@33d33236734f883d42d3316458bb96baffe8eb42 evidence/",
+  "exclusions": [
+    "Antora site build and dependent site-link checks excluded per gate instructions.",
+    "Reference-guide subproject checks omitted via -Prefguide.include=false.",
+    "Docker-dependent tests not run; Docker was not installed or used."
+  ],
+  "head": "8a56f592a017786de3efc813d5baf1ac809fb345",
+  "id": "solr-16398-core-recovery-linux-r12-phone-agent-2-20261225-receipt",
+  "job": "solr-16398-core-recovery-linux-r12-phone-agent-2-20261225",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 8a56f592a017786de3efc813d5baf1ac809fb345 && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD",
+      "ended_utc": "2026-12-25T20:52:52Z",
+      "evidence": [
+        "evidence/logs/leg-01-source-head-clean-base-ancestry.log"
+      ],
+      "exit_code": 0,
+      "leg": 1,
+      "name": "source-head-clean-base-ancestry",
+      "result": "passed",
+      "started_utc": "2026-12-25T20:52:42Z",
+      "timed_out": false,
+      "timeout_seconds": 120
+    },
+    {
+      "command": "./gradlew tidy",
+      "ended_utc": "2026-12-25T20:54:34Z",
+      "evidence": [
+        "evidence/logs/leg-02-tidy.log"
+      ],
+      "exit_code": 0,
+      "leg": 2,
+      "name": "tidy",
+      "result": "passed",
+      "started_utc": "2026-12-25T20:52:54Z",
+      "timed_out": false,
+      "timeout_seconds": 1800
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "ended_utc": "2026-12-25T20:54:45Z",
+      "evidence": [
+        "evidence/logs/leg-03-tidy-diff-clean.log"
+      ],
+      "exit_code": 0,
+      "leg": 3,
+      "name": "tidy-diff-clean",
+      "result": "passed",
+      "started_utc": "2026-12-25T20:54:35Z",
+      "timed_out": false,
+      "timeout_seconds": 120
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true --no-build-cache",
+      "ended_utc": "2026-12-25T20:56:47Z",
+      "evidence": [
+        "evidence/logs/leg-04-openapi-and-errorprone-compilation.log",
+        "evidence/generated/solr-openapi-11.0.0-SNAPSHOT.json",
+        "evidence/generated/CoresApi.java"
+      ],
+      "exit_code": 0,
+      "leg": 4,
+      "name": "openapi-and-errorprone-compilation",
+      "result": "passed",
+      "started_utc": "2026-12-25T20:54:47Z",
+      "timed_out": false,
+      "timeout_seconds": 2700
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "ended_utc": "2026-12-25T20:58:19Z",
+      "evidence": [
+        "evidence/logs/leg-05-nine-class-candidate-tests.log",
+        "evidence/tests/candidate/TEST-org.apache.solr.cloud.TestPrepRecovery.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.CoreAdminHandlerActionTest.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.CoreAdminOperationTest.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest.xml",
+        "evidence/tests/candidate/TEST-org.apache.solr.handler.admin.api.V2CoreAPIMappingTest.xml",
+        "evidence/tests/summary.json"
+      ],
+      "exit_code": 0,
+      "leg": 5,
+      "name": "nine-class-candidate-tests",
+      "result": "passed",
+      "started_utc": "2026-12-25T20:56:49Z",
+      "timed_out": false,
+      "timeout_seconds": 5400
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check :solr:solrj:check -x test",
+      "ended_utc": "2026-12-25T20:59:40Z",
+      "evidence": [
+        "evidence/logs/leg-06-solr-module-checks.log"
+      ],
+      "exit_code": 0,
+      "leg": 6,
+      "name": "solr-module-checks",
+      "result": "passed",
+      "started_utc": "2026-12-25T20:58:20Z",
+      "timed_out": false,
+      "timeout_seconds": 3600
+    },
+    {
+      "command": "./gradlew check -x test -Prefguide.include=false",
+      "ended_utc": "2026-12-25T21:02:02Z",
+      "evidence": [
+        "evidence/logs/leg-07-root-check-excluding-tests-and-refguide.log"
+      ],
+      "exit_code": 0,
+      "leg": 7,
+      "name": "root-check-excluding-tests-and-refguide",
+      "result": "passed",
+      "started_utc": "2026-12-25T20:59:42Z",
+      "timed_out": false,
+      "timeout_seconds": 7200
+    },
+    {
+      "command": "test ! -e ../solr-16398-core-recovery-linux-r12-20261225-control && git worktree add --detach ../solr-16398-core-recovery-linux-r12-20261225-control 8a56f592a017786de3efc813d5baf1ac809fb345",
+      "ended_utc": "2026-12-25T21:02:14Z",
+      "evidence": [
+        "evidence/logs/leg-08-create-control-worktree.log"
+      ],
+      "exit_code": 0,
+      "leg": 8,
+      "name": "create-control-worktree",
+      "result": "passed",
+      "started_utc": "2026-12-25T21:02:04Z",
+      "timed_out": false,
+      "timeout_seconds": 600
+    },
+    {
+      "command": "git show 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../solr-16398-core-recovery-linux-r12-20261225-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+      "ended_utc": "2026-12-25T21:02:25Z",
+      "evidence": [
+        "evidence/logs/leg-09-restore-previous-implementation-file.log"
+      ],
+      "exit_code": 0,
+      "leg": 9,
+      "name": "restore-previous-implementation-file",
+      "result": "passed",
+      "started_utc": "2026-12-25T21:02:15Z",
+      "timed_out": false,
+      "timeout_seconds": 120
+    },
+    {
+      "command": "git -C ../solr-16398-core-recovery-linux-r12-20261225-control diff --name-only",
+      "ended_utc": "2026-12-25T21:02:37Z",
+      "evidence": [
+        "evidence/logs/leg-10-verify-control-single-file-diff.log",
+        "evidence/control/PrepareCoreRecovery.java.diff",
+        "evidence/tests/candidate-control-test-file-hashes.json"
+      ],
+      "exit_code": 0,
+      "leg": 10,
+      "name": "verify-control-single-file-diff",
+      "result": "passed",
+      "started_utc": "2026-12-25T21:02:27Z",
+      "timed_out": false,
+      "timeout_seconds": 120
+    },
+    {
+      "command": "(cd ../solr-16398-core-recovery-linux-r12-20261225-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.testReaderCloseWithoutMatchReturnsUnavailable)",
+      "ended_utc": "2026-12-25T21:04:18Z",
+      "evidence": [
+        "evidence/logs/leg-11-control-negative-test.log",
+        "evidence/tests/control/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.xml"
+      ],
+      "executed_invocation": "(cd ../solr-16398-core-recovery-linux-r12-20261225-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.testReaderCloseWithoutMatchReturnsUnavailable)",
+      "exit_code": 1,
+      "leg": 11,
+      "name": "control-negative-test",
+      "result": "expected-negative-control",
+      "started_utc": "2026-12-25T21:02:38Z",
+      "timed_out": false,
+      "timeout_seconds": 5400
+    }
+  ],
+  "notes": "Legs 1-10 exited 0. The nine-class candidate suite passed 68 tests with 0 failures, 0 errors, and 0 skips at seed 16398DEC122026. Leg 11 exited 1 at the required old-implementation assertion and is classified expected-negative-control. Source head and gate scope are unchanged; no source repairs or upstream writes. Evidence SHA256SUMS digest: 3fe320ecbc12fcc36660e957e0f0d58843a86ba1b06bc368514383c217d49179.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
