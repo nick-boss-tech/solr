@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 0ca015c8f17c91a26ab5bdda6e8a54b200e098b5 && test -z \"$(git status --porcelain)\"",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test",
+    "./gradlew check -x test -Prefguide.include=false"
+  ],
+  "created_utc": "2026-12-25T16:14:00Z",
+  "environment": "Authorized Linux host, JDK 21, isolated fresh clean checkout. Confirm host capability, current fork ref, other execution and host lock before claiming. Claim and heartbeat every five minutes and before each leg. Run legs in order; stop on failure. Do not repair or push source during the gate. Inspect root-check task graph before execution; if prohibited reference-guide tasks would run, stop that leg and report it as not run without silently changing exclusions.",
+  "id": "solr-16398-core-recovery-linux-r7-20261225",
+  "job": "solr-16398-core-recovery-linux-r7-20261225",
+  "origin": "Supersedes solr-16398-core-recovery-linux-r6-20261212 for the refreshed head",
+  "phase": "core recovery refresh r7",
+  "requirements": [
+    "Verify exact clean head, fork ref and base ancestry. Tidy must leave tracked files unchanged; report any needed repairs and stop.",
+    "Generate and archive OpenAPI and SolrJ client artifacts. Inspect both core recovery paths, required body and fields, query async parameters, response and generated request names. Compilation must include Error Prone.",
+    "Execute each named test class with fresh XML; capture counts, failures, errors and skips. Confirm existing recovery worker start, v1 behaviors, both permissions, standalone rejection, generated sync and async requests, and that both missing-core async requests return 404 without creating a task. Preserve logs and XML before any subsequent test invocation.",
+    "The command tracker reports dispatch, not completion of underlying recovery. Do not claim background recovery completion from a completed async task. Core unload or state changes after prevalidation remain a separate race.",
+    "Run module checks and root check as specified, preserving graph inspection and any prohibited task blocker. Report all exclusions, skips and actual command differences; no older receipt proves this head.",
+    "Archive sanitized exact commands, per-leg logs, exits, fresh XML, generated artifacts and a checksum manifest to an immutable fork evidence branch. Post a receipt with each exact command and its actual outcome; no source edits or public communication."
+  ],
+  "source": {
+    "branch": "solr-16398-core-recovery-prep",
+    "head": "0ca015c8f17c91a26ab5bdda6e8a54b200e098b5",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
