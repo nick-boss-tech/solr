@@ -1,0 +1,72 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T19:54:53Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md",
+  "exclusions": [
+    "Only the assigned -x test for root check. No skipped test cases."
+  ],
+  "head": "80f621e32959e258f34b8dafd901d9f7632a2894",
+  "id": "writable-upgrade-r6c-refactor-full-linux-r2-20261225-receipt",
+  "job": "writable-upgrade-r6c-refactor-full-linux-r2-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Core Java formatting",
+      "notes": "35.91 s. Clean formatting."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Tidy",
+      "notes": "38.85 s. Tidy left no changes."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Verify and stage the backup",
+      "notes": "0.07 s. 21 files verified."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Historical Cloud, Overseer",
+      "notes": "128.06 s. Two passed. Joint counts 9, 4, 8."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25092 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Historical Cloud, distributed",
+      "notes": "100.52 s. Two passed. Joint counts 5, 7, 5."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25093 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Ten regression classes, Overseer",
+      "notes": "95.62 s. 79 passed including all 18 plan and state cases."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25094 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Ten regression classes, distributed",
+      "notes": "87.89 s. 79 passed including all 18 plan and state cases."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/ada196191f0a7aac146745f1df755747851aa289/reviews/upgrade-solrj/6c-full-r2-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Root check excluding tests",
+      "notes": "200.44 s. 551 actionable tasks. Source pattern validation passed. Unchanged guide diagnostic recorded."
+    }
+  ],
+  "notes": "All eight commands passed in order under lock on Linux JDK 21.0.13. Both historical cases and all 79 regressions passed per mode. 22 fresh XML files and no skips. Prior source validation failure repaired. Asciidoctor repeated a nonfatal incomplete-row diagnostic on the unchanged guide. No earlier legs credited. Clean checkout, driver finished and lock free. Evidence JSON SHA-256 6607d83200c4c93dd01a6fd946ba902faa0a63f3466c8f8227f4c21b38b95b12.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
