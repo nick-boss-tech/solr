@@ -52,4 +52,10 @@ $plan = $plan.Replace('Active 6B','Verified 6B')
 Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Verified 6B'
 $job = 'writable-upgrade-r6d-example'
 Assert-StatusValue (Read-ExampleStatus).Dependency 'Wait for accepted 6C head, full gate and report'
+$job = 'writable-upgrade-r6c-refactor-full-linux-r1-example'
+$plan = $plan.Replace('Verified 6B','Verified 6C')
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Verified 6C'
+$row = Read-ExampleStatus
+Assert-StatusValue (@($row.Dependency).Count) 1
+Assert-StatusValue $row.Dependency 'Full proof for 6C. Check replacements'
 Write-Output 'Status checks passed.'

@@ -11,6 +11,7 @@ $direction = if (!$Current -or $rows.Count -ne 1) { 'Unknown' }
     elseif ($rows[0].Groups[1].Value -eq 'Paused') { 'HELD' }
     else { $rows[0].Groups[1].Value }
 $depends = switch -Wildcard ($Job) {
+    '*-r6c-*-full-*' { 'Full proof for 6C. Check replacements'; break }
     '*-r6c-*' { 'Verify accepted 6B head, full gate and report before claiming' }
     '*-r6d-*' { 'Wait for accepted 6C head, full gate and report' }
     '*-focus-*' { 'Focused evidence only'; break }
