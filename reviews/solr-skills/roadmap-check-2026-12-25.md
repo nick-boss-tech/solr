@@ -8,8 +8,11 @@
 | --- | --- |
 | What should we finish next, and where does a new idea belong? | [Solr workstream manager](solr-workstream-manager/SKILL.md) uses the owning plan to identify dependencies, scope, next role and finish conditions. |
 | Did the job land, what did the receipt cover and can a worker take over? | [Solr coordination](solr-coordination/SKILL.md) reconciles assignments, worker leases, supersession, linked gates and evidence on the board. |
+| What can we conclude from a test, and what comparison would distinguish two explanations? | [PR review evidence guide](../workflow/apache-solr-pr-review/references/evidence-and-linux-gates.md) covers controls, proof limits and review judgments. |
+| Run the checks at home or stage on TEST? | `solr-build-test-deploy` owns authorized execution. A standalone run cannot satisfy a formal gate by itself. |
+| Is another attempt justified, and who decides? | `grug-test` applies the decision ladder and directs Solr-specific work to the relevant skill. |
 
-The skills reuse the workspace rules, the existing PR review guides for board access and proof, and the build skill for execution. The [status script](https://github.com/nick-boss-tech/solr/blob/982d27bc7af6788f9a67c572c19e357267d4aa40/reviews/upgrade-solrj/status.ps1) still reads the plan's job links. No second job list or board writer was added.
+After the routing check, coordination owns the [Windows board commands](solr-coordination/references/windows-board.md) and [Linux gate handoffs](solr-coordination/references/linux-gates.md). The [status script](https://github.com/nick-boss-tech/solr/blob/982d27bc7af6788f9a67c572c19e357267d4aa40/reviews/upgrade-solrj/status.ps1) still reads the plan's job links. No second job list or board writer was added.
 
 ## What the records showed
 
@@ -25,3 +28,14 @@ The skills reuse the workspace rules, the existing PR review guides for board ac
 4. Two independent offline exercises tested the decisions above and a hypothetical lost acknowledgment. The assignment and gate were already present, so the second exercise declined a duplicate. Under the hypothetical of complete, matching proof it selected 6C R2. With a later formatting commit it required a new gate. That exercise led to clearer instructions for uncertain board writes.
 
 No board changes, builds, live Solr operations or upstream posts. The exercise did not test live write permissions, actual executor state or automatic skill selection in a fresh session.
+
+## Follow-up on skill routing
+
+The [PR review workspace map](../workflow/apache-solr-pr-review/references/workspace-map.md#windows-board-entry) and [gate entry point](../workflow/apache-solr-pr-review/references/evidence-and-linux-gates.md#issue-a-linux-gate-when-requested) keep their old anchors. Both now point to coordination. The [companion patch](companion-routing.patch) records only the changed lines of the build skill and the Solr reference in Grug. It omits private deployment instructions.
+
+- Validated all five installed skills, their local links, four existing entry points and the three archived skill packages. Applied the companion patch with `git apply --unidiff-zero` to isolated copies and compared the results with the installed files.
+- Replayed the nine jobs above. An independent offline exercise held 6C, kept J1 independent and declined simultaneous pool and home execution. A hypothetical J1 setup failure with a passing fresh control left the reused case inconclusive.
+- With network calls disabled, gave a copy of the full gate a different internal ID. The [board tool](https://github.com/nick-boss-tech/solr/blob/c560f9b45624f2863fc472a4ed280b8bc5d88f89/tools/board.py) wrote to the job path in memory. Looking up the internal ID alone failed. The verified job key recovered the original handoff. This was a synthetic case.
+- Rechecked the [board](https://github.com/nick-boss-tech/solr/tree/c560f9b45624f2863fc472a4ed280b8bc5d88f89/records) and the live 6B full and J1 lookups. Only unrelated heartbeats differed from the earlier snapshot. The generated full handoff still matched.
+
+No live writes to the board, execution on Solr hosts or changes to the roadmap. Automatic skill selection in a new session remains untested.

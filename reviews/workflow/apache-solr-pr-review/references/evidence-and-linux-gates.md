@@ -1,15 +1,10 @@
 # What was proved, on which revision?
 
-Use this guide to assess existing evidence, or to prepare a comparison when Nick requests proof. For ordinary review describe the most useful missing test without creating or running it. Follow the [workspace map](workspace-map.md) for the current board, publication rules and host responsibilities.
+Use this guide to design comparisons and interpret results. For a PR, follow the [workspace map](workspace-map.md). For a roadmap or board question, use the supplied scope and verified records directly. An ordinary review can recommend a test without creating, scheduling or running it.
 
 ## Choose who runs the checks
 
-When Nick requests execution, distinguish the two routes even when the Gradle commands are identical.
-
-- **Build-and-test at home.** The Windows agent uses the `solr-build-test-deploy` skill to drive an authorized Linux shell through SecureCRT and collect the results directly. Gradle runs only on Linux. The agent can run the gate this way without waiting for a pool worker.
-- **Linux gate for pickup.** [Publish the assignment and gate record](#issue-a-linux-gate-when-requested) on the fork's `coordination-v3` branch. An eligible pool worker or the phone agent acting as a gate worker claims the job, runs it on Linux and returns the receipt.
-
-Check existing claims, host locks and actual execution before starting either route. For a formal gate at home, the authorized Linux executor must meet the same assignment, claim, heartbeat and [receipt requirements](#read-the-return). Avoid duplicate dispatch. A standalone run can support a finding, but only a matching gate receipt establishes completion for the specified commit.
+A request for a comparison design or a verdict stops at that deliverable. For requested execution, use `solr-build-test-deploy` for a home run or [the gate procedure](#issue-a-linux-gate-when-requested) for pool pickup. Only the assigned gate receipt can establish formal completion for its head and phase.
 
 ## State the strongest supported claim
 
@@ -27,9 +22,7 @@ A run one commit ahead with only workflow differences may corroborate the same J
 
 ## Find proof before scheduling work
 
-Read the assignment, gate, claim, heartbeat, receipt, report and supersession at a consistent board snapshot. Search by job, branch and SHA when no ticket exists. Resolve legacy references by reading their historical records. A report, archive summary or closed assignment alone cannot establish the required legs.
-
-Compare the live PR head, the exact offered fork head and the receipt head. Name which one is tested. Reconcile existing work and host execution before issuing a duplicate. If a fresh Linux investigation still lacks an executable method, route that preparation to a capable development worker. A gate-only worker needs a runnable comparison.
+Use `solr-coordination` to reconcile the assignment, gate, receipt and execution. For PR work compare the live PR head, the exact offered fork head and the receipt head. Identify which one was tested. Check whether an existing comparison already answers the question.
 
 ## Design the smallest discriminating comparison
 
@@ -42,14 +35,10 @@ Keep the probe, seed, JDK, fixture, test options and observation points identica
 
 ## Issue a Linux gate when requested
 
-1. Publish and verify the exact fork source refs and shareable supporting artifacts. Use descriptive metadata for another contributor's work. Keep credentials and internal paths out of public material.
-2. Give each independently tested head a separate `linux-gate` assignment and corresponding gate record under the current v3 schema. Use the same job and exact source in both records for that gate. Link the parent task, peer, phase and superseded work. The Linux worker claims its own job. A posted assignment proves no execution.
-3. Specify commands that can actually run on that revision. Include source and cleanliness checks, exact module task and method filters, seed, environment, timeout or repetitions where relevant, expected outcomes and failure decisions. Identify required formatting, root checks and negative proof, or explicitly scope them out for a diagnostic run. Do not invent a green-build requirement for an observation.
-4. Require a fresh isolated checkout, authorized Linux host, host lock and current heartbeat cadence. Capture the actual command, exit, timestamps, host, JDK, seed, relevant stdout/stderr, fresh per-test XML and observation data before another run. Archive sanitized evidence with checksums and verified links. Stick to the job's retry and repair instructions.
-5. Put the gate ID, canonical gate, claim and expected receipt paths, repository, branch and full SHA in the assignment. Use the verified board writer. Read back both records. Use its `handoff <gate-id>` output verbatim. Give clickable assignment and gate links, the board snapshot SHA and claim state at that snapshot. See the [four-job handoff](https://github.com/nick-boss-tech/solr/blob/f7fe5fd937884e6cd364281c035ca8e12a8d4dae/reviews/2026-12-24-query-schema-readiness/linux-probes/handoff.md) for a worked layout.
+Use the installed `solr-coordination` skill and its [Linux gate procedure](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/solr-skills/solr-coordination/references/linux-gates.md) at `references/linux-gates.md`. Supply the tested revisions, runnable commands, controls, predicted outcomes, required negative proof and evidence to retain. The procedure covers both records, readback, the generated handoff and formal home runs. If working without the skill, follow the current workspace and board gate rules.
 
 ## Read the return
 
-Compare every required command with its receipt leg. Inspect actual assertions, observation rows and test counts. Identify unrun, cached, skipped, setup-failed and unrelated failures explicitly. An unexpected failure needs diagnosis before retry. A source or formatting change needs a new pinned gate. A changed shared probe requires comparable fresh legs on both sides.
+After matching the receipt to the required commands, inspect actual assertions, observation rows and test counts. Identify unrun, cached, skipped, setup-failed and unrelated failures explicitly. An unexpected failure needs diagnosis before retry. A source or formatting change needs a new pinned gate. A changed shared probe requires comparable fresh legs on both sides.
 
-Report reproduced, not observed under the tested conditions, mixed, or inconclusive. If one side is missing, report only the observations available. Record what would change the [review disposition](premise-checks.md). Keep release, execution, proof, permission to post and the public PR state separate.
+Report reproduced, not observed under the tested conditions, mixed, or inconclusive. If one side is missing, report only the observations available. For a PR, record what would change the [review disposition](premise-checks.md). Keep release, execution, proof, permission to post and the public PR state separate.

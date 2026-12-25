@@ -1,6 +1,6 @@
 ---
 name: solr-workstream-manager
-description: Plan or revise Solr delivery roadmaps, decide which milestones can advance, and turn research or handoffs into scoped work across tracks. Use for sequencing, dependencies, scope and finish criteria. Use solr-coordination for live board records.
+description: Plan or revise Solr delivery roadmaps, decide which milestones can advance, and turn research or handoffs into scoped work across tracks. Use for sequencing, dependencies, scope and finish criteria.
 ---
 
 # Solr workstream manager
@@ -24,7 +24,7 @@ Trace each finish condition back to its required inputs. Work forward from the l
 | Evidence rules out the hypothesis | Confirm the path ran. Close or narrow the investigation with the reason. Remove dependent work that has lost its premise from the proposed sequence. |
 | The predecessor meets its stated exit conditions | Identify the exact accepted output and next consumer. Respect any separate review, submission or deployment decision. Stop when the track's promised outcome is met. |
 
-For proof assessment, use `apache-solr-pr-review/references/evidence-and-linux-gates.md` in the same skills directory. Identify the smallest missing observation that could change the outcome.
+If the records leave a proof question, consult the comparison and interpretation sections of the installed `apache-solr-pr-review/references/evidence-and-linux-gates.md`. Identify the smallest missing observation that could change the decision. A milestone check alone requires no PR review.
 
 ## Fit new ideas into existing work
 

@@ -1,6 +1,6 @@
 ---
 name: apache-solr-pr-review
-description: Review Apache Solr PRs individually or in batches, revisit findings and evidence, prepare Linux comparisons, and draft, stage or submit GitHub feedback when requested. Use for Solr PR review work, including resuming from notes or a handoff.
+description: Review Apache Solr PRs, challenge findings, design comparisons, assess PR evidence and draft, stage or submit GitHub feedback when requested. Use for first reviews, batches and follow-ups.
 ---
 
 # Apache Solr PR review
@@ -15,9 +15,11 @@ Open the relevant references relative to this file. For a Solr-issues workspace 
 | --- | --- | --- |
 | Review one PR, scan a range, resume a handoff or check a new push | [Review workflow](references/review-workflow.md) | Which revisions and paths were assessed, findings, omissions and saved evidence |
 | Challenge a finding or take a second pass | [Premise checks](references/premise-checks.md) | What held up, changed or was withdrawn, and why |
-| Assess a run, design a reproduction, run a gate at home or hand it to the pool | [Evidence and Linux gates](references/evidence-and-linux-gates.md#choose-who-runs-the-checks) | Who runs the checks, what the comparison establishes and what remains unproved |
+| Design a comparison or interpret test results for a PR | [Evidence and Linux gates](references/evidence-and-linux-gates.md) | What the comparison establishes and what remains unproved |
 | Write, stage, submit or reconcile feedback | [Maintainer communication](references/maintainer-communication.md) and [inline reviews with gh api](references/inline-reviews.md) | Exact proposed text and anchors, or verified review and thread state |
 | Calibrate a difficult judgment | [Worked examples](references/worked-examples.md) | A precedent to question, with the evidence that changed the decision |
+
+For board records or gate dispatch use `solr-coordination`. For a requested home run use `solr-build-test-deploy`. Use `solr-workstream-manager` when the question is which milestone can advance. A review can supply evidence for any of these decisions.
 
 ## Rules across modes
 

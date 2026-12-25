@@ -1,0 +1,16 @@
+--- a/solr-build-test-deploy/SKILL.md
++++ b/solr-build-test-deploy/SKILL.md
+@@ -13 +13 @@
+-- **“Post a Linux gate”** means publish a `linux-gate` assignment and matching gate record on `coordination-v3` for an eligible pool worker or the phone agent to claim and run. Follow the [gate handoff procedure](../apache-solr-pr-review/references/evidence-and-linux-gates.md#issue-a-linux-gate-when-requested).
++- **Post a Linux gate.** Use [solr-coordination](../solr-coordination/SKILL.md) and its [Linux gate procedure](../solr-coordination/references/linux-gates.md) for pool pickup. Stop after the verified handoff unless execution was also requested.
+@@ -15 +15 @@
+-The same checks can run either way. For formal gate credit at home, verify that the Linux host is eligible and follow the same board assignment, gate record, executor claim, lock, heartbeat and exact-commit receipt rules. Check for existing execution before starting. Never dispatch a second copy to the pool. Report a standalone build-and-test as a direct run.
++Check for existing execution before starting. For formal credit at home follow the same coordination procedure, including host eligibility, executor claim, lock, heartbeats and receipt for the tested commit. Never dispatch a second copy. Report standalone runs separately.
+--- a/grug-test/references/solr-decisions.md
++++ b/grug-test/references/solr-decisions.md
+@@ -21 +21 @@
+-- **Work in flight.** Check existing execution, claims and locks before dispatch. A changed source head needs its own gate. A changed shared probe needs comparable legs. A lost reply calls for reconciliation. Keep independent tracks moving within scope and reopen only affected dependencies.
++- **Work in flight.** Use [solr-coordination](../../solr-coordination/SKILL.md) for board records, uncertain writes, takeover checks and Linux gate handoffs. Use [solr-workstream-manager](../../solr-workstream-manager/SKILL.md) for dependency and finish decisions. Reopen only affected steps.
+@@ -23 +23 @@
+-Use [apache-solr-pr-review](../../apache-solr-pr-review/SKILL.md) for review, comparisons, pool handoffs and feedback. Use [solr-build-test-deploy](../../solr-build-test-deploy/SKILL.md) for requested home runs and authorized TEST work. Solr builds and tests run on verified Linux hosts. A review alone grants no test or upstream posting authority. Follow workspace rules for saving review artifacts to the fork.
++Use [apache-solr-pr-review](../../apache-solr-pr-review/SKILL.md) for review, comparisons and feedback. Use [solr-build-test-deploy](../../solr-build-test-deploy/SKILL.md) for requested home runs and authorized TEST work. Solr builds and tests run on verified Linux hosts. A review alone grants no test or upstream posting authority. Follow workspace rules for saving review artifacts to the fork.
