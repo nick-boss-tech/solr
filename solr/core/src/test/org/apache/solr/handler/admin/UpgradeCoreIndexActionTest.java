@@ -25,8 +25,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.lucene.document.Document;
-import org.apache.lucene.document.Field;
-import org.apache.lucene.document.StringField;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.LeafReaderContext;
@@ -391,7 +389,9 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     RefCounted<IndexWriter> writer = core.getSolrCoreState().getIndexWriter(core);
     try {
       Document doc = new Document();
-      doc.add(new StringField("id", "9001", Field.Store.YES));
+      for (var field : core.getLatestSchema().getField("id").createFields("9001")) {
+        doc.add(field);
+      }
       writer.get().addDocument(doc);
     } finally {
       writer.decref();
