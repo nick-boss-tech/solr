@@ -1,0 +1,141 @@
+{
+  "baseline_and_coverage": {
+    "ci_job": "https://github.com/apache/solr/actions/runs/51420618351/job/159851551708",
+    "controlled_fail_before_run": "Not recorded.",
+    "historical_failure": "HTTP 409: browser sent schema version 3 while the server held version 5; test passed on retry in the same CI job.",
+    "historical_seed": "Not present in preserved CI evidence; this passing run is not a same-seed reproduction."
+  },
+  "board_records": {
+    "assignment": "records/assignment/schema-designer-version-race-gate-20261224.json",
+    "assignment_release_path_mismatch": {
+      "assigned": "records/release/schema-designer-version-race-20261224.json",
+      "canonical_gate_release": "records/release/schema-designer-version-race-gate-20261224.json",
+      "reason": "The v2 writer requires release id to equal job; the canonical gate release uses the job ID."
+    },
+    "claim": "records/claim/schema-designer-version-race-gate-20261224.json",
+    "corrected_evidence_pointer": "records/evidence/schema-designer-version-race-20261224-evidence-r2.json",
+    "gate": "records/gate/schema-designer-version-race-gate-20261224.json",
+    "previous_evidence_pointer": "records/evidence/schema-designer-version-race-20261224-evidence.json",
+    "receipt": "records/receipt/schema-designer-version-race-20261224.json",
+    "report": "records/report/schema-designer-version-race-20261224.json",
+    "report_readback_commit": "a7be5a12cea0485a7702cc68ec13716224e56f47",
+    "report_readback_structurally_equal": true
+  },
+  "environment": {
+    "chrome": "155.0.8059.39",
+    "chromedriver": "155.0.8059.84",
+    "gradle": "9.7.0",
+    "gradle_user_home": "/workspace/gradle-home",
+    "heartbeat_seconds": 30,
+    "host": "phone-agent-2",
+    "java": "OpenJDK 21.0.12.1",
+    "locks": [
+      "/workspace/tools/.gradle-cue-gate-sandbox.lock",
+      "/workspace/tools/.gradle-phone-agent-2.lock"
+    ],
+    "monitor_interval_seconds": 5,
+    "platform": "Linux",
+    "runner": "/workspace/tools/solr-live-build.py",
+    "runs_serialized": true
+  },
+  "evidence": {
+    "fork_evidence_commit": "468c0af5f5bc2a75b42043e259fb4d342e7229bb",
+    "location": "https://raw.githubusercontent.com/nick-boss-tech/solr/468c0af5f5bc2a75b42043e259fb4d342e7229bb/gate-evidence/schema-designer-version-race-gate-evidence-r2-20261224.tar.gz",
+    "pointer_id": "schema-designer-version-race-20261224-evidence-r2",
+    "pointer_path": "records/evidence/schema-designer-version-race-20261224-evidence-r2.json",
+    "pointer_readback_commit": "53244af4aec905a9e2f51fd2f7561252ce72a8f8",
+    "remote_archive_downloaded_and_byte_compared": true,
+    "sha256": "1614e91e6d26b5da992a1ab9257525b7aea1f000b97561621e0f20bd21b6b024",
+    "supersedes_pointer_id": "schema-designer-version-race-20261224-evidence"
+  },
+  "exclusions": [
+    "The root command excluded test tasks; only the focused browser regression was run as test proof.",
+    "Antora/ref-guide site-build and dependent link-check tasks excluded per standing policy: checkSiteLinks, checkCliDocsUpToDate, buildLocalSite, buildLocalAntoraSite, and dependent Antora/site/link-check tasks.",
+    "Error Prone was reported disabled/skipped outside CI and was not separately enabled.",
+    "Docker was not installed or used."
+  ],
+  "executor": "phone-agent-2",
+  "gate": "schema-designer-version-race-gate-20261224",
+  "head": "9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+  "id": "schema-designer-version-race-20261224",
+  "job": "schema-designer-version-race-gate-20261224",
+  "overall_resources": {
+    "guardrails": "Stop at or below 15% free inodes or below 2 GiB free disk; no stop threshold was reached.",
+    "minimum_free_inode_percent": 17.59,
+    "minimum_free_inodes": 328611,
+    "minimum_root_disk_free_bytes": 17468616704
+  },
+  "results": [
+    {
+      "command": "./gradlew tidy",
+      "duration_seconds": 90,
+      "ended_at": "2026-12-24T22:56:58-05:00",
+      "evidence_logs": [
+        "evidence/logs/tidy.driver.log",
+        "evidence/logs/tidy.monitor.log"
+      ],
+      "exit_code": 0,
+      "minimum_free_inode_percent": 19.97,
+      "minimum_free_inodes": 373033,
+      "minimum_root_disk_free_bytes": 18304307200,
+      "name": "tidy",
+      "started_at": "2026-12-24T22:55:28-05:00",
+      "summary": "BUILD SUCCESSFUL; 66 actionable tasks: 36 executed, 30 up-to-date",
+      "timeout_seconds": 1800
+    },
+    {
+      "command": "./gradlew -Ptests.selenium=true :solr:webapp:test --tests org.apache.solr.webapp.AdminUiSchemaDesignerTest.testDesignSchemaFromSampleDocument",
+      "duration_seconds": 70,
+      "ended_at": "2026-12-24T23:02:01-05:00",
+      "evidence_logs": [
+        "evidence/logs/focused-selenium-regression-20261224-2300.driver.log",
+        "evidence/logs/focused-selenium-regression-20261224-2300.monitor.log",
+        "evidence/logs/focused-selenium-regression-20261224-2300.wrapper.rc"
+      ],
+      "exit_code": 0,
+      "junit_xml": "evidence/AdminUiSchemaDesignerTest.xml",
+      "minimum_free_inode_percent": 18.4,
+      "minimum_free_inodes": 343818,
+      "minimum_root_disk_free_bytes": 17788821504,
+      "name": "focused-selenium-regression",
+      "randomized_seed": "496F8E5DB6B9FCE7",
+      "started_at": "2026-12-24T23:00:51-05:00",
+      "summary": "1 test, 0 failures, 0 errors, 0 skips; BUILD SUCCESSFUL; 47 actionable tasks: 43 executed, 4 up-to-date",
+      "timeout_seconds": 3600
+    },
+    {
+      "check_working_copy_clean_task_ran": true,
+      "command": "./gradlew check -x test -Prefguide.include=false",
+      "completed_on_clean_worktree": true,
+      "duration_seconds": 160,
+      "ended_at": "2026-12-24T23:05:31-05:00",
+      "evidence_logs": [
+        "evidence/logs/root-check-non-test-20261224-2303.driver.log",
+        "evidence/logs/root-check-non-test-20261224-2303.monitor.log",
+        "evidence/logs/root-check-non-test-20261224-2303.wrapper.rc"
+      ],
+      "exit_code": 0,
+      "minimum_free_inode_percent": 17.59,
+      "minimum_free_inodes": 328611,
+      "minimum_root_disk_free_bytes": 17468616704,
+      "name": "root-check-non-test",
+      "started_at": "2026-12-24T23:02:51-05:00",
+      "summary": "BUILD SUCCESSFUL; 530 actionable tasks: 441 executed, 89 up-to-date",
+      "timeout_seconds": 3600
+    }
+  ],
+  "source": {
+    "apache_pull_5557_head_readback": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "base_head": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "branch": "schema-designer-version-race-fix-20261224",
+    "head": "9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+    "pr_5557_modified": false,
+    "pr_comment_posted": false,
+    "remote_assigned_base_branch_readback": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "remote_fix_branch_readback": "9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+    "repository": "nick-boss-tech/solr",
+    "worktree_clean": true
+  },
+  "type": "receipt",
+  "verdict": "passed"
+}
