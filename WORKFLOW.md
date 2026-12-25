@@ -31,6 +31,34 @@ a gate runner heartbeats at the start of every leg. A claim whose
 lease lapses is stalled, not deleted; the record set keeps the
 history.
 
+### Lease checks and takeover
+
+Read `census` and `show` again before acting. A failed read can leave a
+lease **unknown**. Resolve it before reassignment. The writer pins reads
+to one complete tree. A claim or heartbeat uses the GitHub
+[commit mutation](https://docs.github.com/en/graphql/reference/commits#createcommitonbranch)
+with that tree's commit as `expectedHeadOid`. Any intervening board
+commit can refuse the write, including a renewal on another path.
+After a conflict or lost response, inspect the current job and history
+before deciding whether a new attempt is needed.
+
+Check actual execution and host locks separately. Only take over a
+confirmed stopped, expired job. Keep `job` unchanged, set `supersedes`
+to the current claim's exact `id` and give the replacement its own
+`id` of the form `<job>-YYYYMMDDTHHMMSSZ` using its UTC creation time.
+Use that same ID and author host on subsequent heartbeats. Retain the
+canonical claim and heartbeat filenames keyed by job. The preceding
+claim remains in Git history and the expired heartbeat remains visible
+until the next tick. A mismatched renewal beyond the takeover time
+makes the lease unknown. A release, report or receipt blocks takeover.
+
+**Rollout requirement.** Upgrade all writers together. An older client
+can still update a heartbeat using the Contents API without checking
+the claim. These checks require cooperating clients. Run
+`python3 -B tools/test_board.py` offline before rollout, then exercise
+the real commit and conflict paths on an isolated test branch before
+switching the live writer.
+
 ## Gates
 
 Gate work is its own assignment with its own job ID, claim, gate
