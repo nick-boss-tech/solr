@@ -2,7 +2,7 @@
 
 🤖 *AI-written draft, for Nick's review.*
 
-Candidate: [core recovery readiness branch](https://github.com/nick-boss-tech/solr/tree/60be1b3bcf75114cc3c05a36e5d9e3437aacb5bf). The [Linux gate](https://github.com/nick-boss-tech/solr/blob/a3815a509d274ceefb68744ed7fc5eec03424cdc/records/gate/solr-16398-core-recovery-linux-r8-20261225.json) is pending.
+Candidate: [core recovery readiness branch](https://github.com/nick-boss-tech/solr/tree/b88733913fd2aacc1c17f50dd9f153eb0e7238af). The [Linux gate](https://github.com/nick-boss-tech/solr/blob/585e9030a16abb890bf4198f6e4eb47f2eacba4b/records/gate/solr-16398-core-recovery-linux-r9-20261225.json) is pending.
 
 **Draft:** Human review and understanding of all changes are not yet confirmed.
 
@@ -23,7 +23,7 @@ The command-style v2 endpoints remain registered. Should they be removed in this
 
 ## Tests
 
-**Pending on the current candidate.** The prepared Linux gate will cover real generated-client routes, permissions, standalone mode, v1 neighbors, asynchronous status, and a controlled watcher test. A prior receipt covers an earlier source head only and is not proof of this candidate. The watcher test models a single callback and does not establish natural timing or frequency. Recovery task completion does not prove that background recovery started or completed.
+**Pending on the current candidate.** The prepared Linux gate will cover real generated-client routes, permissions, standalone mode, v1 neighbors, asynchronous status, and a controlled watcher test. On an earlier head, the [r7 receipt](https://github.com/nick-boss-tech/solr/blob/585e9030a16abb890bf4198f6e4eb47f2eacba4b/records/receipt/solr-16398-core-recovery-linux-r7-20261225-receipt.json) records 59 passing tests after tidy modified the checkout; the clean-tree check failed. The remaining legs ran despite the stop condition and the root run executed ref-guide tasks despite the gate's safeguard. Those observations are not proof of this candidate. The watcher test models a single callback and does not establish natural timing or frequency. Recovery task completion does not prove that background recovery started or completed.
 
 ## Checklist
 
