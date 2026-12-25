@@ -1,0 +1,77 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T05:59:08Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+  "exclusions": "Root check excludes test as specified; no other exclusions.",
+  "head": "a090058c8f6e682e59923a0265acf518fef1d8ef",
+  "id": "writable-upgrade-r6a-safety-full-linux-r2-20261225",
+  "job": "writable-upgrade-r6a-safety-full-linux-r2-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "core formatting",
+      "notes": "Passed."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "tidy",
+      "notes": "Passed; clean tracked checkout."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25081 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "regression overseer",
+      "notes": "74 tests, no failures, errors or skips; Overseer mode observed."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25082 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "regression distributed",
+      "notes": "74 tests, no failures, errors or skips; distributed mode observed."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "stage Cloud fixture",
+      "notes": "Verified stopped synthetic fixture and independently recorded digests."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25083 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "historical Cloud overseer",
+      "notes": "One test, no failures, errors or skips; five unpaused joint witnesses."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25084 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "historical Cloud distributed",
+      "notes": "One test, no failures, errors or skips; five unpaused joint witnesses."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25085 --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "historical standalone",
+      "notes": "One test, no failures, errors or skips; safe rejection of unversioned no-log index."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/1748cbc9e82274ad1b6a3f764f3e7f2072d1ad81/safety-full-r2/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "root check",
+      "notes": "Passed without additional exclusions; clean tracked checkout."
+    }
+  ],
+  "notes": "JDK 21.0.13, host lock, normal security manager, clean isolated checkout. Per-leg times, class counts, mode observations, fixture provenance and log hashes are in the evidence.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
