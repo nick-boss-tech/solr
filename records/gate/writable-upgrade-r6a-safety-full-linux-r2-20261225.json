@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "base": "272f5bc20cea1d49dc3f54fe3619c14d5f00b177",
+  "commands": [
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew tidy --console=plain",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25081 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25082 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+    "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25083 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25084 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25085 --tests org.apache.solr.handler.admin.RealOldIndexUpgradeTest",
+    "./gradlew check -x test --console=plain"
+  ],
+  "created_utc": "2026-12-25T05:41:04Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated exact-head checkout, host execution lock, normal security manager and loopback disposable clusters. No shared TEST, deployment, production, upstream writes or paid runs. Stage only the trusted stopped synthetic Cloud backup with its independently recorded manifest digest as FIXTURE and MANIFEST_SHA256 under CLOUD-OVERLAP.md. Set SOLR_REAL_CLOUD_BACKUP to the absolute staged checkout path. Separately use a checksum-verified stopped standalone synthetic Solr 9 index from dev-tools/real-upgrade/README.md, copied into the test checkout read boundary as SOLR_REAL_OLD_INDEX. Keep per-leg logs, fresh XML and restricted provenance outside the checkout. Set PRODUCER_CHECK_HEAD and PRODUCER_CHECK_ARCHIVE to the exact independently recorded full smoke-check source head and archive SHA-256 for that fixture; use the original defaults only for the corresponding original verified fixture.",
+  "id": "writable-upgrade-r6a-safety-full-linux-r2-20261225",
+  "job": "writable-upgrade-r6a-safety-full-linux-r2-20261225",
+  "origin": "writable-upgrade-r6a-safety-full-linux-r1-20261225",
+  "phase": "Round 6A safety repair full verification",
+  "requirements": [
+    "Verify live full branch head, host capability, free space, fixture integrity, and host lock; claim separately and heartbeat before each leg and at least every five minutes. Use a clean isolated checkout, preserve fresh XML and logs per leg, record exact commands and UTC times, and stop on any failure. Do not repair source or formatting in place.",
+    "Run core formatting then tidy; require both to pass and tidy to leave tracked files unchanged. Run all ten specified regression classes in both actual collection-command modes with no failures, errors or unexpected skips, recording class counts and confirmed execution modes.",
+    "Stage only the stopped verified 150000-document synthetic Solr 9 Cloud backup using its independently recorded manifest and producer digests, then run the genuine old-segment Cloud overlap test in both modes with no skips and the required joint unpaused witness, RF=2 effects, versions, follower searches and restored policies.",
+    "Stage the independently verified stopped synthetic standalone Solr 9 index per its source manifest and run the old-index rejection test with no skips. Run root check with no additional exclusions and require final clean status. Record fixture provenance, per-leg evidence, result and limits at the exact head. Any source or formatting change requires a new head and gate."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6a-safety-followup",
+    "head": "a090058c8f6e682e59923a0265acf518fef1d8ef",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
