@@ -932,6 +932,8 @@ Use <<coreadmin-requeststatus,REQUESTSTATUS>> with the provided `requestid` to p
 +
 The update processor chain to use for reindexing.
 If omitted, Solr uses the chain configured for the `/update` handler, or the default update chain for the core (in that order).
+For an upgrade that reindexes documents, the selected chain must include the standard `DistributedUpdateProcessorFactory` before the standard `RunUpdateProcessorFactory` so that concurrent writes are checked against the version read by the upgrade.
+Chains that use a different distribution processor, including the no-op processor, or run updates before the version check are rejected.
 
 `maxPasses`::
 +

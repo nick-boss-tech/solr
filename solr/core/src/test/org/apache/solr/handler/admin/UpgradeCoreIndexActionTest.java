@@ -24,6 +24,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.IndexWriter;
@@ -31,6 +33,7 @@ import org.apache.lucene.index.LeafReaderContext;
 import org.apache.lucene.index.MergePolicy;
 import org.apache.lucene.index.SegmentInfo;
 import org.apache.lucene.index.SegmentReader;
+import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.Version;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.common.SolrException;
@@ -40,12 +43,14 @@ import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.core.SolrCore;
+import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
 import org.apache.solr.index.LatestVersionMergePolicy;
 import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.update.AddUpdateCommand;
 import org.apache.solr.util.RefCounted;
+import org.junit.After;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -74,6 +79,11 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
   public void resetIndex() {
     assertU(delQ("*:*"));
     assertU(commit("openSearcher", "true"));
+  }
+
+  @After
+  public void resetUpgradeFactory() {
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY = UpgradeCoreIndex::new;
   }
 
   @Test
@@ -402,6 +412,159 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     SolrException error = expectThrows(SolrException.class, () -> upgradeIndex(core.getName()));
     assertThat(error.getMessage(), containsString("has no _version_ value"));
     assertQ(req("q", "id:9001"), "//result[@numFound='1']");
+  }
+
+  @Test
+  public void testNoDistribChainCannotOverwriteConcurrentReplacement() throws Exception {
+    assertU(adoc("id", "9001", "title", "original"));
+    assertU(commit("openSearcher", "true"));
+    assertTrue(singleLiveVersion(h.getCore()) > 1);
+    SolrCore core = h.getCore();
+    setMinVersionForSegments(
+        core, listSegmentNames(core), Version.fromBits(Version.LATEST.major - 1, 0, 0));
+    long version = singleLiveVersion(core);
+    for (String chain : List.of("nodistrib", "runbeforedistrib")) {
+      SolrException error =
+          expectThrows(
+              SolrException.class, () -> upgradeIndex(core.getName(), "update.chain", chain));
+      assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, error.code());
+      assertThat(error.getMessage(), containsString("standard distributed update processor"));
+    }
+    assertEquals(version, singleLiveVersion(core));
+    assertQ(req("q", "id:9001 AND title:original"), "//result[@numFound='1']");
+  }
+
+  @Test
+  public void testExactVersionChainPreservesConcurrentReplacement() throws Exception {
+    assertU(adoc("id", "9001", "title", "original"));
+    assertU(commit("openSearcher", "true"));
+    assertTrue(singleLiveVersion(h.getCore()) > 1);
+    assertConcurrentChangeIsSafe("exactversion", false, false);
+  }
+
+  @Test
+  public void testZeroVersionCannotOverwriteConcurrentReplacement() throws Exception {
+    indexRawVersion(0);
+    assertConcurrentChangeIsSafe("exactversion", false, true);
+  }
+
+  @Test
+  public void testOneVersionCannotOverwriteConcurrentReplacement() throws Exception {
+    indexRawVersion(1);
+    assertConcurrentChangeIsSafe("exactversion", false, true);
+  }
+
+  @Test
+  public void testNegativeVersionCannotResurrectConcurrentDeletion() throws Exception {
+    indexRawVersion(-1);
+    assertConcurrentChangeIsSafe("exactversion", true, true);
+  }
+
+  private void indexRawVersion(long version) throws Exception {
+    SolrCore core = h.getCore();
+    RefCounted<IndexWriter> writer = core.getSolrCoreState().getIndexWriter(core);
+    try {
+      Document doc = new Document();
+      for (var field : core.getLatestSchema().getField("id").createFields("9001")) doc.add(field);
+      for (var field : core.getLatestSchema().getField("_root_").createFields("9001"))
+        doc.add(field);
+      for (var field : core.getLatestSchema().getField("title").createFields("original"))
+        doc.add(field);
+      for (var field : core.getLatestSchema().getField("_version_").createFields(version))
+        doc.add(field);
+      writer.get().addDocument(doc);
+    } finally {
+      writer.decref();
+    }
+    assertU(commit("openSearcher", "true"));
+    assertEquals(version, singleLiveVersion(core));
+  }
+
+  private long singleLiveVersion(SolrCore core) throws Exception {
+    return core.withSearcher(
+        searcher -> {
+          Long value = null;
+          for (var leaf : searcher.getIndexReader().leaves()) {
+            var live = leaf.reader().getLiveDocs();
+            var versions = leaf.reader().getNumericDocValues("_version_");
+            for (int i = 0; i < leaf.reader().maxDoc(); i++) {
+              if (live != null && !live.get(i)) continue;
+              assertNull("Expected exactly one live document", value);
+              assertNotNull(versions);
+              assertTrue(versions.advanceExact(i));
+              value = versions.longValue();
+            }
+          }
+          assertNotNull("Expected one live version", value);
+          return value;
+        });
+  }
+
+  private void assertConcurrentChangeIsSafe(String chain, boolean delete, boolean reject)
+      throws Exception {
+    SolrCore core = h.getCore();
+    setMinVersionForSegments(
+        core, listSegmentNames(core), Version.fromBits(Version.LATEST.major - 1, 0, 0));
+    var changed = new AtomicBoolean();
+    var actualVersion = new AtomicLong();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (container, tracker, req, rsp) ->
+            new UpgradeCoreIndex(container, tracker, req, rsp) {
+              @Override
+              protected void beforeReindexPass(
+                  SolrCore passCore, int pass, SolrIndexSearcher passReader) {
+                if (!changed.compareAndSet(false, true)) return;
+                if (delete) assertU(delI("9001"));
+                else assertU(adoc("id", "9001", "title", "replacement"));
+                assertU(commit("openSearcher", "true"));
+                try {
+                  if (delete) {
+                    assertQ(req("q", "id:9001"), "//result[@numFound='0']");
+                    Long version =
+                        passCore
+                            .getUpdateHandler()
+                            .getUpdateLog()
+                            .getVersionInfo()
+                            .lookupVersion(new BytesRef("9001"));
+                    assertNotNull(
+                        "Expected a deletion version before the upgrade resumes", version);
+                    actualVersion.set(version);
+                  } else {
+                    assertQ(req("q", "id:9001"), "//result[@numFound='1']");
+                    assertQ(req("q", "id:9001 AND title:replacement"), "//result[@numFound='1']");
+                    actualVersion.set(singleLiveVersion(passCore));
+                  }
+                } catch (Exception e) {
+                  throw new RuntimeException(e);
+                }
+              }
+            };
+    SolrException failure = null;
+    try {
+      upgradeIndex(core.getName(), "update.chain", chain);
+    } catch (SolrException e) {
+      failure = e;
+    }
+    assertTrue("Concurrent change must happen after the pass reader is opened", changed.get());
+    if (delete) {
+      assertQ(req("q", "id:9001"), "//result[@numFound='0']");
+      assertTrue(actualVersion.get() < 0);
+    } else {
+      assertQ(
+          req("q", "id:9001", "fl", "id,title,_version_"),
+          "//result[@numFound='1']/doc/arr[@name='title']/str[.='replacement']");
+      assertTrue(actualVersion.get() > 1);
+      assertEquals(actualVersion.get(), singleLiveVersion(core));
+    }
+    Long lookupVersion =
+        core.getUpdateHandler().getUpdateLog().getVersionInfo().lookupVersion(new BytesRef("9001"));
+    assertEquals("Final update-log lookup", Long.valueOf(actualVersion.get()), lookupVersion);
+    if (reject) {
+      assertNotNull("Unsafe re-add must be rejected", failure);
+      assertThat(failure.getMessage(), containsString("unsafe _version_ value"));
+    } else {
+      assertNull("Exact version chain should complete", failure);
+    }
   }
 
   private NamedList<Object> upgradeIndex(String coreName, String... params) throws Exception {
