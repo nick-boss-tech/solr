@@ -1,6 +1,10 @@
 # One writable collection upgrade under load
 
-**[Next Linux build and test](next-build-20261224.md)** · The three development branches are integrated at [`ab845ae43d8f`](https://github.com/nick-boss-tech/solr/commit/ab845ae43d8f031808a49fe5e1956036b2f4c9f8). Run the coordinator, counter and real Cloud tests in both command modes. Linux proof is pending.
+**Round 6** · The repaired candidate is [`965936546552`](https://github.com/nick-boss-tech/solr/commit/965936546552807daf7c77c35965705aa3586b3e). The [Round 5 report](round-five-and-create-20261224.md) distinguishes disposable target-version observations from the still-unmet wrapper same-batch criterion. Shared TEST remains on hold; these are not stress or host-loss proof. The [offline witness contract](round-six/README.md) contains synthetic checks only.
+
+Round 6 assignments: [status](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6a-status-20261225.json), [traffic](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6a-traffic-20261225.json), [offline witness](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6a-witness-20261225.json), and [integration](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6b-demo-20261225.json). Check the live board for current claims and results.
+
+**Historical [next Linux build and test](next-build-20261224.md)** · The earlier three-branch integration was [`ab845ae43d8f`](https://github.com/nick-boss-tech/solr/commit/ab845ae43d8f031808a49fe5e1956036b2f4c9f8); it is not the current candidate.
 
 **[Handoff after the Cloud rehearsal](handoff-after-cloud-rehearsal.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [API inventory](v2-coordination-inventory.csv)
 
