@@ -1,0 +1,24 @@
+{
+  "author_host": "windows-codex",
+  "base": "8d177129d7e63112f28c38d485f7928db77ad464",
+  "commands": [
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25101 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNoDistribChainCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testExactVersionChainPreservesConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testZeroVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testOneVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNegativeVersionCannotResurrectConcurrentDeletion"
+  ],
+  "created_utc": "2026-12-25T05:30:05Z",
+  "environment": "Authorized Linux host, JDK 21, clean isolated exact-head checkout, host execution lock, normal security manager, local synthetic index only. No shared TEST, live data, deployment, production or upstream writes. Keep raw logs and private paths outside public evidence.",
+  "id": "writable-upgrade-r6a-safety-repair-focus-linux-r1-20261225",
+  "job": "writable-upgrade-r6a-safety-repair-focus-linux-r1-20261225",
+  "origin": "writable-upgrade-r6a-safety-observations-linux-r2-20261225",
+  "phase": "Focused safety repair verification",
+  "requirements": [
+    "Verify the remote full source head and reviewed diff; claim separately, verify host capability and lock, heartbeat, and capture actual command, exit code, timestamps, fresh XML and logs. Preserve tracked source unchanged.",
+    "Execute all five named tests and require five passes, zero skips and zero errors. Confirm normal exact-version control and unsafe chain, version and delete checks all execute.",
+    "Publish a reduced sanitized evidence report and receipt with per-test details and exact source head. This focused gate does not replace full acceptance including formatting and root checks. Do not repair this checkout in place."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6a-safety-followup",
+    "head": "272f5bc20cea1d49dc3f54fe3619c14d5f00b177",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
