@@ -6,6 +6,10 @@
 
 ## Round 6 delivery plan
 
+**Related research.** [Field preservation and conditional writers](../upgrade-solrj-roadmap-extensions-2026-12-25.md)
+proposes additional U6 comparisons and a U4 reload control. These experiments
+leave the Round 6 sequence and its acceptance criteria unchanged.
+
 **[Wishlist priorities](wishlist.md#round-6-priorities) · [Assignments](#development-assignments) · [Verification](#verification-and-handoff)**
 
 Finish one experimental writable collection upgrade with ordinary Solr update semantics. A caller saves a fresh ID, submits one collection POST and can disconnect. A second authorized client uses the original ID to learn what finished, what is uncertain and which policies still need attention. Stop after 6D to decide whether live progress would change an operator's next action.
