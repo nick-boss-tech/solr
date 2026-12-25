@@ -1,8 +1,86 @@
 # UPGRADEINDEX coordinator wishlist and PR roadmap
 
-24 December 2026 · [Coordination assessment](async-command-coordination-scope.md) · [API inventory](v2-coordination-inventory.csv) · [Workload wishlist](wishlist.md) · [Related PRs](pr-sequence.md)
+25 December 2026 · [Coordination assessment](async-command-coordination-scope.md) · [API inventory](v2-coordination-inventory.csv) · [Workload wishlist](wishlist.md) · [Related PRs](pr-sequence.md)
 
 **Build a complete writable upgrade on the fork. Offer one independently useful change at a time upstream.** An operator should be able to submit one upgrade, disconnect, return with the same ID and tell which replicas finished, which steps remain uncertain and whether cleanup succeeded. Keep the coordinator useful even if Solr never adopts a general framework.
+
+## Round 6 delivery plan
+
+**[Wishlist priorities](wishlist.md#round-6-priorities) · [Assignments](#development-assignments) · [Verification](#verification-and-handoff)**
+
+Finish one experimental writable collection upgrade with ordinary Solr update semantics. A caller saves a fresh ID, submits one collection POST and can disconnect. A second authorized client uses the original ID to learn what finished, what is uncertain and which policies still need attention. Stop after 6D to decide whether live progress would change an operator's next action.
+
+**API path.** The V2 adapter and V1 compatibility path feed the same collection command. SolrCloud runs it under the existing collection lock. The coordinator sends core requests and collects child results. Clients read the parent through the existing cluster status API. No client has to sequence core actions.
+
+### Starting point
+
+* [Tested integration `965936546552`](replication-repair-direct-run-20261224.md) passed 130 planned executions and three focused checks in direct Linux runs. The [Round 5 evidence](round-five-and-create-20261224.md) separates Java overlap from the wrapper's narrower stale-version observation. The wrapper still lacks its same-batch witness.
+* [Checkpoint `1541ef603bd6`](https://github.com/nick-boss-tech/solr/commit/1541ef603bd674db4f05dedb3732964ba0681b41) combines the retained-status reader and independent search traffic. [Only three test files changed](https://github.com/nick-boss-tech/solr/compare/965936546552807daf7c77c35965705aa3586b3e...1541ef603bd674db4f05dedb3732964ba0681b41). Linux verification of these changes is pending. The [previous 6B assignment](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6b-demo-20261225.json) stopped before integrating reply loss with the real fixture. It is released. Continue under the new assignments below.
+* The [offline witness checker](round-six/README.md) uses synthetic input. The [U7 progress draft](https://github.com/nick-boss-tech/solr/commit/fa638e4250390f30d2d9f3c276eb65e60e926a79) is separate, untested and disconnected from cluster status. Keep both experiments outside the production change.
+
+### Development assignments
+
+Budget **4–7 engineering days** if the fixture is available and the checks reveal no larger replica problem. This estimate excludes queue time, upstream review and deployment. Work in order. An open board record can still have an unmet prerequisite.
+
+| Slice and assignment | Start from | Deliver on the fork | Estimate |
+| --- | --- | --- | --- |
+| [6A+ · Correctness](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6a-plus-20261225.json) | `writable-upgrade-r6b-demo` at `1541ef603bd674db4f05dedb3732964ba0681b41` | `writable-upgrade-r6a-plus` | 1–2 days |
+| [6B · Reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-20261225.json) | Verified 6A+ output | `writable-upgrade-r6b-reconnect` | 1–2 days |
+| [6C · Refactor](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6c-refactor-20261225.json) | Verified 6B demonstration | `writable-upgrade-r6c-refactor` | 1–2 days |
+| [6D · Operator contract](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6d-contract-20261225.json) | Verified 6C output | `writable-upgrade-r6d-contract` | 1 day |
+
+### 6A+ correctness
+
+**Core and SolrCloud developer.** Establish the baseline for the two test changes in both runners. The checkpoint can only answer the 6A regression question. It cannot pass the unfinished 6B demonstration.
+
+1. Reconcile the Solr 10 fork with the [newer upstream core changes](https://github.com/apache/solr/blob/fb359bdaf521d9ab09bab56e8f4a3159e8b69ff8/solr/core/src/java/org/apache/solr/handler/admin/api/UpgradeCoreIndex.java#L188-L209). Check the current draft for further movement. Keep the writable coordinator, ownership checks and bounded rewrites. The [draft collection command](https://github.com/apache/solr/blob/fb359bdaf521d9ab09bab56e8f4a3159e8b69ff8/solr/core/src/java/org/apache/solr/cloud/api/collections/UpgradeCollectionIndexCmd.java#L112-L137) still switches the collection to read-only.
+2. Reproduce the [soft-commit follower case](https://github.com/apache/solr/blob/fb359bdaf521d9ab09bab56e8f4a3159e8b69ff8/solr/core/src/test/org/apache/solr/handler/admin/UpgradeCoreIndexCloudTest.java#L340-L361). The [fork check](https://github.com/nick-boss-tech/solr/blob/1541ef603bd674db4f05dedb3732964ba0681b41/solr/core/src/java/org/apache/solr/handler/admin/api/UpgradeCoreIndex.java#L517-L533) examines the searcher. Persist old metadata, let the visible reader advance and inspect the last hard commit independently. Neither `checkOnly` nor the early no-work return should certify an old durable index. A check must not commit. Verify the real upgrade clears both views.
+3. Verify that a rewrite requiring version checks stops before an unsafe re-add when the update log or a document version is missing. Exercise a requested custom update chain on the core path through forwarding to both copies. Preserve the collection request schema. Record which differences reproduce on this branch, then fix only demonstrated gaps with focused before/after evidence.
+
+**Exit** when both execution modes pass on the resulting head, with the historical fixture enabled and the focused regression results recorded. Split out an unresolved correctness problem before proceeding.
+
+### 6B reconnect
+
+**SolrCloud test developer.** Keep this slice test-only. In `RealCloudRewriteOverlapTest`, reuse `UpgradeStatusReader` and `UpgradeReplyProbe`. Compose the rewrite hooks and restore failure in one test factory. Preserve the existing no-upgrade, paused and unpaused controls.
+
+Run the following cases on equivalent fresh Solr 9 restores with independent writes and follower searches through reconnect. Compare two retained generated-client reads with raw JSON and inspect actual policies and segment versions on both NRT copies.
+
+| Case | Required evidence |
+| --- | --- |
+| Reply delivered | One POST and one command start. Verify child IDs and dispatch counts, all-copy validation and restoration of owned policies. |
+| Reply lost after acceptance | A fresh client on the other node reads the same ID. Match the control's execution and dispatch counts. Verify this run's RF=2 acknowledgements against both copies, including exact versions and the delete. Require genuine unpaused rewrite overlap. |
+| Reply lost and one owned restore fails | Parent failed, shard validated, cleanup failed. The affected policy is `UNKNOWN` and the peer is `RESTORED`. Check the real wrappers and original policy identities. |
+| Child activity uncertain | Retain the last confirmed child state, keep cleanup `DEFERRED` where ownership is unresolved and avoid unsafe restoration. Exercise this separately from cleanup failure. |
+
+Missing history leaves an unknown outcome. No replay, fallback or implicit status deletion. Treat absent overlap as inconclusive. Capture what a second operator still cannot see while the job runs. A lost client reply exercises reconnect only. Coordinator loss belongs to R1.
+
+### 6C refactor
+
+**Collections developer.** Use the passing 6B scenarios to protect a behavior-preserving refactor. Keep the existing collection lock, both runners, V1 compatibility and the typed V2 adapter. Preserve request and result fields, ordering, exception causes and child scheduling.
+
+* Keep `UpgradeCollectionIndexCmd` responsible for preflight, shard sequencing and publishing the terminal result. Extract a pure `UpgradePlan` for eligible replicas, topology and writer order. Recheck topology before mutation.
+* Move the per-shard work into `UpgradeShardExecutor`. Protect writers, upgrade the leader then NRT followers, wait for every copy including replicating TLOG and PULL followers, then restore only policies this invocation owns on stable targets. Keep actual rewrites in `UpgradeCoreIndex`.
+* Keep one lifecycle in `UpgradeShardState`. The [terminal mapper](https://github.com/nick-boss-tech/solr/blob/1541ef603bd674db4f05dedb3732964ba0681b41/solr/core/src/java/org/apache/solr/cloud/api/collections/UpgradeShardState.java#L133-L155) infers failed cleanup when the command exits in `CLEANUP`. A running observation in that phase must allow restoration to be in progress. Test that distinction, failed restoration after validation, deferred cleanup and partial results. Avoid a second phase enum or public progress API.
+
+**Exit** when plan and state tests, replica ordering, ownership, failure paths, retained responses and the complete 6B scenarios still pass. Keep any newly discovered behavior change separately reviewable.
+
+### 6D contract
+
+**V2 API, SolrJ and documentation developer.** Exercise the generated client and raw HTTP on the same fixture. Update the operator example to save the ID before submission and use a fresh authorized client after a lost reply.
+
+* Verify one `POST /api/collections/{collectionName}/upgrade-index`, with a concrete collection and required nonblank `async`. Check aliases, invalid timeouts, duplicate tracked IDs, submit versus read permission and V1 compatibility. The convergence timeout applies per shard after writers finish. A client deadline ends only that wait.
+* Verify repeated `GET /api/cluster/commands/{requestId}` for success, partial failure and cleanup failure. Distinguish missing, denied, explicitly deleted and genuinely expired or evicted history. Prove the applicable retention mechanism or record any untested case. Keep node-local child checks on the accepting node. Allow explicit deletion in its own control. Never delete while polling, resubmit automatically or fall back to another API.
+* Record tested client/server combinations and remaining version-skew gaps. Check the generated schema and reference guide. Give operators next steps for validated, failed, deferred and uncertain outcomes. Do not infer safe takeover.
+
+**Decision after 6D.** Use the 6B evidence to identify the minimum missing operator information. If needed, propose a bounded U7 experiment for phase, confirmed movement and pending replicas across both runners. Address generation, authorization, retention, polling cost and a deliberately stalled replica. Unchanged phase alone cannot prove a stall. Leave U7 implementation, shared execution, replay and host-loss durability outside Round 6.
+
+### Verification and handoff
+
+Before claiming a dependent job, match its predecessor's report, published branch and successful Linux receipt to the same full commit. Record that commit in the claim and branch from it. A release alone does not establish readiness. If an input moves, reconcile it before starting.
+
+Use a clean isolated worktree and publish only scoped commits to the assigned fork branch. Request Linux proof under a separate gate ID for each candidate. Include fresh XML, the focused tests, [regression and fixture commands](next-build-20261224.md) adapted to the actual head, Overseer and distributed modes, formatting, tidy and root checks. Require the trusted stopped Solr 9 fixture, set `SOLR_REAL_CLOUD_BACKUP` and check for unexpected skips. Include OpenAPI, generated SolrJ and guide checks for 6D. A repair needs fresh proof. Report the output SHA, gate and receipt status, limitations and next input.
+
+No Windows Gradle, live TEST start or restart, deployment or upstream publication. Keep private workload evidence separate. The [forwarding comparison](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/assignment/writable-upgrade-stream-controls-dev-20261224.json) has its own assignment.
 
 ## Progress after the Cloud rehearsal
 
@@ -29,7 +107,7 @@ The [round-four build plan](next-build-20261224.md) describes the commands and e
 | U6 · Real segments | Fresh real-backup Cloud tests on the repaired candidate recorded four and six qualifying unpaused old-target/rewrite-movement writes in the two command modes. Separate instrumented wrapper traces in both modes capture a post-response target re-add carrying the old version, with acknowledged effects retained. | The wrapper's stricter same-batch condition remains unmet; assess the two criteria separately and quantify sustained traffic and host-loss behavior separately. A returned attempt can be a version-conflict drop. |
 | O1 · Independent CREATE | [Repaired head](https://github.com/nick-boss-tech/solr/commit/9c7bc2eb21c343b7752827ab2707afe3f3c915f7) passed direct focused tests in both modes, regression, tidy and a root check with Antora excluded. | Formal exact-head gate and independent upstream-readiness review remain; the fixture is HTTP/1 without TLS or failover proof. |
 | U3–U5 · Coordination | The exact-head state and Cloud suites passed in both configured modes, covering child state, ownership controls, partial results and cleanup-only failure; retained success results were compared through generated SolrJ and JSON. | A full disconnect/reconnect demonstration, external observability and ownership across coordinator restart remain open. Do not infer safe takeover. |
-| U7 · Progress | Proposed. The U6 fixture records bounded movement on one leader in one JVM. | What progress information would an external observer need when a replica stalls? Missing or stale telemetry must remain unknown. |
+| U7 · Progress | [Observation model](https://github.com/nick-boss-tech/solr/commit/fa638e4250390f30d2d9f3c276eb65e60e926a79) drafted. Its seven tests remain unrun. Reassess after 6D. The U6 fixture records bounded movement on one leader in one JVM. | What progress information would an external observer need when a replica stalls? Missing or stale telemetry must remain unknown. |
 | B0 · Counter paths | The two-NRT tests verified transaction-log execution paths in both modes; a separate disposable DocValues-only schema and wrapper required in-place execution and checked both replicas in control and V2 trials. | The current shared TEST control is ineligible for in-place updates. Any live in-place trial needs its own reviewed configuration and restore. |
 | S1 · Workload transport | The fixture-only wrapper and observer passed bounded real two-replica controls and V2 runs; independent traces establish post-response target-attempt ordering and capture its old version in both command modes. Earlier fake-process checks cover selected failure paths. | Resolve the separate same-batch acceptance question; independently review authenticated transport, live collectors, release binding and adverse-response behavior before any shared TEST proposal. |
 
@@ -41,7 +119,7 @@ O1 remains the first proposed upstream contribution once independently validated
 
 The [fork adapter](https://github.com/nick-boss-tech/solr/commit/bd6448d4e9cd52d768c05270db124ed8cc92e5af) on `writable-upgrade-v2-command` submits to the existing collection coordinator. [Linux results](../writable-upgrade-v2-linux-gate-20261224.md) and the [receipt](https://github.com/nick-boss-tech/solr/blob/d4cf15d4c305d78ef04ba673052340690181a629/records/receipt/writable-upgrade-v2-linux-r1-20261224-receipt.json) cover OpenAPI, generated SolrJ, formatting, one focused traffic test and 38 combined test executions with no failures or skips. [Packaging](../writable-upgrade-v2-slim-shell-20261224.md) passed separately. The traffic fixture used simulated old metadata and two NRT replicas. The [later integration](progress-20261224.md) adds lost-reply checks and a standalone conversion. Failover, sustained load and stronger write durability remain open.
 
-[Upstream collection upgrade](https://github.com/apache/solr/pull/5406) was a draft at [265589f10f72](https://github.com/apache/solr/commit/265589f10f726f5f5483797c1872108dec097907). The [author prioritized replica correctness](https://github.com/apache/solr/pull/5406#issuecomment-7781108550). Coordinate the V2 contribution with that work and compare against the current head before offering a patch. The experimental branch and upstream are different lines.
+[Upstream collection upgrade](https://github.com/apache/solr/pull/5406) remained a draft at [fb359bdaf521](https://github.com/apache/solr/commit/fb359bdaf521d9ab09bab56e8f4a3159e8b69ff8) on the 25 December check. The [author prioritized replica correctness](https://github.com/apache/solr/pull/5406#issuecomment-7781108550) and [another contributor offered to help with V2](https://github.com/apache/solr/pull/5406#issuecomment-7786553172). Recheck the current head and ownership before offering a patch. Keep upstream work separate from the fork demonstration.
 
 ## What the coordinator should own
 
@@ -66,9 +144,9 @@ Each row is one proposed review unit with its own tests. IDs belong to this road
 | U4 | Record which merge policies the operation changed. Guard restoration with ownership and child completion checks. | U3 | Inject a lost enable reply, a still-running child, a pre-existing policy and a failed restore. Prove an ordinary run restores only its own changes. Report ambiguous ownership and stop. Cross-process takeover stays in R4. |
 | U5 | Return per-shard validation and cleanup results through the existing command result path. Keep new fields experimental. | U3, U4 | Exercise success, partial failure and cleanup-only failure. Verify raw HTTP and generated SolrJ preserve the result and existing response fields. Do not report clean completion while restoration is unresolved. |
 | U6 | Extend the real old-format fixture to a writable collection. | Standalone fixture independent. U5 for full result checks. | Verify segment versions, preserved fields, deletes, unchanged records and concurrent changes on each copy. Reject unsupported input explicitly. Record when a write overlaps actual upgrade work. |
-| U7 | Expose bounded progress for the running upgrade in the fork. Start with phase, last progress and pending replica count. | U3 | Show movement and a deliberately stalled replica. Stale or unavailable data stays distinct from zero. Keep IDs out of metric labels. Review visibility and polling cost before proposing public fields. |
+| U7 | If warranted, expose bounded progress for the running upgrade in the fork. Start with phase, last progress and pending replica count. | U3 and the 6D decision | Show movement and a deliberately stalled replica. Stale or unavailable data stays distinct from zero. Keep IDs out of metric labels. Review visibility and polling cost before proposing public fields. |
 
-**First demo.** Lose the POST reply while writes and searches continue. Reconnect from another node, observe the original task and show successful validation and policy restoration. Repeat with one failed cleanup and show the different operator outcome. Build on the real-segment U6 witness and develop U7 before claiming externally visible progress. Keep the [matched workload](shell-acceptance.md) separate from synthetic Linux evidence. Compare no upgrade, V1 and V2 on the same build with equivalent restores. Report staleness, latency, observed overlap, per-copy effects and remaining uncertainty.
+**[First demo in 6B](#6b-reconnect).** Lose the POST reply while writes and searches continue. Reconnect from another node, observe the original task and show successful validation and policy restoration. Repeat with one failed cleanup and show the different operator outcome. Use the U6 witness. Reassess U7 after 6D before claiming externally visible progress. Keep the [matched workload](shell-acceptance.md) separate from synthetic Linux evidence. Compare no upgrade, V1 and V2 on the same build with equivalent restores. Report staleness, latency, observed overlap, per-copy effects and remaining uncertainty.
 
 ### O. Reuse safe observation across commands
 

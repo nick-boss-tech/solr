@@ -1,8 +1,21 @@
 # One writable collection upgrade under load
 
-**Round 6** · The repaired candidate is [`965936546552`](https://github.com/nick-boss-tech/solr/commit/965936546552807daf7c77c35965705aa3586b3e). The [Round 5 report](round-five-and-create-20261224.md) distinguishes disposable target-version observations from the still-unmet wrapper same-batch criterion. Shared TEST remains on hold; these are not stress or host-loss proof. The [offline witness contract](round-six/README.md) contains synthetic checks only.
+**Round 6 · 25 December 2026** · [Delivery plan](upgrade-coordinator-roadmap.md#round-6-delivery-plan) · [Wishlist priorities](wishlist.md#round-6-priorities) · [Verification and handoff](upgrade-coordinator-roadmap.md#verification-and-handoff)
 
-Round 6 assignments: [status](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6a-status-20261225.json), [traffic](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6a-traffic-20261225.json), [offline witness](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6a-witness-20261225.json), and [integration](https://github.com/nick-boss-tech/solr/blob/eb42e92a87f4d4db437b22b9443f810c23a94f4c/records/assignment/writable-upgrade-r6b-demo-20261225.json). Check the live board for current claims and results.
+| Order | Assignment | Evidence needed before advancing |
+| --- | --- | --- |
+| 1 | [6A+ · Reconcile correctness](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6a-plus-20261225.json) | Both command modes, real backup, last hard commit and safe version checks |
+| 2 | [6B · Demonstrate reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-20261225.json) | Lost reply during writes and searches, same ID, validation and cleanup outcomes |
+| 3 | [6C · Refactor the coordinator](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6c-refactor-20261225.json) | One lifecycle and unchanged behavior under the 6B cases |
+| 4 | [6D · Verify the operator contract](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6d-contract-20261225.json) | HTTP and generated SolrJ agree, with a recovery example and a recorded U7 decision |
+
+Start at [`1541ef603bd6`](https://github.com/nick-boss-tech/solr/commit/1541ef603bd674db4f05dedb3732964ba0681b41), the [paused test-only integration](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6b-demo-20261225.json). Its Java changes await Linux proof. Each subsequent job uses the verified output of the preceding one. Check the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records) for claims and receipts. An open assignment alone does not satisfy a dependency.
+
+[The direct Linux run](replication-repair-direct-run-20261224.md) covered [`965936546552`](https://github.com/nick-boss-tech/solr/commit/965936546552807daf7c77c35965705aa3586b3e). The [Round 5 report](round-five-and-create-20261224.md) separates target-version evidence from the unmet wrapper same-batch criterion. The [offline witness contract](round-six/README.md) contains synthetic checks only. U7 implementation and shared TEST remain on hold.
+
+## Earlier work and evidence
+
+The previous Round 6 jobs have been released. See the reports for the [status reader](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6a-status-20261225.json), [search traffic](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6a-traffic-20261225.json), [offline checker](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6a-witness-20261225.json) and [checker corrections](https://github.com/nick-boss-tech/solr/blob/aaf0f2695d32fd84223030e90ede5de8d441cf86/records/report/writable-upgrade-r6a-witness-guards-20261225.json).
 
 **Historical [next Linux build and test](next-build-20261224.md)** · The earlier three-branch integration was [`ab845ae43d8f`](https://github.com/nick-boss-tech/solr/commit/ab845ae43d8f031808a49fe5e1956036b2f4c9f8); it is not the current candidate.
 

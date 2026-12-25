@@ -1,18 +1,31 @@
 # Writable upgrades and V2 APIs · project wish list
 
-24 December 2026 · [Shell acceptance checks](shell-acceptance.md) · [Workstream map](README.md) · [Design](buffer-design.md) · [Capacity and failure tests](buffer-experiments.md)
+25 December 2026 · [Shell acceptance checks](shell-acceptance.md) · [Workstream map](README.md) · [Design](buffer-design.md) · [Capacity and failure tests](buffer-experiments.md)
 
-**One collection request starts the upgrade. Searches may be stale. Every acknowledged write must survive the loss of either data host.** Operators should be able to leave, come back with the same ID and know whether the upgrade finished, is still working or needs recovery. A caller should never have to coordinate core buffer, upgrade and apply calls.
+**Current goal.** Submit one writable collection upgrade and inspect the original command from another node after losing the reply. Allow stale searches. Preserve ordinary Solr write semantics and report uncertainty when the evidence runs out. A caller never has to coordinate core buffer, upgrade and apply calls.
 
-## What can move now
+**Longer-term goal.** Every acknowledged write should survive loss of either data host. Items 09–11 and 17 cover the separate storage and failure work needed to earn that guarantee. A successful Round 6 cannot establish it.
 
-**[Run the integrated candidate on Linux](next-build-20261224.md)** · Executor counts (02), overlap and cleanup (04), and both counter paths (18) now have executable tests on one commit. The transport supervisor (15) passed offline controls only. Keep these items open until the corresponding runtime checks pass.
+## Round 6 priorities
 
-**[Handoff after the Cloud rehearsal](handoff-after-cloud-rehearsal.md)** · [Coordinator roadmap](upgrade-coordinator-roadmap.md) · [PR sequence](pr-sequence.md)
+Use the [delivery plan](upgrade-coordinator-roadmap.md#round-6-delivery-plan) for dependencies, output branches and test requirements. The numbered wishlist below records broader goals. A slice can provide evidence for part of an item while the item remains open.
 
-01 passed in the simulator. The [control and V2 runs](disposable-cloud-rehearsal-20261224.md) completed on real old segments. Keep 02 open for executor counts and expiry, and 04 open for verified write overlap, policy restoration and the matched TEST runs. The next workload checks cover the real transport (15) and counter path (18). The compatibility matrix (08) remains pending.
+| Assignment | Wishlist items | What to finish now | What stays open |
+| --- | --- | --- | --- |
+| [6A+ · Correctness](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6a-plus-20261225.json) | 04, 18 | Verify the merged tests. Check the last hard commit as well as the searcher, version protection and requested chain forwarding. Keep both counter paths covered. | Matched TEST runs and host-loss durability |
+| [6B · Reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-20261225.json) | 02, 04, 07 | Prove one execution under real rewrite traffic. Reconnect by ID from another node, compare retained results and verify each copy and policy. | Restart recovery, safe takeover and the separate wrapper overlap question |
+| [6C · Refactor](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6c-refactor-20261225.json) | 02, 07, 08 | Separate planning from shard execution. Keep one lifecycle and preserve terminal results, uncertain children and ownership rules. | General async helper migration in 06 and any new progress service |
+| [6D · Operator contract](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6d-contract-20261225.json) | 02, 07, 08 | Check generated and raw clients, permissions, retention, failure handling and the operator guide. Record remaining compatibility gaps. | Any untested version pairs, public API changes and U7 implementation |
 
-The original planning snapshot follows.
+**Stop after 6D.** Give the operator a concrete next step for each observed outcome. If the existing status cannot answer a necessary question, describe the smallest cross-node progress experiment that could. Keep expired, missing or unreadable evidence distinct from zero progress. Never turn uncertainty into permission to repeat a mutation.
+
+### Evidence carried forward
+
+* 01 passed in the [offline rehearsal](workload-rehearsal.md). The [direct integration run](replication-repair-direct-run-20261224.md) covers executor counts, cleanup and both counter paths on its own revision. The [new checkpoint](https://github.com/nick-boss-tech/solr/commit/1541ef603bd674db4f05dedb3732964ba0681b41) still needs Linux proof.
+* 04 and 15 have [disposable workload evidence](round-five-and-create-20261224.md). The Java fixture witnessed same-batch overlap. The wrapper captured a stale-version re-add after acknowledgement, while its stricter same-batch condition remains unmet. The [offline checker](round-six/README.md) does not establish real capture or throughput. Shared TEST stays on hold.
+* 03 remains with the [existing forwarding assignment][streams]. Keep 05–06, wider SolrJ retry work, stress tooling and automatic recovery outside this sequence. Look up current work on the [live board](https://github.com/nick-boss-tech/solr/tree/coordination-v3/records).
+
+### Original planning snapshot of 24 December
 
 | First handoff | Owner and output | Where to stop |
 | --- | --- | --- |
@@ -22,7 +35,7 @@ The original planning snapshot follows.
 
 These three development assignments were open at the [board snapshot][board]. Inspect the live v3 record and claim before taking one. The remaining entries below are proposed slices. Their IDs are local to this document. Promote a slice to the board only when its input, owner capability, output and test are clear.
 
-### Start from the right build
+### Builds at the original snapshot
 
 * **Integrated candidate.** [Source and direct Linux evidence](upgrade-rc3-20261224/README.md) cover the packaged snapshot. Use the [disposable Cloud checklist](shell-acceptance.md#disposable-cloud-rehearsal) before considering a larger TEST run.
 * **Original shell candidate.** [The Solr 10 fork][fork] has a [collection UPGRADEINDEX command][forkcmd] and the older [buffer][oldbuf] and [apply][oldapply] command forms. The [traffic gate][traffic] passed using two NRT replicas and simulated old metadata. [Slim plus scripting](../writable-upgrade-slim-shell-20261224.md) was packaged separately. The [readiness review][ready] verified the installed candidate and produced synthetic prototypes. The [full distribution gate][full] has its own evidence. None establishes a live upgrade pass.
@@ -31,7 +44,7 @@ These three development assignments were open at the [board snapshot][board]. In
 ## P0 · Give operators a trustworthy result
 
 - [x] **01 | Rehearse the entire shell workload offline.** TEST tooling. The [private fixture](workload-rehearsal.md) exercises bounded transport, a separate observer, stale telemetry, response loss, plan pinning and final effects. Its endpoint is a simulator. Live integration is tracked separately in 15.
-- [ ] **02 | Submit once and poll from a second client.** API developer, [existing assignment][trigger]. A typed collection POST and generated SolrJ request must reach the existing collection coordinator with the same validation and permissions as the supported operation. Test missing/duplicate IDs, invalid timeouts, aliases, unauthorized requests, expired status and completion. Verify no duplicate child dispatch, no second coordinator and no destructive polling. Include OpenAPI, generated-client, REST, formatting and documentation checks at the tested head. Leave restart-safe resumption to 07.
+- [ ] **02 | Submit once and poll from a second client.** API developer. Follow up on the [original adapter][trigger] in 6B and 6D. A typed collection POST and generated SolrJ request must reach the existing collection coordinator with the same validation and permissions as the supported operation. Test missing/duplicate IDs, invalid timeouts, aliases, unauthorized requests, expired status and completion. Verify no duplicate child dispatch, no second coordinator and no destructive polling. Include OpenAPI, generated-client, REST, formatting and documentation checks at the tested head. Track investigation after coordinator loss under 07 and R1.
 - [ ] **03 | Make the stall observable.** Streaming developer, [existing assignment][streams]. Join sender and receiver by operation, shard, destination, attempt and stream. Match workload, timing and binaries except for the candidate change. A useful fix permits sustained slow progress yet still bounds a genuinely stalled receiver. If stream correlation is unavailable, leave causality open. Keep fixes to shared transport independent of API migration.
 - [ ] **04 | Establish a real-format reference run.** TEST operator after 01 and separately authorized deployment and execution. Use the [shell checks](shell-acceptance.md) first on the fork command. Repeat from an equivalent fresh restore using 02 once its own gate and package are verified. Require observed writes during actual progress, complete query results, no missing effects, per-copy eligibility checks and restored policy ownership. Call it inconclusive if the workload never overlaps or results cannot be reconciled. This run can identify a blocker without waiting for a new journal.
 
@@ -41,7 +54,7 @@ These can proceed independently of live access. Keep API changes, recovery seman
 
 - [ ] **05 | Make buffer results trustworthy.** Core recovery developer on current main. Extend the [merged apply tests][applytest] with a real recovering follower receiving forwarded writes. The existing [fixture inserts a flagged log entry][inject]. Retain that deterministic control. Inject a record error and a final commit error separately. Compare exception, error count, failure flag, ACTIVE publication and actual document effects. [Apply currently checks the failure flag][applyimpl]. If a false success is reproducible, define the recoverable error policy with maintainers before changing shared recovery. Pass when outcomes and documented recovery steps agree with verified effects, including empty buffer and interruption.
 - [ ] **06 | Retire duplicate async plumbing safely.** Core API developer on main. Inventory actual callers of [both helpers][helpers]. Prove a synchronous response and a delayed worker result cannot mutate each other. Preserve expensive-task scheduling, exception propagation and the task result shape. Migrate one caller at a time and remove the old helper only after the last caller and compatibility checks. [UpgradeCoreIndex][coreimpl] still references the old helper. [CoreAdminHandler][tracker] owns V1 async submission and [its adapter][v1] does not populate the inner async ID. Test exactly one enqueue. The helper name alone is insufficient evidence of a live double submission.
-- [ ] **07 | Let an operator reconnect after failure.** Collections developer after 02. Record request identity, owner, affected shard, child ID and node, phase, remaining work, last progress, error, validation and cleanup separately. Kill the coordinator in a disposable Linux fixture after child acceptance. A second observer must find the original operation or receive explicit uncertainty. Never infer safe replay from NOT_FOUND. Expose who can read results, retention and status deletion. Keep node polling distinct from collection polling.
+- [ ] **07 | Let an operator reconnect after failure.** Cover client disconnect in 6B and 6D. Reserve the coordinator-loss experiment for R1 after 02. Record request identity, owner, affected shard, child ID and node, phase, remaining work, last progress, error, validation and cleanup separately. Kill the coordinator in a disposable Linux fixture after child acceptance. A second observer must find the original operation or receive explicit uncertainty. Never infer safe replay from NOT_FOUND. Expose who can read results, retention and status deletion. Keep node polling distinct from collection polling.
 - [ ] **08 | Keep one documented API contract.** API and client maintainers alongside 02, 05 and 06. Derive examples from the typed spec and test raw HTTP and generated SolrJ against the same fixture. Include permissions, sync vs async shape, V1 compatibility differences, legacy route removal, timeout scope and a recovery example. Verify supported old clients against a new server and new clients against an older build. Reject unsupported capability before mutation. A route error must not trigger a second write via another API version.
 
 ## P2 · Earn the no-loss promise
@@ -54,7 +67,7 @@ These can proceed independently of live access. Keep API changes, recovery seman
 
 ## P3 · Make results reproducible across clients, failures and upgrades
 
-Use the [PR sequence](pr-sequence.md) for dependencies and potential overlap. These are proposals. Only the linked board assignments are active work.
+See the [PR sequence](pr-sequence.md) for dependencies and potential overlap. Use current board records to distinguish proposed, active and released work.
 
 - [ ] **12 | Preserve evidence after a controller dies.** Workload developer, S0 and A1. The separate ledger reader works. Next interrupt the controller between intent, send, acceptance and result persistence in a disposable fixture. Require a new reader to report every missing or conflicting outcome and preserve the original files. Never resume writes implicitly.
 - [ ] **13 | Prove a frozen marker survives catch-up.** Recovery developer, B1. Stop updating one ID after its first acknowledgement during an observed recovery while continuing traffic on other IDs. Verify that exact value and unchanged fields on both copies after election and replay. A later overwrite must not hide loss.
@@ -63,7 +76,7 @@ Use the [PR sequence](pr-sequence.md) for dependencies and potential overlap. Th
 - [ ] **16 | Isolate the API cost.** Performance owner, S2. Run no upgrade, V1 and V2 on one build from separate matched restores plus a parent V1 reference. Declare offered load, maximum read age, disk reserve, query error and latency budgets first. Compare matched windows and report the first failure, including inconclusive runs.
 - [ ] **17 | Define a safe RF2 degraded mode.** Storage maintainers, E1 and E2. Pause either durable destination immediately around acknowledgement. Establish when to reject, wait or accept through an independent journal. Require per-effect verification after process restart and an explicit contract for ambiguous replies and replay ordering.
 
-- [ ] **18 | Identify which update path actually ran.** Indexing developer, B0. Compare an ordinary stored, indexed numeric counter with an eligible numeric DocValues-only field in isolated SolrCloud. Verify the executed path, copy fields, version handling and document preservation. Never label a successful atomic increment as in-place based on the payload alone.
+- [ ] **18 | Identify which update path actually ran.** [B0 direct results](replication-repair-direct-run-20261224.md) cover both cases. Keep them as regressions in 6A+ and verify the new head. Compare an ordinary stored, indexed numeric counter with an eligible numeric DocValues-only field in isolated SolrCloud. Verify the executed path, copy fields, version handling and document preservation. Never label a successful atomic increment as in-place based on the payload alone.
 
 ## Keep the list useful
 
