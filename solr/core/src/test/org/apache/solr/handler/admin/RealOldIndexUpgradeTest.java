@@ -34,6 +34,7 @@ import org.apache.lucene.store.FSDirectory;
 import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.Version;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.core.SolrCore;
@@ -64,9 +65,10 @@ public class RealOldIndexUpgradeTest extends SolrTestCaseJ4 {
   }
 
   @Test
-  public void testRealSolr9IndexRewriteAndRepeat() throws Exception {
+  public void testRealSolr9IndexWithoutUpdateLogIsRejected() throws Exception {
     assertEquals("This fixture targets a Lucene 10 consumer", 10, Version.LATEST.major);
     SolrCore core = h.getCore();
+    assertNull(core.getUpdateHandler().getUpdateLog());
     Set<String> oldIds = oldSegmentIds(core);
     assertFalse("A live genuine Lucene 9 segment must survive core load", oldIds.isEmpty());
     assertTrue("The original segment must retain the deleted document", hasOldDelete(core));
@@ -75,19 +77,12 @@ public class RealOldIndexUpgradeTest extends SolrTestCaseJ4 {
     assertEquals(Boolean.FALSE, check.get("indexUpgraded"));
     assertTrue(((Number) check.get("numSegmentsEligibleForUpgrade")).intValue() > 0);
 
-    NamedList<Object> result = upgrade(core);
-    assertEquals("UPGRADE_SUCCESSFUL", result.get("upgradeStatus"));
-    assertTrue(((Number) result.get("numSegmentsEligibleForUpgrade")).intValue() > 0);
-    assertTrue("Old segments should no longer remain live", oldSegmentIds(core).isEmpty());
-    Set<String> afterIds = allSegmentIds(core);
-    assertFalse("A rewritten index must have segments", afterIds.isEmpty());
-    assertTrue(
-        "Original old segment IDs should be gone",
-        java.util.Collections.disjoint(oldIds, afterIds));
+    SolrException error = expectThrows(SolrException.class, () -> upgrade(core));
+    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, error.code());
+    assertTrue(error.getMessage().contains("has no update log"));
+    assertEquals("The old segments must remain untouched", oldIds, oldSegmentIds(core));
     verifyDocuments(core);
-    assertEquals(Boolean.TRUE, upgrade(core, "checkOnly", "true").get("indexUpgraded"));
-    assertEquals("NO_UPGRADE_NEEDED", upgrade(core).get("upgradeStatus"));
-    verifyDocuments(core);
+    assertEquals(Boolean.FALSE, upgrade(core, "checkOnly", "true").get("indexUpgraded"));
   }
 
   private static Set<String> oldSegmentIds(SolrCore core) throws Exception {
@@ -115,22 +110,6 @@ public class RealOldIndexUpgradeTest extends SolrTestCaseJ4 {
                 && info.getMinVersion().major == 9) {
               ids.add(id);
             }
-          }
-          return ids;
-        });
-  }
-
-  private static Set<String> allSegmentIds(SolrCore core) throws Exception {
-    return core.withSearcher(
-        searcher -> {
-          Set<String> ids = new HashSet<>();
-          for (LeafReaderContext leaf : searcher.getIndexReader().leaves()) {
-            SegmentReader reader = (SegmentReader) FilterLeafReader.unwrap(leaf.reader());
-            var info = reader.getSegmentInfo().info;
-            assertEquals(10, info.getVersion().major);
-            assertNotNull(info.getMinVersion());
-            assertEquals(10, info.getMinVersion().major);
-            ids.add(HexFormat.of().formatHex(info.getId()));
           }
           return ids;
         });

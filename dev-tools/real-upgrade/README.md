@@ -2,8 +2,12 @@
 
 This opt-in test creates a tiny standalone Solr 9.11.0 index, copies its stopped
 directory into a Solr 10 test core, and checks real Lucene segment metadata,
-stored binary bytes, markers, DocValues, a delete, the rewrite and the no-op
-repeat. It uses no production data and does not exercise SolrCloud, concurrent
+stored binary bytes, markers, DocValues and a delete. This fixture has no update
+log or document versions, so the test requires the rewrite to be rejected and
+checks that its old segments and documents remain intact. Enabling an update log
+after indexing does not supply versions for those documents. Use the versioned
+SolrCloud backup in `CLOUD-OVERLAP.md` to verify a genuine old-index rewrite.
+This fixture uses no production data and does not exercise SolrCloud, concurrent
 writes, recovery, or policy ownership. It is not a substitute for U6's cloud
 proof. No prior execution result is implied by these instructions.
 
@@ -76,8 +80,9 @@ external scratch paths. The test copies this input again before opening it.
 `--no-daemon` starts a fresh Gradle build with the exported environment.
 Preserve the
 producer archive checksum result, config/index manifests, JUnit XML and test log
-with the logged pre/post segment IDs, codec, version, minimum version and live
-counts. Capture the producer console, actual host, Java version, checkout head,
+with the logged segment IDs, codec, version, minimum version and live counts,
+including the unchanged old segments after rejection. Capture the producer
+console, actual host, Java version, checkout head,
 commands and exits as well. A missing old segment after load, unsupported
 schema/codec, producer startup failure, or assertion is a failed or blocked
 probe, not a reason to replace the data with synthetic metadata. An unchanged

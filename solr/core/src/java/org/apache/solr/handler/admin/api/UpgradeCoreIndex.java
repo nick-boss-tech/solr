@@ -33,6 +33,7 @@ import org.apache.lucene.index.LeafReader;
 import org.apache.lucene.index.LeafReaderContext;
 import org.apache.lucene.index.MergePolicy;
 import org.apache.lucene.index.SegmentCommitInfo;
+import org.apache.lucene.index.SegmentInfos;
 import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.index.StoredFields;
 import org.apache.lucene.index.Terms;
@@ -71,8 +72,6 @@ import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.update.AddUpdateCommand;
 import org.apache.solr.update.CommitUpdateCommand;
 import org.apache.solr.update.DocumentBuilder;
-import org.apache.solr.update.UpdateLog;
-import org.apache.solr.update.VersionInfo;
 import org.apache.solr.update.processor.UpdateRequestProcessor;
 import org.apache.solr.update.processor.UpdateRequestProcessorChain;
 import org.apache.solr.util.RefCounted;
@@ -158,11 +157,14 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
 
     try (SolrCore core = coreContainer.getCore(coreName)) {
       return performUpgradeImpl(core, requestBody, response);
+    } catch (IOException e) {
+      throw new CoreAdminAPIBaseException(e);
     }
   }
 
   private UpgradeCoreIndexResponse performUpgradeImpl(
-      SolrCore core, UpgradeCoreIndexRequestBody requestBody, UpgradeCoreIndexResponse response) {
+      SolrCore core, UpgradeCoreIndexRequestBody requestBody, UpgradeCoreIndexResponse response)
+      throws IOException {
 
     if (Boolean.TRUE.equals(requestBody.checkOnly)) {
       return performCheckOnly(core, response);
@@ -190,7 +192,10 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
                   + " Consider reindexing your data "
                   + "from the original source.");
         }
-        numSegmentsEligibleForUpgrade = countSegmentsNeedingUpgrade(searcherRef.get());
+        numSegmentsEligibleForUpgrade =
+            Math.max(
+                countSegmentsNeedingUpgrade(searcherRef.get()),
+                countSegmentsNeedingUpgradeInLastCommit(core));
       } finally {
         searcherRef.decref();
       }
@@ -202,6 +207,7 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
         return response;
       }
 
+      ensureUpdateLogEnabled(core);
       ensureNotReadOnly(core);
 
       // Keep older-format segments out of merges until the upgrade finishes: merging an older
@@ -247,7 +253,8 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
         numPasses++;
         // A core reload or recovery replaces the IndexWriter and with it the merge policy.
         installLatestVersionMergePolicy(core);
-        reindexSegmentsNeedingUpgrade(core, updateProcessorChain, numPasses);
+        reindexSegmentsNeedingUpgrade(
+            core, updateProcessorChain, requestBody.updateChain, numPasses);
         doCommit(core);
 
         final long docsAfterPass = core.withSearcher(this::countLiveDocsInSegmentsNeedingUpgrade);
@@ -354,7 +361,11 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
   protected void afterReindexAttempt(SolrCore core, int docId, int attemptInBatch) {}
 
   private void reindexSegmentsNeedingUpgrade(
-      SolrCore core, UpdateRequestProcessorChain updateProcessorChain, int pass) throws Exception {
+      SolrCore core,
+      UpdateRequestProcessorChain updateProcessorChain,
+      String requestedUpdateChain,
+      int pass)
+      throws Exception {
     RefCounted<SolrIndexSearcher> searcherRef = core.getSearcher();
     try {
       SolrIndexSearcher searcher = searcherRef.get();
@@ -362,7 +373,7 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
       DocValuesIteratorCache dvICache = new DocValuesIteratorCache(searcher);
       for (LeafReaderContext lrc : searcher.getIndexReader().leaves()) {
         if (shouldUpgradeSegment(lrc)) {
-          processSegment(lrc, updateProcessorChain, core, searcher, dvICache);
+          processSegment(lrc, updateProcessorChain, requestedUpdateChain, core, searcher, dvICache);
         }
       }
     } finally {
@@ -392,6 +403,18 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
               + (type == Replica.Type.TLOG ? " that is not the leader" : "")
               + ". It replicates its index from the shard leader and is upgraded when the leader"
               + " is. To upgrade a whole collection, use the Collections API action=UPGRADEINDEX.");
+    }
+  }
+
+  private void ensureUpdateLogEnabled(SolrCore core) {
+    if (core.getUpdateHandler().getUpdateLog() == null) {
+      throw new SolrException(
+          BAD_REQUEST,
+          "UPGRADEINDEX cannot run on core '"
+              + core.getName()
+              + "' because it has no update log, so documents changed during the upgrade could be"
+              + " overwritten with older data. Enabling the update log only helps documents indexed"
+              + " afterwards; reindex the existing data from its original source instead.");
     }
   }
 
@@ -515,10 +538,13 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
    * and whether the index is already at the current Lucene format.
    */
   private UpgradeCoreIndexResponse performCheckOnly(
-      SolrCore core, UpgradeCoreIndexResponse response) {
+      SolrCore core, UpgradeCoreIndexResponse response) throws IOException {
     RefCounted<SolrIndexSearcher> searcherRef = core.getSearcher();
     try {
-      int segmentsNeedingUpgrade = countSegmentsNeedingUpgrade(searcherRef.get());
+      int segmentsNeedingUpgrade =
+          Math.max(
+              countSegmentsNeedingUpgrade(searcherRef.get()),
+              countSegmentsNeedingUpgradeInLastCommit(core));
       response.core = core.getName();
       response.numSegmentsEligibleForUpgrade = segmentsNeedingUpgrade;
       response.indexUpgraded = (segmentsNeedingUpgrade == 0);
@@ -562,6 +588,25 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
     segmentMinVersion = si.info.getMinVersion();
 
     return (segmentMinVersion == null || segmentMinVersion.major < Version.LATEST.major);
+  }
+
+  private int countSegmentsNeedingUpgradeInLastCommit(SolrCore core) throws IOException {
+    Directory dir =
+        core.getDirectoryFactory()
+            .get(
+                core.getIndexDir(),
+                DirectoryFactory.DirContext.DEFAULT,
+                core.getSolrConfig().indexConfig.lockType);
+    try {
+      int count = 0;
+      for (SegmentCommitInfo segment : SegmentInfos.readLatestCommit(dir)) {
+        Version version = segment.info.getMinVersion();
+        if (version == null || version.major < Version.LATEST.major) count++;
+      }
+      return count;
+    } finally {
+      core.getDirectoryFactory().release(dir);
+    }
   }
 
   private boolean indexContainsChildDocs(SolrIndexSearcher searcher) throws IOException {
@@ -739,6 +784,7 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
   private void processSegment(
       LeafReaderContext leafReaderContext,
       UpdateRequestProcessorChain processorChain,
+      String requestedUpdateChain,
       SolrCore core,
       SolrIndexSearcher solrIndexSearcher,
       DocValuesIteratorCache dvICache)
@@ -763,15 +809,14 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
                 .getClusterState()
                 .getCollection(cloudDescriptor.getCollectionName());
 
-    UpdateLog ulog = core.getUpdateHandler().getUpdateLog();
-    VersionInfo vinfo = ulog == null ? null : ulog.getVersionInfo();
-    final boolean versionsStored = vinfo != null && vinfo.getVersionField() != null;
-
     // A re-add whose _version_ no longer matches the document's current version means the
     // document changed after this pass read it. Drop it instead of failing the whole pass; the
     // parameter is forwarded to the shard leader, which is the one that checks versions.
     ModifiableSolrParams params = new ModifiableSolrParams();
     params.set(CommonParams.FAIL_ON_VERSION_CONFLICTS, false);
+    if (requestedUpdateChain != null) {
+      params.set(UpdateParams.UPDATE_CHAIN, requestedUpdateChain);
+    }
 
     int batchSize = cloudDescriptor == null ? Integer.MAX_VALUE : reindexBatchSize();
     if (batchSize <= 0) {
@@ -805,7 +850,7 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
               SolrInputField versionField = solrDoc.getField(CommonParams.VERSION_FIELD);
               if (versionField != null) {
                 currDocCmd.setVersion(((Number) versionField.getValue()).longValue());
-              } else if (versionsStored) {
+              } else {
                 throw new SolrException(
                     SolrException.ErrorCode.SERVER_ERROR,
                     "Document "
