@@ -1,0 +1,17 @@
+# Writable upgrade safety probes: before-fix run
+
+The published five-test diagnostic gate ran at source commit `d952844b0afde844ccfa216efc5d8fa1306577fd`, based on `b16d587fca6a30f36031816f0c72c21a574ba2d0`. This is a diagnostic result, not a final acceptance gate.
+
+The test-only diff adds two chain definitions and five tests. A fresh isolated checkout was cloned from the prior unexecuted checkout; its full commit and clean tracked status were checked before and after. The live fork branch was independently fetched and matched the same full head. The host was a verified Linux lane, with OpenJDK 21.0.13, the host execution lock, normal test security manager, one test JVM, two Gradle workers, and seed DEC25101. The single command in [the gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/writable-upgrade-r6a-safety-before-linux-r3-20261225.json) ran from 2026-12-25 04:58:36 UTC to 04:59:52 UTC, exit 1. Fresh XML recorded five tests, four failures, zero errors and zero skips.
+
+| Probe | Result | What the assertion establishes |
+| --- | --- | --- |
+| Exact-version control | Pass | The interleaved replacement remained visible with the expected version and the upgrade completed in this fixture. |
+| NoOp distribution chain | Fail | The hook executed after opening the pass reader; the replacement was successfully submitted. The post-upgrade query for the replacement found zero documents instead of one. This demonstrates loss of the replacement in this synthetic scenario; the failing assertion did not establish the final document's contents or version. |
+| Version 0 | Inconclusive | Raw value 0 survived indexing, and the hook executed. The assertion that the update-log lookup returned a value greater than 1 failed before the final document assertion. A replacement add was logged, but this failure does not prove its final state. |
+| Version 1 | Inconclusive | Raw value 1 survived indexing, and the hook executed. The same update-log lookup prerequisite failed before the final document assertion. A replacement add was logged, but this failure does not prove its final state. |
+| Version -1 and delete | Fail; causal interpretation limited | Raw value -1 survived indexing, the hook executed, and the delete returned a negative update-log version. After the upgrade, the query returned two original documents, one carrying -1 and another with a newly assigned positive version. The fixture did not query immediately after the delete, so the assertion alone cannot distinguish all pre-upgrade delete effects from resurrection by the upgrade. |
+
+The special values were injected directly into a synthetic index. The test checked each retained numeric value before the pass. The callback records its interleaving after the pass reader opens. No historical deployment is established by this synthetic fixture. Further focused investigation should establish the delete and lookup state before the upgrade proceeds and inspect the final NoOp-chain document; repair should follow the demonstrated behavior. Do not repair or rerun this gated checkout in place.
+
+Raw log, fresh XML and runner remain in restricted scratch on the execution host. Their SHA-256 digests are respectively `ad9fae6681e54264cfbb06cbb49392d2446e50a61a147d6a03833dce400b1efd`, `d13eba6e72bd379d32e50e126a32361b373706889d9be6a3b5b354b401d83d7b`, and `81b3759cc3e55a533d451f24da9e48269009902995db9588b9e776e1b9b45d2b`. No shared TEST, production, deployment, or upstream operation was performed.
