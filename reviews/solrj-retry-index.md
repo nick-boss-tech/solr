@@ -6,6 +6,7 @@
 
 | Question | Read first | Decision or limit |
 | --- | --- | --- |
+| Can a writer tell which edits survived a version conflict during an upgrade? | [Conditional writes and per-document responses](upgrade-solrj-roadmap-extensions-2026-12-25.md#2-measure-conflicts-that-an-upgrade-creates-for-application-writers) | Proposed comparisons separate a rewrite from a concurrent edit and compare direct with forwarded replies before considering any retry. |
 | How should the project discuss scope? | [Seven-area survey](solrj-update-survey-20261222.md) · [Developer list draft](solrj-update-discussion-draft-20261222.md) | Start with the split-counter tradeoff. Consider a common replay contract if needed. The draft is unsent. |
 | Which behavior should we keep or change? | [Delivery map](solrj-update-delivery-map-20261222.md) · [Scope and design choices](solrj-update-design-decisions-20261222.md) | Start with operations missing before any retry. Preserve working recovery and evaluate each changed default independently. |
 | Could a shutdown check prevent these HTTP/2 failures? | [SolrJ headers](solrj-jetty-headers-r2-20261221.md) · [Jetty reservation](solrj-jetty-admission-r2-20261221.md) · [Real peer results](solrj-update-delivery-map-20261222.md#follow-the-evidence-across-failures) | Neither probe found an unforced committed failure with a warning. The same closed channel occurred before and after application in controlled peer tests. |

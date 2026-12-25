@@ -1,5 +1,12 @@
 # Field discovery, capability discovery and writable upgrades: PR opportunities
 
+**Follow-up, 25 December.** The [expanded assessment](upgrade-solrj-roadmap-extensions-2026-12-25.md)
+revises the priorities below. [MCP issue 343](https://github.com/apache/solr-mcp/issues/343)
+already proposes the description join in candidate 2. [Solr PR 5552](https://github.com/apache/solr/pull/5552)
+proposes derived copy sources relevant to candidate 1. Start with a stored
+copy whose list may change even when coverage matches, and a separate
+comparison of conditional writes during a rewrite.
+
 25 December 2026 · AI-assisted research, not an implementation or upstream
 proposal. Board snapshot `5c11f4707c7a9820a967e2cfc5dadd22e14c0994`; archive
 base `fa09298260530a5790fe4fbbd97160d94c64f684`. Apache main was observed at
