@@ -24,11 +24,14 @@ import static org.hamcrest.CoreMatchers.containsString;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.VarHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
@@ -37,11 +40,15 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.IntPredicate;
 import org.apache.lucene.index.FilterLeafReader;
+import org.apache.lucene.index.IndexFileNames;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.LeafReaderContext;
 import org.apache.lucene.index.MergePolicy;
 import org.apache.lucene.index.SegmentInfo;
+import org.apache.lucene.index.SegmentInfos;
 import org.apache.lucene.index.SegmentReader;
+import org.apache.lucene.store.Directory;
+import org.apache.lucene.store.IOContext;
 import org.apache.lucene.util.Version;
 import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
 import org.apache.solr.client.solrj.RemoteSolrException;
@@ -63,6 +70,7 @@ import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.core.DirectoryFactory;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.handler.admin.UpgradeReplyProbe.Reply;
@@ -85,6 +93,9 @@ import org.junit.Test;
  */
 public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
   private static final String CONFIG = "conf";
+  private static final String CUSTOM_CHAIN_CONFIG = "custom_chain_conf";
+  private static final String CUSTOM_CHAIN = "mark-reindexed";
+  private static final String CHAIN_FIELD = "reindexed_by";
   private static final String SHARD = "shard1";
   private static final String INPLACE_FIELD = "inplace_updatable_int";
   private static final String UPDATED_DOC_ID = "0";
@@ -106,10 +117,36 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
                 "HttpShardHandlerFactory", TrackingShardHandlerFactory.class.getName()))
         .withJettyConfig(b -> b.withFilter(UpgradeReplyProbe.Ingress.class, "/*"))
         .addConfig(CONFIG, configset("cloud-minimal-inplace-updates"))
+        .addConfig(CUSTOM_CHAIN_CONFIG, configsetWithCustomChain())
         .configure();
     segmentInfoMinVersionHandle =
         MethodHandles.privateLookupIn(SegmentInfo.class, MethodHandles.lookup())
             .findVarHandle(SegmentInfo.class, "minVersion", Version.class);
+  }
+
+  private static Path configsetWithCustomChain() throws Exception {
+    String chain =
+        String.format(
+            Locale.ROOT,
+            """
+        <updateRequestProcessorChain name="%s">
+          <processor class="solr.DistributedUpdateProcessorFactory"/>
+          <processor class="solr.DefaultValueUpdateProcessorFactory">
+            <str name="fieldName">%s</str>
+            <str name="value">%s</str>
+          </processor>
+          <processor class="solr.RunUpdateProcessorFactory"/>
+        </updateRequestProcessorChain>
+        </config>""",
+            CUSTOM_CHAIN,
+            CHAIN_FIELD,
+            CUSTOM_CHAIN);
+    Path source = configset("cloud-minimal-inplace-updates");
+    Path copy = createTempDir();
+    Files.copy(source.resolve("schema.xml"), copy.resolve("schema.xml"));
+    String config = Files.readString(source.resolve("solrconfig.xml"));
+    Files.writeString(copy.resolve("solrconfig.xml"), config.replace("</config>", chain));
+    return copy;
   }
 
   @After
@@ -309,6 +346,52 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
     NamedList<Object> rsp = upgradeIndex(pull, "checkOnly", "true");
     assertEquals("UPGRADE_NEEDED", rsp.get("upgradeStatus"));
+  }
+
+  @Test
+  public void testCheckOnlyIncludesOldDurableSegmentsWithoutCommitting() throws Exception {
+    Replica follower = prepareSoftCommittedFollower("soft_check");
+    DurableState before = durableState(follower);
+    assertTrue(before.oldSegments() > 0);
+    assertEquals(0, visibleOldSegments(follower));
+
+    NamedList<Object> response = upgradeIndex(follower, "checkOnly", "true");
+    assertEquals("UPGRADE_NEEDED", response.get("upgradeStatus"));
+    assertEquals(Boolean.FALSE, response.get("indexUpgraded"));
+    assertTrue(((Number) response.get("numSegmentsEligibleForUpgrade")).intValue() > 0);
+    assertEquals(before, durableState(follower));
+  }
+
+  @Test
+  public void testUpgradeDoesNotReturnEarlyForOldDurableSegments() throws Exception {
+    Replica follower = prepareSoftCommittedFollower("soft_upgrade");
+    DurableState before = durableState(follower);
+    assertTrue(before.oldSegments() > 0);
+    assertEquals(0, visibleOldSegments(follower));
+
+    NamedList<Object> response = upgradeIndex(follower);
+    assertEquals("UPGRADE_SUCCESSFUL", response.get("upgradeStatus"));
+    assertEquals(0, response.get("numPasses"));
+    assertEquals(0, durableState(follower).oldSegments());
+    assertEquals(0, visibleOldSegments(follower));
+    assertEquals(Boolean.TRUE, upgradeIndex(follower, "checkOnly", "true").get("indexUpgraded"));
+  }
+
+  @Test
+  public void testRequestedUpdateChainRunsOnBothCopies() throws Exception {
+    String collection = "custom_chain";
+    createCollectionWithDocs(collection, CUSTOM_CHAIN_CONFIG, 2, 0);
+    markSegmentsAsPreviousMajor(collection);
+    assertEquals(
+        "UPGRADE_SUCCESSFUL",
+        upgradeIndex(leader(collection), "update.chain", CUSTOM_CHAIN).get("upgradeStatus"));
+    cluster.getSolrClient().commit(collection);
+    for (Replica replica : replicas(collection)) {
+      assertEquals(
+          replica.getCoreName(),
+          NUM_DOCS,
+          query(replica, CHAIN_FIELD + ":" + CUSTOM_CHAIN).getResults().getNumFound());
+    }
   }
 
   @Test
@@ -940,7 +1023,12 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
   private void createCollectionWithDocs(String collection, int numNrt, int numPull)
       throws Exception {
-    CollectionAdminRequest.createCollection(collection, CONFIG, 1, numNrt, 0, numPull)
+    createCollectionWithDocs(collection, CONFIG, numNrt, numPull);
+  }
+
+  private void createCollectionWithDocs(String collection, String config, int numNrt, int numPull)
+      throws Exception {
+    CollectionAdminRequest.createCollection(collection, config, 1, numNrt, 0, numPull)
         .process(cluster.getSolrClient());
     cluster.waitForActiveCollection(collection, 1, numNrt + numPull);
 
@@ -984,6 +1072,82 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
           searcherRef.decref();
         }
       }
+    }
+  }
+
+  private Replica prepareSoftCommittedFollower(String collection) throws Exception {
+    createCollectionWithOldSegments(collection, 2, 0);
+    Replica follower = follower(collection);
+    persistSegmentMinVersions(follower);
+    assertTrue(durableState(follower).oldSegments() > 0);
+    assertEquals("UPGRADE_SUCCESSFUL", upgradeIndex(leader(collection)).get("upgradeStatus"));
+    try (SolrCore core =
+            cluster.getReplicaJetty(follower).getCoreContainer().getCore(follower.getCoreName());
+        SolrQueryRequestBase req = new SolrQueryRequestBase(core, new ModifiableSolrParams())) {
+      CommitUpdateCommand cmd = new CommitUpdateCommand(req, false);
+      cmd.softCommit = true;
+      core.getUpdateHandler().commit(cmd);
+    }
+    return follower;
+  }
+
+  private void persistSegmentMinVersions(Replica replica) throws Exception {
+    try (SolrCore core =
+        cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
+      core.withSearcher(
+          searcher -> {
+            for (LeafReaderContext ctx : searcher.getTopReaderContext().leaves()) {
+              SegmentInfo info =
+                  ((SegmentReader) FilterLeafReader.unwrap(ctx.reader())).getSegmentInfo().info;
+              info.dir.deleteFile(IndexFileNames.segmentFileName(info.name, "", "si"));
+              info.getCodec().segmentInfoFormat().write(info.dir, info, IOContext.DEFAULT);
+            }
+            return null;
+          });
+    }
+  }
+
+  private record DurableState(long generation, int oldSegments) {}
+
+  private DurableState durableState(Replica replica) throws Exception {
+    try (SolrCore core =
+        cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
+      Directory directory =
+          core.getDirectoryFactory()
+              .get(
+                  core.getIndexDir(),
+                  DirectoryFactory.DirContext.DEFAULT,
+                  core.getSolrConfig().indexConfig.lockType);
+      try {
+        SegmentInfos infos = SegmentInfos.readLatestCommit(directory);
+        int oldSegments = 0;
+        for (var segment : infos) {
+          Version version = segment.info.getMinVersion();
+          if (version == null || version.major < Version.LATEST.major) oldSegments++;
+        }
+        return new DurableState(infos.getGeneration(), oldSegments);
+      } finally {
+        core.getDirectoryFactory().release(directory);
+      }
+    }
+  }
+
+  private int visibleOldSegments(Replica replica) throws Exception {
+    try (SolrCore core =
+        cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
+      return core.withSearcher(
+          searcher -> {
+            int oldSegments = 0;
+            for (LeafReaderContext ctx : searcher.getTopReaderContext().leaves()) {
+              Version version =
+                  ((SegmentReader) FilterLeafReader.unwrap(ctx.reader()))
+                      .getSegmentInfo()
+                      .info
+                      .getMinVersion();
+              if (version == null || version.major < Version.LATEST.major) oldSegments++;
+            }
+            return oldSegments;
+          });
     }
   }
 

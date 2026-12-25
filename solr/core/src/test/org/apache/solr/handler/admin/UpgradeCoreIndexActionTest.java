@@ -24,6 +24,9 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.apache.lucene.document.Document;
+import org.apache.lucene.document.Field;
+import org.apache.lucene.document.StringField;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.IndexWriter;
 import org.apache.lucene.index.LeafReaderContext;
@@ -52,15 +55,21 @@ import org.junit.Test;
 public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
   private static final int DOCS_PER_SEGMENT = 3;
   private static final String DV_FIELD = "dvonly_i_dvo";
+  private static final String UPDATE_LOG_PROP = "enable.update.log";
 
   private static VarHandle segmentInfoMinVersionHandle;
 
   @BeforeClass
   public static void beforeClass() throws Exception {
-    initCore("solrconfig-nomergepolicyfactory.xml", "schema.xml");
+    initCoreWithUpdateLog(true);
     segmentInfoMinVersionHandle =
         MethodHandles.privateLookupIn(SegmentInfo.class, MethodHandles.lookup())
             .findVarHandle(SegmentInfo.class, "minVersion", Version.class);
+  }
+
+  private static void initCoreWithUpdateLog(boolean enabled) throws Exception {
+    System.setProperty(UPDATE_LOG_PROP, Boolean.toString(enabled));
+    initCore("solrconfig-nomergepolicyfactory.xml", "schema.xml");
   }
 
   @Before
@@ -349,6 +358,50 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     } finally {
       core.readOnly = false;
     }
+  }
+
+  @Test
+  public void testCoreWithoutUpdateLogRejectsRewrite() throws Exception {
+    deleteCore();
+    initCoreWithUpdateLog(false);
+    try {
+      SolrCore core = h.getCore();
+      assertNull(core.getUpdateHandler().getUpdateLog());
+      SegmentLayout layout = buildThreeSegments(core.getName());
+      assertEquals("NO_UPGRADE_NEEDED", upgradeIndex(core.getName()).get("upgradeStatus"));
+      setMinVersionForSegments(
+          core, Set.of(layout.seg1), Version.fromBits(Version.LATEST.major - 1, 0, 0));
+      Set<String> before = listSegmentNames(core);
+      SolrException error = expectThrows(SolrException.class, () -> upgradeIndex(core.getName()));
+      assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, error.code());
+      assertThat(error.getMessage(), containsString("has no update log"));
+      assertEquals(before, listSegmentNames(core));
+      assertEquals(
+          "UPGRADE_NEEDED", upgradeIndex(core.getName(), "checkOnly", "true").get("upgradeStatus"));
+    } finally {
+      deleteCore();
+      initCoreWithUpdateLog(true);
+    }
+  }
+
+  @Test
+  public void testDocumentWithoutVersionCannotBeReadded() throws Exception {
+    SolrCore core = h.getCore();
+    assertNotNull(core.getUpdateHandler().getUpdateLog());
+    RefCounted<IndexWriter> writer = core.getSolrCoreState().getIndexWriter(core);
+    try {
+      Document doc = new Document();
+      doc.add(new StringField("id", "9001", Field.Store.YES));
+      writer.get().addDocument(doc);
+    } finally {
+      writer.decref();
+    }
+    assertU(commit("openSearcher", "true"));
+    Set<String> segments = listSegmentNames(core);
+    setMinVersionForSegments(core, segments, Version.fromBits(Version.LATEST.major - 1, 0, 0));
+    SolrException error = expectThrows(SolrException.class, () -> upgradeIndex(core.getName()));
+    assertThat(error.getMessage(), containsString("has no _version_ value"));
+    assertQ(req("q", "id:9001"), "//result[@numFound='1']");
   }
 
   private NamedList<Object> upgradeIndex(String coreName, String... params) throws Exception {
