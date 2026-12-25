@@ -1,0 +1,51 @@
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java b/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
+index db0674f987f..49a7f8234ad 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
+@@ -23,7 +23,6 @@ import jakarta.inject.Inject;
+ import java.lang.invoke.MethodHandles;
+ import java.util.concurrent.TimeUnit;
+ import java.util.concurrent.TimeoutException;
+-import java.util.concurrent.atomic.AtomicBoolean;
+ import org.apache.solr.client.api.endpoint.PrepareCoreRecoveryApi;
+ import org.apache.solr.client.api.model.AsyncJerseyResponse;
+ import org.apache.solr.client.api.model.PrepareCoreRecoveryRequestBody;
+@@ -67,8 +66,7 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+   @Override
+   @PermissionName(CORE_EDIT_PERM)
+   public AsyncJerseyResponse prepareCoreRecovery(
+-      String coreName, String asyncId, PrepareCoreRecoveryRequestBody requestBody)
+-      throws Exception {
++      String coreName, String asyncId, PrepareCoreRecoveryRequestBody requestBody) throws Exception {
+     ensureRequiredParameterProvided(CORE, coreName);
+     ensureRequiredRequestBodyProvided(requestBody);
+     ensureRequiredParameterProvided("coreNodeName", requestBody.coreNodeName);
+@@ -153,7 +151,6 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+       collectionName = core.getCoreDescriptor().getCloudDescriptor().getCollectionName();
+       cloudDescriptor = core.getCoreDescriptor().getCloudDescriptor();
+     }
+-    final var invalidReplicaNode = new AtomicBoolean();
+     try {
+       coreContainer
+           .getZkController()
+@@ -194,8 +191,8 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+                     } else {
+                       final String replicaNode = replica.getNodeName();
+                       if (nodeName != null && !nodeName.equals(replicaNode)) {
+-                        invalidReplicaNode.set(true);
+-                        return true;
++                        throw new SolrException(
++                            ErrorCode.BAD_REQUEST, "nodeName must identify the specified replica");
+                       }
+                       live = n.contains(replicaNode);
+                     }
+@@ -290,9 +287,5 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+       throw new NotInClusterStateException(
+           ErrorCode.SERVER_ERROR, "Timeout waiting for collection state.");
+     }
+-    if (invalidReplicaNode.get()) {
+-      throw new SolrException(
+-          ErrorCode.BAD_REQUEST, "nodeName must identify the specified replica");
+-    }
+   }
+ }

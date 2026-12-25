@@ -1,0 +1,612 @@
+[
+  {
+    "leg": 1,
+    "command": "test \"$(git rev-parse HEAD)\" = b88733913fd2aacc1c17f50dd9f153eb0e7238af && test -z \"$(git status --porcelain)\"",
+    "executed": "test \"$(git rev-parse HEAD)\" = b88733913fd2aacc1c17f50dd9f153eb0e7238af && test -z \"$(git status --porcelain)\"",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:51:07Z",
+    "ended_utc": "2026-12-25T16:51:08Z",
+    "xml": []
+  },
+  {
+    "leg": 2,
+    "command": "./gradlew tidy",
+    "executed": "~/workspace/tools/solr-gradle.sh tidy",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:51:12Z",
+    "ended_utc": "2026-12-25T16:52:44Z",
+    "xml": []
+  },
+  {
+    "leg": 3,
+    "command": "git diff --exit-code HEAD --",
+    "executed": "git diff --exit-code HEAD --",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:52:48Z",
+    "ended_utc": "2026-12-25T16:52:48Z",
+    "xml": []
+  },
+  {
+    "leg": 4,
+    "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "executed": "~/workspace/tools/solr-gradle.sh :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:52:52Z",
+    "ended_utc": "2026-12-25T16:55:37Z",
+    "xml": []
+  },
+  {
+    "leg": 5,
+    "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 1,
+    "started_utc": "2026-12-25T16:55:42Z",
+    "ended_utc": "2026-12-25T16:58:18Z",
+    "xml": [
+      {
+        "file": "TEST-org.apache.solr.cloud.TestPrepRecovery.xml",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testLeaderNotResponding",
+            "classname": "org.apache.solr.cloud.TestPrepRecovery",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testLeaderUnloaded",
+            "classname": "org.apache.solr.cloud.TestPrepRecovery",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      },
+      {
+        "file": "TEST-org.apache.solr.handler.admin.CoreAdminHandlerActionTest.xml",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testRegisteredAction",
+            "classname": "org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testUnregisteredAction",
+            "classname": "org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      },
+      {
+        "file": "TEST-org.apache.solr.handler.admin.CoreAdminOperationTest.xml",
+        "tests": 44,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testSwapMissingOtherParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestBufferUpdatesMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestStatusMissingRequestIdParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testUnloadUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRenameUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRestoreUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRenameMissingOtherParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestBufferUpdatesUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testListSnapshotMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testReloadMissingCoreNameResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestApplyUpdatesMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testSplitMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestSyncUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestRecoveryUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testMergeUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testBackupUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestStatusUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testReloadUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testSwapUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testUnloadMissingCoreNameResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestSyncMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testCreateUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testListSnapshotUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testDeleteSnapshotUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testStatusUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testMergeMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testCreateMissingCoreNameResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testCreateSnapshotMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testBackupMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRestoreMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testBackupMissingNameParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestApplyUpdatesUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testSwapMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRenameMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testOverseerOpUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testDeleteSnapshotMissingCommitNameParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRejoinLeaderElectionUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testCreateSnapshotMissingCommitNameParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testPrepRecoveryUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testCreateSnapshotUnexpectedFailuresResultIn500Exception",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testDeleteSnapshotMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestRecoveryMissingCoreParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testSplitUnexpectedFailuresResultIn500SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRestoreMissingNameParamResultsIn400SolrException",
+            "classname": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      },
+      {
+        "file": "TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest.xml",
+        "tests": 6,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testGeneratedRecoveryRoutesOnExistingCore",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest",
+            "skipped": false,
+            "failure": true,
+            "error": false
+          },
+          {
+            "name": "testMissingCoreIsRejectedBeforeAsyncSubmission",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testPrepareRecoveryRequiresValidStateAndReplica",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testPrepareRecoveryRejectsNodeThatDoesNotHostReplica",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestCoreRecoveryIsRouted",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testPrepareCoreRecoveryIsRouted",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      },
+      {
+        "file": "TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testEditPermissionRequired",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      },
+      {
+        "file": "TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest.xml",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testStandalonePreparationIsRejectedBeforeDispatch",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testStandaloneRecoveryIsRejectedBeforeDispatch",
+            "classname": "org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      },
+      {
+        "file": "TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml",
+        "tests": 1,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testNodeMismatchDiscoveredByWatcherReturnsBadRequest",
+            "classname": "org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      },
+      {
+        "file": "TEST-org.apache.solr.handler.admin.api.V2CoreAPIMappingTest.xml",
+        "tests": 3,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          {
+            "name": "testPrepareCoreRecoveryAllParams",
+            "classname": "org.apache.solr.handler.admin.api.V2CoreAPIMappingTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testRequestCoreRecoveryAllParams",
+            "classname": "org.apache.solr.handler.admin.api.V2CoreAPIMappingTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          },
+          {
+            "name": "testSyncShardAllParams",
+            "classname": "org.apache.solr.handler.admin.api.V2CoreAPIMappingTest",
+            "skipped": false,
+            "failure": false,
+            "error": false
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "leg": 6,
+    "command": "test ! -e ../core-recovery-r9-control && git worktree add --detach ../core-recovery-r9-control b88733913fd2aacc1c17f50dd9f153eb0e7238af",
+    "executed": "test ! -e ../core-recovery-r9-control && git worktree add --detach ../core-recovery-r9-control b88733913fd2aacc1c17f50dd9f153eb0e7238af",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:58:22Z",
+    "ended_utc": "2026-12-25T16:58:28Z",
+    "xml": []
+  },
+  {
+    "leg": 7,
+    "command": "git show 0ca015c8f17c91a26ab5bdda6e8a54b200e098b5:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../core-recovery-r9-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+    "executed": "git show 0ca015c8f17c91a26ab5bdda6e8a54b200e098b5:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../core-recovery-r9-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:58:33Z",
+    "ended_utc": "2026-12-25T16:58:33Z",
+    "xml": []
+  },
+  {
+    "leg": 8,
+    "command": "git -C ../core-recovery-r9-control diff --name-only",
+    "executed": "git -C ../core-recovery-r9-control diff --name-only",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:58:37Z",
+    "ended_utc": "2026-12-25T16:58:38Z",
+    "xml": []
+  },
+  {
+    "leg": 9,
+    "command": "(cd ../core-recovery-r9-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testNodeMismatchDiscoveredByWatcherReturnsBadRequest)",
+    "executed": "(cd ../core-recovery-r9-control && ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testNodeMismatchDiscoveredByWatcherReturnsBadRequest)",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 1,
+    "started_utc": "2026-12-25T16:58:42Z",
+    "ended_utc": "2026-12-25T16:59:50Z",
+    "xml": []
+  },
+  {
+    "leg": 10,
+    "command": "./gradlew :solr:core:check :solr:api:check -x test",
+    "executed": "~/workspace/tools/solr-gradle.sh :solr:core:check :solr:api:check -x test",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T16:59:54Z",
+    "ended_utc": "2026-12-25T17:01:58Z",
+    "xml": []
+  },
+  {
+    "leg": 11,
+    "command": "./gradlew check -x test -Prefguide.include=false",
+    "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false",
+    "cwd": "/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r9-20261225-checkout",
+    "exit": 0,
+    "started_utc": "2026-12-25T17:02:02Z",
+    "ended_utc": "2026-12-25T17:08:21Z",
+    "xml": []
+  }
+]
