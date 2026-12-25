@@ -405,7 +405,7 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
 
   @Test
   public void testPendingPullFollowerAloneDefersCleanup() {
-    var copies = new ArrayList<>(first.getReplicas());
+    List<Replica> copies = new ArrayList<>(first.getReplicas());
     copies.add(replicatingFollower("p", Replica.Type.PULL));
     when(first.getReplicas()).thenReturn(copies);
     stalledCore = "p";

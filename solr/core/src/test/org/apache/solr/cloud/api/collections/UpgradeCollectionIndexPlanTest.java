@@ -65,7 +65,7 @@ public class UpgradeCollectionIndexPlanTest extends SolrTestCaseJ4 {
     Replica leader = replica("leader", Replica.Type.TLOG, Replica.State.ACTIVE);
     Replica follower = replica("follower", Replica.Type.NRT, Replica.State.ACTIVE);
     Replica pull = replica("pull", Replica.Type.PULL, Replica.State.ACTIVE);
-    var copies = new ArrayList<>(List.of(pull, follower, leader));
+    List<Replica> copies = new ArrayList<>(List.of(pull, follower, leader));
     Slice shard = shard(leader, copies);
     DocCollection collection = mock(DocCollection.class);
     when(collection.getSlices()).thenReturn(List.of(shard));
