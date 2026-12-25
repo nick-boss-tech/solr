@@ -1,5 +1,7 @@
 # Finish the writable upgrade and SolrJ delivery work
 
+> **Paused by Nick on 25 December 2026.** Read the [handoff, draft replies and evidence questions](handoff-20261225/README.md) before resuming. The order below applies after restart. An open board entry alone does not lift the pause.
+
 **Two independent deliveries.** Keep one implementation in progress per track. A repair or proof run belongs to the same step. Finish either track as soon as its own evidence is ready. The shared experiment below can wait.
 
 | Track | Work to follow first | Finish this round when |
