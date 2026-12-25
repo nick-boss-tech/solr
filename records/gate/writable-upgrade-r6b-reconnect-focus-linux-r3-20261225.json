@@ -1,0 +1,26 @@
+{
+  "author_host": "windows-codex",
+  "base": "a090058c8f6e682e59923a0265acf518fef1d8ef",
+  "commands": [
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest"
+  ],
+  "created_utc": "2026-12-25T16:13:28Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated exact-head checkout, host execution lock, normal security manager and loopback disposable clusters. No shared TEST, deployment, production, upstream writes or paid runs. Stage only the trusted stopped synthetic Cloud backup with its independently recorded manifest digest as FIXTURE and MANIFEST_SHA256 under CLOUD-OVERLAP.md. Set SOLR_REAL_CLOUD_BACKUP to the absolute staged checkout path. Keep per-leg logs, fresh XML and restricted provenance outside the checkout. Set PRODUCER_CHECK_HEAD and PRODUCER_CHECK_ARCHIVE to the exact independently recorded full smoke-check source head and archive SHA-256 for that fixture; use the original defaults only for the corresponding original verified fixture.",
+  "id": "writable-upgrade-r6b-reconnect-focus-linux-r3-20261225",
+  "job": "writable-upgrade-r6b-reconnect-focus-linux-r3-20261225",
+  "origin": "writable-upgrade-r6b-reconnect-focus-linux-r2-20261225",
+  "phase": "Round 6B focused fixture verification",
+  "requirements": [
+    "Verify the fork head, gate-green base ancestry and test-only diff. Claim separately, verify host capability and lock, heartbeat before each leg, and use an isolated clean checkout. Stop on failure; preserve fresh XML, logs and status.",
+    "Require formatting to pass; stage the independently verified stopped synthetic historical backup. Execute both RealCloudRewriteOverlapTest methods without skips, including the previously failing deferred-child method and the integrated reconnect workload. Confirm actual collection-command mode, child lifecycle, retained status and required unpaused witness.",
+    "Publish sanitized per-leg evidence and an exact-head receipt. This focused gate does not replace the complete 6B gate in both modes, regression suites, tidy and root check. No shared TEST, production, deployment or upstream writes."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6b-reconnect",
+    "head": "593e4878df75a8944774976f6ce74f7716737e51",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
