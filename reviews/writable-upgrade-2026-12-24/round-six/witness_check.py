@@ -3,58 +3,83 @@ import json
 import sys
 
 
+def require(condition):
+    if not condition:
+        raise ValueError("invalid or incomplete evidence")
+
+
+def identifier(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def integer(value, minimum=0):
+    return type(value) is int and value >= minimum
+
+
 def classify(p):
     """Return independent verdicts; malformed or uncertain packets are inconclusive."""
     no = {"same_batch": "inconclusive", "target": "inconclusive"}
     try:
         run, gen = p["run"], p["generation"]
-        assert isinstance(run, str) and run and isinstance(gen, str) and gen
-        assert p["sealed"] is True and p["loss"] == 0 and p["overflow"] == 0
+        require(identifier(run) and identifier(gen))
+        require(p["sealed"] is True and integer(p["loss"]) and p["loss"] == 0
+                and integer(p["overflow"]) and p["overflow"] == 0)
         events = p["events"]
-        assert isinstance(events, list) and events
-        assert type(p["last_seq"]) is int and p["last_seq"] == len(events)
-        for seq, e in enumerate(events, 1):
-            assert e["seq"] == seq and e["run"] == run and e["generation"] == gen
+        require(isinstance(events, list) and bool(events))
+        require(integer(p["last_seq"]) and p["last_seq"] == len(events))
         intent = p["intent"]
-        assert intent["run"] == run and intent["generation"] == gen
-        assert intent["durable_before_send"] is True
-        assert intent["outcome"] == "ack" and intent["rf"] == 2
-        assert intent["target"] and intent["old_version"] != intent["ack_version"]
-        assert intent["ack_version"] is not None and intent["old_version"] is not None
-        send, ack = p["send_seq"], p["ack_seq"]
-        assert type(send) is int and type(ack) is int and 0 <= send <= ack <= len(events)
-        assert p["snapshots_causal"] is True
-        assert p["reconciled_after_target"] is True
+        require(intent["run"] == run and intent["generation"] == gen)
+        require(intent["durable_before_send"] is True and intent["outcome"] == "ack")
+        require(type(intent["rf"]) is int and intent["rf"] == 2)
+        require(identifier(intent["target"]) and identifier(intent["value"]))
+        require(integer(intent["old_version"], 1) and integer(intent["ack_version"], 1)
+                and intent["old_version"] != intent["ack_version"])
+        send, ingress, response, ack = (p[k] for k in
+                                        ("send_seq", "ingress_seq", "response_seq", "ack_seq"))
+        require(all(integer(n) for n in (send, ingress, response, ack)))
+        require(send <= ingress <= response <= ack <= len(events))
+        require(p["snapshots_causal"] is True and p["reconciled_after_target"] is True)
         copies = p["copies"]
-        assert len(copies) == 2 and len({c["copy"] for c in copies}) == 2
-        assert all(c["target"] == intent["target"] and c["value"] == intent["value"]
-                   and c["version"] == intent["ack_version"] for c in copies)
+        require(isinstance(copies, list) and len(copies) == 2)
+        require(all(identifier(c["copy"]) for c in copies)
+                and copies[0]["copy"] != copies[1]["copy"])
+        require(all(c["target"] == intent["target"] and c["value"] == intent["value"]
+                    and type(c["version"]) is int and c["version"] == intent["ack_version"]
+                    for c in copies))
         active = None
+        seen = set()
         last_batch = 0
-        attempts = []
-        for e in events:
+        during_batches = set()
+        after_batches = set()
+        during = False
+        target = False
+        for seq, e in enumerate(events, 1):
+            require(type(e["seq"]) is int and e["seq"] == seq
+                    and e["run"] == run and e["generation"] == gen)
+            require(identifier(e["attempt"]) and identifier(e["target"])
+                    and integer(e["version"], 1) and integer(e["batch"], 1))
             if e["kind"] == "enter":
-                assert active is None and e["attempt"] and e["target"]
-                assert type(e["batch"]) is int and e["batch"] >= last_batch and e["batch"] > 0
+                require(active is None and e["attempt"] not in seen and e["batch"] >= last_batch)
                 last_batch = e["batch"]
-                assert e["version"] is not None
+                seen.add(e["attempt"])
                 active = e
             elif e["kind"] == "return":
-                assert active is not None and e["attempt"] == active["attempt"]
-                attempts.append((active, e))
+                require(active is not None)
+                require(all(e[k] == active[k] for k in ("attempt", "target", "version", "batch")))
+                if ingress < active["seq"] and seq <= response:
+                    during = True
+                    during_batches.add(e["batch"])
+                if active["seq"] > ack:
+                    after_batches.add(e["batch"])
+                    if e["target"] == intent["target"] and e["version"] == intent["old_version"]:
+                        target = True
                 active = None
             else:
                 raise ValueError("unknown event")
-        assert active is None
-        assert len({a["attempt"] for a, _ in attempts}) == len(attempts)
-        during = [(a, b) for a, b in attempts if send < a["seq"] and b["seq"] <= ack]
-        after = [(a, b) for a, b in attempts if a["seq"] > ack]
-        same = any(a["batch"] == c["batch"] for a, _ in during for c, _ in after)
-        target = any(a["target"] == intent["target"] and a["version"] == intent["old_version"]
-                     for a, _ in after) and bool(during)
-        return {"same_batch": "observed" if same else "inconclusive",
-                "target": "observed" if target else "inconclusive"}
-    except (AssertionError, KeyError, TypeError, ValueError):
+        require(active is None)
+        return {"same_batch": "observed" if during_batches.intersection(after_batches) else "inconclusive",
+                "target": "observed" if during and target else "inconclusive"}
+    except (KeyError, TypeError, ValueError, IndexError):
         return no
 
 
