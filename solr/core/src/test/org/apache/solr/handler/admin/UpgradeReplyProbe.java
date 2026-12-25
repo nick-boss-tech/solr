@@ -22,23 +22,29 @@ import static org.junit.Assert.assertTrue;
 
 import jakarta.servlet.Filter;
 import jakarta.servlet.FilterChain;
+import jakarta.servlet.ReadListener;
 import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletInputStream;
 import jakarta.servlet.ServletOutputStream;
 import jakarta.servlet.ServletRequest;
 import jakarta.servlet.ServletResponse;
 import jakarta.servlet.WriteListener;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletRequestWrapper;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpServletResponseWrapper;
+import java.io.BufferedReader;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
@@ -58,6 +64,7 @@ import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.handler.component.TrackingShardHandlerFactory;
 import org.apache.solr.handler.component.TrackingShardHandlerFactory.ShardRequestAndParams;
+import org.apache.solr.servlet.SolrRequestParsers;
 import org.apache.solr.util.LogListener;
 import org.apache.solr.util.TestInjection;
 import org.eclipse.jetty.ee10.servlet.ServletContextRequest;
@@ -79,15 +86,72 @@ public class UpgradeReplyProbe implements AutoCloseable {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
         throws IOException, ServletException {
       var probe = ACTIVE.get();
-      if (probe != null && probe.isChildSubmission((HttpServletRequest) request)) {
-        probe.failChildSubmission(request, (HttpServletResponse) response, chain);
+      var httpRequest = (HttpServletRequest) request;
+      if (probe != null
+          && probe.uncertainCore != null
+          && httpRequest.getRequestURI().endsWith("/admin/cores")) {
+        String query = httpRequest.getQueryString();
+        String contentType = httpRequest.getContentType();
+        if ("POST".equals(httpRequest.getMethod())
+            && contentType != null
+            && contentType.toLowerCase(Locale.ROOT).startsWith("application/x-www-form-urlencoded")) {
+          byte[] body = httpRequest.getInputStream().readAllBytes();
+          httpRequest = new ReplayableFormRequest(httpRequest, body);
+          String form = new String(body, StandardCharsets.UTF_8);
+          query = query == null || query.isEmpty() ? form : query + "&" + form;
+        }
+        String childId = probe.childSubmissionId(query);
+        if (childId != null) {
+          probe.failChildSubmission(httpRequest, (HttpServletResponse) response, chain, childId);
+          return;
+        }
+      }
+      if (probe != null && probe.record(httpRequest)) {
+        probe.intercept(httpRequest, (HttpServletResponse) response, chain);
         return;
       }
-      if (probe != null && probe.record((HttpServletRequest) request)) {
-        probe.intercept(request, (HttpServletResponse) response, chain);
-        return;
-      }
-      chain.doFilter(request, response);
+      chain.doFilter(httpRequest, response);
+    }
+  }
+
+  private static final class ReplayableFormRequest extends HttpServletRequestWrapper {
+    private final byte[] body;
+
+    ReplayableFormRequest(HttpServletRequest request, byte[] body) {
+      super(request);
+      this.body = body;
+    }
+
+    @Override
+    public ServletInputStream getInputStream() {
+      var input = new ByteArrayInputStream(body);
+      return new ServletInputStream() {
+        @Override
+        public int read() {
+          return input.read();
+        }
+
+        @Override
+        public boolean isFinished() {
+          return input.available() == 0;
+        }
+
+        @Override
+        public boolean isReady() {
+          return true;
+        }
+
+        @Override
+        public void setReadListener(ReadListener listener) {
+          throw new UnsupportedOperationException(
+              "Asynchronous reads are not used by this fixture");
+        }
+      };
+    }
+
+    @Override
+    public BufferedReader getReader() {
+      return new BufferedReader(new InputStreamReader(getInputStream(), StandardCharsets.UTF_8));
     }
   }
 
@@ -197,19 +261,21 @@ public class UpgradeReplyProbe implements AutoCloseable {
     return uncertainChildId.get();
   }
 
-  private boolean isChildSubmission(HttpServletRequest request) {
-    return uncertainCore != null
-        && request.getRequestURI().endsWith("/admin/cores")
-        && "UPGRADEINDEX".equalsIgnoreCase(request.getParameter("action"))
-        && uncertainCore.equals(request.getParameter("core"))
-        && request.getParameter("async") != null
-        && request.getParameter("async").startsWith(id);
+  private String childSubmissionId(String query) {
+    var params = SolrRequestParsers.parseQueryString(query);
+    String childId = params.get("async");
+    return "UPGRADEINDEX".equalsIgnoreCase(params.get("action"))
+            && uncertainCore.equals(params.get("core"))
+            && childId != null
+            && childId.startsWith(id)
+        ? childId
+        : null;
   }
 
   private void failChildSubmission(
-      ServletRequest request, HttpServletResponse response, FilterChain chain)
+      ServletRequest request, HttpServletResponse response, FilterChain chain, String childId)
       throws IOException, ServletException {
-    uncertainChildId.set(((HttpServletRequest) request).getParameter("async"));
+    uncertainChildId.set(childId);
     var buffered = new BufferedReply(response);
     chain.doFilter(request, buffered);
     buffered.flushBuffer();
