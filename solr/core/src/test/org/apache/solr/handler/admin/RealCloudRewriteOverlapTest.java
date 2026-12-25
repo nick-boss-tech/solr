@@ -29,9 +29,15 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.commons.io.file.PathUtils;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.MergePolicy;
@@ -51,12 +57,15 @@ import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
+import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.handler.admin.RewriteBatchWitness.Timing;
 import org.apache.solr.handler.admin.RewriteBatchWitness.Write;
 import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
 import org.apache.solr.index.LatestVersionMergePolicy;
+import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.junit.After;
 import org.junit.BeforeClass;
@@ -145,7 +154,9 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     CountDownLatch entered = new CountDownLatch(1);
     CountDownLatch release = new CountDownLatch(1);
     AtomicBoolean first = new AtomicBoolean();
-    List<Mutation> writes = new ArrayList<>();
+    // Count completed leader batches, or acknowledged writes in the no-upgrade control.
+    var progress = new AtomicInteger();
+    List<Mutation> writes;
     if (arm != Arm.CONTROL) {
       UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
           (container, tracker, req, rsp) ->
@@ -190,13 +201,19 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
 
                 @Override
                 protected void afterReindexBatch(SolrCore core) {
-                  if (monitored(core)) trace.finished(System.nanoTime());
+                  if (monitored(core)) {
+                    trace.finished(System.nanoTime());
+                    progress.incrementAndGet();
+                  }
                 }
               };
     }
 
     try (var writer = connect(leader);
-        var observer = connect(follower)) {
+        var observer = connect(follower);
+        var reader = connect(follower);
+        var searches = new SearchTraffic(reader, follower.getCoreName(), progress, arm)) {
+      searches.awaitReady();
       // Establish the direct writer connection before the first batch.
       assertNotNull(writer.getById(name, targets.get(0).id()));
       if (arm != Arm.CONTROL) {
@@ -205,10 +222,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         assertEquals(runId, request.process(writer).requestId);
         assertTrue("Missing first batch", entered.await(60, TimeUnit.SECONDS));
       }
-      for (int i = 0; i < WRITES; i++) {
-        writes.add(mutate(writer, name, runId, targets.get(i), i == WRITES - 1));
-        if (i == 0) release.countDown();
-      }
+      writes = writeTargets(writer, name, runId, targets, release, searches);
       if (arm != Arm.CONTROL) awaitRetained(observer, runId);
     } finally {
       release.countDown();
@@ -217,6 +231,15 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     if (arm == Arm.CONTROL) cluster.getSolrClient().commit(name);
     assertEquals(
         leader.getName(), getCollectionState(name).getSlice("shard1").getLeader().getName());
+    verifyReplicas(replicas, policies, writes, arm);
+    verifyObservations(arm, trace, targets, writes);
+    CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+    return targets;
+  }
+
+  private static void verifyReplicas(
+      List<Replica> replicas, Map<String, MergePolicy> policies, List<Mutation> writes, Arm arm)
+      throws Exception {
     long[] versions = null;
     for (Replica replica : replicas) {
       assertSame(policies.get(replica.getCoreName()), policy(replica));
@@ -225,9 +248,6 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       if (versions != null) assertArrayEquals(versions, current);
       versions = current;
     }
-    verifyObservations(arm, trace, targets, writes);
-    CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
-    return targets;
   }
 
   private static HttpJettySolrClient connect(Replica replica) {
@@ -235,6 +255,122 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         .withConnectionTimeout(5, TimeUnit.SECONDS)
         .withRequestTimeout(15, TimeUnit.SECONDS)
         .build();
+  }
+
+  /** One independent, rate-limited follower query at a time, including during status polling. */
+  private static final class SearchTraffic implements AutoCloseable {
+    private static final int WAIT_SECONDS = 20; // Allow one 15-second request to finish.
+    // Bound even a lost stop signal. Include setup, submission, writes and both observation waits.
+    private static final long MAX_NANOS =
+        TimeUnit.SECONDS.toNanos(15L * (WRITES + 3) + 60 + 210 + WAIT_SECONDS);
+    private final ExecutorService executor =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("rewrite-search"));
+    private final CountDownLatch stop = new CountDownLatch(1);
+    private final CompletableFuture<Void> ready = new CompletableFuture<>();
+    private final CompletableFuture<Void> controlSample = new CompletableFuture<>();
+    private final AtomicInteger progress;
+    private final Arm arm;
+    private final Future<?> task;
+
+    SearchTraffic(SolrClient reader, String core, AtomicInteger progress, Arm arm) {
+      this.progress = progress;
+      this.arm = arm;
+      task =
+          executor.submit(
+              () -> {
+                try {
+                  observe(reader, core);
+                } catch (Exception | AssertionError failure) {
+                  ready.completeExceptionally(failure);
+                  controlSample.completeExceptionally(failure);
+                  throw failure;
+                }
+                return null;
+              });
+    }
+
+    void awaitReady() throws Exception {
+      ready.get(WAIT_SECONDS, TimeUnit.SECONDS);
+    }
+
+    void acknowledged() throws Exception {
+      // The entire no-upgrade burst can finish before the next query. Pace only that control.
+      if (arm == Arm.CONTROL && progress.incrementAndGet() == 1) {
+        controlSample.get(WAIT_SECONDS, TimeUnit.SECONDS);
+      }
+    }
+
+    private void observe(SolrClient reader, String core) throws Exception {
+      var params = new ModifiableSolrParams().set("q", "*:*").set("rows", 0).set("distrib", false);
+      long start = System.nanoTime();
+      int searches = 0;
+      int firstEnd = -1;
+      do {
+        assertTrue("Follower search deadline exceeded", System.nanoTime() - start < MAX_NANOS);
+        int before = progress.get();
+        var result = reader.query(core, params);
+        int after = progress.get();
+        assertEquals(0, result.getStatus());
+        assertTrue(SolrQueryResponse.haveCompleteResults(result.getResponseHeader()));
+        long found = result.getResults().getNumFound();
+        assertTrue("Unexpected follower count: " + found, found == SIZE || found == SIZE - 1);
+        if (before > 0 && firstEnd < 0) {
+          firstEnd = after;
+          if (arm == Arm.CONTROL) controlSample.complete(null);
+        }
+        searches++;
+        if (searches == 1) {
+          assertEquals(SIZE, found);
+          ready.complete(null);
+        }
+      } while (!stop.await(20, TimeUnit.MILLISECONDS));
+
+      // A complete query must fall between two distinct completions. This does not establish
+      // movement within a single batch, which is checked independently for the writes.
+      int total = progress.get();
+      if (log.isInfoEnabled()) {
+        log.info("U6 arm={} searches={} firstEnd={} progress={}", arm, searches, firstEnd, total);
+      }
+      assertTrue(
+          "INCONCLUSIVE: no search bracketed by progress in " + arm,
+          firstEnd > 0 && firstEnd < total);
+    }
+
+    @Override
+    public void close() {
+      stop.countDown();
+      try {
+        task.get(WAIT_SECONDS, TimeUnit.SECONDS);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new AssertionError("Interrupted waiting for follower searches", e);
+      } catch (ExecutionException | TimeoutException e) {
+        throw new AssertionError("Follower searches failed", e);
+      } finally {
+        ExecutorUtil.shutdownNowAndAwaitTermination(executor);
+      }
+    }
+  }
+
+  private static List<Mutation> writeTargets(
+      SolrClient writer,
+      String name,
+      String runId,
+      List<Target> targets,
+      CountDownLatch release,
+      SearchTraffic searches)
+      throws Exception {
+    List<Mutation> writes = new ArrayList<>();
+    try {
+      for (int i = 0; i < WRITES; i++) {
+        writes.add(mutate(writer, name, runId, targets.get(i), i == WRITES - 1));
+        searches.acknowledged();
+        if (i == 0) release.countDown();
+      }
+      return writes;
+    } finally {
+      release.countDown();
+    }
   }
 
   private static Mutation mutate(
