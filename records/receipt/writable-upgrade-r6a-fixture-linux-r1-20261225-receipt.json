@@ -1,0 +1,63 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T03:33:32Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+  "exclusions": "Fixture preparation and restore smoke check only. No proof that the candidate upgrade gates passed.",
+  "head": "3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7",
+  "id": "writable-upgrade-r6a-fixture-linux-r1-20261225-receipt",
+  "job": "writable-upgrade-r6a-fixture-linux-r1-20261225",
+  "legs": [
+    {
+      "command": "curl --fail --location --silent --show-error https://archive.apache.org/dist/solr/solr/9.11.0/solr-9.11.0-slim.tgz -o \"$SOLR9_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+      "exit_code": 0,
+      "name": "leg 1",
+      "notes": "Official Solr 9.11.0 archive download completed in private scratch."
+    },
+    {
+      "command": "printf '%s  %s\\n' a8b51207c898a2c59fbcde70ad5ba5cf48582d4c7bf44a0e3dbfc4cbfe70483a29b9246b1842ad0253484f663e27eef11757abd6f8fd264517bd7cbed70b3621 \"$SOLR9_ARCHIVE\" | sha512sum --check",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+      "exit_code": 0,
+      "name": "leg 2",
+      "notes": "Pinned Solr 9 SHA-512 matched."
+    },
+    {
+      "command": "./gradlew :solr:packaging:slimDistTar -Prefguide.include=false --console=plain --max-workers=2",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+      "exit_code": 0,
+      "name": "leg 3",
+      "notes": "Pinned clean Solr 10 source produced the slim package; dry-run graph excluded guide tasks."
+    },
+    {
+      "command": "sha256sum \"$SOLR10_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+      "exit_code": 0,
+      "name": "leg 4",
+      "notes": "Actual package SHA-256 was independently recorded in the evidence summary."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/cloud-fixture.py launch --root \"$FIXTURE_ROOT\" --solr9 \"$SOLR9_ARCHIVE\" --solr10 \"$SOLR10_ARCHIVE\" --candidate-checkout \"$CANDIDATE_CHECKOUT\" --candidate-sha256 \"$SOLR10_SHA256\" --runtime-head 3ba93ef8d8700945b28ce0ac49e2ff53ec394cc7 --old-docs 150000 --producer-port \"$PRODUCER_PORT\" --node1-port \"$NODE1_PORT\" --node2-port \"$NODE2_PORT\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+      "exit_code": 0,
+      "name": "leg 5",
+      "notes": "Pinned producer completed a synthetic 150,000-document backup and two-copy restore check. Manifest digest and 21 backup file hashes were independently verified."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/cloud-fixture.py cleanup --root \"$FIXTURE_ROOT\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+      "exit_code": 0,
+      "name": "leg 6",
+      "notes": "Guarded cleanup reported owned processes stopped; recorded PIDs and selected listeners were independently checked."
+    },
+    {
+      "command": "bash dev-tools/real-upgrade/produce-solr9.sh \"$STANDALONE_ROOT\" \"$STANDALONE_PORT\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/fbd5b68f9b60ec2703dbd8e07c7bab594dabe038/fixture/README.md",
+      "exit_code": 0,
+      "name": "leg 7",
+      "notes": "Separately downloaded, checksum-matching Solr 9 standalone fixture was produced and stopped; 27 index files matched its manifest and staged copy. Schema has no document version and configuration has no update log."
+    }
+  ],
+  "notes": "Pinned Solr 10 source and archive, fixture producer revision, Solr 9 archive digest, stopped Cloud manifest and file hashes are recorded in the evidence. Per-leg exact UTC times, commands, exit codes and full logs remain in private operator scratch. No customer data, shared TEST, production, deployment or upstream writes.",
+  "type": "receipt",
+  "verdict": "fixtures-ready"
+}
