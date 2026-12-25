@@ -1,0 +1,50 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-25T18:43:50Z",
+  "evidence_archive": "evidence-solrj-cleared-request-linux-r1-20261225@47b80138f62e36c2aa5c0fda892895d0d5b1c907 evidence/",
+  "exclusions": "Gradle lock setup failure legs2-4, no tests, no retries per assignment",
+  "head": "1c4092429d24508ab0048121505c45a3999ccc6a",
+  "id": "solrj-cleared-request-linux-r1-20261225-receipt",
+  "job": "solrj-cleared-request-linux-r1-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "ended_utc": "2026-12-25T18:39:10Z",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:spotlessJavaCheck --console=plain",
+      "exit": 0,
+      "leg": 1,
+      "started_utc": "2026-12-25T18:38:06Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "ended_utc": "2026-12-25T18:40:22Z",
+      "executed": "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "exit": 1,
+      "leg": 2,
+      "started_utc": "2026-12-25T18:39:14Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "ended_utc": "2026-12-25T18:41:36Z",
+      "executed": "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "exit": 1,
+      "leg": 3,
+      "started_utc": "2026-12-25T18:40:26Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "ended_utc": "2026-12-25T18:42:48Z",
+      "executed": "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "exit": 1,
+      "leg": 4,
+      "started_utc": "2026-12-25T18:41:41Z",
+      "xml": []
+    }
+  ],
+  "notes": "Head before 1c4092429d24508ab0048121505c45a3999ccc6a, head after 1c4092429d24508ab0048121505c45a3999ccc6a, base 004522363321349776d0082f0573027d718d536b, source branch solrj-cleared-request-regression, fork ref before 1c4092429d24508ab0048121505c45a3999ccc6a\trefs/heads/solrj-cleared-request-regression, after 1c4092429d24508ab0048121505c45a3999ccc6a\trefs/heads/solrj-cleared-request-regression. Environment: Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1 Java: openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing) OS: Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux Disk: Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   79G   60G  57% /home/hatch Legs: leg1 exit0 2026-12-25T18:38:06Z..2026-12-25T18:39:10Z; leg2 exit1 2026-12-25T18:39:14Z..2026-12-25T18:40:22Z; leg3 exit1 2026-12-25T18:40:26Z..2026-12-25T18:41:36Z; leg4 exit1 2026-12-25T18:41:41Z..2026-12-25T18:42:48Z. Evidence published before receipt on branch evidence-solrj-cleared-request-linux-r1-20261225 at 47b80138f62e36c2aa5c0fda892895d0d5b1c907, path evidence/ in that tree. Inventory: leg1/console.log 636B sha256=d4092f89af331202ea1034ccccdb673cff73d80fad7e5e3e81fa1217a51f17e6; leg2/console.log 2379B sha256=129093f1324a7d3b633a648f722a60049f8621a073db0b90a534132f072367b3; leg3/console.log 2389B sha256=f5e4d381f2562b3202aaf8a6645e229ef80ea483a63fbde3e489784bde41a9b4; leg4/console.log 2389B sha256=196052ed1b618031be00b7c7d40b86458a9e3e022f66cdbe16153b8c097b923a; postflight.json 236B sha256=2ef507ecda0c1a3570fb131d17981eea75f90c6cc0acfa25d4ca1f5345f782e6; preflight.json 8006B sha256=ce5a13a76b8ee7e82444bf7aa13946f26b2d3e098438ecd6a403f55b461f8c8b; summary.json 2618B sha256=c2b458b607905ff08d6e6e8aaaade71e6426da7ceec48439f4b7ee0bcf98f333; SHA256SUMS 574B sha256=d9c625ba3c2a837c4c7409356c561dcd806c48e4f67fd4c71e39dffabe5e2bdd. Leg1 exit0",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
