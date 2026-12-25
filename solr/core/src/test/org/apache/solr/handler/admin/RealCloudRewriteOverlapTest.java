@@ -222,7 +222,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         assertEquals(runId, request.process(writer).requestId);
         assertTrue("Missing first batch", entered.await(60, TimeUnit.SECONDS));
       }
-      writes = writeTargets(writer, name, runId, targets, release, progress, arm);
+      writes = writeTargets(writer, name, runId, targets, release, searches);
       if (arm != Arm.CONTROL) awaitRetained(observer, runId);
     } finally {
       release.countDown();
@@ -267,16 +267,22 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("rewrite-search"));
     private final CountDownLatch stop = new CountDownLatch(1);
     private final CompletableFuture<Void> ready = new CompletableFuture<>();
+    private final CompletableFuture<Void> controlSample = new CompletableFuture<>();
+    private final AtomicInteger progress;
+    private final Arm arm;
     private final Future<?> task;
 
     SearchTraffic(SolrClient reader, String core, AtomicInteger progress, Arm arm) {
+      this.progress = progress;
+      this.arm = arm;
       task =
           executor.submit(
               () -> {
                 try {
-                  observe(reader, core, progress, arm);
+                  observe(reader, core);
                 } catch (Exception | AssertionError failure) {
                   ready.completeExceptionally(failure);
+                  controlSample.completeExceptionally(failure);
                   throw failure;
                 }
                 return null;
@@ -287,8 +293,14 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       ready.get(WAIT_SECONDS, TimeUnit.SECONDS);
     }
 
-    private void observe(SolrClient reader, String core, AtomicInteger progress, Arm arm)
-        throws Exception {
+    void acknowledged() throws Exception {
+      // The entire no-upgrade burst can finish before the next query. Pace only that control.
+      if (arm == Arm.CONTROL && progress.incrementAndGet() == 1) {
+        controlSample.get(WAIT_SECONDS, TimeUnit.SECONDS);
+      }
+    }
+
+    private void observe(SolrClient reader, String core) throws Exception {
       var params = new ModifiableSolrParams().set("q", "*:*").set("rows", 0).set("distrib", false);
       long start = System.nanoTime();
       int searches = 0;
@@ -302,7 +314,10 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         assertTrue(SolrQueryResponse.haveCompleteResults(result.getResponseHeader()));
         long found = result.getResults().getNumFound();
         assertTrue("Unexpected follower count: " + found, found == SIZE || found == SIZE - 1);
-        if (before > 0 && firstEnd < 0) firstEnd = after;
+        if (before > 0 && firstEnd < 0) {
+          firstEnd = after;
+          if (arm == Arm.CONTROL) controlSample.complete(null);
+        }
         searches++;
         if (searches == 1) {
           assertEquals(SIZE, found);
@@ -343,14 +358,13 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       String runId,
       List<Target> targets,
       CountDownLatch release,
-      AtomicInteger progress,
-      Arm arm)
+      SearchTraffic searches)
       throws Exception {
     List<Mutation> writes = new ArrayList<>();
     try {
       for (int i = 0; i < WRITES; i++) {
         writes.add(mutate(writer, name, runId, targets.get(i), i == WRITES - 1));
-        if (arm == Arm.CONTROL) progress.incrementAndGet();
+        searches.acknowledged();
         if (i == 0) release.countDown();
       }
       return writes;
