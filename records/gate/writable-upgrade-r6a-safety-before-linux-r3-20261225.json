@@ -1,0 +1,24 @@
+{
+  "author_host": "windows-codex",
+  "base": "b16d587fca6a30f36031816f0c72c21a574ba2d0",
+  "commands": [
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25101 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNoDistribChainCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testExactVersionChainPreservesConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testZeroVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testOneVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNegativeVersionCannotResurrectConcurrentDeletion"
+  ],
+  "created_utc": "2026-12-25T04:42:58Z",
+  "environment": "Authorized Linux host, JDK 21, clean isolated exact-head checkout, host execution lock, normal security manager, local synthetic index only. No shared TEST, live data, deployment, production or upstream writes. Keep raw logs and private paths outside public evidence.",
+  "id": "writable-upgrade-r6a-safety-before-linux-r3-20261225",
+  "job": "writable-upgrade-r6a-safety-before-linux-r3-20261225",
+  "origin": "writable-upgrade-r6a-safety-handoff-20261225",
+  "phase": "Safety probes before production repair",
+  "requirements": [
+    "Verify remote full head and test-only diff against the verified base; claim separately, verify host capability and lock, heartbeat, capture actual command, exit code, timestamps, fresh XML and logs. Preserve the tracked source unchanged.",
+    "Execute all five named tests. Verify that special version values actually survived indexing, the writer interleaving occurred after opening the pass reader, and the normal exact-version chain control passed. Distinguish setup or compilation failures, errors and skips from a demonstrated stale overwrite or resurrection.",
+    "Record each test result, exact assertion and observed version or document evidence where available. A failing assertion establishes only what it actually checks; if the setup or a required control fails, classify the corresponding finding as inconclusive. Publish a reduced sanitized report and receipt. This before-fix experiment is not a final green gate."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6a-safety-followup",
+    "head": "d952844b0afde844ccfa216efc5d8fa1306577fd",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
