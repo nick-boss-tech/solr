@@ -1,0 +1,47 @@
+# Synthetic status checks. No Git, network or board writes.
+$ErrorActionPreference = 'Stop'
+$job = 'writable-upgrade-r6b-reconnect-full-linux-r3-example'
+$source = @{head='abc';branch='test';repository='example'}
+$plan = @'
+| **Writable UPGRADEINDEX** | **Paused** |
+| **SolrJ update delivery** | **Active J1** |
+'@
+$records = @{
+    assignment = @{id=$job;source=$source;base='def'}
+    gate = @{job=$job;source=$source;phase='full';base='def';commands=@('first','second')}
+}
+function Read-ExampleStatus([bool]$Current=$true) {
+    & (Join-Path $PSScriptRoot 'status-row.ps1') -Job $job -Records $records -Plan $plan -Current $Current -PlanTip 'plan' -BoardTip 'board' -Successors @('next') -Now ([DateTimeOffset]'2026-12-25T12:00:00Z')
+}
+function Assert-StatusValue($Actual,$Expected) {
+    if ($Actual -cne $Expected) { throw "Expected $Expected, got $Actual" }
+}
+$row = Read-ExampleStatus
+Assert-StatusValue $row.TrackDirection 'HELD'
+Assert-StatusValue $row.BoardState 'Open'
+Assert-StatusValue $row.SuccessorsOutsideView 'next'
+Assert-StatusValue $row.Coverage 'Unknown. No receipt for 2 commands'
+Assert-StatusValue (Read-ExampleStatus $false).TrackDirection 'Unknown'
+$plan = $plan.Replace('Paused','Active 6B')
+$records.claim = @{job=$job;author_host='one';lease_expires_utc='2026-12-25T11:59:00Z'}
+Assert-StatusValue (Read-ExampleStatus).BoardState 'Stalled'
+$records.heartbeat = @{job=$job;author_host='one';lease_expires_utc='2026-12-25T08:05:00-04:00'}
+Assert-StatusValue (Read-ExampleStatus).BoardState 'Claimed'
+$records.heartbeat.lease_expires_utc='malformed'
+Assert-StatusValue (Read-ExampleStatus).BoardState 'Unknown'
+$records.receipt = @{job=$job;head='other';legs=@(@{command='first'})}
+Assert-StatusValue (Read-ExampleStatus).Coverage 'Receipt job or head mismatch'
+$records.receipt.head='abc'
+Assert-StatusValue (Read-ExampleStatus).Coverage '1/2 exact in order, 1 reported. Inspect exits and evidence'
+$records.receipt.legs += @{command='second'}
+Assert-StatusValue (Read-ExampleStatus).Coverage '2/2 exact in order, 2 reported. Inspect exits and evidence'
+$records = @{}
+$job = 'solrj-cleared-request-example'
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Active J1'
+$plan = $plan.Replace('Active J1','Paused')
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'HELD'
+$job = 'writable-upgrade-r6c-example'
+Assert-StatusValue (Read-ExampleStatus).Dependency 'Wait for accepted 6B head, full gate and report'
+$job = 'writable-upgrade-r6d-example'
+Assert-StatusValue (Read-ExampleStatus).Dependency 'Wait for accepted 6C head, full gate and report'
+Write-Output 'Status checks passed.'

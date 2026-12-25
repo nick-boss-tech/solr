@@ -7,9 +7,9 @@ param([ValidateSet('Both','Upgrade','SolrJ')][string]$Track = 'Both')
 $ErrorActionPreference = 'Stop'
 $repo = 'nick-boss-tech/solr'
 $board = '.\research\scratch\run-v3-board.ps1'
-function Get-DeliveryBoardTip {
-    $ref = & .\research\gh.ps1 api "repos/$repo/git/refs/heads/coordination-v3" --jq '.object.sha'
-    if ($LASTEXITCODE -ne 0 -or $ref -notmatch '^[0-9a-f]{40}$') { throw 'Board ref unavailable' }
+function Get-DeliveryBoardTip([string]$Branch='coordination-v3') {
+    $ref = & .\research\gh.ps1 api "repos/$repo/git/refs/heads/$Branch" --jq '.object.sha'
+    if ($LASTEXITCODE -ne 0 -or $ref -notmatch '^[0-9a-f]{40}$') { throw "Ref unavailable for $Branch" }
     return $ref
 }
 
@@ -23,8 +23,28 @@ if ($LASTEXITCODE -ne 0 -or $tool -notmatch '^[0-9a-f]{40}$') { throw 'Missing b
 $local = & .\research\git-source.ps1 hash-object ../research/scratch/coordination-v3-board.py
 if ($LASTEXITCODE -ne 0 -or $tool -ne $local) { throw 'Refresh and verify the local board script first.' }
 
-# The plan links are the only list to maintain. Deduplicate the job and its gate link.
-$plan = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'README.md')
+# Never combine an old worktree with a current set of open jobs.
+$planTip = 'Unknown'
+$plan = ''
+$current = $false
+try {
+    $git = 'C:\Users\shaninna\AppData\Local\Programs\Git\cmd\git.exe'
+    $planTip = Get-DeliveryBoardTip 'code-review'
+    $checkout = & $git -C $PSScriptRoot rev-parse HEAD
+    if ($LASTEXITCODE -or $checkout -ne $planTip) { throw 'Stale plan revision' }
+    & $git -C $PSScriptRoot diff --quiet HEAD -- README.md status.ps1 status-row.ps1
+    if ($LASTEXITCODE) { throw 'Local plan or status changes' }
+    $plan = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'README.md')
+    $current = $true
+} catch {
+    Write-Warning "Readiness unknown. $_. Read the latest code-review roadmap."
+    if (Test-Path -LiteralPath (Join-Path $PSScriptRoot 'README.md')) {
+        $plan = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot 'README.md') -ErrorAction SilentlyContinue
+    }
+}
+Write-Information "Board $tip. Live code-review $planTip. Local $checkout. Plan verified $current." -InformationAction Continue
+if (!$plan) { throw 'Readiness unknown. No readable plan.' }
+
 $pattern = '/coordination-v3/records/(?:assignment|gate)/([a-z0-9-]+)\.json'
 $jobs = @([regex]::Matches($plan,$pattern) | ForEach-Object { $_.Groups[1].Value } |
     Where-Object { $Track -eq 'Both' -or ($Track -eq 'SolrJ' -and $_ -like 'solrj-*') -or
@@ -35,7 +55,21 @@ if (!$jobs.Count) { throw 'No matching job links in the plan.' }
 $related = & .\research\git-source.ps1 grep '-lE' ('"implementation_assignment"[[:space:]]*:[[:space:]]*"(' + ($jobs -join '|') + ')"') $tip '--' records/assignment
 if ($LASTEXITCODE -gt 1) { throw 'Could not search linked gates' }
 $linked = @($related | Where-Object { $_ } | ForEach-Object { [IO.Path]::GetFileNameWithoutExtension($_) })
-$rows = foreach ($job in (($jobs + $linked) | Select-Object -Unique)) {
+$display = @(($jobs + $linked) | Select-Object -Unique)
+$pattern = '"(origin|implementation_assignment)"[[:space:]]*:[[:space:]]*"(' + ($display -join '|') + ')"'
+$successors = @{}
+$paths = & .\research\git-source.ps1 grep '-lE' $pattern $tip '--' records/assignment
+if ($LASTEXITCODE -gt 1) { throw 'Could not search assignment links' }
+foreach ($path in $paths) {
+    $other = [IO.Path]::GetFileNameWithoutExtension($path)
+    $item = & .\research\git-source.ps1 show $path | ConvertFrom-Json
+    if ($LASTEXITCODE) { throw "Cannot verify link for $other" }
+    foreach ($parent in @($item.origin,$item.implementation_assignment)) {
+        if ($parent -and $display -contains $parent) { $successors[$parent] += @($other) }
+    }
+}
+$recordsByJob = @{}
+foreach ($job in $display) {
     $lines = & $board show $job
     if ($LASTEXITCODE -ne 0) { throw "Cannot read $job" }
     $parts = [regex]::Split(($lines -join [Environment]::NewLine), '(?m)^--- (\w+) ---\r?$')
@@ -45,27 +79,20 @@ $rows = foreach ($job in (($jobs + $linked) | Select-Object -Unique)) {
         if (!$records[$parts[$i]]) { throw "Missing record in $job" }
     }
     if ($records.assignment.id -ne $job) { throw "Assignment missing for $job" }
-    $gate = $records.gate
-    $receipt = $records.receipt
-    $check = if (!$gate -and !$receipt) { 'See dependencies' }
-        elseif (!$gate) { 'Receipt without gate' }
-        elseif ($gate.source.head -ne $records.assignment.source.head) { 'Assignment/gate mismatch' }
-        elseif (!$receipt) { 'Await receipt' }
-        elseif ($receipt.head -ne $gate.source.head) { 'Receipt mismatch' }
-        else { 'Inspect legs and live ref' }
-    [pscustomobject]@{
-        Job = $job
-        ClaimOwner = $records.claim.owner
-        ClaimUntil = $records.claim.lease_expires_utc
-        HeartbeatUntil = $records.heartbeat.lease_expires_utc
-        Input = $records.assignment.source.head
-        Report = $records.report.verdict
-        Receipt = $receipt.verdict
-        Released = [bool]$records.release
-        Check = $check
-        Record = "https://github.com/$repo/blob/$tip/records/assignment/$job.json"
-    }
+    $recordsByJob[$job] = $records
 }
 if ((Get-DeliveryBoardTip) -ne $tip) { throw 'Board moved during read. Refresh before acting.' }
-Write-Information "Linked records at $tip. Check census, continuations, claims, actual execution, full receipts and source refs before acting." -InformationAction Continue
-$rows
+if ($current -and (Get-DeliveryBoardTip 'code-review') -ne $planTip) {
+    Write-Warning 'Plan moved. Readiness unknown.'
+    $current = $false
+}
+$now = [DateTimeOffset]::UtcNow
+foreach ($job in $display) {
+    $outside = @($successors[$job] | Where-Object { $_ -and $_ -notin $display })
+    $inside = @($successors[$job] | Where-Object { $_ -and $_ -in $display })
+    $params = @{
+        Job=$job; Records=$recordsByJob[$job]; Plan=$plan; Current=$current
+        PlanTip=$planTip; BoardTip=$tip; Successors=$outside; Related=$inside; Now=$now
+    }
+    & (Join-Path $PSScriptRoot 'status-row.ps1') @params
+}

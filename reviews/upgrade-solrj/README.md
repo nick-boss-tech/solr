@@ -1,13 +1,13 @@
 # Finish the writable upgrade and SolrJ delivery work
 
-> **Development resumed on 25 December 2026.** Start with [the evidence review and two Linux handoffs](restart-20261225.md). The [pause packet](handoff-20261225/README.md) preserves the earlier decisions and unsent drafts. Only J1 and 6B are active. No public submission or deployment is authorized.
+> **Workstream directions** Start with [the evidence review and two Linux handoffs](restart-20261225.md). The [pause packet](handoff-20261225/README.md) preserves the earlier decisions and unsent drafts. Use the direction in each row below, even when a job is open. No public submission or deployment is authorized.
 
 **Two independent deliveries.** Keep one implementation in progress per track. A repair or proof run belongs to the same step. Finish either track as soon as its own evidence is ready. The shared experiment below can wait.
 
 | Track | Work to follow first | Finish this round when |
 | --- | --- | --- |
-| **Writable UPGRADEINDEX** | [6B reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-continue-20261225.json) needs the [complete r3 Linux gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/writable-upgrade-r6b-reconnect-full-linux-r3-20261225.json). It supersedes the interrupted r2 run. Require a matching receipt and implementation report before 6C. | On the tested fork, an operator can submit once, lose the reply, reconnect from another node and tell what happened to each copy and its temporary policy. Both command modes pass through 6D. |
-| **SolrJ update delivery** | [J1 request reuse](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cleared-request-regression-20261225.json) has a [test-only commit](https://github.com/nick-boss-tech/solr/commit/1c4092429d24508ab0048121505c45a3999ccc6a) and an independent [first-delivery gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-cleared-request-linux-r1-20261225.json). Check the fresh controls before deciding J2. | One narrow delivery case has a tested, reviewable fix or a documented decision to stop. The separate partial-replay decision records what recovery would cost and what stays on hold. |
+| **Writable UPGRADEINDEX** | **Active 6B** [6B reconnect](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/writable-upgrade-r6b-reconnect-continue-20261225.json) needs the [complete r3 Linux gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/writable-upgrade-r6b-reconnect-full-linux-r3-20261225.json). It supersedes the interrupted r2 run. Require a matching receipt and implementation report before 6C. | On the tested fork, an operator can submit once, lose the reply, reconnect from another node and tell what happened to each copy and its temporary policy. Both command modes pass through 6D. |
+| **SolrJ update delivery** | **Active J1** [J1 request reuse](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solrj-cleared-request-regression-20261225.json) has a [test-only commit](https://github.com/nick-boss-tech/solr/commit/1c4092429d24508ab0048121505c45a3999ccc6a) and an independent [first-delivery gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/solrj-cleared-request-linux-r1-20261225.json). Check the fresh controls before deciding J2. | One narrow delivery case has a tested, reviewable fix or a documented decision to stop. The separate partial-replay decision records what recovery would cost and what stays on hold. |
 
 **Who owns what?** Generated SolrJ calls that submit and observe an upgrade stay in 6D. The SolrJ track owns document updates, including what the client sends and what it can confirm. The upgrade track owns internal re-adds, forwarding during a rewrite, replica convergence and cleanup. Capture shared evidence once and link it from the other track.
 
@@ -31,7 +31,9 @@
 
 ### Read the linked jobs
 
-Run `reviews\upgrade-solrj\status.ps1` from a copy of the review branch using the Windows Solr workspace as the working directory. Use `-Track Upgrade` or `-Track SolrJ` to narrow the output. It checks the board tool, reads the job links on this page and includes gates linked by `implementation_assignment`. Check `census` and `show` for later replacements. A matching receipt head still requires review of its legs and the current branch.
+Run `reviews\upgrade-solrj\status.ps1` from a copy of the review branch using the Windows Solr workspace as the working directory. Use `-Track Upgrade` or `-Track SolrJ` to narrow the output. It verifies this checkout against the live plan and checks the board tool. It shows the board state, lease expiry, gate scope, literal command coverage and any linked successors. A stale plan leaves direction unknown. A matching command list still requires review of exits, evidence and the current branch.
+
+To pause a track, change its bold direction in the first table to `**Paused**`. To restart it, reconcile the last claim, actual execution and proof, then change that cell to `**Active 6B**` or the corresponding step. Update its assignment and gate links together. The first table is the source of the hold. The helper grants no permission to start work.
 
 ## Using the reference branch
 

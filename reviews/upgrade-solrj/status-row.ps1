@@ -1,0 +1,94 @@
+# Pure presentation of one verified snapshot. This never authorizes a claim.
+param(
+    [string]$Job, [hashtable]$Records, [string]$Plan, [bool]$Current,
+    [string]$BoardTip, [string]$PlanTip, [string[]]$Successors, [string[]]$Related,
+    [DateTimeOffset]$Now = [DateTimeOffset]::UtcNow
+)
+$ErrorActionPreference = 'Stop'
+$track = if ($Job -like 'solrj-*') { 'SolrJ update delivery' } else { 'Writable UPGRADEINDEX' }
+$rows = [regex]::Matches($Plan, '(?m)^\| \*\*' + $track + '\*\* \| \*\*(Paused|Active (?:6[B-D]|J[1-3]))\*\* ')
+$direction = if (!$Current -or $rows.Count -ne 1) { 'Unknown' }
+    elseif ($rows[0].Groups[1].Value -eq 'Paused') { 'HELD' }
+    else { $rows[0].Groups[1].Value }
+$depends = switch -Wildcard ($Job) {
+    '*-r6c-*' { 'Wait for accepted 6B head, full gate and report' }
+    '*-r6d-*' { 'Wait for accepted 6C head, full gate and report' }
+    '*-focus-*' { 'Focused evidence only' }
+    '*-full-*' { 'Full proof for 6B. Check replacements' }
+    '*-r6b-*' { 'Requires full verification and implementation report' }
+    'solrj-cleared-request-*' { 'Independent J1 controls and first delivery' }
+    default { 'Consult the plan' }
+}
+$claim = $Records.claim
+$hb = $Records.heartbeat
+$until = $null
+$lease = 'None'
+if ($claim -or $hb) {
+    try {
+        if (!$claim -or $claim.job -ne $Job) { throw 'Missing or mismatched claim' }
+        foreach ($record in @($claim,$hb)) {
+            if (!$record) { continue }
+            if ($record.job -ne $Job -or !$record.lease_expires_utc) { throw 'Invalid lease' }
+            $timestamp = if ($record.lease_expires_utc -is [datetime]) {
+                [DateTimeOffset]$record.lease_expires_utc
+            } else {
+                if ($record.lease_expires_utc -notmatch '(Z|[+-]\d\d:\d\d)$') { throw 'Missing zone' }
+                [DateTimeOffset]::Parse($record.lease_expires_utc)
+            }
+            if (!$until -or $timestamp -gt $until) { $until = $timestamp }
+        }
+        if ($hb -and $hb.author_host -ne $claim.author_host) { throw 'Check the renewal host' }
+        $lease = if ($until -gt $Now) { 'Live' } else { 'Expired' }
+    } catch {
+        $lease = 'Unknown'
+        $until = $null
+    }
+}
+$state = if ($Records.release) { 'Released' }
+    elseif ($Records.report -or $Records.receipt) { 'Reported' }
+    elseif ($lease -eq 'Unknown') { 'Unknown' }
+    elseif ($lease -eq 'Live') { 'Claimed' }
+    elseif ($lease -eq 'Expired') { 'Stalled' }
+    else { 'Open' }
+
+$gate = $Records.gate
+$receipt = $Records.receipt
+$source = $Records.assignment.source
+$coverage = if (!$gate) {
+    if ($receipt) { 'Receipt without gate' } else { 'No gate on this job' }
+} elseif ($gate.job -ne $Job -or !$gate.source.head -or $gate.source.head -cne $source.head -or
+          $gate.source.branch -cne $source.branch -or $gate.source.repository -cne $source.repository -or
+          $gate.base -cne $Records.assignment.base) {
+    'Check gate and assignment mismatch'
+} elseif (!$receipt) {
+    "Unknown. No receipt for $($gate.commands.Count) commands"
+} elseif ($receipt.job -ne $Job -or $receipt.head -cne $gate.source.head) {
+    'Receipt job or head mismatch'
+} else {
+    $matched = 0
+    $commands = @($gate.commands)
+    $legs = @($receipt.legs | Where-Object { $_ })
+    for ($i=0; $i -lt [math]::Min($commands.Count,$legs.Count); $i++) {
+        if ($commands[$i] -and $commands[$i] -ceq $legs[$i].command) { $matched++ }
+    }
+    "$matched/$($commands.Count) exact in order, $($legs.Count) reported. Inspect exits and evidence"
+}
+[pscustomobject]@{
+    Job = $Job
+    TrackDirection = $direction
+    Dependency = $depends
+    BoardState = $state
+    ClaimOwner = $claim.owner
+    Lease = $lease
+    ExpiryUTC = if ($until) { $until.UtcDateTime.ToString('u') }
+    GateScope = if ($gate) { $gate.phase }
+    Coverage = $coverage
+    Input = $source.head
+    Report = $Records.report.verdict
+    Receipt = $receipt.verdict
+    LinkedJobs = $Related -join ', '
+    SuccessorsOutsideView = $Successors -join ', '
+    PlanRevision = $PlanTip
+    BoardRevision = $BoardTip
+    Record = "https://github.com/nick-boss-tech/solr/blob/$BoardTip/records/assignment/$Job.json"
+}
