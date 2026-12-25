@@ -180,12 +180,14 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     String childId = null;
     var probe = new UpgradeReplyProbe(cluster, name, id);
     Throwable primaryFailure = null;
-    try (probe;
-        var observer = probe.newObserver()) {
+    try (probe) {
       probe.failChildReplyAfterStart(first.getCoreName(), started);
       probe.submit(Reply.DROP);
       assertTrue("Child did not reach its first batch", started.await(60, TimeUnit.SECONDS));
-      var result = STATUS.await(observer, id, RequestState.FAILED);
+      UpgradeStatusReader.Result result;
+      try (var observer = probe.newObserver()) {
+        result = STATUS.await(observer, id, RequestState.FAILED);
+      }
       probe.assertTraffic(1, result.reads(), 0);
       var writers = replicas.stream().map(Replica::getCoreName).toList();
       childId = probe.assertDeferredDispatches(writers, first.getCoreName());
@@ -287,6 +289,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     }
 
     String runId = UUID.randomUUID().toString();
+    Path savedId = createTempDir("upgrade-request").resolve("id");
     RewriteBatchWitness trace = new RewriteBatchWitness(runId, SIZE);
     CountDownLatch entered = new CountDownLatch(1);
     CountDownLatch release = new CountDownLatch(1);
@@ -363,7 +366,6 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("upgrade-submit"));
     try (var probe = arm == Arm.CONTROL ? null : new UpgradeReplyProbe(cluster, name, runId);
         var writer = connect(leader);
-        var observer = probe == null ? null : probe.newObserver();
         var reader = connect(follower);
         var searches = new SearchTraffic(reader, follower.getCoreName(), progress, arm)) {
       searches.awaitReady();
@@ -371,19 +373,22 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       assertNotNull(writer.getById(name, targets.get(0).id()));
       Future<?> submission = null;
       if (arm != Arm.CONTROL) {
-        assertEquals(RequestState.NOT_FOUND, readStatus(observer, runId));
-        probe.holdAcceptedReply();
-        Reply reply =
-            arm == Arm.LOST || arm == Arm.LOST_RESTORE_FAILURE ? Reply.DROP : Reply.DELIVER;
-        submission =
-            submitter.submit(
-                () -> {
-                  probe.submit(reply);
-                  return null;
-                });
-        probe.awaitAcceptedReply();
-        assertTrue("Missing first batch", entered.await(60, TimeUnit.SECONDS));
-        assertEquals(RequestState.RUNNING, readStatus(observer, runId));
+        Files.writeString(savedId, runId);
+        try (var observer = probe.newObserver()) {
+          assertEquals(RequestState.NOT_FOUND, readStatus(observer, runId));
+          probe.holdAcceptedReply();
+          Reply reply =
+              arm == Arm.LOST || arm == Arm.LOST_RESTORE_FAILURE ? Reply.DROP : Reply.DELIVER;
+          submission =
+              submitter.submit(
+                  () -> {
+                    probe.submit(reply);
+                    return null;
+                  });
+          probe.awaitAcceptedReply();
+          assertTrue("Missing first batch", entered.await(60, TimeUnit.SECONDS));
+          assertEquals(RequestState.RUNNING, readStatus(observer, runId));
+        }
       }
       Future<?> acceptedSubmission = submission;
       writes =
@@ -403,7 +408,11 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       if (probe != null) {
         RequestState expected =
             arm == Arm.LOST_RESTORE_FAILURE ? RequestState.FAILED : RequestState.COMPLETED;
-        var result = STATUS.await(observer, runId, expected);
+        // The submitting client and the initial observer are both closed. No ack is needed.
+        UpgradeStatusReader.Result result;
+        try (var reconnected = probe.newObserver()) {
+          result = STATUS.await(reconnected, Files.readString(savedId), expected);
+        }
         probe.assertTraffic(1, result.reads() + 2, 0);
         List<String> writers = replicas.stream().map(Replica::getCoreName).toList();
         var shard = result.onlyShard("shard1");

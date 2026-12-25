@@ -83,6 +83,7 @@ import org.apache.solr.update.AddUpdateCommand;
 import org.apache.solr.update.CommitUpdateCommand;
 import org.apache.solr.util.RefCounted;
 import org.apache.solr.util.TimeOut;
+import org.eclipse.jetty.client.StringRequestContent;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -431,9 +432,7 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
     String requestId = "collection_upgrade_concurrent";
     submitCollectionUpgrade(collection, requestId);
-    assertEquals(
-        RequestStatusState.COMPLETED,
-        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+    assertV1Outcome(requestId, RequestState.COMPLETED);
     assertTrue("the concurrent updates must run during a pass", updated.get());
     cluster.getSolrClient().commit(collection);
     for (Replica replica : replicas(collection)) {
@@ -481,9 +480,7 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
     String requestId = "collection_upgrade_batch_writes";
     submitCollectionUpgrade(collection, requestId);
-    assertEquals(
-        RequestStatusState.COMPLETED,
-        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+    assertV1Outcome(requestId, RequestState.COMPLETED);
     assertTrue("writes must occur between batches", updated.get());
     assertTrue("more than one batch must finish", completedBatches.get() > 1);
     cluster.getSolrClient().commit(collection);
@@ -521,7 +518,7 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
     String requestId = "collection_upgrade_batch_failure";
     submitCollectionUpgrade(collection, requestId);
-    // Read the original failure twice before waitFor consumes the retained result.
+    // Verify that both V2 readers preserve the partial result of a V1 submission.
     try (var observer = UpgradeReplyProbe.newObserver(cluster.getJettySolrRunner(1))) {
       var result = STATUS.await(observer, requestId, RequestState.FAILED);
       var shard = result.onlyShard(SHARD);
@@ -540,7 +537,10 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     }
     assertEquals(
         RequestStatusState.FAILED,
-        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+        CollectionAdminRequest.requestStatus(requestId)
+            .process(cluster.getSolrClient())
+            .getRequestStatus());
+    assertEquals(RequestState.FAILED, collectionStatus(requestId));
     assertEquals(1, completedBatches.get());
     for (Replica replica : replicas(collection)) {
       assertTrue(replica.getCoreName(), mergePolicy(replica) instanceof LatestVersionMergePolicy);
@@ -580,8 +580,6 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
         assertEquals("FAILED", shard.get("cleanup"));
         assertValidatedWriters(
             collection, shard, probe.assertDispatches(writers), first.getCoreName());
-        new ClusterApi.DeleteClusterCommandStatus(id).process(observer);
-        probe.assertTraffic(1, result.reads(), 1);
       }
     } finally {
       restoreUpgradeFactory();
@@ -609,9 +607,7 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
 
     String requestId = "collection_upgrade_failure";
     submitCollectionUpgrade(collection, requestId);
-    assertEquals(
-        RequestStatusState.FAILED,
-        CollectionAdminRequest.requestStatus(requestId).waitFor(cluster.getSolrClient(), 120));
+    assertV1Outcome(requestId, RequestState.FAILED);
     assertTrue("the failure must occur during a core pass", reachedPass.get());
     for (Replica replica : replicas(collection)) {
       assertTrue(replica.getCoreName(), mergePolicy(replica) instanceof LatestVersionMergePolicy);
@@ -714,9 +710,7 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
       if (v2) {
         waitForUpgrade(requestId, RequestState.COMPLETED);
       } else {
-        assertEquals(
-            RequestStatusState.COMPLETED,
-            CollectionAdminRequest.requestStatus(requestId).waitFor(client, 120));
+        assertV1Outcome(requestId, RequestState.COMPLETED);
       }
     }
     if (v2) {
@@ -779,6 +773,47 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     assertEquals(
         404, expectThrows(RemoteSolrException.class, () -> submitV2Upgrade(alias, id)).code());
     assertEquals(RequestState.NOT_FOUND, collectionStatus(id));
+    for (String body :
+        List.of(
+            "{}",
+            "{\"async\":\"\"}",
+            "{\"async\":\"  \"}",
+            "{\"async\":\"upgrade_invalid\",\"replicaConvergenceTimeoutSecs\":-1}")) {
+      assertEquals(400, postUpgrade(collection, body));
+    }
+    assertEquals(404, postUpgrade(alias, "{\"async\":\"upgrade_invalid\"}"));
+    assertEquals(RequestState.NOT_FOUND, collectionStatus(id));
+  }
+
+  private int postUpgrade(String collection, String body) throws Exception {
+    var node = cluster.getJettySolrRunner(0);
+    return node.getSolrClient()
+        .getHttpClient()
+        .POST(node.getBaseURLV2() + "/collections/" + collection + "/upgrade-index")
+        .body(new StringRequestContent("application/json", body))
+        .timeout(15, TimeUnit.SECONDS)
+        .send()
+        .getStatus();
+  }
+
+  @Test
+  public void testExplicitCommandDeletionDoesNotUndoUpgrade() throws Exception {
+    String name = "upgrade_delete_history";
+    createCollectionWithOldSegments(name, 2, 0);
+    String id = UUID.randomUUID().toString();
+    try (var probe = new UpgradeReplyProbe(cluster, name, id)) {
+      probe.submit(Reply.DELIVER);
+      try (var observer = probe.newObserver()) {
+        var result = STATUS.await(observer, id, RequestState.COMPLETED);
+        probe.assertTraffic(1, result.reads(), 0);
+        probe.assertDispatches(List.of(leader(name).getCoreName(), follower(name).getCoreName()));
+        var deleted = new ClusterApi.DeleteClusterCommandStatus(id).process(observer);
+        assertEquals("successfully removed stored response for [" + id + "]", deleted.status);
+        assertEquals(RequestState.NOT_FOUND, readStatus(observer, id));
+        probe.assertTraffic(1, result.reads() + 1, 1);
+      }
+    }
+    assertAllReplicasUpgraded(name);
   }
 
   @Test
@@ -799,6 +834,11 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
     observeUpgrade("reply_lost", Reply.DROP, false);
     // Negative control: a rejected extra POST must still be visible at ingress.
     observeUpgrade("reply_conflict", Reply.DELIVER, true);
+  }
+
+  @Test
+  public void testClientTimeoutDoesNotCancelUpgrade() throws Exception {
+    observeUpgrade("reply_timeout", Reply.TIMEOUT, false);
   }
 
   private void observeUpgrade(String collection, Reply reply, boolean conflict) throws Exception {
@@ -858,16 +898,11 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
         assertEquals("COMPLETE", shard.get("phase"));
         assertEquals("COMPLETE", shard.get("cleanup"));
         assertValidatedWriters(collection, shard, probe.assertDispatches(writers), null);
-        var deleted = new ClusterApi.DeleteClusterCommandStatus(id).process(observer);
-        assertEquals("successfully removed stored response for [" + id + "]", deleted.status);
-        assertEquals(RequestState.NOT_FOUND, readStatus(observer, id));
-        probe.assertTraffic(conflict ? 2 : 1, reads + 1, 1);
       }
     } finally {
       resume.countDown();
       restoreUpgradeFactory();
     }
-    // Deleting status proves nothing about the original effects.
     cluster.getSolrClient().commit(collection);
     assertAllReplicasUpgraded(collection);
     assertInPlaceUpdatePreserved(collection);
@@ -921,8 +956,6 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
         int reads = result.reads();
         probe.assertTraffic(1, reads, 0);
         probe.assertDispatches(List.of());
-        new ClusterApi.DeleteClusterCommandStatus(failed).process(observer);
-        probe.assertTraffic(1, reads, 1);
       }
     }
     CollectionAdminRequest.deleteCollection(collection).process(cluster.getSolrClient());
@@ -998,6 +1031,18 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
       timeout.sleep(250);
     } while (!timeout.hasTimedOut());
     fail("Timed out waiting for " + requestId + ", last state " + state);
+  }
+
+  private void assertV1Outcome(String id, RequestState expected) throws Exception {
+    waitForUpgrade(id, expected);
+    // RequestStatus.waitFor deletes the result. A single V1 status read must leave it intact.
+    assertEquals(
+        expected.getKey(),
+        CollectionAdminRequest.requestStatus(id)
+            .process(cluster.getSolrClient())
+            .getRequestStatus()
+            .getKey());
+    assertEquals(expected, collectionStatus(id));
   }
 
   private void submitCollectionUpgrade(String collection, String requestId) throws Exception {

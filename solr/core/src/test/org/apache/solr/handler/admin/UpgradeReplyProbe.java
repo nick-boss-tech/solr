@@ -49,6 +49,7 @@ import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
 import org.apache.solr.client.api.model.AsyncJerseyResponse;
@@ -75,6 +76,7 @@ public class UpgradeReplyProbe implements AutoCloseable {
     BEFORE_DISPATCH,
     DELIVER,
     CONFLICT,
+    TIMEOUT,
     DROP
   }
 
@@ -351,7 +353,7 @@ public class UpgradeReplyProbe implements AutoCloseable {
         throw new ServletException("Interrupted waiting to release acceptance reply", e);
       }
     }
-    if (mode == Reply.DROP) {
+    if (mode == Reply.DROP || mode == Reply.TIMEOUT) {
       drops.incrementAndGet();
       connection.getEndPoint().close();
     } else {
@@ -404,6 +406,22 @@ public class UpgradeReplyProbe implements AutoCloseable {
     reply = mode;
     var request = new CollectionsApi.UpgradeCollectionIndex(collection);
     request.setAsync(id);
+    if (mode == Reply.TIMEOUT) {
+      // Keep the real acknowledgment buffered until the client's deadline expires.
+      holdAcceptedReply();
+      try (var client = connect(sender, 5)) {
+        try {
+          request.process(client);
+          throw new AssertionError("Received a held acceptance");
+        } catch (SolrServerException e) {
+          assertTrue(e.toString(), e.getCause() instanceof TimeoutException);
+          assertEquals("No buffered acknowledgment before timeout", 0, accepted.getCount());
+        }
+      } finally {
+        releaseAcceptedReply();
+      }
+      return;
+    }
     try (var client = connect(sender, holdReply ? 75 : 15)) {
       if (mode == Reply.DELIVER || mode == Reply.CONFLICT) {
         assertEquals(id, request.process(client).requestId);

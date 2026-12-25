@@ -24,18 +24,19 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 import org.apache.solr.client.api.model.GetClusterCommandStatusResponse;
 import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.ClusterApi;
-import org.apache.solr.client.solrj.request.GenericV2SolrRequest;
-import org.apache.solr.client.solrj.response.json.JsonMapResponseParser;
 import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.common.util.Utils;
 import org.apache.solr.util.TimeOut;
 
 /** Read-only upgrade status checks. The request budget must match the observer's timeout. */
@@ -92,7 +93,7 @@ record UpgradeStatusReader(Duration timeout, Duration requestTimeout) {
     return remainingNanos >= requestTimeout.toNanos();
   }
 
-  Result await(SolrClient observer, String id, RequestState expected) throws Exception {
+  Result await(HttpJettySolrClient observer, String id, RequestState expected) throws Exception {
     var deadline = new TimeOut(timeout, TimeSource.NANO_TIME);
     int reads = 0;
     while (canStartRead(deadline.timeLeft(NANOSECONDS))) {
@@ -112,18 +113,24 @@ record UpgradeStatusReader(Duration timeout, Duration requestTimeout) {
         Object shards = first.unknownProperties().get("shardResults");
         assertStableShardResults(state, shards, second.unknownProperties().get("shardResults"));
 
-        var get =
-            new GenericV2SolrRequest(
-                SolrRequest.METHOD.GET,
-                "/cluster/commands/" + id,
-                SolrRequest.SolrRequestType.ADMIN);
-        get.setResponseParser(new JsonMapResponseParser());
+        // Bypass generated paths and SolrJ parsing for the wire comparison.
+        var url =
+            URI.create(observer.getBaseURL()).resolve("/api/cluster/commands/" + id + "?wt=json");
         assertTrue("No time for JSON read for " + id, canStartRead(deadline.timeLeft(NANOSECONDS)));
-        var json = observer.request(get);
+        var response =
+            observer
+                .getHttpClient()
+                .newRequest(url)
+                .timeout(requestTimeout.toMillis(), TimeUnit.MILLISECONDS)
+                .send();
+        assertEquals(200, response.getStatus());
+        var json = resultMap(Utils.fromJSON(response.getContent()));
         reads++;
         assertTrue("JSON read exceeded deadline for " + id, deadline.timeLeft(NANOSECONDS) > 0);
         assertNull("JSON lookup error for " + id, json.get("error"));
-        assertEquals(state.getKey(), resultMap(json.get("status")).get("state"));
+        var status = resultMap(json.get("status"));
+        assertEquals(state.getKey(), status.get("state"));
+        assertEquals(first.status.msg, status.get("msg"));
         assertEquals("JSON and generated client disagree", shards, json.get("shardResults"));
         return new Result(reads, shards);
       }

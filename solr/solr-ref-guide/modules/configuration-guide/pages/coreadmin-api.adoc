@@ -1011,7 +1011,12 @@ Check the field preservation and nested document restrictions above and verify a
 The operation re-adds documents and can make pending changes visible through commits.
 It preserves ordinary Solr update semantics and does not add a separate durable write buffer.
 
-Submit once and poll the collection command by ID.
+==== Submit once
+
+Choose a new ID for this operation.
+Save the ID, cluster and concrete collection name before sending the request.
+Do not use an alias.
+For example, submit the following request to node A.
 
 [source,text]
 ----
@@ -1019,48 +1024,137 @@ POST /api/collections/books/upgrade-index
 Content-Type: application/json
 
 {"async":"books-upgrade-01","replicaConvergenceTimeoutSecs":1800}
-
-GET /api/cluster/commands/books-upgrade-01
 ----
 
-The acknowledgement returns `requestid`.
-The optional positive `replicaConvergenceTimeoutSecs` applies to each shard after its writers finish.
-It defaults to 1800 seconds and does not bound the total job duration.
-The V1 Collections action `UPGRADEINDEX` uses the same coordinator.
+The acknowledgement echoes the ID in `requestid`.
+It means Solr accepted the command.
+The optional positive `replicaConvergenceTimeoutSecs` defaults to 1800 seconds.
+It applies separately to each shard after its writers finish.
+It does not limit the total duration of the job.
+A client timeout ends the client's wait and does not cancel the upgrade.
 
-The generated SolrJ client can submit the operation and read status without deleting the result.
+Here is the equivalent generated SolrJ call.
+Use a client configured for node A with permission to submit.
+In this example the operator reserves a local file for this cluster and collection.
+If the file already exists, stop and investigate the recorded operation.
 
 [source,java]
 ----
+Path record = Path.of("cluster1-books-upgrade.id");
+String id = UUID.randomUUID().toString();
+Files.writeString(record, id, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE,
+    StandardOpenOption.SYNC);
+
 var upgrade = new CollectionsApi.UpgradeCollectionIndex("books");
-upgrade.setAsync("books-upgrade-01");
-var accepted = upgrade.process(client);
-var status = new ClusterApi.GetClusterCommandStatus(accepted.requestId).process(client);
+upgrade.setAsync(id);
+upgrade.setReplicaConvergenceTimeoutSecs(1800);
+var accepted = upgrade.process(submitter);
 ----
 
-Poll until the response field `status.state` is `completed` or `failed`.
-An ID already tracked by Solr is rejected.
-If the reply is lost, look up the original ID.
-A timeout or `notfound` does not prove that the work stopped.
-Do not resubmit or restore temporary merge policies until outstanding core operations and replica state have been reconciled.
-After a failure, check which replicas still have old segments and whether policy cleanup finished.
+==== Reconnect after a lost reply
 
-Use the same experimental build on every node.
-The coordinator checks each writer for merge policy ownership support before it changes any policy.
-This check cannot protect against a restart or a version change during the job.
+Use the saved ID even if the acknowledgement never arrived.
+On node B in the same cluster, read the cluster command.
 
-Once the coordinator has a plan, its terminal `shardResults` includes the last `phase`, `validation`, `cleanup`, and `children` for each planned shard.
-Each writer entry under `children` uses its core name as the key and records the node, the child ID when available, the child state and the merge policy outcome.
-An `UNKNOWN` child may still be running.
-The `lastConfirmed` field records how far the coordinator got before losing certainty.
-Only the node that accepted the child can report its local status.
+[source,text]
+----
+GET /api/cluster/commands/books-upgrade-01
+----
 
-A shard can report `validation=VALIDATED` and list its `validatedReplicas` even when `cleanup=FAILED`.
-Cleanup only attempts to remove wrappers installed by this invocation after all of its shard's children complete and all copies validate.
-The coordinator leaves pre-existing policies in place and defers cleanup if validation is incomplete.
-For an unresolved policy, `policyOwner` identifies the invocation that attempted to install the wrapper.
-This value is a comparison key, not evidence of ownership or permission to change a core.
-It does not establish that a child stopped or enable automatic recovery after a coordinator restart.
+For the SolrJ example, start a new client using the saved file and credentials with read permission.
+Here `nodeB` is the HTTPS base URL ending in `/solr`.
+
+[source,java]
+----
+String saved = Files.readString(Path.of("cluster1-books-upgrade.id"));
+try (var reader = new HttpJettySolrClient.Builder(nodeB)
+    .withBasicAuthCredentials(user, password)
+    .withRequestTimeout(5, TimeUnit.SECONDS)
+    .build()) {
+  var result = new ClusterApi.GetClusterCommandStatus(saved).process(reader);
+  var state = result.status.state;
+  var shards = result.unknownProperties().get("shardResults");
+  // Record the response, including any partial results, before deciding what to do.
+}
+----
+
+Repeat only the GET, with a delay and a deadline.
+Keep the command history until you have reconciled the outcome.
+The V1 Collections action `UPGRADEINDEX` uses the same coordinator.
+For an existing V1 job, a single `CollectionAdminRequest.requestStatus(id).process(client)` also reads status.
+Avoid its `waitFor` helper here because it deletes the terminal result.
+Never retry the POST automatically, switch APIs or choose a different ID to get around a duplicate rejection.
+
+[cols="1,3",options="header"]
+|===
+|Observation |Next step
+
+|`submitted` or `running`
+|Wait and read again within your budget.
+An unchanged state does not tell you whether work is advancing.
+If the deadline passes, retain the ID and resume observation later.
+
+|`completed` or `failed`
+|Save the result and inspect every shard as described below.
+A preflight failure can have no shard results.
+
+|HTTP 403
+|Use a client with `collection-admin-read`.
+A denial tells you nothing about the command's state.
+
+|`notfound`
+|Verify the cluster and ID.
+Check submission records, command history and actual replica state.
+The request may never have arrived, admission may have failed, or a record may have been deleted or evicted.
+
+|Duplicate ID or lost connection
+|Keep the original ID and check what operation it identifies.
+A duplicate rejection cannot establish that the stored command matches your request.
+|===
+
+History is bounded by capacity.
+Overseer keeps separate maps for completed and failed commands, each with a limit of 10,000.
+The distributed runner tracks up to 10,000 IDs by default in one persistent map, including in-flight work.
+At capacity, a write can evict older records.
+An in-flight ID can disappear from the distributed map even while work continues.
+There is no guaranteed retention period.
+Explicit deletion removes evidence and does not undo the upgrade.
+
+==== Check each copy and its merge policy
+
+For each entry in `shardResults`, compare `phase`, `validation`, `validatedReplicas`, `cleanup` and `children` with the expected topology.
+The keys in `children` are writer core names.
+Check the whole replica list, including followers that replicate segments without running a writer.
+
+* For `validation=VALIDATED` and `cleanup=COMPLETE`, verify that every expected copy appears in `validatedReplicas`.
+A writer with `policy=RESTORED` had its temporary wrapper removed.
+A `PREEXISTING` policy stays in place.
+* For `cleanup=FAILED`, validation can still have succeeded.
+Inspect the affected writers and their current policies before planning a repair.
+* For `cleanup=DEFERRED` or incomplete validation, check outstanding children, replica health and remaining old segments.
+Leave protection in place while a child may still be running.
+A pending writer without an ID has no child ID to poll.
+* For a child in `UNKNOWN`, use `lastConfirmed` as the last observation.
+If there is a child `id`, query CoreAdmin on the recorded `node` that accepted it.
+Use the child ID, not the collection command ID.
+For example, with the appropriate CoreAdmin permissions, send these read-only checks to the node hosting the core.
+
+[source,text]
+----
+GET /solr/admin/cores?action=REQUESTSTATUS&requestid=<child-id>
+GET /solr/admin/cores?action=UPGRADEINDEX&core=<core-name>&checkOnly=true
+----
+
+A missing local record does not prove the child stopped.
+For unresolved policies, `policyOwner` identifies the invocation that attempted to install the wrapper.
+It cannot prove current ownership or authorize changes.
+Do not restore a policy until you have confirmed the target, ownership, child completion and validation of every copy.
+Escalate uncertainty instead of taking over the command.
+
+Use matching client and server builds and the same experimental build on every node.
+The coordinator checks each writer for merge policy ownership support before changing policies.
+This check does not protect against a restart or version change during the job.
+If the endpoint or result fields are unavailable, verify version compatibility before drawing conclusions.
 
 ==== Manual upgrade alternative
 
