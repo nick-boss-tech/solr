@@ -30,7 +30,18 @@ The command-style v2 endpoints remain registered. I favor retiring them with mig
 
 ## Tests
 
-**Pending on the current candidate.** The prepared Linux gate will cover real generated-client routes, permissions, standalone mode, v1 neighbors, asynchronous status, and a controlled watcher test. An earlier run recorded 59 passing tests after formatting changed the checkout; it does not verify this candidate. The watcher test models a single callback and does not establish natural timing or frequency. Recovery task completion does not prove that background recovery started or completed.
+**Verification failed on this candidate.** The new v1 preparation test saw a failed async task. That stopped the method before it exercised the successful request-recovery calls.
+
+<details>
+<summary>Linux verification at b88733913fd2aacc1c17f50dd9f153eb0e7238af</summary>
+
+On JDK 21 with seed `16398DEC122026`, 60 of 61 focused tests passed. One failed, with no errors or skips. See the [receipt](https://github.com/nick-boss-tech/solr/blob/418385504b81c751028e60905a3d92b3e0a7b20b/records/receipt/solr-16398-core-recovery-linux-r9-20261225-receipt.json), [JUnit failure](https://github.com/nick-boss-tech/solr/blob/1567eec23fc39d92da31dbd75f9c27a1c0f78b72/evidence/leg5/TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2IntegrationTest.xml#L4-L15) and [evidence](https://github.com/nick-boss-tech/solr/tree/1567eec23fc39d92da31dbd75f9c27a1c0f78b72/evidence).
+
+- The generated v2 preparation call completed. The following v1 `PREPRECOVERY` request omitted `nodeName` and its task reported `failed`. The test did not capture the worker exception. The next check should supply the replica's actual node as the internal caller does and report the task error on failure.
+- The controlled watcher test passed. Restoring the earlier preparation implementation with the same test produced [500 instead of the expected 400](https://github.com/nick-boss-tech/solr/blob/1567eec23fc39d92da31dbd75f9c27a1c0f78b72/evidence/leg9-rerun/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml#L4-L6) on a separate run after a Gradle lock timeout. This models a single callback.
+- Tidy left the checkout clean. OpenAPI generation and compilation with Error Prone enabled passed. The core, API and root checks exited 0 with tests excluded. The root run included reference-guide subproject tasks despite `-Prefguide.include=false`. No claim of a full passing run is made.
+
+</details>
 
 ## Checklist
 
