@@ -41,6 +41,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicReference;
@@ -78,6 +79,10 @@ public class UpgradeReplyProbe implements AutoCloseable {
     public void doFilter(ServletRequest request, ServletResponse response, FilterChain chain)
         throws IOException, ServletException {
       var probe = ACTIVE.get();
+      if (probe != null && probe.isChildSubmission((HttpServletRequest) request)) {
+        probe.failChildSubmission(request, (HttpServletResponse) response, chain);
+        return;
+      }
       if (probe != null && probe.record((HttpServletRequest) request)) {
         probe.intercept(request, (HttpServletResponse) response, chain);
         return;
@@ -102,6 +107,13 @@ public class UpgradeReplyProbe implements AutoCloseable {
   private final AtomicInteger reads = new AtomicInteger();
   private final AtomicInteger deletes = new AtomicInteger();
   private final LogListener dispatches;
+  private final CountDownLatch accepted = new CountDownLatch(1);
+  private final CountDownLatch releaseReply = new CountDownLatch(1);
+  private volatile boolean holdReply;
+  private volatile String uncertainCore;
+  private volatile CountDownLatch childStarted;
+  private final AtomicInteger uncertainReplies = new AtomicInteger();
+  private final AtomicReference<String> uncertainChildId = new AtomicReference<>();
 
   UpgradeReplyProbe(MiniSolrCloudCluster cluster, String collection, String id) {
     this.cluster = cluster;
@@ -157,11 +169,63 @@ public class UpgradeReplyProbe implements AutoCloseable {
     return false;
   }
 
-  private static HttpJettySolrClient connect(JettySolrRunner node) {
+  private static HttpJettySolrClient connect(JettySolrRunner node, int requestTimeoutSeconds) {
     return new HttpJettySolrClient.Builder(node.getBaseUrl().toString())
         .withConnectionTimeout(5, TimeUnit.SECONDS)
-        .withRequestTimeout(15, TimeUnit.SECONDS)
+        .withRequestTimeout(requestTimeoutSeconds, TimeUnit.SECONDS)
         .build();
+  }
+
+  void holdAcceptedReply() {
+    holdReply = true;
+  }
+
+  void awaitAcceptedReply() throws InterruptedException {
+    assertTrue("No accepted reply", accepted.await(60, TimeUnit.SECONDS));
+  }
+
+  void releaseAcceptedReply() {
+    releaseReply.countDown();
+  }
+
+  void failChildReplyAfterStart(String core, CountDownLatch started) {
+    uncertainCore = core;
+    childStarted = started;
+  }
+
+  String uncertainChildId() {
+    return uncertainChildId.get();
+  }
+
+  private boolean isChildSubmission(HttpServletRequest request) {
+    return uncertainCore != null
+        && request.getRequestURI().endsWith("/admin/cores")
+        && "UPGRADEINDEX".equalsIgnoreCase(request.getParameter("action"))
+        && uncertainCore.equals(request.getParameter("core"))
+        && request.getParameter("async") != null
+        && request.getParameter("async").startsWith(id);
+  }
+
+  private void failChildSubmission(
+      ServletRequest request, HttpServletResponse response, FilterChain chain)
+      throws IOException, ServletException {
+    uncertainChildId.set(((HttpServletRequest) request).getParameter("async"));
+    var buffered = new BufferedReply(response);
+    chain.doFilter(request, buffered);
+    buffered.flushBuffer();
+    if (response.isCommitted() || response.getStatus() != 200) {
+      throw new ServletException("Expected an uncommitted child acceptance");
+    }
+    try {
+      if (!childStarted.await(60, TimeUnit.SECONDS)) {
+        throw new ServletException("Child did not start");
+      }
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new ServletException("Interrupted waiting for child", e);
+    }
+    uncertainReplies.incrementAndGet();
+    response.sendError(500, "injected loss of child acceptance");
   }
 
   HttpJettySolrClient newObserver() {
@@ -207,6 +271,17 @@ public class UpgradeReplyProbe implements AutoCloseable {
             parser.processResponse(new ByteArrayInputStream(bytes), null).get("response");
     if (ack.error != null || ack.responseHeader.status != 0 || !id.equals(ack.requestId)) {
       throw new ServletException("Unexpected acceptance response for " + id);
+    }
+    if (holdReply) {
+      accepted.countDown();
+      try {
+        if (!releaseReply.await(60, TimeUnit.SECONDS)) {
+          throw new ServletException("Timed out waiting to release acceptance reply");
+        }
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw new ServletException("Interrupted waiting to release acceptance reply", e);
+      }
     }
     if (mode == Reply.DROP) {
       drops.incrementAndGet();
@@ -261,7 +336,7 @@ public class UpgradeReplyProbe implements AutoCloseable {
     reply = mode;
     var request = new CollectionsApi.UpgradeCollectionIndex(collection);
     request.setAsync(id);
-    try (var client = connect(sender)) {
+    try (var client = connect(sender, holdReply ? 75 : 15)) {
       if (mode == Reply.DELIVER || mode == Reply.CONFLICT) {
         assertEquals(id, request.process(client).requestId);
         assertEquals(0, drops.get());
@@ -336,8 +411,44 @@ public class UpgradeReplyProbe implements AutoCloseable {
     return childIds;
   }
 
+  String assertDeferredDispatches(List<String> expectedWriters, String attempted) {
+    assertEquals(1, uncertainReplies.get());
+    assertEquals(List.of(id), List.copyOf(executions));
+    assertEquals(1, dispatches.getCount());
+    var message = dispatches.pollMessage();
+    assertNotNull(message);
+    assertTrue(message, message.contains(collection));
+    var enabled = new ArrayList<String>();
+    var disabled = new ArrayList<String>();
+    var checked = new ArrayList<String>();
+    var writes = new ArrayList<String>();
+    String childId = null;
+    for (var child : children) {
+      var params = child.params;
+      if (!"UPGRADEINDEX".equalsIgnoreCase(params.get(CoreAdminParams.ACTION))) continue;
+      String core = params.get(CoreAdminParams.CORE);
+      String policy = params.get("latestVersionMergePolicy");
+      if ("enable".equals(policy)) enabled.add(core);
+      else if ("disable".equals(policy)) disabled.add(core);
+      else if (params.getBool("checkOnly", false)) checked.add(core);
+      else {
+        writes.add(core);
+        childId = params.get("async");
+      }
+    }
+    assertEquals(expectedWriters, enabled);
+    assertEquals(List.of(attempted), writes);
+    assertTrue(disabled.isEmpty());
+    assertTrue(checked.containsAll(expectedWriters));
+    assertTrue(expectedWriters.containsAll(checked));
+    assertNotNull(childId);
+    assertTrue(childId.startsWith(id));
+    return childId;
+  }
+
   @Override
   public void close() {
+    releaseAcceptedReply();
     TestInjection.upgradeCommandStarted = null;
     ACTIVE.compareAndSet(this, null);
     TrackingShardHandlerFactory.setTrackingQueue(cluster, null);

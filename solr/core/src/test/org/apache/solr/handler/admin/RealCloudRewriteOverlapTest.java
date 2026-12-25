@@ -16,12 +16,14 @@
  */
 package org.apache.solr.handler.admin;
 
-import static org.hamcrest.CoreMatchers.containsString;
+import static org.apache.solr.handler.admin.UpgradeStatusReader.readStatus;
+import static org.apache.solr.handler.admin.UpgradeStatusReader.resultMap;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -47,9 +49,7 @@ import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandS
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
-import org.apache.solr.client.solrj.request.ClusterApi;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
-import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.cloud.MiniSolrCloudCluster;
@@ -60,13 +60,17 @@ import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
+import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.handler.admin.RewriteBatchWitness.Timing;
 import org.apache.solr.handler.admin.RewriteBatchWitness.Write;
+import org.apache.solr.handler.admin.UpgradeReplyProbe.Reply;
 import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
+import org.apache.solr.handler.component.TrackingShardHandlerFactory;
 import org.apache.solr.index.LatestVersionMergePolicy;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.search.SolrIndexSearcher;
+import org.apache.solr.util.TimeOut;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -80,6 +84,8 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private static final int SIZE = 150_000;
   private static final int WRITES = 24;
+  private static final UpgradeStatusReader STATUS =
+      new UpgradeStatusReader(Duration.ofSeconds(210), Duration.ofSeconds(5));
   private static Path backup;
 
   @BeforeClass
@@ -91,10 +97,13 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     backup = createTempDir("cloud-backup").toAbsolutePath();
     PathUtils.copyDirectory(input, backup);
     configureCluster(2)
+        .withJettyConfig(b -> b.withFilter(UpgradeReplyProbe.Ingress.class, "/*"))
         .withSolrXml(
             MiniSolrCloudCluster.DEFAULT_CLOUD_SOLR_XML.replace(
-                "${solr.security.allow.paths:}",
-                backup.toString().replace("&", "&amp;").replace("<", "&lt;")))
+                    "HttpShardHandlerFactory", TrackingShardHandlerFactory.class.getName())
+                .replace(
+                    "${solr.security.allow.paths:}",
+                    backup.toString().replace("&", "&amp;").replace("<", "&lt;")))
         .configure();
   }
 
@@ -106,7 +115,9 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
   private enum Arm {
     CONTROL,
     PAUSED,
-    UNPAUSED
+    UNPAUSED,
+    LOST,
+    LOST_RESTORE_FAILURE
   }
 
   private record Target(int ordinal, String segment, String id, long version) {}
@@ -118,6 +129,121 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     List<Target> reference = run(Arm.CONTROL, null);
     run(Arm.PAUSED, reference);
     run(Arm.UNPAUSED, reference);
+    run(Arm.LOST, reference);
+    run(Arm.LOST_RESTORE_FAILURE, reference);
+  }
+
+  @Test
+  public void testDeferredCleanupWhileChildIsRunning() throws Exception {
+    String name = "old_cloud_uncertain";
+    CollectionAdminRequest.restoreCollection(name, "fixture_backup")
+        .setLocation(backup.toUri().toString())
+        .setNrtReplicas(2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(name, 1, 2);
+    var slice = getCollectionState(name).getSlice("shard1");
+    Replica first = slice.getLeader();
+    assertNotNull(first);
+    Replica other =
+        slice.getReplicas().stream()
+            .filter(replica -> !replica.getName().equals(first.getName()))
+            .findFirst()
+            .orElseThrow();
+    var replicas = List.of(first, other);
+    assertEquals(targets(first), targets(other));
+    for (Replica replica : replicas) {
+      assertFalse(upgraded(replica));
+      assertFalse(policy(replica) instanceof LatestVersionMergePolicy);
+    }
+    var started = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var held = new AtomicBoolean();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (container, tracker, req, rsp) ->
+            new UpgradeCoreIndex(container, tracker, req, rsp) {
+              @Override
+              protected void afterReindexBatch(SolrCore core) {
+                if (!core.getName().equals(first.getCoreName()) || !held.compareAndSet(false, true))
+                  return;
+                started.countDown();
+                try {
+                  if (!release.await(120, TimeUnit.SECONDS)) {
+                    throw new IllegalStateException("Child was not released");
+                  }
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                  throw new IllegalStateException(e);
+                }
+              }
+            };
+    String id = UUID.randomUUID().toString();
+    String childId = null;
+    var probe = new UpgradeReplyProbe(cluster, name, id);
+    try (probe; var observer = probe.newObserver()) {
+      probe.failChildReplyAfterStart(first.getCoreName(), started);
+      probe.submit(Reply.DROP);
+      assertTrue("Child did not reach its first batch", started.await(60, TimeUnit.SECONDS));
+      var result = STATUS.await(observer, id, RequestState.FAILED);
+      probe.assertTraffic(1, result.reads(), 0);
+      var writers = replicas.stream().map(Replica::getCoreName).toList();
+      childId = probe.assertDeferredDispatches(writers, first.getCoreName());
+      var shard = result.onlyShard("shard1");
+      assertEquals("UPGRADE", shard.get("phase"));
+      assertEquals("PENDING", shard.get("validation"));
+      assertEquals("DEFERRED", shard.get("cleanup"));
+      var children = resultMap(shard.get("children"));
+      var attempted = resultMap(children.get(first.getCoreName()));
+      assertEquals(childId, attempted.get("id"));
+      assertEquals(first.getNodeName(), attempted.get("node"));
+      assertEquals("UNKNOWN", attempted.get("state"));
+      assertEquals("OWNED", attempted.get("policy"));
+      var pending = resultMap(children.get(other.getCoreName()));
+      assertEquals("PENDING", pending.get("state"));
+      assertEquals("OWNED", pending.get("policy"));
+      assertNull(pending.get("id"));
+      assertEquals("running", childStatus(first, childId));
+      for (Replica replica : replicas)
+        assertTrue(policy(replica) instanceof LatestVersionMergePolicy);
+    } finally {
+      release.countDown();
+      String runningId = childId != null ? childId : probe.uncertainChildId();
+      if (runningId != null) awaitChildCompletion(first, runningId);
+      resetHook();
+    }
+    for (Replica replica : replicas)
+      assertTrue(policy(replica) instanceof LatestVersionMergePolicy);
+    CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+  }
+
+  private static String childStatus(Replica replica, String id) throws Exception {
+    var params = new ModifiableSolrParams();
+    params.set(CoreAdminParams.ACTION, "REQUESTSTATUS");
+    params.set(CoreAdminParams.REQUESTID, id);
+    var response =
+        cluster
+            .getReplicaJetty(replica)
+            .getSolrClient()
+            .request(
+                new GenericSolrRequest(
+                    SolrRequest.METHOD.GET,
+                    "/admin/cores",
+                    SolrRequest.SolrRequestType.ADMIN,
+                    params));
+    return (String) response.get("status");
+  }
+
+  private static void awaitChildCompletion(Replica replica, String id) throws Exception {
+    var timeout = new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+    while (!timeout.hasTimedOut()) {
+      String state = childStatus(replica, id);
+      if ("completed".equals(state) || "failed".equals(state)) {
+        assertEquals("completed", state);
+        return;
+      }
+      assertEquals("running", state);
+      timeout.sleep(250);
+    }
+    fail("Child did not finish after release: " + id);
   }
 
   private List<Target> run(Arm arm, List<Target> reference) throws Exception {
@@ -156,11 +282,24 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     AtomicBoolean first = new AtomicBoolean();
     // Count completed leader batches, or acknowledged writes in the no-upgrade control.
     var progress = new AtomicInteger();
+    var restoreFailures = new AtomicInteger();
     List<Mutation> writes;
     if (arm != Arm.CONTROL) {
       UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
           (container, tracker, req, rsp) ->
               new UpgradeCoreIndex(container, tracker, req, rsp) {
+                @Override
+                public PolicyChange setLatestVersionMergePolicy(
+                    String coreName, boolean enable, String owner) throws IOException {
+                  if (arm == Arm.LOST_RESTORE_FAILURE
+                      && !enable
+                      && leader.getCoreName().equals(coreName)) {
+                    restoreFailures.incrementAndGet();
+                    throw new IOException("injected policy restore failure");
+                  }
+                  return super.setLatestVersionMergePolicy(coreName, enable, owner);
+                }
+
                 private boolean monitored(SolrCore core) {
                   return core.getName().equals(leader.getCoreName());
                 }
@@ -209,26 +348,69 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
               };
     }
 
-    try (var writer = connect(leader);
-        var observer = connect(follower);
+    ExecutorService submitter =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("upgrade-submit"));
+    try (var probe = arm == Arm.CONTROL ? null : new UpgradeReplyProbe(cluster, name, runId);
+        var writer = connect(leader);
+        var observer = probe == null ? null : probe.newObserver();
         var reader = connect(follower);
         var searches = new SearchTraffic(reader, follower.getCoreName(), progress, arm)) {
       searches.awaitReady();
       // Establish the direct writer connection before the first batch.
       assertNotNull(writer.getById(name, targets.get(0).id()));
+      Future<?> submission = null;
       if (arm != Arm.CONTROL) {
-        var request = new CollectionsApi.UpgradeCollectionIndex(name);
-        request.setAsync(runId);
-        assertEquals(runId, request.process(writer).requestId);
+        assertEquals(RequestState.NOT_FOUND, readStatus(observer, runId));
+        probe.holdAcceptedReply();
+        Reply reply =
+            arm == Arm.LOST || arm == Arm.LOST_RESTORE_FAILURE ? Reply.DROP : Reply.DELIVER;
+        submission =
+            submitter.submit(
+                () -> {
+                  probe.submit(reply);
+                  return null;
+                });
+        probe.awaitAcceptedReply();
         assertTrue("Missing first batch", entered.await(60, TimeUnit.SECONDS));
+        assertEquals(RequestState.RUNNING, readStatus(observer, runId));
       }
-      writes = writeTargets(writer, name, runId, targets, release, searches);
-      if (arm != Arm.CONTROL) awaitRetained(observer, runId);
+      Future<?> acceptedSubmission = submission;
+      writes =
+          writeTargets(
+              writer,
+              name,
+              runId,
+              targets,
+              release,
+              searches,
+              () -> {
+                if (probe != null) {
+                  probe.releaseAcceptedReply();
+                  acceptedSubmission.get(75, TimeUnit.SECONDS);
+                }
+              });
+      if (probe != null) {
+        RequestState expected =
+            arm == Arm.LOST_RESTORE_FAILURE ? RequestState.FAILED : RequestState.COMPLETED;
+        var result = STATUS.await(observer, runId, expected);
+        probe.assertTraffic(1, result.reads() + 2, 0);
+        List<String> writers = replicas.stream().map(Replica::getCoreName).toList();
+        var shard = result.onlyShard("shard1");
+        assertEquals(arm == Arm.LOST_RESTORE_FAILURE ? "CLEANUP" : "COMPLETE", shard.get("phase"));
+        assertEquals(arm == Arm.LOST_RESTORE_FAILURE ? "FAILED" : "COMPLETE", shard.get("cleanup"));
+        assertValidatedWriters(
+            replicas,
+            shard,
+            probe.assertDispatches(writers),
+            arm == Arm.LOST_RESTORE_FAILURE ? leader.getCoreName() : null);
+      }
     } finally {
       release.countDown();
       resetHook();
+      ExecutorUtil.shutdownNowAndAwaitTermination(submitter);
     }
-    if (arm == Arm.CONTROL) cluster.getSolrClient().commit(name);
+    assertEquals(arm == Arm.LOST_RESTORE_FAILURE ? 1 : 0, restoreFailures.get());
+    cluster.getSolrClient().commit(name);
     assertEquals(
         leader.getName(), getCollectionState(name).getSlice("shard1").getLeader().getName());
     verifyReplicas(replicas, policies, writes, arm);
@@ -242,7 +424,11 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       throws Exception {
     long[] versions = null;
     for (Replica replica : replicas) {
-      assertSame(policies.get(replica.getCoreName()), policy(replica));
+      if (arm == Arm.LOST_RESTORE_FAILURE && replica.equals(replicas.getFirst())) {
+        assertTrue(policy(replica) instanceof LatestVersionMergePolicy);
+      } else {
+        assertSame(policies.get(replica.getCoreName()), policy(replica));
+      }
       assertEquals(arm != Arm.CONTROL, upgraded(replica));
       long[] current = verifyEffects(replica, writes, arm);
       if (versions != null) assertArrayEquals(versions, current);
@@ -352,20 +538,29 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     }
   }
 
+  @FunctionalInterface
+  private interface AfterFirstWrite {
+    void run() throws Exception;
+  }
+
   private static List<Mutation> writeTargets(
       SolrClient writer,
       String name,
       String runId,
       List<Target> targets,
       CountDownLatch release,
-      SearchTraffic searches)
+      SearchTraffic searches,
+      AfterFirstWrite afterFirst)
       throws Exception {
     List<Mutation> writes = new ArrayList<>();
     try {
       for (int i = 0; i < WRITES; i++) {
         writes.add(mutate(writer, name, runId, targets.get(i), i == WRITES - 1));
         searches.acknowledged();
-        if (i == 0) release.countDown();
+        if (i == 0) {
+          afterFirst.run();
+          release.countDown();
+        }
       }
       return writes;
     } finally {
@@ -406,28 +601,23 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         target, new Write(runId, target.ordinal(), target.version(), sent, ack), newVersion);
   }
 
-  private static void awaitRetained(SolrClient observer, String id) throws Exception {
-    long start = System.nanoTime();
-    while (System.nanoTime() - start < TimeUnit.SECONDS.toNanos(210)) {
-      var status = new ClusterApi.GetClusterCommandStatus(id).process(observer);
-      assertNull(status.error);
-      if (status.status.state == RequestState.COMPLETED) {
-        Object details = status.unknownProperties().get("shardResults");
-        assertNotNull(details);
-        assertThat(String.valueOf(details), containsString("validatedReplicas"));
-        var retained = new ClusterApi.GetClusterCommandStatus(id).process(observer);
-        assertNull(retained.error);
-        assertEquals(RequestState.COMPLETED, retained.status.state);
-        assertEquals(details, retained.unknownProperties().get("shardResults"));
-        return;
-      }
-      assertTrue(
-          "Unexpected state for " + id + ": " + status.status.state,
-          status.status.state == RequestState.RUNNING
-              || status.status.state == RequestState.SUBMITTED);
-      TimeUnit.MILLISECONDS.sleep(250);
+  private static void assertValidatedWriters(
+      List<Replica> replicas, Map<?, ?> shard, Map<String, String> childIds, String failedRestore) {
+    assertEquals("VALIDATED", shard.get("validation"));
+    assertTrue(
+        shard.get("validatedReplicas") instanceof List<?> validated
+            && validated.size() == childIds.size()
+            && validated.containsAll(childIds.keySet()));
+    var children = resultMap(shard.get("children"));
+    assertEquals(childIds.keySet(), children.keySet());
+    for (Replica replica : replicas) {
+      String core = replica.getCoreName();
+      var child = resultMap(children.get(core));
+      assertEquals(replica.getNodeName(), child.get("node"));
+      assertEquals(childIds.get(core), child.get("id"));
+      assertEquals("VALIDATED", child.get("state"));
+      assertEquals(core.equals(failedRestore) ? "UNKNOWN" : "RESTORED", child.get("policy"));
     }
-    fail("Timed out observing " + id);
   }
 
   private static boolean upgraded(Replica replica) throws Exception {
@@ -596,7 +786,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
           moving,
           joint);
     }
-    if (arm == Arm.UNPAUSED) {
+    if (arm != Arm.CONTROL && arm != Arm.PAUSED) {
       assertTrue(
           "INCONCLUSIVE: no acknowledged old-target write with observed movement", joint > 0);
     } else if (arm == Arm.PAUSED) {
