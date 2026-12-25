@@ -99,8 +99,8 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     configureCluster(2)
         .withJettyConfig(b -> b.withFilter(UpgradeReplyProbe.Ingress.class, "/*"))
         .withSolrXml(
-            MiniSolrCloudCluster.DEFAULT_CLOUD_SOLR_XML.replace(
-                    "HttpShardHandlerFactory", TrackingShardHandlerFactory.class.getName())
+            MiniSolrCloudCluster.DEFAULT_CLOUD_SOLR_XML
+                .replace("HttpShardHandlerFactory", TrackingShardHandlerFactory.class.getName())
                 .replace(
                     "${solr.security.allow.paths:}",
                     backup.toString().replace("&", "&amp;").replace("<", "&lt;")))
@@ -179,7 +179,8 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     String id = UUID.randomUUID().toString();
     String childId = null;
     var probe = new UpgradeReplyProbe(cluster, name, id);
-    try (probe; var observer = probe.newObserver()) {
+    try (probe;
+        var observer = probe.newObserver()) {
       probe.failChildReplyAfterStart(first.getCoreName(), started);
       probe.submit(Reply.DROP);
       assertTrue("Child did not reach its first batch", started.await(60, TimeUnit.SECONDS));

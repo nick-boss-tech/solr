@@ -94,7 +94,9 @@ public class UpgradeReplyProbe implements AutoCloseable {
         String contentType = httpRequest.getContentType();
         if ("POST".equals(httpRequest.getMethod())
             && contentType != null
-            && contentType.toLowerCase(Locale.ROOT).startsWith("application/x-www-form-urlencoded")) {
+            && contentType
+                .toLowerCase(Locale.ROOT)
+                .startsWith("application/x-www-form-urlencoded")) {
           byte[] body = httpRequest.getInputStream().readAllBytes();
           httpRequest = new ReplayableFormRequest(httpRequest, body);
           String form = new String(body, StandardCharsets.UTF_8);
