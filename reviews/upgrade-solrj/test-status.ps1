@@ -19,6 +19,8 @@ function Assert-StatusValue($Actual,$Expected) {
 $row = Read-ExampleStatus
 Assert-StatusValue $row.TrackDirection 'HELD'
 Assert-StatusValue $row.BoardState 'Open'
+Assert-StatusValue (@($row.Dependency).Count) 1
+Assert-StatusValue $row.Dependency 'Full proof for 6B. Check replacements'
 Assert-StatusValue $row.SuccessorsOutsideView 'next'
 Assert-StatusValue $row.Coverage 'Unknown. No receipt for 2 commands'
 Assert-StatusValue (Read-ExampleStatus $false).TrackDirection 'Unknown'
