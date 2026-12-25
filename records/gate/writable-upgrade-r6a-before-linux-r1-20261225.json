@@ -1,0 +1,27 @@
+{
+  "author_host": "windows-codex",
+  "base": "1541ef603bd674db4f05dedb3732964ba0681b41",
+  "commands": [
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25071 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCheckOnlyIncludesOldDurableSegmentsWithoutCommitting --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testUpgradeDoesNotReturnEarlyForOldDurableSegments --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRequestedUpdateChainRunsOnBothCopies",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25072 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testCheckOnlyIncludesOldDurableSegmentsWithoutCommitting --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testUpgradeDoesNotReturnEarlyForOldDurableSegments --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest.testRequestedUpdateChainRunsOnBothCopies",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25073 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testCoreWithoutUpdateLogRejectsRewrite --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testDocumentWithoutVersionCannotBeReadded"
+  ],
+  "created_utc": "2026-12-25T02:32:46Z",
+  "environment": "Authorized Linux gate host, clean isolated checkout of exact head, JDK 21 and normal security manager. Host execution lock; disposable loopback cluster only. No shared TEST, production, deployment, upstream writes or paid runs. Keep per-leg logs and fresh XML outside checkout; capture true exits. This test-only head uses synthetic segment metadata, not the historical-fixture baseline.",
+  "id": "writable-upgrade-r6a-before-linux-r1-20261225",
+  "job": "writable-upgrade-r6a-before-linux-r1-20261225",
+  "origin": "writable-upgrade-r6a-plus-20261225",
+  "phase": "Round 6A+ focused before-fix evidence",
+  "requirements": [
+    "Claim separately, verify live remote branch equals the full exact head and production files match its base, hold the host lock with no competing run, heartbeat before each leg and every five minutes, and capture clean status before and after. Do not modify code or formatting in place.",
+    "Run all three legs even if an earlier leg reaches a relevant assertion failure; stop on compilation, startup, environment, or setup failure and report it separately. Preserve true exit status, fresh per-leg XML and logs, test counts, starts, ends and actual mode. No skips; a nonzero exit can be an expected before-fix result and is not a passing gate.",
+    "For each soft-commit method, distinguish successful fixture preconditions (old segments in last hard commit and none in visible reader) from the expected assertion on checkOnly or the early return. Check the durable generation and old segments across checkOnly. For the custom chain, identify leader and follower results independently. Classify observed expected versus unexpected outcomes without presuming every suspected issue reproduces.",
+    "For the standalone tests, establish an actually absent update log and an actually missing document version. Record the exact assertion or exception and whether a rewrite was attempted. Compilation, a missing test, a setup failure or an unrelated exception is not a demonstrated production defect. Include all evidence and limitations in the canonical receipt."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6a-plus",
+    "head": "32d68be0953c5743ea6d87e4099cf1c66a10b27a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
