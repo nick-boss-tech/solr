@@ -1,0 +1,33 @@
+{
+  "author_host": "windows-codex",
+  "base": "965936546552807daf7c77c35965705aa3586b3e",
+  "commands": [
+    "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\"",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25061 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25062 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25063 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25064 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew tidy --console=plain",
+    "./gradlew check -x test --console=plain"
+  ],
+  "created_utc": "2026-12-25T02:27:43Z",
+  "environment": "Authorized Linux gate host, JDK 21, clean isolated exact-head checkout, host execution lock, loopback disposable clusters only, normal security manager. No shared TEST, deployment, production, upstream writes, or paid runs. Set FIXTURE to the verified stopped synthetic fixture root and MANIFEST_SHA256 to its independently recorded digest under the pinned producer protocol in dev-tools/real-upgrade/CLOUD-OVERLAP.md. Set SOLR_REAL_CLOUD_BACKUP to the absolute checkout path solr/core/build/real-cloud-backup after staging. Keep per-leg logs, fresh XML and evidence outside the checkout; do not publish private paths or inputs.",
+  "id": "writable-upgrade-r6a-baseline-linux-r1-20261225",
+  "job": "writable-upgrade-r6a-baseline-linux-r1-20261225",
+  "origin": "writable-upgrade-r6a-plus-20261225",
+  "phase": "Round 6A checkpoint baseline in both command modes",
+  "requirements": [
+    "Claim the gate separately, verify the live source branch equals the full head, verify host capability and lock with no competing run, and heartbeat before each leg and at least every five minutes. Confirm exact head and a clean checkout before and after; stop on mismatch or tracked changes.",
+    "Use only the stopped verified synthetic 150,000-document Solr 9 backup and manifest in CLOUD-OVERLAP.md. If unavailable, produce it with the pinned protocol in a separate checkout, verify restore and shutdown, and record provenance. Never use a live index, customer backup, simulated metadata, shared TEST, or security override. Stage before the tests and explicitly set SOLR_REAL_CLOUD_BACKUP for both real-fixture commands; an absent fixture or a skipped real test is not a pass.",
+    "Run commands in order with actual exit status and separate start/end times, logs, and fresh JUnit XML captured immediately after each test leg. Require each named suite and every applicable test to execute with no failures, errors, or unexpected skips. Verify the actual Overseer and distributed mode selected, rather than assuming the property took effect. Stop and report the exact failure without in-place source or formatting repair.",
+    "For each fixture mode, require the control, paused and unpaused arms on fresh equivalent restores, independent follower searches bracketed by progress, two retained status reads, RF=2 acknowledgements and per-copy document/version/delete and policy checks. Preserve the test's joint unpaused rewrite witness; missing movement is inconclusive, not success. Distinguish baseline evidence from the unimplemented reply-loss reconnect demonstration.",
+    "Require successful formatting, tidy and root check. Tidy must leave the tree clean. Record fixture and environment provenance, commands, mode, all test counts, skips and evidence, plus any unresolved limitation in a receipt at the expected canonical path. Source or test changes require a new exact-head gate."
+  ],
+  "source": {
+    "branch": "writable-upgrade-r6b-demo",
+    "head": "1541ef603bd674db4f05dedb3732964ba0681b41",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
