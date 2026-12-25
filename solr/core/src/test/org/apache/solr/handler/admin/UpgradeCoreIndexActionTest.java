@@ -419,7 +419,19 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     assertU(adoc("id", "9001", "title", "original"));
     assertU(commit("openSearcher", "true"));
     assertTrue(singleLiveVersion(h.getCore()) > 1);
-    assertConcurrentChangeIsSafe("nodistrib", false, true);
+    SolrCore core = h.getCore();
+    setMinVersionForSegments(
+        core, listSegmentNames(core), Version.fromBits(Version.LATEST.major - 1, 0, 0));
+    long version = singleLiveVersion(core);
+    for (String chain : List.of("nodistrib", "runbeforedistrib")) {
+      SolrException error =
+          expectThrows(
+              SolrException.class, () -> upgradeIndex(core.getName(), "update.chain", chain));
+      assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, error.code());
+      assertThat(error.getMessage(), containsString("standard distributed update processor"));
+    }
+    assertEquals(version, singleLiveVersion(core));
+    assertQ(req("q", "id:9001 AND title:original"), "//result[@numFound='1']");
   }
 
   @Test
@@ -544,8 +556,12 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     Long lookupVersion =
         core.getUpdateHandler().getUpdateLog().getVersionInfo().lookupVersion(new BytesRef("9001"));
     assertEquals("Final update-log lookup", Long.valueOf(actualVersion.get()), lookupVersion);
-    if (reject) assertNotNull("Unsafe re-add must be rejected", failure);
-    else assertNull("Exact version chain should complete", failure);
+    if (reject) {
+      assertNotNull("Unsafe re-add must be rejected", failure);
+      assertThat(failure.getMessage(), containsString("unsafe _version_ value"));
+    } else {
+      assertNull("Exact version chain should complete", failure);
+    }
   }
 
   private NamedList<Object> upgradeIndex(String coreName, String... params) throws Exception {

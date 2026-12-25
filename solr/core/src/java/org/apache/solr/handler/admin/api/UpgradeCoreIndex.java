@@ -72,8 +72,11 @@ import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.update.AddUpdateCommand;
 import org.apache.solr.update.CommitUpdateCommand;
 import org.apache.solr.update.DocumentBuilder;
+import org.apache.solr.update.processor.DistributedUpdateProcessorFactory;
+import org.apache.solr.update.processor.RunUpdateProcessorFactory;
 import org.apache.solr.update.processor.UpdateRequestProcessor;
 import org.apache.solr.update.processor.UpdateRequestProcessorChain;
+import org.apache.solr.update.processor.UpdateRequestProcessorFactory;
 import org.apache.solr.util.RefCounted;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -209,6 +212,9 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
 
       ensureUpdateLogEnabled(core);
       ensureNotReadOnly(core);
+      UpdateRequestProcessorChain updateProcessorChain =
+          getUpdateProcessorChain(core, requestBody.updateChain);
+      ensureVersionCheckingChain(updateProcessorChain, core);
 
       // Keep older-format segments out of merges until the upgrade finishes: merging an older
       // segment produces a segment that still reports the older minVersion, undoing the work.
@@ -219,9 +225,6 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
       // already replaced most of its older documents.
       doCommit(core);
       long remainingDocs = core.withSearcher(this::countLiveDocsInSegmentsNeedingUpgrade);
-
-      UpdateRequestProcessorChain updateProcessorChain =
-          getUpdateProcessorChain(core, requestBody.updateChain);
 
       // Each pass re-adds the live documents of the older-format segments as seen by a fresh
       // searcher. A re-add is dropped when the document changed after the pass read it; if the
@@ -698,6 +701,28 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
     return core.getUpdateProcessingChain(updateChainName);
   }
 
+  private void ensureVersionCheckingChain(UpdateRequestProcessorChain chain, SolrCore core) {
+    boolean versionChecking = false;
+    boolean runAfterVersionChecking = false;
+    for (UpdateRequestProcessorFactory factory : chain.getProcessors()) {
+      if (factory.getClass() == DistributedUpdateProcessorFactory.class) {
+        versionChecking = true;
+      }
+      if (factory instanceof RunUpdateProcessorFactory) {
+        if (!versionChecking) break;
+        if (factory.getClass() == RunUpdateProcessorFactory.class) runAfterVersionChecking = true;
+      }
+    }
+    if (!runAfterVersionChecking) {
+      throw new SolrException(
+          BAD_REQUEST,
+          "UPGRADEINDEX requires the standard distributed update processor before the standard run"
+              + " processor for core '"
+              + core.getName()
+              + "' to enforce version checks.");
+    }
+  }
+
   private boolean isIndexUpgraded(SolrCore core) throws IOException {
 
     Directory dir =
@@ -849,7 +874,19 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
               // still at that version. Without it the add would overwrite unconditionally.
               SolrInputField versionField = solrDoc.getField(CommonParams.VERSION_FIELD);
               if (versionField != null) {
-                currDocCmd.setVersion(((Number) versionField.getValue()).longValue());
+                long version = ((Number) versionField.getValue()).longValue();
+                if (version <= 1) {
+                  throw new SolrException(
+                      SolrException.ErrorCode.SERVER_ERROR,
+                      "Document "
+                          + currDocCmd.getPrintableId()
+                          + " in core '"
+                          + coreName
+                          + "' has an unsafe _version_ value "
+                          + version
+                          + ", so it cannot be re-added safely alongside concurrent updates.");
+                }
+                currDocCmd.setVersion(version);
               } else {
                 throw new SolrException(
                     SolrException.ErrorCode.SERVER_ERROR,
