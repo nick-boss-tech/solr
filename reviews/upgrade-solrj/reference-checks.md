@@ -2,7 +2,7 @@
 
 25 December 2026 · [Delivery plan](README.md) · [Candidate PRs](../writable-upgrade-2026-12-24/pr-sequence.md) · [Original comparison](../reference-branch-roadmap-2026-12-25.md)
 
-**Keep 6B → 6C → 6D and J1 → J2 → J3.** The reference branch helps us design smaller tests. It supplies no prerequisite for either delivery. J1 asks what one cleared request sends on its first attempt. Miller's retry tests begin at a different point, once a failure has occurred.
+**[After Round 6, start with the new comparison](miller-after-round-six-20261225.md).** 6D passed on the fork. Miller’s JavaBin tests directly cover J1 before any retry. The comparison below covers the later retry, buffer and command decisions. Its references to work in progress describe the earlier planning snapshot.
 
 | Existing owner | What to take from the reference | When to stop |
 | --- | --- | --- |
