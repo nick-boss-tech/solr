@@ -23,7 +23,7 @@ The command-style v2 endpoints remain registered. Should they be removed in this
 
 ## Tests
 
-**Pending on the current candidate.** The prepared Linux gate will cover real generated-client routes, permissions, standalone mode, v1 neighbors, asynchronous status, and a controlled watcher test. On an earlier head, the [r7 receipt](https://github.com/nick-boss-tech/solr/blob/585e9030a16abb890bf4198f6e4eb47f2eacba4b/records/receipt/solr-16398-core-recovery-linux-r7-20261225-receipt.json) records 59 passing tests after tidy modified the checkout; the clean-tree check failed. The remaining legs ran despite the stop condition and the root run executed ref-guide tasks despite the gate's safeguard. Those observations are not proof of this candidate. The watcher test models a single callback and does not establish natural timing or frequency. Recovery task completion does not prove that background recovery started or completed.
+**Pending on the current candidate.** The prepared Linux gate will cover real generated-client routes, permissions, standalone mode, v1 neighbors, asynchronous status, and a controlled watcher test. An earlier run recorded 59 passing tests after formatting changed the checkout; it does not verify this candidate. The watcher test models a single callback and does not establish natural timing or frequency. Recovery task completion does not prove that background recovery started or completed.
 
 ## Checklist
 
