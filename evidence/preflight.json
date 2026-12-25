@@ -1,0 +1,77 @@
+{
+  "job": "solrj-cleared-request-linux-r1-20261225",
+  "assignment": {
+    "author_host": "windows-codex",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "created_utc": "2026-12-25T18:12:07Z",
+    "id": "solrj-cleared-request-linux-r1-20261225",
+    "implementation_assignment": "solrj-cleared-request-regression-20261225",
+    "notes": "Gate ID solrj-cleared-request-linux-r1-20261225. Gate records/gate/solrj-cleared-request-linux-r1-20261225.json, claim records/claim/solrj-cleared-request-linux-r1-20261225.json, receipt records/receipt/solrj-cleared-request-linux-r1-20261225-receipt.json. First gate for J1. Independent of 6B. Preserve expected negative proof, never repair this fixture in place. No retry or production change.",
+    "origin": "solrj-cleared-request-regression-20261225",
+    "phase": "SolrJ J1 first delivery on Apache main with a test-only overlay, round 1",
+    "source": {
+      "branch": "solrj-cleared-request-regression",
+      "head": "1c4092429d24508ab0048121505c45a3999ccc6a",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Compare fresh and cleared SolrJ iterator delivery on the Apache baseline",
+    "tags": [
+      "linux-gate",
+      "solrj",
+      "test-only",
+      "diagnostic"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows-codex",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "commands": [
+      "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear"
+    ],
+    "created_utc": "2026-12-25T18:12:23Z",
+    "environment": "Authorized Linux gate worker only. JDK 21, normal security manager, absolute temp root, loopback disposable cluster, clean isolated checkout. Claim the job, check competing execution, take the host lock and heartbeat before each leg and every five minutes. No shared TEST, deployment, upstream writes or paid runs.",
+    "id": "solrj-cleared-request-linux-r1-20261225",
+    "job": "solrj-cleared-request-linux-r1-20261225",
+    "origin": "solrj-cleared-request-regression-20261225",
+    "phase": "SolrJ J1 first delivery on Apache main with a test-only overlay, round 1",
+    "requirements": [
+      "Check current fork head and single parent, verify the only delta is solr/core/src/test/org/apache/solr/cloud/ClearedUpdateRequestTest.java blob 8b670f0f0c3c39f2ff44bd8858e6fb74a9e7f249. Record clean git status before and after, JVM, head, commands, times and actual exits. No source edits. Diagnostic only. Root check and tidy are outside J1.",
+      "Require core formatting, then one passing testClearControls with no skips. Save four PRIOR rows for old iterators with and without a cleared map. Empty, retained map, per-item options, delete-only and discarded IDs are controls. Do not change mixed input behavior.",
+      "For each delivery seed require one executed testIteratorAfterClear with all 12 DELIVERY rows. Direct HTTP and general Cloud must bypass routing. Cloud with routing enabled must record fallback. Each row needs exactly one queued update and completed encoding, status 0 and no discarded ID. Fresh both writers and XML reuse must each show one iterator read, one encoded new ID, one acknowledged version matching direct leader RTG.",
+      "Predicted negative on each seed is solely the final assertion \"Successful update omitted the new iterator ID after clear()\" naming HTTP, CLOUD_GENERAL and CLOUD_ROUTING JavaBinRequestWriter-reuse. For each require zero reads, empty encoded IDs, no adds and no new ID on the leader despite success. Preserve the nonzero exit, continue to the second seed only for this exact negative or a clean pass. A pass requires all 12 positive results and verified reachability. Mixed outcomes need review. No claim of a fix.",
+      "Stop at any other failure, setup error, skip, stale XML or missing observation. Preserve first cause as inconclusive. Separate fresh XML and console log per test leg before the next command. Archive sanitized rows, XML, logs, checksums and provenance on the fork and verify remote paths. Publish a receipt with each executed command, exit and evidence, noting unrun legs. No retries or repairs."
+    ],
+    "source": {
+      "branch": "solrj-cleared-request-regression",
+      "head": "1c4092429d24508ab0048121505c45a3999ccc6a",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "1c4092429d24508ab0048121505c45a3999ccc6a",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "branch": "solrj-cleared-request-regression",
+  "status_porcelain": "",
+  "fork_ref": "1c4092429d24508ab0048121505c45a3999ccc6a\trefs/heads/solrj-cleared-request-regression",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   79G   60G  57% /home/hatch",
+  "environment": "Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear"
+  ],
+  "executed": [
+    "~/workspace/tools/solr-gradle.sh :solr:core:spotlessJavaCheck --console=plain",
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear"
+  ],
+  "started_utc": "2026-12-25T18:38:03Z"
+}
