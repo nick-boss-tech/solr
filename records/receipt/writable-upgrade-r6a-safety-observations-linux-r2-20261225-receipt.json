@@ -1,0 +1,20 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T05:27:26Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/80e43e177f5f07f893f80505201384b75b1826d7/safety-observations-r2/reduced-evidence.md",
+  "head": "8d177129d7e63112f28c38d485f7928db77ad464",
+  "id": "writable-upgrade-r6a-safety-observations-linux-r2-20261225",
+  "job": "writable-upgrade-r6a-safety-observations-linux-r2-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25101 --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNoDistribChainCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testExactVersionChainPreservesConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testZeroVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testOneVersionCannotOverwriteConcurrentReplacement --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest.testNegativeVersionCannotResurrectConcurrentDeletion",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/80e43e177f5f07f893f80505201384b75b1826d7/safety-observations-r2/reduced-evidence.md",
+      "exit_code": 1,
+      "name": "before-repair observations",
+      "notes": "Five executed, four failures, no skips or errors. The exact-version control passed. The NoOp, zero and one probes lost the replacement; negative one resurrected the original after an observed deletion."
+    }
+  ],
+  "notes": "JDK 21.0.13, host lock, clean isolated checkout, normal security manager. 05:24:45 to 05:26:07 UTC. Diagnostic only.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
