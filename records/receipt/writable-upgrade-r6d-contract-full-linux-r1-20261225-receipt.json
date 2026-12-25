@@ -1,0 +1,86 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T20:17:48Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md",
+  "exclusions": [
+    "Legs 5 through 10 not run after Overseer test failure."
+  ],
+  "head": "a069a446c7f8d2ad2339694be7ce5e53bf335102",
+  "id": "writable-upgrade-r6d-contract-full-linux-r1-20261225-receipt",
+  "job": "writable-upgrade-r6d-contract-full-linux-r1-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Core Java formatting",
+      "notes": "37.66 s. Clean."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "Tidy",
+      "notes": "38.18 s. Clean."
+    },
+    {
+      "command": "./gradlew :solr:api:validateOpenApiSpec :solr:solrj:openApiGenerate :solr:solrj:compileJava --no-build-cache --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": 0,
+      "name": "OpenAPI validation and generated SolrJ compilation",
+      "notes": "17.83 s. Validated schema and client."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25093 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest --tests org.apache.solr.cloud.DistributedApiAsyncTrackerTest.testIdCleanup --tests org.apache.solr.cloud.TestSizeLimitedDistributedMap.testCleanup",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": 1,
+      "name": "Regression and eviction, Overseer",
+      "notes": "128.36 s. 12 XML files. Authorized upgrade case failed."
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25094 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexPlanTest --tests org.apache.solr.cloud.api.collections.UpgradeCollectionIndexStateTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexActionTest --tests org.apache.solr.handler.admin.UpgradeCoreIndexCloudTest --tests org.apache.solr.handler.admin.UpgradeRewriteOverlapTest --tests org.apache.solr.handler.admin.api.UpgradeCollectionIndexTest --tests org.apache.solr.handler.admin.api.ClusterCommandsTest --tests org.apache.solr.security.JaxRsPredefinedPermissionTest --tests org.apache.solr.update.UpgradeCounterPathTest --tests org.apache.solr.handler.admin.RewriteBatchWitnessTest --tests org.apache.solr.cloud.DistributedApiAsyncTrackerTest.testIdCleanup --tests org.apache.solr.cloud.TestSizeLimitedDistributedMap.testCleanup",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": null,
+      "name": "Regression and eviction, distributed",
+      "notes": "Not run after leg 4 failed."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": null,
+      "name": "Verify and stage backup",
+      "notes": "Not run after leg 4 failed."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": null,
+      "name": "Historical Cloud, Overseer",
+      "notes": "Not run after leg 4 failed."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25092 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": null,
+      "name": "Historical Cloud, distributed",
+      "notes": "Not run after leg 4 failed."
+    },
+    {
+      "command": "./gradlew :solr:solr-ref-guide:checkSiteLinks :solr:solr-ref-guide:checkCliDocsUpToDate --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": null,
+      "name": "Reference guide links and CLI docs",
+      "notes": "Not run after leg 4 failed."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/a2d315a73c2957b27f658ffc161d85c2457432dc/reviews/upgrade-solrj/6d-full-r1-20261225.md#run-record",
+      "exit_code": null,
+      "name": "Root check excluding tests",
+      "notes": "Not run after leg 4 failed."
+    }
+  ],
+  "notes": "Stopped after the first failure on Linux JDK 21.0.13. The editor hit the catch-all rule on a local replica. Generated SolrJ reported an unexpected message field. 84 tests with one failure, no errors or skips. Null exit codes mean unrun. Clean checkout and free lock. Evidence SHA-256 fd28a8abcfa7465ac2700fe5a0cc09422cd21c77f8043a8d4451ddb7068b86f5.",
+  "type": "receipt",
+  "verdict": "gate-failed"
+}
