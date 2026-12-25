@@ -1,0 +1,34 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-25T16:29:14Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/08bac4026d391b89996e35eb0be18a37c801b749/r6b-focus-r4/reduced-evidence.md",
+  "head": "ba76ea17645f1dbcf1dc14e8ba44454cca889233",
+  "id": "writable-upgrade-r6b-reconnect-focus-linux-r4-20261225",
+  "job": "writable-upgrade-r6b-reconnect-focus-linux-r4-20261225",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/08bac4026d391b89996e35eb0be18a37c801b749/r6b-focus-r4/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "core formatting",
+      "notes": "Passed."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --manifest-sha256 \"$MANIFEST_SHA256\" --producer-check-head \"$PRODUCER_CHECK_HEAD\" --producer-check-archive \"$PRODUCER_CHECK_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/08bac4026d391b89996e35eb0be18a37c801b749/r6b-focus-r4/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "stage Cloud fixture",
+      "notes": "Verified stopped synthetic fixture and digests."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25091 -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true --tests org.apache.solr.handler.admin.RealCloudRewriteOverlapTest",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/08bac4026d391b89996e35eb0be18a37c801b749/r6b-focus-r4/reduced-evidence.md",
+      "exit_code": 0,
+      "name": "reconnect fixture",
+      "notes": "Two tests passed, no skips or errors, including deferred child and integrated reconnect; unpaused joint witness observed."
+    }
+  ],
+  "notes": "JDK 21.0.13, host lock, clean isolated checkout and normal security manager. Per-leg times and hashes in evidence.",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
