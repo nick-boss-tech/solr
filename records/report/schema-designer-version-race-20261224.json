@@ -1,0 +1,131 @@
+{
+  "assignment": {
+    "claim_path": "records/claim/schema-designer-version-race-gate-20261224.json",
+    "gate_path": "records/gate/schema-designer-version-race-gate-20261224.json",
+    "path": "records/assignment/schema-designer-version-race-gate-20261224.json",
+    "records_verified_at_snapshot": "b5b77026bd595676d8152c8f29e11773398d9524"
+  },
+  "baseline": {
+    "ci_job": "https://github.com/apache/solr/actions/runs/51420618351/job/159851551708",
+    "fail_before": "No controlled fail-before run on unmodified code was recorded; the historical CI failure is the baseline observation.",
+    "observation": "AdminUiSchemaDesignerTest.testDesignSchemaFromSampleDocument submitted schema version 3 while the server held version 5 and received HTTP 409; the test passed on retry in the same CI job.",
+    "same_seed_reproduction": "Not claimed: the preserved CI finding contains no randomized seed. The new passing test used seed 496F8E5DB6B9FCE7."
+  },
+  "evidence": {
+    "active_pointer_id": "schema-designer-version-race-20261224-evidence-r2",
+    "active_pointer_path": "records/evidence/schema-designer-version-race-20261224-evidence-r2.json",
+    "active_pointer_readback_commit": "53244af4aec905a9e2f51fd2f7561252ce72a8f8",
+    "contents": "Corrected README, manifest, focused JUnit XML, source diff/commit facts, environment, board snapshots, and tidy/test/check logs.",
+    "fork_evidence_branch_commit": "468c0af5f5bc2a75b42043e259fb4d342e7229bb",
+    "location": "https://raw.githubusercontent.com/nick-boss-tech/solr/468c0af5f5bc2a75b42043e259fb4d342e7229bb/gate-evidence/schema-designer-version-race-gate-evidence-r2-20261224.tar.gz",
+    "remote_archive_readback": "Downloaded from the raw URL and byte-compared; SHA-256 matches.",
+    "sha256": "1614e91e6d26b5da992a1ab9257525b7aea1f000b97561621e0f20bd21b6b024",
+    "supersedes_pointer_id": "schema-designer-version-race-20261224-evidence"
+  },
+  "exclusions_and_limits": [
+    "The root check excluded test tasks with -x test; the focused Selenium regression was run separately.",
+    "Antora/ref-guide site-build and dependent link-check tasks were excluded per the standing gate policy: checkSiteLinks, checkCliDocsUpToDate, buildLocalSite, buildLocalAntoraSite, and dependent Antora/site/link-check tasks.",
+    "Gradle reported Error Prone disabled/skipped outside CI; it was not separately enabled.",
+    "No controlled fail-before run on unmodified code and no same-seed reproduction were available."
+  ],
+  "execution": {
+    "chrome": "155.0.8059.39",
+    "chromedriver": "155.0.8059.84",
+    "docker": "Not installed or used.",
+    "gradle": "9.7.0",
+    "gradle_user_home": "/workspace/gradle-home",
+    "guardrail": "Stopped at or below 15% free inodes or below 2 GiB free disk; neither threshold was reached.",
+    "heartbeat_seconds": 30,
+    "host": "phone-agent-2 (Linux)",
+    "java": "OpenJDK 21.0.12.1",
+    "locks": [
+      "/workspace/tools/.gradle-cue-gate-sandbox.lock",
+      "/workspace/tools/.gradle-phone-agent-2.lock"
+    ],
+    "minimum_observed_free_disk_bytes": 17468616704,
+    "minimum_observed_free_inode_percent": 17.59,
+    "runner": "/workspace/tools/solr-live-build.py",
+    "runs": [
+      {
+        "command": "./gradlew tidy",
+        "duration_seconds": 90,
+        "ended_at": "2026-12-24T22:56:58-05:00",
+        "exit_code": 0,
+        "minimum_free_inode_percent": 19.97,
+        "minimum_free_inodes": 373033,
+        "minimum_root_disk_free_bytes": 18304307200,
+        "name": "tidy",
+        "result": "BUILD SUCCESSFUL; 66 actionable tasks: 36 executed, 30 up-to-date",
+        "started_at": "2026-12-24T22:55:28-05:00",
+        "timeout_seconds": 1800
+      },
+      {
+        "command": "./gradlew -Ptests.selenium=true :solr:webapp:test --tests org.apache.solr.webapp.AdminUiSchemaDesignerTest.testDesignSchemaFromSampleDocument",
+        "duration_seconds": 70,
+        "ended_at": "2026-12-24T23:02:01-05:00",
+        "exit_code": 0,
+        "junit_xml": "evidence/AdminUiSchemaDesignerTest.xml",
+        "minimum_free_inode_percent": 18.4,
+        "minimum_free_inodes": 343818,
+        "minimum_root_disk_free_bytes": 17788821504,
+        "name": "focused-selenium-regression",
+        "randomized_seed": "496F8E5DB6B9FCE7",
+        "result": "1 test, 0 failures, 0 errors, 0 skips; BUILD SUCCESSFUL; 47 actionable tasks: 43 executed, 4 up-to-date",
+        "started_at": "2026-12-24T23:00:51-05:00",
+        "timeout_seconds": 3600
+      },
+      {
+        "command": "./gradlew check -x test -Prefguide.include=false",
+        "duration_seconds": 160,
+        "ended_at": "2026-12-24T23:05:31-05:00",
+        "exit_code": 0,
+        "minimum_free_inode_percent": 17.59,
+        "minimum_free_inodes": 328611,
+        "minimum_root_disk_free_bytes": 17468616704,
+        "name": "root-check-non-test",
+        "result": "BUILD SUCCESSFUL; 530 actionable tasks: 441 executed, 89 up-to-date",
+        "started_at": "2026-12-24T23:02:51-05:00",
+        "timeout_seconds": 3600
+      }
+    ],
+    "runs_serialized_under_both_locks": true,
+    "sample_interval_seconds": 5
+  },
+  "expected_records": {
+    "gate_release": "records/release/schema-designer-version-race-gate-20261224.json",
+    "implementation_release": "records/release/schema-designer-version-race-fix-20261224.json",
+    "receipt": "records/receipt/schema-designer-version-race-20261224.json",
+    "report": "records/report/schema-designer-version-race-20261224.json"
+  },
+  "gate": "schema-designer-version-race-gate-20261224",
+  "id": "schema-designer-version-race-20261224",
+  "job": "schema-designer-version-race-gate-20261224",
+  "pr_5557": {
+    "assigned_source_head": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "remote_pull_head_readback": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "result": "PR source branch was not modified and no PR comment was posted."
+  },
+  "release_path_mismatch": {
+    "assignment_says": "records/release/schema-designer-version-race-20261224.json",
+    "canonical_gate_release_path": "records/release/schema-designer-version-race-gate-20261224.json",
+    "reason": "The v2 writer requires release id to equal job; the canonical release path is therefore job-derived. The assignment path will be noted but cannot be used for a valid gate release."
+  },
+  "source": {
+    "base_head": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "branch": "schema-designer-version-race-fix-20261224",
+    "changed_files": [
+      "solr/webapp/web/js/angular/controllers/schema-designer.js",
+      "solr/webapp/web/partials/schema-designer.html",
+      "solr/webapp/src/test/org/apache/solr/webapp/AdminUiSchemaDesignerTest.java"
+    ],
+    "commit_url": "https://github.com/nick-boss-tech/solr/commit/9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+    "head": "9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+    "remote_head_readback": "9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+    "repository": "nick-boss-tech/solr",
+    "review": "Self-reviewed the exact committed diff; diff check passed and the commit contains exactly the three intended files. The UI disables Add Field/Add Field Type and Add while schema updates are in progress, guards addField(), holds the update lock through the add response and schema refresh, and clears the lock on validation/error. The regression test checks the lock after Analyze and waits for Add readiness after Analyze and field creation.",
+    "worktree": "clean at tested head"
+  },
+  "status": "passed",
+  "summary": "The Schema Designer schema-version race fix passed the exact-head focused Selenium regression and root non-test check on Linux. The fix is committed on the separate fork branch; PR 5557 remains at its assigned source head.",
+  "type": "report"
+}
