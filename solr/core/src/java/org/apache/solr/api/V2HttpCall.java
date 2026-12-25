@@ -157,6 +157,15 @@ public class V2HttpCall extends HttpSolrCall {
             initAdminRequest(path);
             return;
           }
+          // The upgrade is a container command even when this node hosts a replica. Let
+          // Jersey authorize it with the collection permission before any core dispatch.
+          if ("collections".equals(prefix)
+              && pathSegments.size() == 3
+              && "upgrade-index".equals(pathSegments.get(2))
+              && "POST".equals(req.getMethod())) {
+            initAdminRequest(path);
+            return;
+          }
           boolean isPreferLeader = (path.endsWith("/update") || path.contains("/update/"));
           core = getCoreByCollection(collectionName, isPreferLeader);
           if (core == null) {

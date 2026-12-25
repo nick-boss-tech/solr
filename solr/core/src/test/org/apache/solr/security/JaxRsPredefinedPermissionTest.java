@@ -34,6 +34,7 @@ import org.apache.solr.client.solrj.request.LoggingApi;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.common.util.Utils;
+import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.util.TimeOut;
 import org.eclipse.jetty.client.StringRequestContent;
 import org.eclipse.jetty.http.HttpHeader;
@@ -103,13 +104,22 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
   @Test
   public void testUpgradeSubmissionAndObservationHaveSeparatePermissions() throws Exception {
     String collection = "upgrade_permissions";
-    var sender = cluster.getJettySolrRunner(0);
-    var reader = cluster.getJettySolrRunner(1);
-    var create = CollectionAdminRequest.createCollection(collection, "upgrade", 1, 1);
+    var local = cluster.getJettySolrRunner(0);
+    var remote = cluster.getJettySolrRunner(1);
+    var create =
+        CollectionAdminRequest.createCollection(collection, "upgrade", 1, 1)
+            .setCreateNodeSet(local.getNodeName());
     create.setBasicAuthCredentials("admin", PASSWORD);
-    create.process(sender.getSolrClient());
+    create.process(local.getSolrClient());
     cluster.waitForActiveCollection(collection, 1, 1);
+    assertFalse(local.getCoreContainer().getAllCoreNames().isEmpty());
+    assertTrue(remote.getCoreContainer().getAllCoreNames().isEmpty());
+    checkUpgradePermissions(collection, local, remote);
+    checkUpgradePermissions(collection, remote, local);
+  }
 
+  private void checkUpgradePermissions(
+      String collection, JettySolrRunner sender, JettySolrRunner reader) throws Exception {
     var forbidden = new CollectionsApi.UpgradeCollectionIndex(collection);
     forbidden.setAsync(UUID.randomUUID().toString());
     forbidden.setBasicAuthCredentials("reader", PASSWORD);
