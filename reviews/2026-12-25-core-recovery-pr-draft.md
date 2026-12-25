@@ -1,10 +1,12 @@
 # Draft PR: SOLR-16398: Migrate v2 core recovery APIs to JAX-RS
 
-🤖 *AI-written draft, for Nick's review.*
+For Nick's review only. Compare [apache/solr main](https://github.com/apache/solr/tree/004522363321349776d0082f0573027d718d536b) with [the fork candidate](https://github.com/nick-boss-tech/solr/tree/b88733913fd2aacc1c17f50dd9f153eb0e7238af) on `solr-16398-core-recovery-readiness`. See the [second review](2026-12-25-core-recovery-r9-premise-review.md) before opening a PR.
 
-Candidate: [core recovery readiness branch](https://github.com/nick-boss-tech/solr/tree/b88733913fd2aacc1c17f50dd9f153eb0e7238af). The [Linux gate](https://github.com/nick-boss-tech/solr/blob/585e9030a16abb890bf4198f6e4eb47f2eacba4b/records/gate/solr-16398-core-recovery-linux-r9-20261225.json) is pending.
+---
 
-**Draft:** Human review and understanding of all changes are not yet confirmed.
+🤖 *AI-written on behalf of Nick Shanin.*
+
+**Draft.** Codex substantially contributed to the code, tests and documentation. Human review and understanding of all changes are unconfirmed.
 
 https://issues.apache.org/jira/browse/SOLR-16398
 
@@ -14,12 +16,17 @@ The command-style v2 core recovery APIs translate requests to v1 CoreAdmin actio
 
 ## Solution
 
-- `POST /api/cores/{coreName}/prep-recovery` waits for a replica to reach the requested state. The path names the receiving core, usually the leader; the body supplies `coreNodeName`, `state`, and optional checks. `checkLive` distinguishes live, non-live and no liveness check.
-- `POST /api/cores/{coreName}/request-recovery` requests recovery for that core with no body. An acknowledgement does not establish that recovery started or completed.
-- Both take optional `async` in the query. Poll `GET /api/node/commands/{requestId}` on the same node. Submitting requires `core-admin-edit`; polling requires `core-admin-read` under rule-based authorization.
-- Both reject standalone mode and missing cores before async submission. Prepare also validates its body; if a supplied `nodeName` does not match the target replica, it reports a bad request when that replica is observed. V1 actions retain their separate compatibility behavior and async handling.
+- `POST /api/cores/{coreName}/prep-recovery` (`CoresApi.PrepareCoreRecovery`) checks a replica in the receiving core's shard. The path names the receiving core, usually the leader. The body supplies `coreNodeName` and `state`. Preparation normally waits for that state. An active leader checking itself with `onlyIfLeader=true` may satisfy a request for `recovering` while remaining active.
+- `checkLive=true` waits for a live node and `false` waits for a non-live node. Omit it to skip that check. Supplying either value requires `nodeName`. Any supplied node must match the observed replica. A mismatch produces a synchronous 400 or a failed task if already accepted.
+- `POST /api/cores/{coreName}/request-recovery` (`CoresApi.RequestCoreRecovery`) requests recovery for that core with no body. Acknowledgement does not establish that recovery started or completed.
+- Send both requests to the node hosting the receiving core. Both take optional `async` in the query. Poll the returned `requestid` at `GET /api/node/commands/{requestId}` on that node. IDs do not survive a restart. Rule-based authorization requires `core-admin-edit` to submit and `core-admin-read` to poll.
+- Both reject standalone mode (400) and missing cores (404) before registering a task. V1 retains its separate validation and async handling.
 
-The command-style v2 endpoints remain registered. Should they be removed in this migration, as in the core buffer migration? Keeping them avoids an immediate break for unknown direct callers; removing them retires the older framework path sooner.
+## Open questions
+
+With `onlyIfLeader=true`, a follower currently returns 400 on the synchronous cached-state path. Async submission can succeed before the worker detects the conflict. I propose checking that condition before queuing and again during execution, returning 409 for a known follower and leaving v1 unchanged. The replica state and liveness conditions would remain waits.
+
+The command-style v2 endpoints remain registered. I favor retiring them with migration notes, as in the core buffer migration. Do direct callers need a transition period?
 
 ## Tests
 
