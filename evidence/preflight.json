@@ -1,0 +1,97 @@
+{
+  "job": "solr-16398-core-recovery-linux-r10-20261225",
+  "assignment": {
+    "author_host": "windows-codex",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "created_utc": "2026-12-25T17:29:02Z",
+    "id": "solr-16398-core-recovery-linux-r10-20261225",
+    "implementation_assignment": "solr-16398-core-recovery-fixes-r10-20261225",
+    "notes": "Gate records/gate/solr-16398-core-recovery-linux-r10-20261225.json. Claim records/claim/solr-16398-core-recovery-linux-r10-20261225.json. Expected receipt records/receipt/solr-16398-core-recovery-linux-r10-20261225-receipt.json. Pool worker only. Confirm the previous run stopped, check host lock and current branch before claiming. Previous run is released. No source repair or upstream posts. The last leg is an expected negative control. Stop for any unexpected failure and publish partial evidence.",
+    "origin": "Replaces solr-16398-core-recovery-linux-r9-20261225 after the v1 preparation fixture failed. This revision validates the opt-in leader guard and exercises both recovery APIs separately.",
+    "phase": "core recovery submission checks r10",
+    "source": {
+      "branch": "solr-16398-core-recovery-readiness",
+      "head": "05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Run revised core recovery API checks and follower rejection control on Linux",
+    "tags": [
+      "linux-gate",
+      "v2-api",
+      "solr-16398"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows-codex",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "commands": [
+      "test \"$(git rev-parse HEAD)\" = 05a1d8773978dd5bf122c563e3fe7919b46c55d9 && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD",
+      "./gradlew tidy",
+      "git diff --exit-code HEAD --",
+      "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "./gradlew :solr:core:check :solr:api:check -x test",
+      "./gradlew check -x test -Prefguide.include=false",
+      "test ! -e ../solr-16398-core-recovery-linux-r10-20261225-control && git worktree add --detach ../solr-16398-core-recovery-linux-r10-20261225-control 05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+      "git show b88733913fd2aacc1c17f50dd9f153eb0e7238af:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../solr-16398-core-recovery-linux-r10-20261225-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+      "git -C ../solr-16398-core-recovery-linux-r10-20261225-control diff --name-only",
+      "(cd ../solr-16398-core-recovery-linux-r10-20261225-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testLeadershipGuardAndReplicaIdentity)"
+    ],
+    "created_utc": "2026-12-25T17:29:02Z",
+    "environment": "Authorized Linux pool host with JDK 21, fresh clean full-history checkout, absent control path and an exclusive host lock. Confirm r9 is no longer executing before claiming. Use the checked-in launcher or the host Solr Gradle wrapper with the same arguments and matching Gradle version, documenting any substitution. Keep the lease at most 30 minutes and renew at each leg and every five minutes. Run serially and stop on unexpected failure, including a nonempty tidy diff. No source repairs or conflicting builds. With refguide.include=false standard checks in the reference-guide subproject are expected. Do not run the Antora site build or site-link checks. Preserve evidence on failure.",
+    "id": "solr-16398-core-recovery-linux-r10-20261225",
+    "job": "solr-16398-core-recovery-linux-r10-20261225",
+    "origin": "Replaces solr-16398-core-recovery-linux-r9-20261225 after the v1 preparation fixture failed. This revision validates the opt-in leader guard and exercises both recovery APIs separately.",
+    "phase": "core recovery submission checks r10",
+    "requirements": [
+      "Verify the fork ref, candidate head, clean status before and after, base ancestry and JDK. Capture the actual command and exit for every leg. Steps 1-10 must pass. Stop at the first unexpected failure and mark remaining legs unrun. No forced continuation.",
+      "Archive the generated OpenAPI document and SolrJ CoresApi. Inspect paths, cores tag, required coreName, query async, preparation body coreNodeName and state, optional nodeName, and response types. Check generation, compilation, module checks and root checks with tests excluded as specified. Name skipped checks and all deviations.",
+      "Require fresh JUnit XML from all nine named candidate classes and zero errors, failures or skips. Verify the v1 async preparation with nodeName, separate recovery execution and async command status, follower 409 and no registered task, v1 400, active leader exception, watcher cases, standalone and permissions. Do not infer completed recovery from command status.",
+      "In the fresh control worktree restore only PrepareCoreRecovery.java from b88733913fd2aacc1c17f50dd9f153eb0e7238af. Verify leg 10 reports only that file. Archive the exact patch and test-source SHA-256 for the candidate and control. No changes to the candidate checkout. The last command is expected to fail only on the synchronous follower assertion with expected 409 vs actual 400 under the same seed and unchanged test. Archive fresh control XML from the sibling checkout. A lock timeout, compile error, missed test or any other cause does not count. If a lock blocks startup, reconcile the lock and retry that exact leg once serially, preserving both logs.",
+      "Publish sanitized logs, positive and control XML, generated files, control patch, test hashes, SHA256SUMS and environment in a verified immutable evidence commit. Return the pinned evidence link and manifest digest in the receipt. Record report and release. No upstream writes."
+    ],
+    "source": {
+      "branch": "solr-16398-core-recovery-readiness",
+      "head": "05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "branch": "solr-16398-core-recovery-readiness",
+  "status_porcelain": "",
+  "fork_ref": "05a1d8773978dd5bf122c563e3fe7919b46c55d9\trefs/heads/solr-16398-core-recovery-readiness",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   78G   61G  57% /home/hatch",
+  "environment": "Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 05a1d8773978dd5bf122c563e3fe7919b46c55d9 && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test",
+    "./gradlew check -x test -Prefguide.include=false",
+    "test ! -e ../solr-16398-core-recovery-linux-r10-20261225-control && git worktree add --detach ../solr-16398-core-recovery-linux-r10-20261225-control 05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+    "git show b88733913fd2aacc1c17f50dd9f153eb0e7238af:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../solr-16398-core-recovery-linux-r10-20261225-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+    "git -C ../solr-16398-core-recovery-linux-r10-20261225-control diff --name-only",
+    "(cd ../solr-16398-core-recovery-linux-r10-20261225-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testLeadershipGuardAndReplicaIdentity)"
+  ],
+  "executed": [
+    "test \"$(git rev-parse HEAD)\" = 05a1d8773978dd5bf122c563e3fe7919b46c55d9 && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD",
+    "~/workspace/tools/solr-gradle.sh tidy",
+    "git diff --exit-code HEAD --",
+    "~/workspace/tools/solr-gradle.sh :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:check :solr:api:check -x test",
+    "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false",
+    "test ! -e ../solr-16398-core-recovery-linux-r10-20261225-control && git worktree add --detach ../solr-16398-core-recovery-linux-r10-20261225-control 05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+    "git show b88733913fd2aacc1c17f50dd9f153eb0e7238af:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../solr-16398-core-recovery-linux-r10-20261225-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+    "git -C ../solr-16398-core-recovery-linux-r10-20261225-control diff --name-only",
+    "(cd ../solr-16398-core-recovery-linux-r10-20261225-control && ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testLeadershipGuardAndReplicaIdentity)"
+  ],
+  "started_utc": "2026-12-25T17:31:55Z"
+}
