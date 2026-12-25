@@ -1,0 +1,177 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-25T18:32:04Z",
+  "evidence_archive": "evidence-solr-16398-core-recovery-linux-r11-20261225@862a6038b5d3609fcaa4b682fd617291b5b67326 evidence/",
+  "exclusions": "Leg11 expected negative control",
+  "head": "049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c",
+  "id": "solr-16398-core-recovery-linux-r11-20261225-receipt",
+  "job": "solr-16398-core-recovery-linux-r11-20261225",
+  "legs": [
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD",
+      "ended_utc": "2026-12-25T18:05:12Z",
+      "executed": "test \"$(git rev-parse HEAD)\" = 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD",
+      "exit": 0,
+      "leg": 1,
+      "started_utc": "2026-12-25T18:05:11Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew tidy",
+      "ended_utc": "2026-12-25T18:06:28Z",
+      "executed": "~/workspace/tools/solr-gradle.sh tidy",
+      "exit": 0,
+      "leg": 2,
+      "started_utc": "2026-12-25T18:05:16Z",
+      "xml": []
+    },
+    {
+      "command": "git diff --exit-code HEAD --",
+      "ended_utc": "2026-12-25T18:06:33Z",
+      "executed": "git diff --exit-code HEAD --",
+      "exit": 0,
+      "leg": 3,
+      "started_utc": "2026-12-25T18:06:32Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "ended_utc": "2026-12-25T18:07:01Z",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+      "exit": 0,
+      "leg": 4,
+      "started_utc": "2026-12-25T18:06:37Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "ended_utc": "2026-12-25T18:09:47Z",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "exit": 0,
+      "leg": 5,
+      "started_utc": "2026-12-25T18:07:05Z",
+      "xml": [
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.cloud.TestPrepRecovery.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.CoreAdminHandlerActionTest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.CoreAdminOperationTest.xml",
+          "skipped": 0,
+          "tests": 44
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest.xml",
+          "skipped": 0,
+          "tests": 1
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml",
+          "skipped": 0,
+          "tests": 7
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.xml",
+          "skipped": 0,
+          "tests": 5
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest.xml",
+          "skipped": 0,
+          "tests": 2
+        },
+        {
+          "errors": 0,
+          "failures": 0,
+          "file": "TEST-org.apache.solr.handler.admin.api.V2CoreAPIMappingTest.xml",
+          "skipped": 0,
+          "tests": 3
+        }
+      ]
+    },
+    {
+      "command": "./gradlew :solr:core:check :solr:api:check -x test",
+      "ended_utc": "2026-12-25T18:11:51Z",
+      "executed": "~/workspace/tools/solr-gradle.sh :solr:core:check :solr:api:check -x test",
+      "exit": 0,
+      "leg": 6,
+      "started_utc": "2026-12-25T18:09:52Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew check -x test -Prefguide.include=false",
+      "ended_utc": "2026-12-25T18:16:55Z",
+      "executed": "~/workspace/tools/solr-gradle.sh check -x test -Prefguide.include=false",
+      "exit": 0,
+      "leg": 7,
+      "started_utc": "2026-12-25T18:11:55Z",
+      "xml": []
+    },
+    {
+      "command": "test ! -e ../solr-16398-core-recovery-linux-r11-20261225-control && git worktree add --detach ../solr-16398-core-recovery-linux-r11-20261225-control 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c",
+      "ended_utc": "2026-12-25T18:17:06Z",
+      "executed": "test ! -e ../solr-16398-core-recovery-linux-r11-20261225-control && git worktree add --detach ../solr-16398-core-recovery-linux-r11-20261225-control 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c",
+      "exit": 0,
+      "leg": 8,
+      "started_utc": "2026-12-25T18:17:00Z",
+      "xml": []
+    },
+    {
+      "command": "git show b88733913fd2aacc1c17f50dd9f153eb0e7238af:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../solr-16398-core-recovery-linux-r11-20261225-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+      "ended_utc": "2026-12-25T18:17:12Z",
+      "executed": "git show b88733913fd2aacc1c17f50dd9f153eb0e7238af:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../solr-16398-core-recovery-linux-r11-20261225-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+      "exit": 0,
+      "leg": 9,
+      "started_utc": "2026-12-25T18:17:11Z",
+      "xml": []
+    },
+    {
+      "command": "git -C ../solr-16398-core-recovery-linux-r11-20261225-control diff --name-only",
+      "ended_utc": "2026-12-25T18:17:16Z",
+      "executed": "git -C ../solr-16398-core-recovery-linux-r11-20261225-control diff --name-only",
+      "exit": 0,
+      "leg": 10,
+      "started_utc": "2026-12-25T18:17:15Z",
+      "xml": []
+    },
+    {
+      "command": "(cd ../solr-16398-core-recovery-linux-r11-20261225-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testLeadershipGuardAndReplicaIdentity)",
+      "ended_utc": "2026-12-25T18:18:24Z",
+      "executed": "(cd ../solr-16398-core-recovery-linux-r11-20261225-control && ~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testLeadershipGuardAndReplicaIdentity)",
+      "exit": 1,
+      "leg": 11,
+      "started_utc": "2026-12-25T18:17:21Z",
+      "xml": []
+    }
+  ],
+  "notes": "Head before 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c, head after 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c, base 004522363321349776d0082f0573027d718d536b, source branch solr-16398-core-recovery-readiness, fork ref before 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c\trefs/heads/solr-16398-core-recovery-readiness, after 049c6f0b6c47c76e5cbd28d316a8e92e9c24d02c\trefs/heads/solr-16398-core-recovery-readiness. Environment: Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1 Java: openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing) OS: Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux Disk: Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   79G   61G  57% /home/hatch Legs: leg1 exit0 2026-12-25T18:05:11Z..2026-12-25T18:05:12Z; leg2 exit0 2026-12-25T18:05:16Z..2026-12-25T18:06:28Z; leg3 exit0 2026-12-25T18:06:32Z..2026-12-25T18:06:33Z; leg4 exit0 2026-12-25T18:06:37Z..2026-12-25T18:07:01Z; leg5 exit0 2026-12-25T18:07:05Z..2026-12-25T18:09:47Z [TEST-org.apache.solr.cloud.TestPrepRecovery.xml tests=2 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.CoreAdminHandlerActionTest.xml tests=2 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.CoreAdminOperationTest.xml tests=44 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest.xml tests=1 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest.xml tests=2 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml tests=7 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.xml tests=5 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest.xml tests=2 failures=0 errors=0 skipped=0] [TEST-org.apache.solr.handler.admin.api.V2CoreAPIMappingTest.xml tests=3 failures=0 errors=0 skipped=0]; leg6 exit0 2026-12-25T18:09:52Z..2026-12-25T18:11:51Z; leg7 exit0 2026-12-25T18:11:55Z..2026-12-25T18:16:55Z; leg8 exit0 2026-12-25T18:17:00Z..2026-12-25T18:17:06Z; leg9 exit0 2026-12-25T18:17:11Z..2026-12-25T18:17:12Z; leg10 exit0 2026-12-25T18:17:15Z..2026-12-25T18:17:16Z; leg11 exit1 2026-12-25T18:17:21Z..2026-12-25T18:18:24Z. Evidence published before receipt on branch evidence-solr-16398-core-recovery-linux-r11-20261225 at 862a6038b5d3609fcaa4b682fd617291b5b67326, path evidence/ in that tree. Inventory: candidate-test-sha.txt 232B sha256=038b54fb729cbe0288bbf8f5d4d4685e92a99d65dd909c21640090845341fb20; control-diff-names.txt 78B sha256=3c36d0011b3edb78678225a32f4bd01381d132effef720422c5b0f793693a6e8; control-diff.patch 8599B sha256=ca793f56ac3dd5c3ca13d0c6fd025f0ba7950ca5a7ee428081a80a8ab032e6a3; control-test-sha.txt 151B sha256=a880850b31ee480dde25875afbab5ef06e6a026caaa54a692e314af8f74b4ba3; generated/client/CoresApi.java 65929B sha256=488b25c898a22b6dbe6d233e7915e5b2e209f7a15c2c2c73b57f8afa2ae7f0ec; generated/solr-openapi-11.0.0-SNAPSHOT.json 370046B sha256=325fecb878ea388c55ce474db388ec1ae422e2f327865a8d73420f1fe9f0c4fd; inspection-note.txt 59B sha256=3b6f023e3abd5d81ea903886db9c333cf3b743f9f20385e9d9fe8c4006e8cb32; leg1/console.log 514B sha256=679fac3ce84bd0254ebdbbadb5d257725f367783e015f91e7be02f986dbba1fc; leg10/console.log 372B sha256=48dcb50de86e276771bdfb09d0331e6be681c3831a9e24352c3c8ef8d0a94c4f; leg11/console.log 2153B sha256=4a3a43e6ab12296a8aa4ee12d176d304fef74ead44cae0cbc43fd18c60aaae1f; leg11-rerun/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml 64723B sha256=953ee091d911c29b985dbff503363e62d5c9fb027922b894eb4e97f7a62f857e; leg11-rerun/console.log 77243B sha256=35b49bb87911736c185c82d0ba134e8fbfc05763dd4df1b2b70ae7d8771272e8; leg11-rerun/exit.txt 2B sha256=4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865; leg2/console.log 6432B sha256=269cea7153adae0d42e11e79f2cd7d97d48606a9a70829dd133a7f41b65b1908; leg3/console.log 194B sha256=11a7cfde65ebd7aa284e9a34306b8751bd72a480761132c3268b012f72123df0; leg4/console.log 1314B sha256=7678e71ab0f6790e966aab74aea11ca5663818d8b40b3c91fe2c6256ff93f80e; leg5/TEST-org.apache.solr.cloud.TestPrepRecovery.xml 177634B sha256=fc4df172297a06e6580dd496410ca71d42e97871e65620feca4fc366b9f08321; leg5/TEST-org.apache.solr.handler.admin.CoreAdminHandlerActionTest.xml 7443B sha256=744e2abbc40ace01c521b6c34f3b33be92fcf6abffd5a2fa7d308bee62daa818; leg5/TEST-org.apache.solr.handler.admin.CoreAdminOperationTest.xml 27899B sha256=c9520008fd9e32e18665301244bbd5148499efb89b7a056408bc466ada1814db; leg5/TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest.xml 34841B sha256=adcc30265f393345479010838e5585a4f4a8f77cb7c43bccf699d7154964a788; leg5/TEST-org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest.xml 29564B sha256=dcbfb5032100e3464db6e8d1ae5a1df6a269506a9b2db9fcab11c7305eb35e31; leg5/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.xml 174842B sha256=f5a0e07dec9cb741c1d2254c9a9e3e974831934f119fb49e1b8adf5f925b0dba; leg5/TEST-org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.xml 3208B sha256=5ad374787e2bd0f6e2bb0fa36d4e3aeb23eb611903b2bac03cfa4a9ee90f93c5; leg5/TEST-org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest.xml 70949B sha256=99e66b5ab5d4a9e7cc32e814f06bd5a86dd3a43fa9576a3fb0034b6a87aa9866; leg5/TEST-org.apache.solr.handler.admin.api.V2CoreAPIMappingTest.xml 3846B sha256=c30b314459a65e41a8b0aa41bf1129748463588e99e6ded521237f7be5fa4d3d; leg5/console.log 5836B sha256=3ae37aa88df9d9ab3c606abe5af7b4c77d85816ccc4fb130e21c63136ef5deb6; leg6/console.log 5336B sha256=a22a7e610916e2e4d31d7da96eaece528c3174bf4fba8f92da81bcfe4dc985aa; leg7/console.log 40728B sha256=0e2c4a9cdfdbc9e4d0e4c15cc8c1de0f29364208671b7e1f835945e1b1ece044; leg8/console.log 2640B sha256=6e13cb598e4c241a149e45bb898dcf741fb2151787a506e598e57697a1afa99c; leg9/console.log 662B sha256=764df17f130721a95ab9c610299b18c5d115b8704a32bc4128ee0ea4c3532bc0; postflight.json 238B sha256=b124d19720be35ba73860e7fa69e4907f94afee867b6fa2ac9c5f81a7c5610b3; preflight.json 12816B sha256=f2f3838c0bee57a47417abe86cdbffba10920a2e366c9877b719f5f887878239; summary.json 26910B sha256=682023f21cd39c5eb8a3b26a33999c63af17fd5cb39dcf10405bd77b95f33d94; SHA256SUMS 3362B sha256=d77599199b4a6a41d2dd1548ee90d6e51a65f85f9f6bddbcd6d26b9f47c7f841. Leg5 68 clean, leg11 rerun 409vs400",
+  "type": "receipt",
+  "verdict": "gate-green"
+}
