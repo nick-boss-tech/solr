@@ -1,5 +1,7 @@
 # What the reference branch adds to the writable upgrade and SolrJ plans
 
+[Second pass and current PR decisions](upgrade-solrj/reference-checks.md) · [Two-track plan](upgrade-solrj/README.md). The follow-up identifies the production change shared by both ConfigSet branches and compares the actual retry and recovery tests.
+
 25 December 2026 · [Coordinator roadmap](https://github.com/nick-boss-tech/solr/blob/23198ae4c8afc948ff27e9e918b6fc9cc3e2d925/reviews/writable-upgrade-2026-12-24/upgrade-coordinator-roadmap.md) · [PR sequence](https://github.com/nick-boss-tech/solr/blob/23198ae4c8afc948ff27e9e918b6fc9cc3e2d925/reviews/writable-upgrade-2026-12-24/pr-sequence.md) · [November handoff](https://github.com/nick-boss-tech/solr/blob/e2d6dda0780bcf265439785c7a08cb3c17c41fc1/reports/ref-fork-porting-implementation-round-1.md)
 
 **Keep Round 6 in order.** Start with Miller's retry tests and buffer ownership checks when designing C1 and B1. Of the five November ports, the best reuse is the server rejection test. The ConfigSet port has a separate deletion problem. None of those branches is required for the [6B reconnect demonstration](https://github.com/nick-boss-tech/solr/blob/a3815a509d274ceefb68744ed7fc5eec03424cdc/records/assignment/writable-upgrade-r6b-reconnect-full-linux-r2-20261225.json), 6C refactor or 6D operator contract. Keep the upgrade on its existing collection lock and verify both execution modes. Keep O1 independently reviewable on Apache main.

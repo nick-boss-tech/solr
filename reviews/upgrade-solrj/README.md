@@ -31,6 +31,10 @@
 
 Run `reviews\upgrade-solrj\status.ps1` from a copy of the review branch using the Windows Solr workspace as the working directory. Use `-Track Upgrade` or `-Track SolrJ` to narrow the output. It checks the board tool, reads the job links on this page and includes gates linked by `implementation_assignment`. Check `census` and `show` for later replacements. A matching receipt head still requires review of its legs and the current branch.
 
+## Using the reference branch
+
+[Which tests fit each PR](reference-checks.md) links the existing jobs and the conditions for using them. Use the route comparison for J3 and the admission example for the 6D guide. Both use existing evidence. Keep the ConfigSet port separate. It creates a distributed runner in both modes, which would invalidate the 6B mode check.
+
 ## Where the tracks meet
 
 After 6D, if conditional updates matter to the intended workload, use one disposable comparison. The upgrade owner establishes which old IDs were rewritten. The SolrJ owner checks which edits the response identifies. Compare no rewrite, rewrite only, and a real competing edit. Keep submitted versions, assigned versions, skipped edits and unknowns separate. Run the direct versus forwarded response control on main first. No shared retry patch, combined release or new service is required.

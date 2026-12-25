@@ -78,6 +78,8 @@ Missing history leaves an unknown outcome. No replay, fallback or implicit statu
 * Verify repeated `GET /api/cluster/commands/{requestId}` for success, partial failure and cleanup failure. Distinguish missing, denied, explicitly deleted and genuinely expired or evicted history. Prove the applicable retention mechanism or record any untested case. Keep node-local child checks on the accepting node. Allow explicit deletion in its own control. Never delete while polling, resubmit automatically or fall back to another API.
 * Record tested client/server combinations and remaining version-skew gaps. Check the generated schema and reference guide. Give operators next steps for validated, failed, deferred and uncertain outcomes. Do not infer safe takeover.
 
+**6D interpretation.** [Compare the existing admission example](../upgrade-solrj/reference-checks.md#collection-commands) when explaining absent history. A missing ID alone cannot distinguish an executor rejection from a completed command whose history was deleted. Keep the saturation test separate. Recheck the mode probe if a future integration constructs a runner for ConfigSets in both modes.
+
 **Decision after 6D.** Use the 6B evidence to identify the minimum missing operator information. If needed, propose a bounded U7 experiment for phase, confirmed movement and pending replicas across both runners. Address generation, authorization, retention, polling cost and a deliberately stalled replica. Unchanged phase alone cannot prove a stall. Leave U7 implementation, shared execution, replay and host-loss durability outside Round 6.
 
 ### Verification and handoff

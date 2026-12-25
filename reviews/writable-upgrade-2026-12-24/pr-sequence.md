@@ -8,7 +8,7 @@ The first reviewable change is a **public, synthetic test of a command whose rep
 
 See the [coordinator roadmap](upgrade-coordinator-roadmap.md) for the fork build order, evidence for each slice and the decision about a shared framework.
 
-**[A1 progress](progress-20261224.md#what-changes-for-the-api-design).** U1 passed the fork's lost-reply and duplicate controls. O1 still needs a run on its repaired CREATE test revision. Keep the two results separate when deciding whether to share an observer.
+**[A1 progress](round-five-and-create-20261224.md#independent-create).** O1 has direct development results on the repaired CREATE test. Formal proof and independent review remain. U1 has separate fork evidence. Use the [admission comparison](../upgrade-solrj/reference-checks.md#collection-commands) to distinguish rejection from deleted history without adding a new dependency.
 
 ## How to split the work
 
@@ -40,6 +40,8 @@ A1, B1, C1 and D1 can run independently. Keep follow-up branches based on the sm
 
 ## B · Buffer and replay
 
+[Recovery controls for B1](../upgrade-solrj/reference-checks.md#buffering-and-recovery) separate duplicate administrative requests from an intentional restart after failed recovery. Preserve the existing reset test. A global change to buffer retention would change that contract.
+
 **B0 · Prove the counter path first** (18). Add a two-schema test with identical increment requests on a fresh RF2 collection. The [in-place predicate](https://github.com/nick-boss-tech/solr/blob/bd6448d4e9cd52d768c05270db124ed8cc92e5af/solr/core/src/java/org/apache/solr/update/processor/AtomicUpdateDocumentMerger.java#L217-L223) excludes stored, indexed, multi-valued and non-DocValues fields. Check the version field, copy targets and actual execution path too. Assert unchanged non-counter fields and both copies after replay. Keep this comparison separate from any schema change or buffer fix.
 
 | Candidate PR | Change and boundary | Proof required |
@@ -49,6 +51,8 @@ A1, B1, C1 and D1 can run independently. Keep follow-up branches based on the sm
 | B3 · Fence repeated transitions | Only if two callers can enter the same transition. Define a state/owner check under the same lock as buffer replacement, preserving legitimate recovery restarts. | Paused duplicate, update in the gap, competing real recovery. Retain the original effect exactly once or reject the operation before mutation. |
 
 ## C · SolrJ delivery and retries
+
+[Reuse these tests for C1](../upgrade-solrj/reference-checks.md#j3-and-c1) before starting another peer or iterator fixture. One stale route can justify refreshing the next request even when the current update must stop. [Internal forwarding](../upgrade-solrj/reference-checks.md#leader-forwarding) needs separate evidence from client retries and E1 durability.
 
 | Candidate PR | Change and boundary | Proof required |
 | --- | --- | --- |

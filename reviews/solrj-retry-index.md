@@ -26,6 +26,8 @@ If fixing reuse also changes two active sources, stop at a reproducer, the compe
 
 End this round with an explicit keep, narrow-change or defer recommendation, its strongest counterexample and the remaining maintainer choice. Keep the transport and request-policy holds. No blanket replay change, new protocol, retry release or public post follows from J1. Final proof and independent review of a broader candidate still require a selected head and current evidence.
 
+Use the [route comparison](upgrade-solrj/reference-checks.md#j3-and-c1) to separate refreshing stale state for the next request from replaying the current write. For iterator timing, the [existing Linux investigation](upgrade-solrj/reference-checks.md#iterator-controls) has the draft. Compare the same failure before and after encoding. J1 stays limited to first delivery.
+
 ## Evidence guide
 
 **Start with the point at which the failure happened.** A failed HTTP attempt, a partially applied Cloud update and a failed refresh after a successful response give SolrJ different information. The same retry rule is unsafe across all three.
