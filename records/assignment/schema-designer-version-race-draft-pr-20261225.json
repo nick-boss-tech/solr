@@ -1,0 +1,54 @@
+{
+  "acceptance_criteria": [
+    "Record the selected base repository/branch and verify that the PR diff excludes unrelated commits or changes.",
+    "If created, report the new PR URL, draft state, full source head, and selected base; verify the PR head equals 9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8.",
+    "Use only supported gate claims: focused Selenium regression passed 1 test with 0 failures/errors/skips, seed 496F8E5DB6B9FCE7; root check -x test -Prefguide.include=false passed with 530 actionable tasks (441 executed, 89 up-to-date); tidy passed. State that no controlled fail-before run or same-seed reproduction was recorded because the original CI seed was unavailable. Mention the Antora/ref-guide and dependent link-check exclusions; Docker was not installed or used."
+  ],
+  "claim_path": "records/claim/schema-designer-version-race-draft-pr-20261225.json",
+  "constraints": [
+    "Do not modify PR #5557 or post comments on it.",
+    "Do not amend, rebase, force-push, or otherwise change the gated source branch or its commit.",
+    "Create a new PR only as a draft; do not mark it ready for review."
+  ],
+  "id": "schema-designer-version-race-draft-pr-20261225",
+  "job": "schema-designer-version-race-draft-pr-20261225",
+  "related_records": [
+    "records/assignment/schema-designer-version-race-fix-20261224.json",
+    "records/release/schema-designer-version-race-fix-20261224.json",
+    "records/report/schema-designer-version-race-20261224.json",
+    "records/receipt/schema-designer-version-race-20261224.json",
+    "records/release/schema-designer-version-race-gate-20261224.json",
+    "records/evidence/schema-designer-version-race-20261224-evidence-r2.json"
+  ],
+  "scope": [
+    "Determine a safe Apache Solr base branch for a new, standalone PR from the exact gated source branch. Refresh upstream refs and confirm the proposed comparison includes only the schema-version race fix.",
+    "If the comparison is clean and a permitted creation route is available, open a separate draft PR using the existing source branch and leave it in draft state.",
+    "If the comparison includes unrelated PR #5557 commits, the source would need alteration, or the target remains ambiguous, do not open or alter anything; report the base/ancestry issue and provide a proposed PR title, body, and safe next step.",
+    "The connected GitHub integration previously rejected createPullRequest with Resource not accessible by integration. Check the available authorized route; if creation remains blocked, report that blocker and leave the PR materials ready rather than bypassing it."
+  ],
+  "source": {
+    "branch": "schema-designer-version-race-fix-20261224",
+    "head": "9aa8091ef7b4f4527ed6b0f44d10a6c5971c96d8",
+    "parent": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+    "repository": "nick-boss-tech/solr"
+  },
+  "successor_of": "schema-designer-version-race-fix-20261224",
+  "summary": "Prepare a separate draft pull request for the gated Schema Designer schema-version race fix without modifying PR #5557.",
+  "target": {
+    "base_branch": null,
+    "base_selection_rule": "Refresh upstream refs before acting. Choose a base only if the PR comparison contains the intended schema-version race fix and no unrelated changes. Do not use PR #5557 as the target; if no safe standalone comparison exists, stop and report the ancestry issue and options.",
+    "existing_pr_context": {
+      "fix_branch_parent_at_gate_time": "c3d7f73cf867f741e46d288b742722f0db49c8e1",
+      "instruction": "Do not modify or comment on this PR.",
+      "issue": "SOLR-16398",
+      "number": 5557,
+      "observed_current_head": "970bee8098417f842122914f03721061afab0e68"
+    },
+    "observed_upstream_main": {
+      "head": "004522363321349776d0082f0573027d718d536b",
+      "ref": "refs/heads/main"
+    },
+    "repository": "apache/solr"
+  },
+  "type": "assignment"
+}
