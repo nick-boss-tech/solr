@@ -1,0 +1,52 @@
+$ git diff --exit-code HEAD --
+# original: git diff --exit-code HEAD --
+# cwd=/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r7-20261225-checkout
+# started_utc=2026-12-25T16:20:56Z
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java b/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java
+index b7800029add..6f2a3ef3553 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java
+@@ -55,7 +55,6 @@ import org.apache.solr.common.SolrException.ErrorCode;
+ import org.apache.solr.common.params.CoreAdminParams;
+ import org.apache.solr.common.params.SolrParams;
+ import org.apache.solr.core.CoreContainer;
+-import org.apache.solr.core.SolrCore;
+ import org.apache.solr.handler.admin.CoreAdminHandler.CoreAdminOp;
+ import org.apache.solr.handler.admin.api.CoreSnapshot;
+ import org.apache.solr.handler.admin.api.CreateCore;
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java b/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
+index 49a7f8234ad..f99ea5754a1 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
+@@ -66,7 +66,8 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+   @Override
+   @PermissionName(CORE_EDIT_PERM)
+   public AsyncJerseyResponse prepareCoreRecovery(
+-      String coreName, String asyncId, PrepareCoreRecoveryRequestBody requestBody) throws Exception {
++      String coreName, String asyncId, PrepareCoreRecoveryRequestBody requestBody)
++      throws Exception {
+     ensureRequiredParameterProvided(CORE, coreName);
+     ensureRequiredRequestBodyProvided(requestBody);
+     ensureRequiredParameterProvided("coreNodeName", requestBody.coreNodeName);
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryV2IntegrationTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryV2IntegrationTest.java
+index b264b3dd8de..53afadae720 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryV2IntegrationTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryV2IntegrationTest.java
+@@ -74,13 +74,15 @@ public class CoreRecoveryV2IntegrationTest extends SolrCloudTestCase {
+     prepare.setCoreNodeName("core_node1");
+     prepare.setState("recovering");
+     prepare.setAsync(prepareId);
+-    assertEquals(404, expectThrows(RemoteSolrException.class, () -> prepare.process(client)).code());
++    assertEquals(
++        404, expectThrows(RemoteSolrException.class, () -> prepare.process(client)).code());
+     assertEquals("notfound", new NodeApi.GetCommandStatus(prepareId).process(client).status);
+ 
+     final String recoveryId = "missing-recovery-" + random().nextLong();
+     final var recovery = new CoresApi.RequestCoreRecovery("missingCore");
+     recovery.setAsync(recoveryId);
+-    assertEquals(404, expectThrows(RemoteSolrException.class, () -> recovery.process(client)).code());
++    assertEquals(
++        404, expectThrows(RemoteSolrException.class, () -> recovery.process(client)).code());
+     assertEquals("notfound", new NodeApi.GetCommandStatus(recoveryId).process(client).status);
+   }
+ 
