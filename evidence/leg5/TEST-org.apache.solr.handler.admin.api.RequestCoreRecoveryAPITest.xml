@@ -1,0 +1,495 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-25T18:09:44.213Z" hostname="htch-runtime" time="2.613">
+  <properties/>
+  <testcase name="testMissingCore" classname="org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest" time="0.329"/>
+  <testcase name="testRequestRecoveryOnExistingCore" classname="org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest" time="1.507"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[47431 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/server/solr/configsets/_default/conf'
+47431 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/data-dir-6-001
+47432 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 startTrackingSearchers: numOpens=7 numCloses=7
+47432 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-6 for ERROR logs matching regex: ignore_exception
+47432 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+47435 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.e.j.u.r.ResourceFactory Leaked /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+47435 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (true) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+47435 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+47436 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001
+47436 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+47436 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+47436 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+47437 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+47536 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 44859
+47539 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47539 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47540 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+47541 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47544 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47545 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47545 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47546 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47546 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47546 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+47549 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47551 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47551 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47551 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47552 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47552 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47552 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+47554 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47557 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47558 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47558 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47560 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+47736 INFO  (jetty-launcher-358-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+47736 INFO  (jetty-launcher-358-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+47736 INFO  (jetty-launcher-358-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+47736 INFO  (jetty-launcher-358-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+47736 INFO  (jetty-launcher-358-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+47736 INFO  (jetty-launcher-358-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+47740 INFO  (jetty-launcher-358-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+47740 INFO  (jetty-launcher-358-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+47740 WARN  (jetty-launcher-358-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@1d35ed17{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@6da3eaa6{STOPPED}}. May not be supported in future releases.
+47741 WARN  (jetty-launcher-358-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./ is aliased to file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@29deb4ed{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@32e58b94{STOPPED}}. May not be supported in future releases.
+47741 INFO  (jetty-launcher-358-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/
+47742 INFO  (jetty-launcher-358-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@1d35ed17{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6da3eaa6{STARTED}}
+47742 INFO  (jetty-launcher-358-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./ -> file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/
+47742 INFO  (jetty-launcher-358-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=45955, zkHost=127.0.0.1:44859/solr}
+47742 ERROR (jetty-launcher-358-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+47742 INFO  (jetty-launcher-358-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+47742 INFO  (jetty-launcher-358-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+47742 INFO  (jetty-launcher-358-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+47742 INFO  (jetty-launcher-358-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@29deb4ed{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@32e58b94{STARTED}}
+47742 INFO  (jetty-launcher-358-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr
+47742 INFO  (jetty-launcher-358-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-25T18:09:44.543680203Z
+47742 INFO  (jetty-launcher-358-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=35933, zkHost=127.0.0.1:44859/solr}
+47742 ERROR (jetty-launcher-358-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+47743 INFO  (jetty-launcher-358-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+47743 INFO  (jetty-launcher-358-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+47743 INFO  (jetty-launcher-358-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+47743 INFO  (jetty-launcher-358-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+47743 INFO  (jetty-launcher-358-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr
+47743 WARN  (jetty-launcher-358-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47743 INFO  (jetty-launcher-358-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-25T18:09:44.544175817Z
+47743 WARN  (jetty-launcher-358-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47743 INFO  (jetty-launcher-358-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+47743 WARN  (jetty-launcher-358-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47743 WARN  (jetty-launcher-358-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47743 INFO  (jetty-launcher-358-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+47744 INFO  (jetty-launcher-358-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+47746 INFO  (jetty-launcher-358-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47746 INFO  (jetty-launcher-358-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47748 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47748 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47749 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47749 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47749 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47749 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+47749 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47750 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+47851 INFO  (jetty-launcher-358-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node1/solr.xml
+47852 INFO  (jetty-launcher-358-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node2/solr.xml
+47855 INFO  (jetty-launcher-358-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+47855 INFO  (jetty-launcher-358-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+47856 INFO  (jetty-launcher-358-thread-2) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+47861 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3c622632[provider=null,keyStore=null,trustStore=null]
+47861 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@4f29958e[provider=null,keyStore=null,trustStore=null]
+47861 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3c622632[provider=null,keyStore=null,trustStore=null]
+47861 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@4f29958e[provider=null,keyStore=null,trustStore=null]
+47864 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@24fd0cf5[provider=null,keyStore=null,trustStore=null]
+47864 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@24fd0cf5[provider=null,keyStore=null,trustStore=null]
+47865 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@73f68216[provider=null,keyStore=null,trustStore=null]
+47865 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@73f68216[provider=null,keyStore=null,trustStore=null]
+47867 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@2f19f9ae[provider=null,keyStore=null,trustStore=null]
+47867 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@2f19f9ae[provider=null,keyStore=null,trustStore=null]
+47870 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@323a3660[provider=null,keyStore=null,trustStore=null]
+47870 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@323a3660[provider=null,keyStore=null,trustStore=null]
+47871 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@63d203c4[provider=null,keyStore=null,trustStore=null]
+47871 WARN  (jetty-launcher-358-thread-2) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@63d203c4[provider=null,keyStore=null,trustStore=null]
+47873 INFO  (jetty-launcher-358-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:44859/solr
+47873 WARN  (jetty-launcher-358-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47873 WARN  (jetty-launcher-358-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47873 INFO  (jetty-launcher-358-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+47875 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@3c59e486[provider=null,keyStore=null,trustStore=null]
+47875 WARN  (jetty-launcher-358-thread-1) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@3c59e486[provider=null,keyStore=null,trustStore=null]
+47876 INFO  (jetty-launcher-358-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47876 INFO  (jetty-launcher-358-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:44859/solr
+47877 WARN  (jetty-launcher-358-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47877 WARN  (jetty-launcher-358-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+47877 INFO  (jetty-launcher-358-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+47878 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47878 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+47878 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47879 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47880 INFO  (jetty-launcher-358-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47881 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47882 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47882 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47882 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+47981 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+47984 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+47984 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47986 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+47987 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47988 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+47988 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47988 INFO  (jetty-launcher-358-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47989 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+47989 INFO  (jetty-launcher-358-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+48005 WARN  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+48005 WARN  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+48008 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+48008 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+48013 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:45955_solr
+48014 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:35933_solr
+48014 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.Overseer Overseer (id=72057924215504904-127.0.0.1:45955_solr-n_0000000000) starting
+48016 INFO  (zkCallback-388-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+48017 INFO  (zkCallback-391-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+48019 WARN  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+48021 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.ZkController Publish node=127.0.0.1:45955_solr as DOWN
+48021 INFO  (OverseerStateUpdate-72057924215504904-127.0.0.1:45955_solr-n_0000000000) [n:127.0.0.1:45955_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:45955_solr
+48023 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:45955_solr
+48026 INFO  (zkCallback-388-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+48026 INFO  (zkCallback-391-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+48030 WARN  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+48035 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node1
+48038 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node2
+48161 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@29deb4ed{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@32e58b94{STARTED}}
+48163 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1a020d45{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:35933}
+48163 INFO  (jetty-launcher-358-thread-2) [n:127.0.0.1:35933_solr] o.e.j.s.Server Started oejs.Server@5a397a17{STARTING}[12.1.14,sto=0] @426ms
+48170 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@1d35ed17{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@6da3eaa6{STARTED}}
+48171 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@20167f84{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:45955}
+48171 INFO  (jetty-launcher-358-thread-1) [n:127.0.0.1:45955_solr] o.e.j.s.Server Started oejs.Server@52beaa31{STARTING}[12.1.14,sto=0] @434ms
+48174 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@4715e3c6[provider=null,keyStore=null,trustStore=null]
+48174 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@4715e3c6[provider=null,keyStore=null,trustStore=null]
+48175 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+48175 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:35933_solr
+48175 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+48175 WARN  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+48176 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+48177 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+48181 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+48182 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+48182 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+48183 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+48184 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:44859/solr ready
+48184 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:45955_solr
+48195 INFO  (TEST-RequestCoreRecoveryAPITest.testMissingCore-seed#[16398DEC122026]) [] o.a.s.SolrTestCaseJ4 ###Starting testMissingCore
+48201 WARN  (TEST-RequestCoreRecoveryAPITest.testMissingCore-seed#[16398DEC122026]) [] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@4723b8c7[provider=null,keyStore=null,trustStore=null]
+48201 WARN  (TEST-RequestCoreRecoveryAPITest.testMissingCore-seed#[16398DEC122026]) [] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@4723b8c7[provider=null,keyStore=null,trustStore=null]
+48499 ERROR (qtp1834640947-597-null-65) [n:127.0.0.1:35933_solr t:null-65] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Unable to locate core missingCore
+	at org.apache.solr.handler.admin.api.RequestCoreRecovery.requestCoreRecovery(RequestCoreRecovery.java:64)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+48500 INFO  (qtp1834640947-597-null-65) [n:127.0.0.1:35933_solr t:null-65] o.a.s.s.HttpSolrCall method=POST path= query-params={} entity={} status=404 QTime=4
+48506 ERROR (qtp1834640947-598-null-66) [n:127.0.0.1:35933_solr t:null-66] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Unable to locate core missingCore
+	at org.apache.solr.handler.admin.api.RequestCoreRecovery.requestCoreRecovery(RequestCoreRecovery.java:64)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.glassfish.jersey.server.model.internal.ResourceMethodInvocationHandlerFactory.lambda$static$0(ResourceMethodInvocationHandlerFactory.java:52)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher$1.run(AbstractJavaResourceMethodDispatcher.java:146)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.invoke(AbstractJavaResourceMethodDispatcher.java:189)
+	at org.glassfish.jersey.server.model.internal.JavaResourceMethodDispatcherProvider$TypeOutInvoker.doDispatch(JavaResourceMethodDispatcherProvider.java:219)
+	at org.glassfish.jersey.server.model.internal.AbstractJavaResourceMethodDispatcher.dispatch(AbstractJavaResourceMethodDispatcher.java:93)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.invoke(ResourceMethodInvoker.java:470)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:394)
+	at org.glassfish.jersey.server.model.ResourceMethodInvoker.apply(ResourceMethodInvoker.java:80)
+	at org.glassfish.jersey.server.ServerRuntime$1.run(ServerRuntime.java:274)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:248)
+	at org.glassfish.jersey.internal.Errors$1.call(Errors.java:244)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:292)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:274)
+	at org.glassfish.jersey.internal.Errors.process(Errors.java:244)
+	at org.glassfish.jersey.process.internal.RequestScope.runInScope(RequestScope.java:266)
+	at org.glassfish.jersey.server.ServerRuntime.process(ServerRuntime.java:253)
+	at org.glassfish.jersey.server.ApplicationHandler.handle(ApplicationHandler.java:703)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:348)
+	at org.apache.solr.api.V2HttpCall.invokeJerseyRequest(V2HttpCall.java:311)
+	at org.apache.solr.api.V2HttpCall.handleAdmin(V2HttpCall.java:397)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler$LastRuleHandler.handle(RewriteHandler.java:162)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.Rule$Handler.handle(Rule.java:109)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:143)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+48507 INFO  (qtp1834640947-598-null-66) [n:127.0.0.1:35933_solr t:null-66] o.a.s.s.HttpSolrCall method=POST path= query-params={async=missing-recovery--2778262337039757119} entity={} status=404 QTime=2
+48512 INFO  (qtp1834640947-600-null-67) [n:127.0.0.1:35933_solr t:null-67] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+48516 INFO  (qtp1834640947-602-null-68) [n:127.0.0.1:35933_solr x:missingCore t:null-68] o.a.s.h.a.a.RequestCoreRecovery It has been requested that we recover: core=missingCore
+48516 ERROR (qtp1834640947-602-null-68) [n:127.0.0.1:35933_solr x:missingCore t:null-68] o.a.s.h.RequestHandlerBase Client exception
+org.apache.solr.common.SolrException: Unable to locate core missingCore
+	at org.apache.solr.handler.admin.api.RequestCoreRecovery.recover(RequestCoreRecovery.java:97)
+	at org.apache.solr.handler.admin.api.RequestCoreRecovery.recover(RequestCoreRecovery.java:79)
+	at org.apache.solr.handler.admin.api.RequestCoreRecovery.invokeWithV1Params(RequestCoreRecovery.java:90)
+	at org.apache.solr.handler.admin.CoreAdminOperation.lambda$static$5(CoreAdminOperation.java:155)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:269)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:306)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:222)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:778)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+48516 INFO  (qtp1834640947-602-null-68) [n:127.0.0.1:35933_solr x:missingCore t:null-68] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=missingCore&action=REQUESTRECOVERY&wt=javabin} status=400 QTime=0
+48518 INFO  (TEST-RequestCoreRecoveryAPITest.testMissingCore-seed#[16398DEC122026]) [] o.a.s.SolrTestCaseJ4 ###Ending testMissingCore
+48524 INFO  (TEST-RequestCoreRecoveryAPITest.testRequestRecoveryOnExistingCore-seed#[16398DEC122026]) [] o.a.s.SolrTestCaseJ4 ###Starting testRequestRecoveryOnExistingCore
+48583 INFO  (OverseerThreadFactory-399-thread-1) [ c:v2RequestRecovery t:null-70] o.a.s.c.a.c.CreateCollectionCmd Create collection v2RequestRecovery
+48583 INFO  (OverseerThreadFactory-399-thread-1) [ c:v2RequestRecovery t:null-70] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : true and collection prs : null, isPRS : true
+48590 INFO  (OverseerThreadFactory-399-thread-1) [ c:v2RequestRecovery t:null-70] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"v2RequestRecovery_shard1_replica_n1",
+  "node_name":"127.0.0.1:45955_solr",
+  "base_url":"https://127.0.0.1:45955/solr",
+  "collection":"v2RequestRecovery",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+48628 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@18031286"
+48644 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+48644 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.CoreContainer Creating SolrCore 'v2RequestRecovery_shard1_replica_n1' using configuration from configset conf
+48645 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.SolrCore Opening new SolrCore at [/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node1/v2RequestRecovery_shard1_replica_n1], dataDir=[/home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest_16398DEC122026-001/tempDir-001/node1/v2RequestRecovery_shard1_replica_n1/data/]
+48731 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+48731 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+48731 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+48736 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+48737 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+48737 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+48738 INFO  (searcherExecutor-414-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-70 v2RequestRecovery shard1 core_node2) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+48743 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.ZkShardTerms Successful update of terms at /collections/v2RequestRecovery/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+48743 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/v2RequestRecovery/leaders/shard1
+48750 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+48750 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+48750 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.SyncStrategy Sync replicas to https://127.0.0.1:45955/solr/v2RequestRecovery_shard1_replica_n1/
+48751 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+48751 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.SyncStrategy https://127.0.0.1:45955/solr/v2RequestRecovery_shard1_replica_n1/ has no replicas
+48751 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/v2RequestRecovery/leaders/shard1/leader after winning as /collections/v2RequestRecovery/leader_elect/shard1/election/72057924215504904-core_node2-n_0000000000
+48857 INFO  (zkCallback-391-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/v2RequestRecovery/state.json zxid: -1] for collection [v2RequestRecovery] has occurred - updating... (live nodes size: [2])
+48858 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.ShardLeaderElectionContext I am the new leader: https://127.0.0.1:45955/solr/v2RequestRecovery_shard1_replica_n1/ shard1
+48860 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-70] o.a.s.c.ZkController I am the leader, no recovery necessary
+48865 INFO  (qtp887109035-596-null-70) [n:127.0.0.1:45955_solr t:null-70] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=v2RequestRecovery_shard1_replica_n1&action=CREATE&numShards=1&collection=v2RequestRecovery&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=238
+48871 INFO  (qtp1834640947-597-null-69) [n:127.0.0.1:35933_solr c:v2RequestRecovery t:null-69] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+48965 INFO  (zkCallback-388-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/v2RequestRecovery/state.json zxid: -1] for collection [v2RequestRecovery] has occurred - updating... (live nodes size: [2])
+48965 INFO  (zkCallback-391-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/v2RequestRecovery/state.json zxid: -1] for collection [v2RequestRecovery] has occurred - updating... (live nodes size: [2])
+48966 INFO  (qtp1834640947-597-null-69) [n:127.0.0.1:35933_solr c:v2RequestRecovery t:null-69] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=v2RequestRecovery&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=403
+48968 INFO  (TEST-RequestCoreRecoveryAPITest.testRequestRecoveryOnExistingCore-seed#[16398DEC122026]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: v2RequestRecovery
+48972 WARN  (TEST-RequestCoreRecoveryAPITest.testRequestRecoveryOnExistingCore-seed#[16398DEC122026]) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1] o.e.j.u.s.S.config Trusting all certificates configured for oejus.SslContextFactory$Client@19b2bd72[provider=null,keyStore=null,trustStore=null]
+48972 WARN  (TEST-RequestCoreRecoveryAPITest.testRequestRecoveryOnExistingCore-seed#[16398DEC122026]) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1] o.e.j.u.s.S.config No Client EndPointIdentificationAlgorithm configured for oejus.SslContextFactory$Client@19b2bd72[provider=null,keyStore=null,trustStore=null]
+49008 INFO  (qtp887109035-603-null-71) [n:127.0.0.1:45955_solr x:v2RequestRecovery_shard1_replica_n1 t:null-71] o.a.s.h.a.a.RequestCoreRecovery It has been requested that we recover: core=v2RequestRecovery_shard1_replica_n1
+49008 INFO  (qtp887109035-603-null-71) [n:127.0.0.1:45955_solr t:null-71] o.a.s.c.S.Request method=POST path= query-params={} entity={} status=0 QTime=5
+49011 INFO  (updateExecutor-375-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-71 v2RequestRecovery shard1 core_node2) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-71] o.a.s.u.DefaultSolrCoreState Running recovery
+49012 INFO  (recoveryExecutor-381-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-71 v2RequestRecovery shard1 core_node2) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-71] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+49012 INFO  (recoveryExecutor-381-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-71 v2RequestRecovery shard1 core_node2) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-71] o.a.s.c.RecoveryStrategy startupVersions is empty
+49012 WARN  (recoveryExecutor-381-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-71 v2RequestRecovery shard1 core_node2) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-71] o.a.s.c.RecoveryStrategy We have not yet recovered - but we are now the leader!
+49012 INFO  (recoveryExecutor-381-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-71 v2RequestRecovery shard1 core_node2) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-71] o.a.s.c.RecoveryStrategy Finished recovery process.
+49014 INFO  (recoveryExecutor-381-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-71 v2RequestRecovery shard1 core_node2) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-71] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=1.0
+49118 INFO  (zkCallback-391-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/v2RequestRecovery/state.json zxid: -1] for collection [v2RequestRecovery] has occurred - updating... (live nodes size: [2])
+49267 INFO  (qtp887109035-591-null-72) [n:127.0.0.1:45955_solr x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.S.Request method=POST path= query-params={async=recovery-4577951864292094058} entity={} status=0 QTime=3
+49268 INFO  (parallelCoreAdminAPIBaseExecutor-400-thread-1-processing-127.0.0.1:45955_solr v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 requestrecovery) [n:127.0.0.1:45955_solr x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.h.a.a.RequestCoreRecovery It has been requested that we recover: core=v2RequestRecovery_shard1_replica_n1
+49268 WARN  (updateExecutor-375-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.RecoveryStrategy Stopping recovery for core=[v2RequestRecovery_shard1_replica_n1] coreNodeName=[core_node2]
+49272 INFO  (qtp887109035-593-null-73) [n:127.0.0.1:45955_solr t:null-73] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+49274 INFO  (updateExecutor-375-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.u.DefaultSolrCoreState Running recovery
+49274 INFO  (updateExecutor-375-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.ActionThrottle Throttling recovery attempts - waiting for 737ms
+50012 INFO  (recoveryExecutor-381-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+50012 INFO  (recoveryExecutor-381-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.RecoveryStrategy startupVersions is empty
+50013 WARN  (recoveryExecutor-381-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.RecoveryStrategy We have not yet recovered - but we are now the leader!
+50013 INFO  (recoveryExecutor-381-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.RecoveryStrategy Finished recovery process.
+50014 INFO  (recoveryExecutor-381-thread-1-processing-v2RequestRecovery_shard1_replica_n1 null-72 recovery-4577951864292094058 core_node2 requestrecovery 127.0.0.1:45955_solr v2RequestRecovery shard1) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1 t:null-72] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=2.0
+50025 INFO  (TEST-RequestCoreRecoveryAPITest.testRequestRecoveryOnExistingCore-seed#[16398DEC122026]) [n:127.0.0.1:45955_solr] o.a.s.SolrTestCaseJ4 ###Ending testRequestRecoveryOnExistingCore
+50026 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+50118 INFO  (zkCallback-391-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/v2RequestRecovery/state.json zxid: -1] for collection [v2RequestRecovery] has occurred - updating... (live nodes size: [2])
+50134 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [] o.e.j.s.Server Stopped oejs.Server@52beaa31{STOPPING}[12.1.14,sto=0]
+50135 INFO  (jetty-closer-421-thread-1-processing-127.0.0.1:45955_solr) [] o.e.j.s.Server Stopped oejs.Server@5a397a17{STOPPING}[12.1.14,sto=0]
+50135 INFO  (jetty-closer-421-thread-1-processing-127.0.0.1:45955_solr) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1a020d45{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+50135 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@20167f84{ssl, (ssl, alpn, http/1.1, h2)}{127.0.0.1:0}
+50136 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=972873449
+50136 WARN  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1] o.a.s.c.RecoveryStrategy Stopping recovery for core=[v2RequestRecovery_shard1_replica_n1] coreNodeName=[core_node2]
+50136 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:45955_solr
+50136 INFO  (jetty-closer-421-thread-1-processing-127.0.0.1:45955_solr) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1834293287
+50136 INFO  (jetty-closer-421-thread-1-processing-127.0.0.1:45955_solr) [] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:35933_solr
+50137 INFO  (zkCallback-391-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+50137 INFO  (zkCallback-388-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+50138 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr] o.a.s.c.ZkController Publish this node as DOWN...
+50138 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr] o.a.s.c.ZkController Publish node=127.0.0.1:45955_solr as DOWN
+50138 INFO  (jetty-closer-421-thread-1-processing-127.0.0.1:45955_solr) [] o.a.s.c.ZkController Publish this node as DOWN...
+50138 INFO  (jetty-closer-421-thread-1-processing-127.0.0.1:45955_solr) [] o.a.s.c.ZkController Publish node=127.0.0.1:35933_solr as DOWN
+50142 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+50144 INFO  (coreCloseExecutor-427-thread-1-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@12fb79f6 v2RequestRecovery_shard1_replica_n1
+50144 WARN  (coreCloseExecutor-427-thread-1-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1] o.a.s.c.RecoveryStrategy Stopping recovery for core=[v2RequestRecovery_shard1_replica_n1] coreNodeName=[core_node2]
+50144 INFO  (coreCloseExecutor-427-thread-1-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr c:v2RequestRecovery s:shard1 r:core_node2 x:v2RequestRecovery_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+50146 INFO  (closeThreadPool-428-thread-1-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr] o.a.s.c.Overseer Overseer (id=72057924215504904-127.0.0.1:45955_solr-n_0000000000) closing
+50147 INFO  (OverseerStateUpdate-72057924215504904-127.0.0.1:45955_solr-n_0000000000) [n:127.0.0.1:45955_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:45955_solr
+50148 INFO  (closeThreadPool-428-thread-2-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr] o.a.s.c.Overseer Overseer (id=72057924215504904-127.0.0.1:45955_solr-n_0000000000) closing
+50149 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+50246 INFO  (jetty-closer-421-thread-1-processing-127.0.0.1:45955_solr) [] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@29deb4ed{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@32e58b94{STOPPED}}
+50252 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr] o.a.s.c.Overseer Overseer (id=72057924215504904-127.0.0.1:45955_solr-n_0000000000) closing
+50253 INFO  (jetty-closer-421-thread-2-processing-127.0.0.1:45955_solr) [n:127.0.0.1:45955_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@1d35ed17{/solr,/solr,b=file:///home/hatch/workspace/tools/solr-16398-core-recovery-linux-r11-20261225-checkout/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@6da3eaa6{STOPPED}}
+50254 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [n:127.0.0.1:45955_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+50254 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+50356 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+50459 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	3	/solr/aliases.json
+	2	/solr/packages.json
+	2	/solr/security.json
+	2	/solr/collections/v2RequestRecovery/terms/shard1
+
+Maximum concurrent data watches above limit:
+
+	20	/zookeeper/config
+	8	/solr/collections/v2RequestRecovery/state.json
+	3	/solr/clusterprops.json
+
+Maximum concurrent children watches above limit:
+
+	13	/solr/overseer/queue
+	9	/solr/live_nodes
+	6	/solr/collections
+	4	/solr/overseer/collection-queue-work
+	3	/solr/collections/v2RequestRecovery/state.json
+
+50462 INFO  (SUITE-RequestCoreRecoveryAPITest-seed#[16398DEC122026]-worker) [n:127.0.0.1:45955_solr] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-6 after muting 0 log messages
+]]></system-err>
+</testsuite>
