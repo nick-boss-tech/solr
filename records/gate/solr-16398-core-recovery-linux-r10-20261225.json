@@ -1,0 +1,36 @@
+{
+  "author_host": "windows-codex",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "commands": [
+    "test \"$(git rev-parse HEAD)\" = 05a1d8773978dd5bf122c563e3fe7919b46c55d9 && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD",
+    "./gradlew tidy",
+    "git diff --exit-code HEAD --",
+    "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true",
+    "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+    "./gradlew :solr:core:check :solr:api:check -x test",
+    "./gradlew check -x test -Prefguide.include=false",
+    "test ! -e ../solr-16398-core-recovery-linux-r10-20261225-control && git worktree add --detach ../solr-16398-core-recovery-linux-r10-20261225-control 05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+    "git show b88733913fd2aacc1c17f50dd9f153eb0e7238af:solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java > ../solr-16398-core-recovery-linux-r10-20261225-control/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+    "git -C ../solr-16398-core-recovery-linux-r10-20261225-control diff --name-only",
+    "(cd ../solr-16398-core-recovery-linux-r10-20261225-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testLeadershipGuardAndReplicaIdentity)"
+  ],
+  "created_utc": "2026-12-25T17:29:02Z",
+  "environment": "Authorized Linux pool host with JDK 21, fresh clean full-history checkout, absent control path and an exclusive host lock. Confirm r9 is no longer executing before claiming. Use the checked-in launcher or the host Solr Gradle wrapper with the same arguments and matching Gradle version, documenting any substitution. Keep the lease at most 30 minutes and renew at each leg and every five minutes. Run serially and stop on unexpected failure, including a nonempty tidy diff. No source repairs or conflicting builds. With refguide.include=false standard checks in the reference-guide subproject are expected. Do not run the Antora site build or site-link checks. Preserve evidence on failure.",
+  "id": "solr-16398-core-recovery-linux-r10-20261225",
+  "job": "solr-16398-core-recovery-linux-r10-20261225",
+  "origin": "Replaces solr-16398-core-recovery-linux-r9-20261225 after the v1 preparation fixture failed. This revision validates the opt-in leader guard and exercises both recovery APIs separately.",
+  "phase": "core recovery submission checks r10",
+  "requirements": [
+    "Verify the fork ref, candidate head, clean status before and after, base ancestry and JDK. Capture the actual command and exit for every leg. Steps 1-10 must pass. Stop at the first unexpected failure and mark remaining legs unrun. No forced continuation.",
+    "Archive the generated OpenAPI document and SolrJ CoresApi. Inspect paths, cores tag, required coreName, query async, preparation body coreNodeName and state, optional nodeName, and response types. Check generation, compilation, module checks and root checks with tests excluded as specified. Name skipped checks and all deviations.",
+    "Require fresh JUnit XML from all nine named candidate classes and zero errors, failures or skips. Verify the v1 async preparation with nodeName, separate recovery execution and async command status, follower 409 and no registered task, v1 400, active leader exception, watcher cases, standalone and permissions. Do not infer completed recovery from command status.",
+    "In the fresh control worktree restore only PrepareCoreRecovery.java from b88733913fd2aacc1c17f50dd9f153eb0e7238af. Verify leg 10 reports only that file. Archive the exact patch and test-source SHA-256 for the candidate and control. No changes to the candidate checkout. The last command is expected to fail only on the synchronous follower assertion with expected 409 vs actual 400 under the same seed and unchanged test. Archive fresh control XML from the sibling checkout. A lock timeout, compile error, missed test or any other cause does not count. If a lock blocks startup, reconcile the lock and retry that exact leg once serially, preserving both logs.",
+    "Publish sanitized logs, positive and control XML, generated files, control patch, test hashes, SHA256SUMS and environment in a verified immutable evidence commit. Return the pinned evidence link and manifest digest in the receipt. Record report and release. No upstream writes."
+  ],
+  "source": {
+    "branch": "solr-16398-core-recovery-readiness",
+    "head": "05a1d8773978dd5bf122c563e3fe7919b46c55d9",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
