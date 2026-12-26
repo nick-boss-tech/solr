@@ -93,7 +93,13 @@ $records = @{
 Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Active J1'
 Assert-StatusValue (Read-ExampleStatus).Coverage '2/2 exact in order, 2 reported, 1 explicitly unrun. Inspect exits and evidence'
 $records = @{}
-foreach ($n in 1..5) {
+$job = 'solr-linux-test-runtime-diagnosis-dev-example'
+$plan = '| **SolrJ update delivery** | **Active J1** |'
+$row = Read-ExampleStatus
+Assert-StatusValue $row.TrackDirection 'Active J1'
+Assert-StatusValue ($row.Dependency -like '*Separate delivery gate required*') $true
+Assert-StatusValue $row.Coverage 'No gate on this job'
+foreach ($n in 0..5) {
     $job = "solr-p$n-study-dev-example"
     $plan = "| **P$n** | **Research** |"
     $row = Read-ExampleStatus

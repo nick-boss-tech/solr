@@ -47,9 +47,9 @@ if (!$plan) { throw 'Readiness unknown. No readable plan.' }
 
 $pattern = '/coordination-v3/records/(?:assignment|gate)/([a-z0-9-]+)\.json'
 $jobs = @([regex]::Matches($plan,$pattern) | ForEach-Object { $_.Groups[1].Value } |
-    Where-Object { $Track -eq 'All' -or ($Track -eq 'Both' -and $_ -match '^(writable-upgrade|solrj)-') -or
-        ($Track -eq 'Performance' -and $_ -match '^solr-p[1-5]-') -or
-        ($Track -eq 'SolrJ' -and $_ -like 'solrj-*') -or
+    Where-Object { $Track -eq 'All' -or ($Track -eq 'Both' -and $_ -match '^(writable-upgrade|solrj|solr-linux-test-runtime)-') -or
+        ($Track -eq 'Performance' -and $_ -match '^solr-p[0-5]-') -or
+        ($Track -eq 'SolrJ' -and $_ -match '^(solrj|solr-linux-test-runtime)-') -or
         ($Track -eq 'O1' -and $_ -like 'async-create-*') -or
         ($Track -eq 'Upgrade' -and $_ -like 'writable-upgrade-*') } | Select-Object -Unique)
 if (!$jobs.Count) { throw 'No matching job links in the plan.' }
