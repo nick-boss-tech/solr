@@ -24,6 +24,7 @@ import org.apache.solr.bench.SharedWorkload.Bucket;
 import org.apache.solr.bench.SharedWorkload.DateInput;
 import org.apache.solr.bench.SharedWorkload.Row;
 import org.apache.solr.bench.SharedWorkload.Spec;
+import org.apache.solr.bench.SharedWorkload.StddevBucket;
 import org.junit.Test;
 
 public class SharedWorkloadTest extends LuceneTestCase {
@@ -55,6 +56,44 @@ public class SharedWorkloadTest extends LuceneTestCase {
     assertEquals(List.of(1), SharedWorkload.rangeReference(rows, 20, 20, false));
     assertEquals(List.of(), SharedWorkload.rangeReference(rows, 41, 50, false));
     assertEquals(List.of(5), SharedWorkload.missingReference(rows));
+  }
+
+  @Test
+  public void testStddevComparisonHandlesRoundingAndChecksOrder() {
+    List<Row> rows =
+        List.of(
+            new Row(0, true, "a", 1, null, null, false, 0, DATE),
+            new Row(1, true, "a", 1, null, null, false, 0, DATE),
+            new Row(2, true, "a", 2, null, null, false, 0, DATE),
+            new Row(3, true, "b", 2, null, null, false, 0, DATE),
+            new Row(4, true, "b", 2, null, null, false, 0, DATE),
+            new Row(5, true, "b", 3, null, null, false, 0, DATE));
+    List<Bucket> reference = SharedWorkload.facetReference(rows);
+    assertEquals("b", reference.get(0).key()); // independent rounding changes this tie
+    double tie = Math.sqrt(1.0 / 3.0);
+    List<StddevBucket> ordered =
+        List.of(new StddevBucket("a", 3, tie), new StddevBucket("b", 3, tie));
+    SharedWorkload.compareStddevBuckets(reference, ordered, 1e-12);
+    expectThrows(
+        IllegalArgumentException.class,
+        () ->
+            SharedWorkload.compareStddevBuckets(
+                reference, List.of(ordered.get(1), ordered.get(0)), 1e-12));
+    expectThrows(
+        IllegalArgumentException.class,
+        () ->
+            SharedWorkload.compareStddevBuckets(
+                reference,
+                List.of(new StddevBucket("a", 3, tie), new StddevBucket("a", 3, tie)),
+                1e-12));
+    List<Bucket> different = List.of(new Bucket("a", 3, 1, 1), new Bucket("b", 3, 4, 2));
+    expectThrows(
+        IllegalArgumentException.class,
+        () ->
+            SharedWorkload.compareStddevBuckets(
+                different,
+                List.of(new StddevBucket("a", 3, 1), new StddevBucket("b", 3, 2)),
+                1e-12));
   }
 
   @Test
@@ -100,6 +139,8 @@ public class SharedWorkloadTest extends LuceneTestCase {
   public void testDateInputsCarryIndependentExpectations() {
     List<Row> rows = SharedWorkload.generate(new Spec(8, 3, 8, 0, 0, 1, 1, "en-US", "UTC"));
     assertEquals("2020-01-02T03:04:05Z", rows.get(0).date().expected());
+    assertEquals("offset", rows.get(0).date().kind());
+    assertEquals("slash-us", rows.get(1).date().kind());
     assertEquals("2020-01-02T00:00:00Z", rows.get(1).date().expected());
     assertEquals("2020-02-01T00:00:00Z", rows.get(3).date().expected());
     assertEquals("UNCHANGED", rows.get(4).date().expected());
