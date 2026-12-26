@@ -26,6 +26,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.apache.commons.io.output.TeeOutputStream;
@@ -237,8 +238,12 @@ public class ClearedUpdateRequestTest extends SolrCloudTestCase {
           List<String> attempts = new CopyOnWriteArrayList<>();
           try (SolrClient client = client(path, leader, writer, attempts)) {
             for (boolean reuse : List.of(false, true)) {
-              String label = "two-" + path + "-" + format.getClass().getSimpleName()
-                  + (reuse ? "-reuse" : "-fresh");
+              String label =
+                  "two-"
+                      + path
+                      + "-"
+                      + format.getClass().getSimpleName()
+                      + (reuse ? "-reuse" : "-fresh");
               String first = label + "-1";
               String second = label + "-2";
               String discarded = label + "-discarded";
@@ -265,18 +270,32 @@ public class ClearedUpdateRequestTest extends SolrCloudTestCase {
               assertEquals(label, 1, writer.bodies.size());
               List<String> encoded = documentIds(format, writer.bodies.get(0));
               System.out.printf(
-                  java.util.Locale.ROOT,
+                  Locale.ROOT,
                   "TWO id=%s routes=%s queued=%s reads=%s encoded=%s status=%d adds=%s"
                       + " leader1=%s leader2=%s discarded=%s%n",
-                  label, request.routes, attempts, iterator.reads, encoded, response.getStatus(),
-                  adds, firstDoc, secondDoc, oldDoc);
+                  label,
+                  request.routes,
+                  attempts,
+                  iterator.reads,
+                  encoded,
+                  response.getStatus(),
+                  adds,
+                  firstDoc,
+                  secondDoc,
+                  oldDoc);
               assertEquals(label, 0, response.getStatus());
               assertEquals(label, 1, attempts.size());
               assertEquals(
-                  label, path == Path.CLOUD_ROUTING ? List.of("fallback") : List.of(), request.routes);
+                  label,
+                  path == Path.CLOUD_ROUTING ? List.of("fallback") : List.of(),
+                  request.routes);
               assertNull(label, oldDoc);
-              if (reuse && format instanceof JavaBinRequestWriter && firstDoc == null
-                  && secondDoc == null && encoded.isEmpty() && iterator.reads.isEmpty()
+              if (reuse
+                  && format instanceof JavaBinRequestWriter
+                  && firstDoc == null
+                  && secondDoc == null
+                  && encoded.isEmpty()
+                  && iterator.reads.isEmpty()
                   && (adds == null || adds.size() == 0)) {
                 missing.add(label);
                 continue;
@@ -294,7 +313,8 @@ public class ClearedUpdateRequestTest extends SolrCloudTestCase {
         }
       }
     }
-    assertTrue("Successful update omitted two iterator IDs after clear(): " + missing, missing.isEmpty());
+    assertTrue(
+        "Successful update omitted two iterator IDs after clear(): " + missing, missing.isEmpty());
   }
 
   @Test
@@ -322,9 +342,15 @@ public class ClearedUpdateRequestTest extends SolrCloudTestCase {
           assertNotNull(id, adds);
           assertNotNull(id, visible);
           assertEquals(id, adds.get(id), visible.getFieldValue("_version_"));
-          System.out.printf(java.util.Locale.ROOT,
+          System.out.printf(
+              Locale.ROOT,
               "ROUTED id=%s routes=%s queued=%s status=%d adds=%s leader=%s%n",
-              id, request.routes, attempts, response.getStatus(), adds, visible);
+              id,
+              request.routes,
+              attempts,
+              response.getStatus(),
+              adds,
+              visible);
         }
       }
     }
@@ -386,7 +412,7 @@ public class ClearedUpdateRequestTest extends SolrCloudTestCase {
         assertEquals(id + " writer calls", 1, writer.bodies.size());
         List<String> encoded = documentIds(format, writer.bodies.get(0));
         System.out.printf(
-            java.util.Locale.ROOT,
+            Locale.ROOT,
             "DELIVERY id=%s old=%s routes=%s queued=%s writer=%s writes=%d reads=%s"
                 + " encoded=%s status=%d adds=%s leader=%s discarded=%s%n",
             id,
