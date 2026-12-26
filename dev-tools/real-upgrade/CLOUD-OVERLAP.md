@@ -1,10 +1,13 @@
 # Real Cloud rewrite overlap
 
-This Linux development probe restores the same Solr 9 backup into three
-disposable one-shard collections, each with two NRT replicas. The control
-has no upgrade. The second arm pauses a leader batch for the first write.
-The last arm observes the normal batch size without a barrier on the rewrite
-thread. All timing uses one JVM's monotonic clock.
+For ordered or repeated copy-field values use the independent
+[preservation comparison](PRESERVATION.md). It needs its own Solr 9 backup.
+
+The overlap test restores the same Solr 9 backup into disposable one-shard
+collections with two NRT replicas. It compares no upgrade, a paused leader
+batch, an ordinary unpaused run and two lost-reply cases, including a failed
+policy restore. All timing uses one JVM's monotonic clock. A second test
+checks deferred cleanup while a child is still running.
 
 ## Prepare a trusted input
 
@@ -64,7 +67,7 @@ python3 - "$EVIDENCE" <<'PY'
 from pathlib import Path
 import sys
 from xml.etree import ElementTree
-for name, count in (("RewriteBatchWitnessTest", 2), ("RealCloudRewriteOverlapTest", 1)):
+for name, count in (("RewriteBatchWitnessTest", 2), ("RealCloudRewriteOverlapTest", 2)):
     cls = "org.apache.solr.handler.admin." + name
     xml = ElementTree.parse(Path(sys.argv[1]) / ("TEST-" + cls + ".xml")).getroot()
     assert xml.get("name") == cls and len(xml.findall("testcase")) == count
@@ -76,7 +79,7 @@ test -z "$(git status --porcelain)"
 ```
 
 The Cloud test is opt-in and skips if the environment variable is absent.
-For this proof, require both classifier cases and one Cloud test with zero
+For this proof, require both classifier cases and both Cloud tests with zero
 skips. Preserve fresh XML and full logs even on failure. Repeat in each
 command mode when both are claimed, setting
 `-Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true` or `false` and keeping
@@ -91,7 +94,9 @@ documents and one conditional delete, requiring reported RF 2. A second
 node observes the submitted V2 command twice at completion. Both local
 searchers must contain all 149,999 expected IDs with the right stored
 values, no deleted ID and matching versions. The upgraded copies must have
-no eligible old segments and each must expose its original policy object.
+no eligible old segments. Check the original policy on each writer except
+for the injected restoration failure, which must report failed cleanup.
+The separate uncertain-child test requires deferred cleanup.
 
 The leader trace expects one ordered pass over an entirely live Solr 9
 index. It records returned re-add attempts and batch closes in two fixed
