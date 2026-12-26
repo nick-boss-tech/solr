@@ -72,8 +72,10 @@ public class JavaBinUpdateRequestCodec {
     nl.add("delByQ", updateRequest.getDeleteQuery());
 
     Map<SolrInputDocument, Map<String, Object>> docMap = updateRequest.getDocumentsMap();
-    if (docMap != null) {
+    if (docMap != null && !(docMap.isEmpty() && updateRequest.hasNewIteratorAfterClear())) {
       nl.add("docsMap", docMap.entrySet().iterator()); // of Map.Entry
+    } else if (docMap != null) {
+      nl.add("docs", updateRequest.getDocIterator());
     } else {
       Iterator<SolrInputDocument> docIter;
       if (updateRequest.getDocuments() != null) {

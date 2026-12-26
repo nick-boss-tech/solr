@@ -53,6 +53,8 @@ public class UpdateRequest extends AbstractUpdateRequest {
   public static final String COMMIT_WITHIN = "cw";
   private Map<SolrInputDocument, Map<String, Object>> documents = null;
   private Iterator<SolrInputDocument> docIterator = null;
+  private boolean cleared;
+  private boolean newIteratorAfterClear;
   private Map<String, Map<String, Object>> deleteById = null;
   private List<String> deleteQuery = null;
   private boolean sendToLeaders = true;
@@ -69,6 +71,8 @@ public class UpdateRequest extends AbstractUpdateRequest {
 
   /** clear the pending documents and delete commands */
   public void clear() {
+    cleared = true;
+    newIteratorAfterClear = false;
     if (documents != null) {
       documents.clear();
     }
@@ -347,7 +351,15 @@ public class UpdateRequest extends AbstractUpdateRequest {
   }
 
   public void setDocIterator(Iterator<SolrInputDocument> docIterator) {
+    newIteratorAfterClear =
+        cleared
+            && docIterator != null
+            && (docIterator != this.docIterator || newIteratorAfterClear);
     this.docIterator = docIterator;
+  }
+
+  boolean hasNewIteratorAfterClear() {
+    return newIteratorAfterClear;
   }
 
   public void setDeleteQuery(List<String> deleteQuery) {
