@@ -102,3 +102,19 @@ iterations and repeat runs. Preserve raw JMH JSON, per-iteration samples and
 hardware/JDK details. Run JFR CPU profiling, GC allocation, and sample-latency
 legs separately from unprofiled throughput and keep their artifacts. The bounded
 gate matrix is a baseline, not a comprehensive crossover determination.
+
+## Relocation and sparse tenant controls
+
+The relocation cases add 1,024 dictionary terms on documents excluded from
+the query. Verify that the selected 717 keys have global ordinals 1,024
+through 1,740. Compare array standard deviation and hash variance first.
+Capture the first divergent bucket or collection stack on the hash standard
+deviation case. Repeat the loopback debugger procedure above with
+`testHashVarianceRelocation`. In `doRehash` check the old-to-new mapping
+for occupied slots before continuing. Close the debugger before any timing.
+
+The additional `top10` trials rank by count descending and break ties by key.
+Use 8,000 requested field keys and 50 selected documents, with both one and
+four requested segments. Report actual segment ordinals and global ordinals.
+The printed per-segment prediction is a heuristic, not a trace of the branch
+taken. Keep the existing full-list results separate from top-ten results.

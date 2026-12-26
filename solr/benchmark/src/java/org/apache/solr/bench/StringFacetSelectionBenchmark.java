@@ -22,7 +22,9 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
+import org.apache.lucene.index.DocValues;
 import org.apache.lucene.index.LeafReaderContext;
+import org.apache.lucene.index.MultiDocValues;
 import org.apache.solr.bench.SharedWorkload.Bucket;
 import org.apache.solr.bench.SharedWorkload.Row;
 import org.apache.solr.bench.SharedWorkload.Spec;
@@ -73,7 +75,7 @@ public class StringFacetSelectionBenchmark {
     @Param({"1", "4"})
     public int segments;
 
-    @Param({"count", "stddev"})
+    @Param({"count", "stddev", "top10"})
     public String metric;
 
     private SolrBenchState solr;
@@ -176,7 +178,12 @@ public class StringFacetSelectionBenchmark {
       try (SolrCore core = container().getCore(coreName())) {
         RefCounted<SolrIndexSearcher> searcher = core.getSearcher();
         try {
-          for (LeafReaderContext leaf : searcher.get().getIndexReader().leaves())
+          var reader = searcher.get().getIndexReader();
+          int global = MultiDocValues.getSortedValues(reader, "key_s").getValueCount();
+          long sum = 0;
+          for (LeafReaderContext leaf : reader.leaves()) {
+            int ords = DocValues.getSorted(leaf.reader(), "key_s").getValueCount();
+            sum += ords;
             System.out.println(
                 "P3 segment="
                     + leaf.ord
@@ -185,7 +192,18 @@ public class StringFacetSelectionBenchmark {
                     + " live="
                     + leaf.reader().numDocs()
                     + " deleted="
-                    + leaf.reader().numDeletedDocs());
+                    + leaf.reader().numDeletedDocs()
+                    + " ordinals="
+                    + ords);
+          }
+          long domain = rows.stream().filter(r -> r.selected() && !r.deleted()).count();
+          System.out.println(
+              "P3 global_ordinals="
+                  + global
+                  + " summed_segment_ordinals="
+                  + sum
+                  + " count_array_per_segment_predicted="
+                  + (2L * domain > global + 3));
         } finally {
           searcher.decref();
         }
@@ -223,15 +241,26 @@ public class StringFacetSelectionBenchmark {
           kind.equals("stddev")
               ? ",sort:'s desc',facet:{s:'stddev(value_d)'}"
               : ",sort:'index asc'";
+      if (kind.equals("top10")) stats = ",sort:'count desc'";
+      int limit = kind.equals("top10") ? 10 : -1;
       p.set(
           "json.facet",
-          "{b:{type:terms,field:key_s,method:" + candidate + ",mincount:1,limit:-1" + stats + "}}");
+          "{b:{type:terms,field:key_s,method:"
+              + candidate
+              + ",mincount:1,limit:"
+              + limit
+              + stats
+              + "}}");
       if (debug) p.set("debugQuery", true);
       return solr.cluster.getSolrClient().query(COLLECTION, p);
     }
 
     private List<Bucket> expected(String kind) {
       List<Bucket> result = new ArrayList<>(SharedWorkload.facetReference(rows));
+      if (kind.equals("top10")) {
+        result.sort(Comparator.comparingLong(Bucket::count).reversed().thenComparing(Bucket::key));
+        return result.subList(0, Math.min(10, result.size()));
+      }
       if (kind.equals("count")) result.sort(Comparator.comparing(Bucket::key));
       return result;
     }

@@ -21,8 +21,12 @@ import java.lang.reflect.Method;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import org.apache.lucene.index.MultiDocValues;
+import org.apache.lucene.index.SortedDocValues;
+import org.apache.lucene.util.BytesRef;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.common.util.Utils;
+import org.apache.solr.request.SolrQueryRequest;
 import org.junit.BeforeClass;
 
 /** String facet correctness controls around the production hash-table growth boundary. */
@@ -112,10 +116,33 @@ public class TestStringFacetHashBoundary extends SolrTestCaseJ4 {
     assertTrue(response, response.contains("FacetFieldProcessorByArrayDV"));
   }
 
-  @SuppressWarnings("unchecked")
+  public void testArrayStddevRelocation() throws Exception {
+    exercise(717, "dv", "stddev", true);
+  }
+
+  public void testHashVarianceRelocation() throws Exception {
+    exercise(717, "dvhash", "variance", true);
+  }
+
+  public void testHashStddevRelocation() throws Exception {
+    exercise(717, "dvhash", "stddev", true);
+  }
+
   private void exercise(int count, String method, String statistic) throws Exception {
+    exercise(count, method, statistic, false);
+  }
+
+  @SuppressWarnings("unchecked")
+  private void exercise(int count, String method, String statistic, boolean relocate)
+      throws Exception {
     assertEquals(1024, FacetFieldProcessorByHashDV.MAXIMUM_STARTING_TABLE_SIZE);
     assertU(delQ("*:*"));
+    if (relocate) {
+      // These earlier dictionary entries stay outside the facet domain.
+      for (int i = 0; i < 1024; i++) {
+        assertU(adoc("id", "pad" + i, "key_s_dv", "a" + i));
+      }
+    }
     // Add the two observations together before moving on to the next key, so the
     // table holds accumulated statistics when its threshold is crossed.
     for (int key = 0; key < count; key++) {
@@ -131,6 +158,7 @@ public class TestStringFacetHashBoundary extends SolrTestCaseJ4 {
       }
     }
     assertU(commit());
+    if (relocate) verifyOrdinals(count);
     String facet =
         "{b:{type:terms,field:key_s_dv,method:"
             + method
@@ -139,7 +167,17 @@ public class TestStringFacetHashBoundary extends SolrTestCaseJ4 {
             + "(value_i_dv)'}}}";
     String response =
         h.query(
-            req("q", "*:*", "rows", "0", "wt", "json", "debugQuery", "true", "json.facet", facet));
+            req(
+                "q",
+                relocate ? "*:* AND -id:pad*" : "*:*",
+                "rows",
+                "0",
+                "wt",
+                "json",
+                "debugQuery",
+                "true",
+                "json.facet",
+                facet));
     String expectedProcessor =
         method.equals("dvhash") ? "FacetFieldProcessorByHashDV" : "FacetFieldProcessorByArrayDV";
     assertTrue(response, response.contains(expectedProcessor));
@@ -157,6 +195,22 @@ public class TestStringFacetHashBoundary extends SolrTestCaseJ4 {
       double variance = delta * delta / 2.0;
       double expected = statistic.equals("stddev") ? Math.sqrt(variance) : variance;
       assertEquals("bucket " + key, expected, ((Number) actual.get("s")).doubleValue(), 1e-8);
+    }
+  }
+
+  private void verifyOrdinals(int count) throws Exception {
+    try (SolrQueryRequest request = req("q", "*:*")) {
+      SortedDocValues values =
+          MultiDocValues.getSortedValues(request.getSearcher().getIndexReader(), "key_s_dv");
+      assertNotNull(values);
+      for (int i = 0; i < count; i++) {
+        String key = String.format(Locale.ROOT, "k%04d", i);
+        int ordinal = values.lookupTerm(new BytesRef(key));
+        assertEquals(key, 1024 + i, ordinal);
+        assertEquals(i, ordinal & 1023);
+        assertEquals(1024 + i, ordinal & 2047);
+      }
+      System.out.println("P3 verified global ordinals 1024.." + (1023 + count));
     }
   }
 }
