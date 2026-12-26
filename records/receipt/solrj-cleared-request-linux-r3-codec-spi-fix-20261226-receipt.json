@@ -1,0 +1,62 @@
+{
+  "author_host": "0609f7968656",
+  "created_utc": "2026-12-26T05:06:19Z",
+  "evidence_archive": {
+    "archive_url": "https://github.com/nick-boss-tech/solr/blob/8f6908773d020b5d367da438fce07ca454b7a38c/gate-evidence/solrj-cleared-request-linux-r3-codec-spi-fix-20261226/evidence.tar.gz",
+    "branch": "solrj-cleared-request-linux-r3-codec-spi-fix-evidence-20261226",
+    "checksums_url": "https://github.com/nick-boss-tech/solr/blob/8f6908773d020b5d367da438fce07ca454b7a38c/gate-evidence/solrj-cleared-request-linux-r3-codec-spi-fix-20261226/SHA256SUMS",
+    "commit": "8f6908773d020b5d367da438fce07ca454b7a38c",
+    "remote_paths_and_bytes_verified": true,
+    "sha256": "2e2c6e3b0fdfd0da6deca8afdb054bc7745a16afa193b82ca587b189b9c3d7d5"
+  },
+  "exclusions": [
+    "Antora site-build",
+    "Dependent link-check tasks",
+    "Root check and tidy are outside this J1 gate"
+  ],
+  "head": "cd7dd7608925088642bedb7d1c8979a00ee67d41",
+  "id": "solrj-cleared-request-linux-r3-codec-spi-fix-20261226",
+  "job": "solrj-cleared-request-linux-r3-codec-spi-fix-20261226",
+  "legs": [
+    {
+      "classification": "passed",
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "exit_code": 0,
+      "leg": 1,
+      "log": "logs/leg-01-spotless-java-check.log (in evidence archive)",
+      "name": "spotless-java-check"
+    },
+    {
+      "classification": "failed-stop",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "errors": 0,
+      "exit_code": 1,
+      "failure": "Suite-level initialization failed before testClearControls: org.apache.logging.log4j.simple.SimpleLoggerContext could not be cast to org.apache.logging.log4j.core.LoggerContext in ErrorLogMuter.<clinit>.",
+      "failures": 1,
+      "leg": 2,
+      "log": "logs/leg-02-test-clear-controls-DEC25C01.log (in evidence archive)",
+      "name": "test-clear-controls-DEC25C01",
+      "skipped": 0,
+      "test_method_executed": false,
+      "tests": 1,
+      "xml": "xml/leg-02-test-clear-controls-DEC25C01.xml (in evidence archive)"
+    },
+    {
+      "classification": "unrun-after-leg-2-stop",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "exit_code": null,
+      "leg": 3,
+      "name": "iterator-after-clear-DEC25C01"
+    },
+    {
+      "classification": "unrun-after-leg-2-stop",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "exit_code": null,
+      "leg": 4,
+      "name": "iterator-after-clear-DEC25C02"
+    }
+  ],
+  "notes": "The XML reports codec=Asserting(Lucene104), but the control-test method did not execute; this does not establish a pass or fix to delivery behavior. No PRIOR or DELIVERY rows were produced. Linux, JDK 21.0.12.1, Gradle 9.7.0; both required host locks held, actual shared-cache lock owners checked, no Docker. The separate r2 attempt remains released/inconclusive and was not modified.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
