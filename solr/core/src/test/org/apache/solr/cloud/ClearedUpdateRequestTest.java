@@ -68,9 +68,9 @@ public class ClearedUpdateRequestTest extends SolrCloudTestCase {
 
   @BeforeClass
   public static void setupCluster() throws Exception {
-    configureCluster(1).addConfig("conf", TEST_COLL1_CONF()).configure();
+    // Use a schema that accepts descriptive IDs without collection1's numeric copy-fields.
+    configureCluster(1).addConfig("conf", configset("cloud-minimal")).configure();
     CollectionAdminRequest.createCollection(COLLECTION, "conf", 1, 1)
-        .withProperty("config", "solrconfig-tlog.xml")
         .process(cluster.getSolrClient());
     cluster.waitForActiveCollection(COLLECTION, 1, 1);
   }
