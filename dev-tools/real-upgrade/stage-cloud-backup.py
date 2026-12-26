@@ -68,22 +68,29 @@ def stage(args, target):
         "solrconfig_sha256": "b21d1a06ae862ff6b2181e59f5bc489c378553b734034351b397bd668ad9f1d6",
         "backup_manifest_sha256": args.manifest_sha256,
     }
-    if args.preservation:
+    require(not (args.preservation and args.search_impact), "choose only one historical input")
+    if args.preservation or args.search_impact:
         # This producer stops after backup. The Java test owns both Solr 10 restores.
         require(args.producer_check_head == DEFAULT_CHECK_HEAD
                 and args.producer_check_archive == DEFAULT_CHECK_ARCHIVE,
                 "the preservation input has no external Solr 10 smoke run")
         expected.update({
-            "fixture_source": "bf99dd2d5583fdb53e089b14291755ff722f2c5c",
+            "fixture_source": ("a55cb392dc6a74dade493649bfdf49f0f8935758" if args.search_impact
+                               else "bf99dd2d5583fdb53e089b14291755ff722f2c5c"),
             "old_doc_count": 4,
             "old_corpus_sha256": "0492e0c28f840c529d1e074101524e44d251492852381f6952f28c03f3d9178b",
-            "schema_sha256": "e4b8c9c9af6b5039a55dc20241ad4e21c4a3c0dbc498e9694937db7bd3964a6e",
+            "schema_sha256": ("f5a5a95500148b27347c6b339e23d1f9a00781ef521506c2ee2c242c0cc2b99e" if args.search_impact
+                              else "e4b8c9c9af6b5039a55dc20241ad4e21c4a3c0dbc498e9694937db7bd3964a6e"),
             "ingest_sha256": "becdb5bf9b48a8098d01fa989dce4829f6784cf3f63474703143f213485d15fa",
         })
         for path, key in (("ingest.json", "ingest_sha256"),
                           ("preservation-conf/schema.xml", "schema_sha256"),
                           ("preservation-conf/solrconfig.xml", "solrconfig_sha256")):
             require(digest(root / path) == expected[key], "unexpected " + path)
+        if args.search_impact:
+            expected["search_baseline_sha256"] = "25a5c61b87abc9799132bccf1a8b6a7494c8475911a886c3bbb61dbe5bd34e92"
+            require(digest(root / "search-baseline.json") == expected["search_baseline_sha256"],
+                    "unexpected search baseline")
         state = json.loads((root / "state.json").read_bytes(), object_pairs_hook=unique)
         require(state["processes"] == [] and "watchdog" not in state
                 and not (root / "watchdog-result.json").exists(), "producer shutdown incomplete")
@@ -123,8 +130,10 @@ if __name__ == "__main__":
     parser.add_argument("--producer-check-head", default=DEFAULT_CHECK_HEAD)
     parser.add_argument("--producer-check-archive", default=DEFAULT_CHECK_ARCHIVE)
     parser.add_argument("--preservation", action="store_true", help="stage only the four-ID copy-field input")
+    parser.add_argument("--search-impact", action="store_true", help="stage the separate search-impact input")
     args = parser.parse_args()
     os.umask(0o077)
     checkout = Path(__file__).resolve().parents[2]
-    destination = "preservation-backup" if args.preservation else "real-cloud-backup"
+    destination = ("search-impact-backup" if args.search_impact else
+                   "preservation-backup" if args.preservation else "real-cloud-backup")
     stage(args, checkout / "solr/core/build" / destination)
