@@ -1,0 +1,63 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-26T08:25:19Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226",
+  "exclusions": "Diagnostic test-only head. The final root command excludes all tests. Published test XML retains U6 rows and assertions with host and unrelated output removed; full raw logs remain private.",
+  "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+  "id": "writable-upgrade-u6-home-parallel-linux-20261226-receipt",
+  "job": "writable-upgrade-u6-home-parallel-linux-20261226",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226/leg1",
+      "exit_code": 0,
+      "name": "source patterns and formatting",
+      "notes": "Exit 0."
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226/leg2",
+      "exit_code": 0,
+      "name": "tidy",
+      "notes": "Exit 0; clean source afterwards."
+    },
+    {
+      "command": "python3 -B \"$PRODUCER/dev-tools/real-upgrade/cloud-fixture.py\" preservation --root \"$FIXTURE\" --solr9 \"$SOLR9_ARCHIVE\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226/leg3",
+      "exit_code": 0,
+      "name": "Solr 9 producer",
+      "notes": "Exit 0; four original inputs read back, old live segment and stopped producer."
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --preservation --manifest-sha256 \"$MANIFEST_SHA256\"",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226/leg4",
+      "exit_code": 0,
+      "name": "verified backup staging",
+      "notes": "Exit 0; 18 backup files verified against the independently checked manifest."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226/leg5",
+      "exit_code": 1,
+      "name": "Overseer preservation",
+      "notes": "Exit 1; one test, no skips, predicted final stored-copy assertion, distributed=false, all controls reached."
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226/leg6",
+      "exit_code": 1,
+      "name": "distributed preservation",
+      "notes": "Exit 1; one test, no skips, same final assertion, distributed=true, all controls reached."
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/86ce99185ae835907b987f69ee8809d972038349/evidence/writable-preservation-home-20261226/leg7",
+      "exit_code": 0,
+      "name": "root check excluding tests",
+      "notes": "Exit 0; check -x test passed including guide checks."
+    }
+  ],
+  "notes": "JDK 21.0.13, seed DEC26006, locked isolated host and pinned producer bf99dd2d5583fdb53e089b14291755ff722f2c5c. Both command modes reproduced the predicted exact final assertion with one test and no skips. This does not establish a product contract or host-loss behavior.",
+  "type": "receipt",
+  "verdict": "diagnostic-reproduced"
+}
