@@ -1,0 +1,79 @@
+$ ~/workspace/tools/solr-gradle.sh :solr:core:spotlessJavaCheck --console=plain
+# original: ./gradlew :solr:core:spotlessJavaCheck --console=plain
+# cwd=/home/hatch/workspace/tools/solr-p1-stddev-growth-linux-r1-20261226-checkout
+# started_utc=2026-12-26T06:20:39Z
+Picked up JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :solr:core:spotlessJava UP-TO-DATE
+> Task :solr:core:spotlessJavaCheck FAILED
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:spotlessJavaCheck' (registered in script 'gradle/validation/spotless.gradle').
+> The following files had format violations:
+      src/test/org/apache/solr/search/facet/TestNumericFacetStddevGrowth.java
+          @@ -55,8 +55,14 @@
+           ····for·(int·bucket·=·0;·bucket·<·bucketCount;·bucket++)·{
+           ······for·(int·observation·=·0;·observation·<·2;·observation++)·{
+           ········int·value·=·observation·==·0·?·100·:·101·+·bucket;
+          -········assertU(adoc("id",·""·+·(2·*·bucket·+·observation),·"bucket_i_p",·""·+·bucket,
+          -············"value_i_p",·""·+·value));
+          +········assertU(
+          +············adoc(
+          +················"id",
+          +················""·+·(2·*·bucket·+·observation),
+          +················"bucket_i_p",
+          +················""·+·bucket,
+          +················"value_i_p",
+          +················""·+·value));
+           ······}
+           ····}
+           ····assertU(commit());
+          @@ -65,16 +71,21 @@
+           ····try·(SolrQueryRequest·request·=·req("q",·"*:*"))·{
+           ······FacetContext·context·=·new·FacetContext();
+           ······context.qcontext·=·QueryContext.newContext(request.getSearcher());
+          -······try·(SlotAcc·acc·=·new·StddevAgg(new·FieldNameValueSource("value_i_p"))
+          -··········.createSlotAcc(context,·2L·*·bucketCount,·1024))·{
+          +······try·(SlotAcc·acc·=
+          +··········new·StddevAgg(new·FieldNameValueSource("value_i_p"))
+          +··············.createSlotAcc(context,·2L·*·bucketCount,·1024))·{
+           ········assertEquals(SlotAcc.StddevSlotAcc.class,·acc.getClass());
+           ······}
+           ····}
+           
+          -····String·facet·=·"{b:{type:terms,field:bucket_i_p,method:dvhash,mincount:1,limit:-1,"
+          -········+·"sort:'s·desc',facet:{s:'"·+·statistic·+·"(value_i_p)'}}}";
+          -····String·response·=·h.query(req("q",·"*:*",·"rows",·"0",·"wt",·"json",
+          -········"debugQuery",·"true",·"json.facet",·facet));
+          +····String·facet·=
+          +········"{b:{type:terms,field:bucket_i_p,method:dvhash,mincount:1,limit:-1,"
+          +············+·"sort:'s·desc',facet:{s:'"
+          +············+·statistic
+          +············+·"(value_i_p)'}}}";
+          +····String·response·=
+          +········h.query(
+          +············req("q",·"*:*",·"rows",·"0",·"wt",·"json",·"debugQuery",·"true",·"json.facet",·facet));
+           ····assertTrue(response,·response.contains("FacetFieldProcessorByHashDV"));
+           ····Map<String,·Object>·root·=·(Map<String,·Object>)·Utils.fromJSONString(response);
+           ····Map<String,·Object>·facets·=·(Map<String,·Object>)·root.get("facets");
+          @@ -91,8 +102,11 @@
+           ······double·mean·=·(a·+·b)·/·2;
+           ······double·expectedVariance·=·(Math.pow(a·-·mean,·2)·+·Math.pow(b·-·mean,·2));
+           ······double·expected·=·statistic.equals("stddev")·?·Math.sqrt(expectedVariance)·:·expectedVariance;
+      ... (10 more lines that didn't fit)
+  
+  IMPORTANT: run the top-level './gradlew tidy' to format code automatically (see dev-docs/gradle-help/formatting.txt for more info).
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Get more help at https://help.gradle.org.
+
+BUILD FAILED in 18s
+6 actionable tasks: 1 executed, 5 up-to-date

@@ -1,0 +1,80 @@
+{
+  "job": "solr-p1-stddev-growth-linux-r1-20261226",
+  "assignment": {
+    "author_host": "windows-codex",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "created_utc": "2026-12-26T05:30:30Z",
+    "id": "solr-p1-stddev-growth-linux-r1-20261226",
+    "implementation_assignment": "solr-p1-stddev-resize-dev-20261226",
+    "notes": "Gate ID solr-p1-stddev-growth-linux-r1-20261226. Gate records/gate/solr-p1-stddev-growth-linux-r1-20261226.json; claim records/claim/solr-p1-stddev-growth-linux-r1-20261226.json; expected receipt records/receipt/solr-p1-stddev-growth-linux-r1-20261226-receipt.json. Eligible authorized Linux worker only. Check source head, host locks and competing execution before claiming and running; observe all gate conditions and stop rules. This is an unexecuted independent fixture, not an established defect. No production repair, shared TEST, deployment, upstream write or Docker.",
+    "origin": "solr-p1-stddev-resize-dev-20261226",
+    "phase": "P1 numeric hash resize diagnostic, round 1",
+    "source": {
+      "branch": "solr-p1-stddev-resize",
+      "head": "6d006b2edb1de633e27171ae7ccf10f38bef1336",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Run independent numeric facet growth controls and standard-deviation reproduction",
+    "tags": [
+      "linux-gate",
+      "diagnostic",
+      "test-only",
+      "p1"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows-codex",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "commands": [
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithoutGrowth",
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testVarianceWithGrowth",
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithGrowth",
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A02 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithGrowth",
+      "./gradlew :solr:core:spotlessJavaCheck --console=plain"
+    ],
+    "created_utc": "2026-12-26T05:30:30Z",
+    "environment": "Authorized isolated Linux gate host, JDK 21, checkout Gradle wrapper, clean exact-head checkout and verified isolated cache/temp directory. Claim and take host locks, check actual competing execution, heartbeat every five minutes and before each leg. No shared TEST, live systems, deployment or Docker.",
+    "id": "solr-p1-stddev-growth-linux-r1-20261226",
+    "job": "solr-p1-stddev-growth-linux-r1-20261226",
+    "origin": "solr-p1-stddev-resize-dev-20261226",
+    "phase": "P1 numeric hash resize diagnostic, round 1",
+    "requirements": [
+      "Before execution verify clean checkout, fork ref, sole test-file delta and parent equal the gate head and base. Record exact commands, versions, JVM, host, start/end times, exit codes, seed, fresh XML and logs for every leg. Check current board claim and actual host and cache lock owners; do not displace another executor.",
+      "The fixture explicitly selects numeric dvhash and checks the debug processor and single-valued accumulator. For 720 distinct keys, production starting capacity 1024 and threshold floor(1024*0.7)=716 force growth if collection reaches that point; 12 keys are the no-growth control. Require the first two controls to execute and pass without skips and validate every bucket and order. If a setup, compilation, provider, schema, assertion or test-framework problem prevents the intended controls, stop and report inconclusive; do not call it a product failure.",
+      "Run the stddev growth leg on each seed only after controls pass. Record pass, first wrong bucket or full exception and stack, and establish whether the failure occurs during the requested facet collection/resize rather than setup. Continue after an expected collection or resize failure to the second seed; unexpected failure stops the gate. A reproducible wrong answer or collection exception with validated controls is an observation, not proof of every configuration. Passing bounds only the tested case.",
+      "Run formatting independently after the test legs even if the expected growth failure occurs; report its actual exit and do not modify the tested head. A formatting repair requires a separate source head and gate. No root check, tidy, mutation or distributed/string case is included in this diagnostic.",
+      "Archive fresh sanitized JUnit XML and complete logs separately per leg with checksums and provenance. Include controls, actual processor selection, accumulator check, first wrong bucket or stack, and exact source head. Publish evidence, per-leg receipt and report before release; account for unrun legs. Do not infer a fix or performance benefit."
+    ],
+    "source": {
+      "branch": "solr-p1-stddev-resize",
+      "head": "6d006b2edb1de633e27171ae7ccf10f38bef1336",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "6d006b2edb1de633e27171ae7ccf10f38bef1336",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "branch": "solr-p1-stddev-resize",
+  "status_porcelain": "",
+  "fork_ref": "6d006b2edb1de633e27171ae7ccf10f38bef1336\trefs/heads/solr-p1-stddev-resize",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   81G   59G  58% /home/hatch",
+  "environment": "Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithoutGrowth",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testVarianceWithGrowth",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithGrowth",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A02 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithGrowth",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain"
+  ],
+  "executed": [
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithoutGrowth",
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testVarianceWithGrowth",
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A01 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithGrowth",
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26A02 --tests org.apache.solr.search.facet.TestNumericFacetStddevGrowth.testStddevWithGrowth",
+    "~/workspace/tools/solr-gradle.sh :solr:core:spotlessJavaCheck --console=plain"
+  ],
+  "started_utc": "2026-12-26T06:49:09Z"
+}
