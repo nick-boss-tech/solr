@@ -1,6 +1,6 @@
 ---
 name: solr-workstream-manager
-description: Plan or revise Solr delivery roadmaps, decide which milestones can advance, and turn research or handoffs into scoped work across tracks. Use for sequencing, dependencies, scope and finish criteria.
+description: Get oriented to Solr roadmaps, wishlists and parallel development. Reconcile progress with evidence, explain what is done, and plan the next eligible work across tracks.
 ---
 
 # Solr workstream manager
@@ -12,6 +12,15 @@ Answer the delivery question first. What outcome can each track finish, which de
 - For a supplied snapshot or hypothetical, stay within it and label the time and limits. For current Solr workspace work, follow `AGENTS.md` and `env/agents.md`. Use [solr-coordination](../solr-coordination/SKILL.md) to locate live assignments, successors and results before relying on local history. Reuse a verified read in the same task while current.
 - Find the owning plan at its actual branch tip. Start with the working agreement, then the affected milestone's acceptance criteria and the linked backlog. Use dated handoffs for context. If a plan and a newer assignment disagree, trace who changed the input or scope and what evidence carries forward. Flag a material unresolved conflict before advancing that step.
 - For writable UPGRADEINDEX and SolrJ, start at the [two-track plan](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/upgrade-solrj/README.md). Use its linked status helper, routing table and detailed acceptance links as needed. Take the current step IDs from the plan and its successors. Place work by the operator or caller outcome, even when two tracks touch the same client library.
+
+## Get oriented after a handoff
+
+For “where are we?”, “what are my options?” or a wishlist status check, use the [worked orientation](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/upgrade-solrj/orientation-20261226.md#how-to-refresh-the-assessment) for the method. Its results are dated. Read the current plan and the relevant acceptance and wishlist entries at the same revision.
+
+- Group work by the decision it serves. Include independent contributions and parallel studies when giving an overview. Check each study's current gate for prerequisites before claim. Carry owner pauses forward even when a worker has since posted a result.
+- Trace the original development assignment through repairs, replacement gates and later assessments. Search beyond the plan's links by source branch, commit and phase. A repair assignment may now own several gates. The open list omits completed work. Read corrections alongside the original report and keep the parts they leave intact.
+- For each track give the last accepted result and its limits, the earliest unanswered question, the next eligible role and the evidence that ends the work. Explain which wishlist items would change this decision and the trigger for each. If a useful stopping point is a documented contract choice, distinguish that from a verified change.
+- When presenting options, compare what each delivers and leaves unresolved. Use milestones with stated criteria instead of estimating progress from job counts or gate rounds. Link the decisive records and date the comparison. Keep recommendations distinct from work already assigned.
 
 ## Decide what can advance
 
