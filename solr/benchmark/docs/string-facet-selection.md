@@ -30,9 +30,11 @@ counts depend on the generated data and physical index; record the input digest 
 realized values rather than substituting the requested dimensions.
 
 Before JMH measurement, the setup queries all three methods against the same
-data and checks every bucket and order against P0's independent reference. In the
+data and checks every bucket against P0's independent reference. In the
 `count` case order is index ascending; in the `stddev` case the first phase sorts
-by sample standard deviation. Debug output must show the hash processor for
+by sample standard deviation. The statistic comparison matches values by key
+within tolerance and checks order using the returned values, so independent
+rounding does not impose a false order on near ties. Debug output must show the hash processor for
 `dvhash` and array processor for `smart` and `dv`. A separate classic facet must
 match independent counts and index order. An unobservable processor, unexpected
 answer, setup error or skip blocks the affected measurement. A new-searcher first

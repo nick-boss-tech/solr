@@ -190,7 +190,7 @@ public class TestStringFacetDistributedRefinement extends SolrTestCaseHS {
   }
 
   private static void add(List<SolrInputDocument> docs, String id, String key, int value) {
-    docs.add(sdoc("id", id, "id_dv", id, "key_s_dv", key, "value_i_dv", value));
+    docs.add(sdoc("id", id, "key_s_dv", key, "value_i_dv", value));
   }
 
   private static ModifiableSolrParams query(

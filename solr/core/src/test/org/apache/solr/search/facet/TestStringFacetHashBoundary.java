@@ -86,7 +86,7 @@ public class TestStringFacetHashBoundary extends SolrTestCaseJ4 {
 
   public void testHashIneligibleControls() throws Exception {
     assertU(delQ("*:*"));
-    assertU(adoc("id", "1", "id_dv", "1", "key_s_dv", "alpha", "multi_ss_dv", "alpha"));
+    assertU(adoc("id", "1", "key_s_dv", "alpha", "multi_ss_dv", "alpha"));
     assertU(commit());
     for (String extra : List.of("prefix:'a'", "mincount:0")) {
       String facet = "{b:{type:terms,field:key_s_dv,method:dvhash,limit:-1," + extra + "}}";
@@ -123,8 +123,6 @@ public class TestStringFacetHashBoundary extends SolrTestCaseJ4 {
         assertU(
             adoc(
                 "id",
-                "" + (2 * key + obs),
-                "id_dv",
                 "" + (2 * key + obs),
                 "key_s_dv",
                 String.format(Locale.ROOT, "k%04d", key),

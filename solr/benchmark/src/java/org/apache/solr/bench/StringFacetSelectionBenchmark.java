@@ -26,6 +26,7 @@ import org.apache.lucene.index.LeafReaderContext;
 import org.apache.solr.bench.SharedWorkload.Bucket;
 import org.apache.solr.bench.SharedWorkload.Row;
 import org.apache.solr.bench.SharedWorkload.Spec;
+import org.apache.solr.bench.SharedWorkload.StddevBucket;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.response.FacetField;
 import org.apache.solr.client.solrj.response.QueryResponse;
@@ -240,6 +241,18 @@ public class StringFacetSelectionBenchmark {
       List<BucketJsonFacet> actual =
           response.getJsonFacetingResponse().getBucketBasedFacets("b").getBuckets();
       if (actual.size() != expected.size()) throw new IllegalStateException("bucket count differs");
+      if (kind.equals("stddev")) {
+        List<StddevBucket> returned = new ArrayList<>(actual.size());
+        for (BucketJsonFacet bucket : actual) {
+          returned.add(
+              new StddevBucket(
+                  (String) bucket.getVal(),
+                  bucket.getCount(),
+                  ((Number) bucket.getStatValue("s")).doubleValue()));
+        }
+        SharedWorkload.compareStddevBuckets(expected, returned, 1e-8);
+        return;
+      }
       for (int i = 0; i < expected.size(); i++) {
         Bucket e = expected.get(i);
         BucketJsonFacet a = actual.get(i);
@@ -253,17 +266,6 @@ public class StringFacetSelectionBenchmark {
                   + a.getVal()
                   + "/"
                   + a.getCount());
-        if (kind.equals("stddev")) {
-          double observed = ((Number) a.getStatValue("s")).doubleValue();
-          if (!Double.isFinite(observed) || Math.abs(observed - e.stddev()) > 1e-8)
-            throw new IllegalStateException(
-                "stddev mismatch key="
-                    + e.key()
-                    + " expected="
-                    + e.stddev()
-                    + " actual="
-                    + observed);
-        }
       }
     }
 
