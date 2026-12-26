@@ -12,7 +12,7 @@ Apply the [approved ladder](https://github.com/nick-boss-tech/solr/blob/0d91325c
 4. **Judgment.** Weigh defensible options under the same assumptions, including doing nothing. Choose the best supported option within delegation and record the material tradeoff. Reserve a genuine open public contract choice for maintainers. Frame one question with consequences in the authorized deliverable. A question does not authorize posting.
 5. **Owner.** Ask one focused question only when guidance leaves a decision that belongs to Nick and blocks progress with no authorized alternative. Honor existing approvals and holds. Route missing Linux evidence to the qualified worker.
 
-Record the decisive rung, choice and source in the existing claim when known at claim time. For later decisions use the permitted report and deliverable. Follow [v3 workflow](https://github.com/nick-boss-tech/solr/blob/coordination-v3/WORKFLOW.md) over archived mechanics. Use `needs-owner` only as a report verdict when its escalation test holds. Never rewrite claims or add schema fields.
+Record the decisive rung, choice and source in the existing claim when known at claim time. For later decisions use the permitted report and deliverable. Follow the active private [workflow](https://github.com/nick-boss-tech/solr-coordination/blob/main/WORKFLOW.md); public `coordination-v3` is historical and read-only. Preserve any late public-v3 write and reconcile it on private main instead of treating it as a second authority. Use `needs-owner` only as a report verdict when its escalation test holds. Never rewrite claims or add schema fields.
 
 ## Return to the step the evidence changes
 

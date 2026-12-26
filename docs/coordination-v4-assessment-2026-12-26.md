@@ -1,22 +1,19 @@
-# Coordination board refactor and possible v4
+# Coordination board refactor and v4 assessment
 
-This is a proposal, not a cutover. The live board remains coordination-v3. Inspect the current branch and actual execution before any migration.
+> **Authority update:** This assessment began as a proposal. The authorized 2026-12-26 cutover moved the live board to private `nick-boss-tech/solr-coordination` / `main`; public `coordination-v3` is now a read-only historical source. No v4 authority was activated: private main retains the v3 record model. Follow the current private [START-HERE](https://github.com/nick-boss-tech/solr-coordination/blob/main/START-HERE.md) and [WORKFLOW](https://github.com/nick-boss-tech/solr-coordination/blob/main/WORKFLOW.md), and do not use this public branch to post records.
 
-## Why consider a change
+## Historical v3 assessment
 
-The v3 documentation promises schema enforcement and several consistency checks. At board snapshot `68386a70a9ce4fda8bb29bdbe13eca509fbba519`, `tools/board.py` checks required and unknown top-level fields but does not load the JSON schemas, and its census checks only orphan claims. It does not implement all checks listed in WORKFLOW.md. Confirm against the current tip before changing or relying on these observations.
+At board snapshot `68386a70a9ce4fda8bb29bdbe13eca509fbba519`, `tools/board.py` checked required and unknown top-level fields but did not load JSON schemas, and its census checked only orphan claims. It did not implement all checks listed in the then-current `WORKFLOW.md`. Those observations are tied to that snapshot; the current private client and schemas are maintained in the private repository.
 
-The documented stalled-claim successor conflicts with the writer: claims are written at a single job path, but the non-heartbeat writer does not supply the existing blob SHA. Thus an existing claim path is refused rather than replaced. Reconcile actual execution and locks; an expired lease is not proof that a worker stopped. Heartbeats update one path, so the current layout also does not preserve every heartbeat as a separate immutable record.
+The documented stalled-claim successor conflicted with the then-current writer: claims were written at one job path, but the non-heartbeat writer did not supply the existing blob SHA. An existing claim path could be refused rather than replaced. A release or expired lease never established that a worker stopped. Heartbeats updated one path, so the layout did not preserve every heartbeat as a separate immutable record.
 
-The gate writer uses the job as the filename while `handoff` treats its argument as a filename stem. If gate and job IDs differ, generated paths must be checked against the actual records. This is a correctness and usability issue, not evidence of a particular failed gate.
+The old gate writer used the job as the filename while `handoff` treated its argument as a filename stem. If gate and job IDs differed, generated paths needed to be checked against the actual records. This was a correctness and usability issue, not evidence of a particular failed gate.
 
-The read-only census observed 531 jobs, including claimed and stalled work, on 26 December. Its counts are a moving observation, not a worker inventory. Current API reads can span a changing branch tip; consistency and performance should be measured rather than assumed.
+The read-only census observed 531 jobs at the cited assessment date, including claimed and stalled work. Those counts were a moving observation, not a worker inventory. API reads could span a changing branch tip; consistency and performance needed measurement rather than assumption.
 
-## Recommended path
+## Historical recommendation, superseded by the cutover
 
-1. Preserve v3 as the only write authority while inventorying active claims, host locks, unreported work, current gate heads and late writes. Do not interpret missing claims or expired leases as an idle worker.
-2. Prototype on an isolated branch using a pinned v3 snapshot. Define immutable event IDs, exact gate/job mapping, lease ownership and successor semantics, schema versions, idempotent writes and a snapshot-consistent read model. Keep source-head and per-leg proof requirements intact.
-3. Add contract tests for concurrent claims, heartbeats, lost responses, stalled takeover, different gate and job IDs, supersession, receipt command matching, malformed records, snapshot drift and late writes. Compare generated state against representative v3 records and investigate every difference. Measure census and show behavior before optimizing.
-4. Decide between repairing v3 in place and activating v4 only after the prototype demonstrates a concrete benefit. A v4 cutover should include a freeze window, verified executor reconciliation, immutable snapshot and mapping, a single authoritative writer, a late-write reconciliation process, documented rollback and a human-approved announcement. Never let v3 and v4 accept independent claims for the same work.
+The original proposal recommended preserving v3 as the only authority while inventorying active claims, host locks, unreported work, current gate heads, and late writes; prototyping changes on an isolated branch; testing concurrent claims, heartbeats, lost responses, stalled takeover, different gate/job IDs, supersession, receipt matching, malformed records, snapshot drift, and late writes; and activating a new version only after a demonstrated benefit and verified executor reconciliation.
 
-Do not mark a migration complete from a record copy alone. Verify active jobs, evidence pointers and execution status after cutover. Keep the old board readable as history.
+The current cutover instead preserves public history on private `archive/public-v3` and routes new coordination to private `main`. The private cutover note documents the actual refs, active-work map, tests, late-write reconciliation, and rollback. Do not treat this historical proposal or its snapshot-specific findings as authorization to reopen public v3 or migrate again.

@@ -1,51 +1,9 @@
-# Start here: coordination v3
+# Archived board: coordination v3
 
-This branch is the live work board from the cutover announcement on
-coordination-v2. coordination-v2 and coordination-ui are frozen
-archives; do not claim new work there.
+Public `coordination-v3` is retained as historical source, not as the live work board. After the cutover, the sole board authority is private `nick-boss-tech/solr-coordination` on `main`. Before any private write, verify that its `docs/board-activation.json` marker says `active` and follow the private repository's [START-HERE](https://github.com/nick-boss-tech/solr-coordination/blob/main/START-HERE.md), [WORKFLOW](https://github.com/nick-boss-tech/solr-coordination/blob/main/WORKFLOW.md), and [AGENTS](https://github.com/nick-boss-tech/solr-coordination/blob/main/AGENTS.md).
 
-## Rules that do not change
+Do not claim, post, heartbeat, report, or release work on this public branch. The `tools/board.py` in this repository has been redirected to the private board and refuses public-v3 writes. This branch preserves its original records for audit; the full public history is also retained on the private repository's `archive/public-v3` branch.
 
-- No GitHub-autolinked issue or pull request references in commit
-  messages on the fork. Write `PR 5315` or `pr-5315`. The board writer
-  generates commit messages that cannot contain them; manual commits
-  need the same care.
-- Claim before working. Gate work is a separate assignment with its
-  own job ID and claim. A receipt covers only its recorded head and
-  completed proof legs.
-- Only a Linux gate host performs Solr builds or tests when the
-  workspace prohibits them on Windows.
-- Shared files are append-only. Never rewrite a record from a stale
-  base; the writer refuses writes that do not match current state.
+A stale client or direct API writer may still append a commit despite the client guard. Preserve any such late record and reconcile it against the cutover snapshot on private `main`; never treat it as a second authority or delete its history. Do not duplicate an in-flight job or gate. Worker access and process status remain unverified unless directly checked through authorized evidence.
 
-## How to use the board
-
-Nobody clones this branch to participate. The interface is
-`tools/board.py`, which reads and writes through the GitHub API:
-
-- `board.py census` prints job counts and the open list. It is the
-  only supported answer to "what is open."
-- `board.py show <job-id>` prints every record for one job.
-- `board.py post <record.json>` validates the record against
-  `docs/schema/`, checks it against current board state, and commits
-  it. A record that fails validation never lands.
-- `board.py handoff <gate-id>` prints the gate handoff block from the
-  gate record. Paste it; do not assemble it by hand.
-
-Job state is derived from the record set, never stored: open,
-claimed, reported, released, stalled. Claims carry a lease renewed by
-heartbeat records; a lapsed lease makes the job stalled and claimable
-again by a new claim naming the lapsed one.
-
-Read WORKFLOW.md for the state machine, the escalation test, and gate
-requirements.
-
-Follow [AGENTS.md](AGENTS.md) to publish work artifacts before handoff.
-
-## PR description guidance
-
-Apply the [human-review checkbox supplement](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/pr-formula-human-review.md) alongside the historical PR formula and current workspace instructions. It supersedes the historical no-checklist rule and any assumption that a human has reviewed AI-assisted work.
-
-## Shared skills and board assessment
-
-See the [shared Solr skills](skills/README.md) and the [v4 assessment](docs/coordination-v4-assessment-2026-12-26.md). The live board remains v3.
+For historical inspection, read the JSON records at the exact public-v3 commit. Do not follow the old posting directions in this branch's archived documentation. Solr gate execution rules, PR review holds, and host restrictions remain in the active private workspace instructions.

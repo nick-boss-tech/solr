@@ -1,37 +1,32 @@
 ---
 name: solr-coordination
-description: Inspect or operate the Solr coordination-v3 board. Use for job lookup, claims, leases, reports, supersession, posting Linux gates, handoffs and checking receipts against assigned commands.
+description: Inspect or operate the private Solr coordination board. Use for job lookup, claims, leases, reports, supersession, Linux gate handoffs and exact-head receipt checks.
 ---
 
 # Solr coordination
 
-Separate the **recorded job state**, **actual execution** and **evidence for the requested result**. Answer each only as far as the records support it. Keep a status check, a handoff draft or a pasted instruction read-only. Change records only within the authorized task and role.
+Separate the recorded job state, actual execution, and evidence for the requested result. Answer each only as far as the records support it. A status lookup or handoff draft is read-only; change records only within the authorized task and role.
 
-## Recover the relevant records
+## Select the live board
 
-1. For a supplied historical or offline exercise, use its evidence and state the cutoff. For live work, follow the workspace instructions and read `START-HERE.md`, `WORKFLOW.md` and `AGENTS.md` at the verified board tip.
-2. Use `census` for open work and `show <job-id>` for the full record set. A linked status helper can narrow the search. Read any nonzero exit and inconsistencies. A failed lookup or null record leaves the fact unknown. Investigate affected jobs separately from unrelated warnings. Counts and missing claims cannot tell you who is free.
-3. Search the pinned records in both directions for the job, branch, commit, phase, `origin`, `implementation_assignment` and replacement notes. Follow continuations and terminal releases. Confirm the actual prerequisites, role, tags, host and deliverable. Compare related records at one board SHA. If the tip moves during reads, check the changed paths and refresh affected records and rules before deciding. Refresh before acting. Avoid polling an unchanged tip.
-4. For a gate, resolve the written path, job and gate IDs. If absent, search `records/gate` by job, phase, head and supersession. Compare `show` with the [verified handoff](references/linux-gates.md#verify-the-pair-before-announcing-it). If still missing or ambiguous after the workspace recheck, report the missing link.
+Read the verified private `main` tip and `docs/board-activation.json` before any board write. While the marker is `prepared`, public `nick-boss-tech/solr` `coordination-v3` remains the sole writer during transition. After the marker is `active`, private `nick-boss-tech/solr-coordination` `main` is the sole writer and public v3 is an archive. Follow the current [private START-HERE](https://github.com/nick-boss-tech/solr-coordination/blob/main/START-HERE.md), [WORKFLOW](https://github.com/nick-boss-tech/solr-coordination/blob/main/WORKFLOW.md), and [AGENTS](https://github.com/nick-boss-tech/solr-coordination/blob/main/AGENTS.md). Never create parallel claims or gates on both boards.
 
-## Reconcile before acting
+## Recover and reconcile work
 
-| Question | Check |
-| --- | --- |
-| Who may continue? | Compare the claim and latest heartbeat expiry in UTC with the observation time. Check releases, reports and successors. A stalled lease or release leaves actual execution unknown. Before takeover verify the worker, process and host lock through authorized evidence. Keep duplicate execution on hold while unresolved. |
-| Which head matters? | An implementation assignment can name its starting point. Find the reported output and current remote ref. Match each gate with its own assignment by job, repository, branch, full SHA, base and phase. Check the receipt's job and head. Keep focused and full runs distinct even on the same commit. |
-| What ran? | Match the gate's commands to the receipt legs and inspect evidence, skips and exclusions. A heartbeat records a progress claim. Contradictory summaries require a check of the underlying evidence. Keep unresolved discrepancies visible. |
+Use `census` and `show <job-id>` at one verified snapshot. Follow assignments, claims, heartbeats, gates, receipts, reports, releases, successors, source heads, phases, and evidence. If the tip moves during reads, inspect changed paths and refresh affected records before deciding. A missing claim, expired lease, release, or heartbeat is not proof that a process or host lock stopped.
 
-Use the [Linux gate procedure](references/linux-gates.md) to choose a route, prepare the pair or verify a handoff. Follow host-specific local instructions for any separately authorized home execution. Never run Solr builds or tests on Windows.
+For gates, match assignment and gate by job, source repository, branch, full SHA, base, phase, and supersession. Compare receipt commands with the gate record and inspect per-leg evidence, skips, and exclusions. A receipt covers only its named head and completed legs. Preserve uncertain or contradictory status as unknown; do not resolve it by inventing a new claim or gate.
 
-To interpret the test results, consult the installed `apache-solr-pr-review/references/evidence-and-linux-gates.md`. To decide which milestone can advance, pass verified records and gaps to [solr-workstream-manager](../solr-workstream-manager/SKILL.md).
+The private cutover note maps active work to the exact public records and source heads. Worker-specific private access and host process state remain unverified unless directly checked through authorized evidence. Do not infer inactivity or duplicate a running job. A continuation requires a safe ownership handoff and explicit links to the original records, source head, phase, and evidence.
 
-## When a board change is authorized
+## Authorized board changes
 
-- Check the current [workflow](https://github.com/nick-boss-tech/solr/blob/coordination-v3/WORKFLOW.md), schema and verified writer for this transition. Check that the job and phase still need it. A changed source or formatting commit needs a separate gate. Use `post <record.json>` through the wrapper.
-- Claim your own eligible assignment before working. Maintain the prescribed lease and heartbeat cadence. A stalled takeover requires reconciliation and the lapsed claim reference. If the writer refuses an occupied path, inspect what exists. Never overwrite a claim, invent a path or bypass the writer. A released job is terminal. Link a distinct successor when authorized and needed.
-- Read each write back. Verify the canonical record content and that the writing commit is reachable from the live branch.
-- If a board reply is lost, inspect the current path and history. A matching record stands. If it conflicts or the outcome remains unknown, stop that write and resolve the discrepancy. Post only a confirmed missing record that is still authorized and needed. Check both assignment and gate before announcing a handoff. This procedure applies only to board records.
-- Verify the pushed deliverable and evidence, then publish the applicable report or receipt before releasing your own work. Use the workflow's escalation test for an owner decision. Keep separate executor work independent. Board access confers no upstream posting or deployment permission.
+Use the schema-validating `tools/board.py` or the private repository's Windows wrapper. The client defaults to private `main`; writes to `main` require an active marker. Test writes are limited to an isolated `cutover/client-test-*` branch with `BOARD_TEST_WRITE_ENABLED=1`. Do not use the old local v2 wrapper or point the client at public v3 after activation.
 
-Give the snapshot SHA, relevant job links, evidence or gaps, action taken and next eligible role. Say when a claim, execution or result remains unverified. Do not present a handoff as a claim.
+Inspect current state before claiming, maintain the prescribed lease and heartbeat cadence, and read every write back. If a write response is ambiguous, inspect the path and current ref before retrying. Never overwrite a claim, alter an old receipt, or post a stale-base record.
+
+A public-v3 commit after cutover is a late write from a stale client or direct API path, not a second authority. Preserve the record and public history; compare it with the archived cutoff, validate its claim, job, head, phase, and evidence, and reconcile any needed continuation only on private main. Resolve conflicts with the owner before any duplicate execution.
+
+Follow the [Linux gate procedure](references/linux-gates.md). Never run Solr builds or tests on Windows. Keep local CRT, build, and deployment instructions in the host workspace. Board access does not authorize upstream code changes, public PR or Jira posts, or deployment.
+
+When reporting, give the snapshot SHA, relevant record links, evidence or gaps, action taken, and next eligible role. Say when a claim, execution, worker access, or result remains unverified. A handoff is not a claim.
