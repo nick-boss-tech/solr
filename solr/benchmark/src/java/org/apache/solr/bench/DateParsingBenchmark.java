@@ -111,6 +111,8 @@ public class DateParsingBenchmark {
     private List<DateInput> selectedInputs;
     private Recording exceptionRecording;
     private long profileStartOperations;
+    private long jsonOperations;
+    private long profileStartJsonOperations;
     private int next;
 
     @Setup(Level.Trial)
@@ -176,6 +178,7 @@ public class DateParsingBenchmark {
       }
       if (exceptionProfile || cpuProfile) {
         profileStartOperations = sink.count;
+        profileStartJsonOperations = jsonOperations;
         exceptionRecording = new Recording();
         if (exceptionProfile) exceptionRecording.enable("jdk.JavaExceptionThrow").withStackTrace();
         if (cpuProfile)
@@ -272,7 +275,9 @@ public class DateParsingBenchmark {
               .setRequiresCollection(true)
               .withContent(
                   Utils.toJSON(List.of(Map.of("id", id, "date_dt", value))), "application/json");
-      return solr.cluster.getSolrClient().request(update, COLLECTION);
+      Object response = solr.cluster.getSolrClient().request(update, COLLECTION);
+      jsonOperations++;
+      return response;
     }
 
     private Object postBinary(String id, Object value) throws Exception {
@@ -350,7 +355,9 @@ public class DateParsingBenchmark {
                   + " processor_execution_samples="
                   + processorExecutionSamples
                   + " processor_operations="
-                  + (sink.count - profileStartOperations));
+                  + (sink.count - profileStartOperations)
+                  + " json_update_operations="
+                  + (jsonOperations - profileStartJsonOperations));
         }
       } finally {
         if (processor != null) processor.close();
