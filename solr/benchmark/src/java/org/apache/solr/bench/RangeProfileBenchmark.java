@@ -140,7 +140,7 @@ public class RangeProfileBenchmark {
         for (String accessKind : List.of("point", "dv", "both")) {
           for (String range : List.of("narrow", "broad", "boundary", "empty", "missing")) {
             QueryResponse actual = query(collection, accessKind, range, "verify", true);
-            verify(actual, range, true);
+            verify(actual, range, "verify");
             System.out.println(
                 "P5 verified collection="
                     + collection
@@ -153,12 +153,13 @@ public class RangeProfileBenchmark {
           }
         }
       }
+      verifyResponseModes();
       // Reload to obtain a new searcher before one separately recorded first request.
       reloadAndConfirmNewSearcher(collection());
       long started = System.nanoTime();
       QueryResponse first = query(collection(), access, width, mode, false);
       long elapsed = System.nanoTime() - started;
-      verify(first, width, mode.equals("docs") || mode.equals("facet"));
+      verify(first, width, mode);
       System.out.println(
           "P5 fresh_searcher_first_request_ns="
               + elapsed
@@ -293,8 +294,12 @@ public class RangeProfileBenchmark {
           SolrQueryRequest req = new SolrQueryRequestBase(core, new ModifiableSolrParams())) {
         for (String kind : List.of("point", "dv", "both")) {
           String field = field(kind);
-          Query parsed =
-              QParser.getParser(field + ":[" + BASE + " TO " + (BASE + 1000) + "]", req).getQuery();
+          long[] interval = bounds(width);
+          String expression =
+              width.equals("missing")
+                  ? "-" + field + ":[* TO *]"
+                  : field + ":[" + interval[0] + " TO " + interval[1] + "]";
+          Query parsed = QParser.getParser(expression, req).getQuery();
           var schema = core.getLatestSchema().getField(field);
           boolean expectedIndexed = !kind.equals("dv");
           boolean expectedDocValues = !kind.equals("point");
@@ -414,7 +419,30 @@ public class RangeProfileBenchmark {
       return result;
     }
 
-    private void verify(QueryResponse response, String range, boolean checkDetails) {
+    // A positive count with a valid facet section can still be missing documents, and vice versa.
+    private void verifyResponseModes() throws Exception {
+      for (String partial : List.of("docs", "facet", "count")) {
+        QueryResponse response = query(collection(), access, "broad", partial, false);
+        verify(response, "broad", partial);
+        if (response.getResults().getNumFound() <= 0)
+          throw new IllegalStateException("empty mode control");
+        try {
+          verify(response, "broad", "verify");
+        } catch (IllegalStateException expected) {
+          String reason =
+              partial.equals("docs") ? "missing range buckets" : "document IDs differ for broad";
+          if (!reason.equals(expected.getMessage())) throw expected;
+          System.out.println(
+              "P5 rejected incomplete response mode=" + partial + " reason=" + reason);
+          continue;
+        }
+        throw new IllegalStateException("accepted incomplete response " + partial);
+      }
+    }
+
+    private void verify(QueryResponse response, String range, String queryMode) {
+      boolean requireDocs = queryMode.equals("docs") || queryMode.equals("verify");
+      boolean requireFacets = queryMode.equals("facet") || queryMode.equals("verify");
       long[] bounds = bounds(range);
       List<Integer> ids =
           range.equals("missing")
@@ -422,14 +450,17 @@ public class RangeProfileBenchmark {
               : SharedWorkload.rangeReference(referenceRows, bounds[0], bounds[1], false);
       if (response.getResults().getNumFound() != ids.size())
         throw new IllegalStateException("count mismatch for " + range);
-      if (checkDetails && response.getResults().size() > 0) {
+      if (requireDocs) {
         List<Integer> actual = new ArrayList<>();
         for (SolrDocument doc : response.getResults())
           actual.add(Integer.parseInt(doc.getFieldValue("id").toString().substring(1)));
         if (!actual.equals(ids))
           throw new IllegalStateException("document IDs differ for " + range);
       }
-      if (response.getJsonFacetingResponse() != null) {
+      if (requireFacets) {
+        if (response.getJsonFacetingResponse() == null
+            || response.getJsonFacetingResponse().getBucketBasedFacets("r") == null)
+          throw new IllegalStateException("missing range buckets");
         List<BucketJsonFacet> buckets =
             response.getJsonFacetingResponse().getBucketBasedFacets("r").getBuckets();
         if (buckets.size() != 10)
@@ -457,8 +488,6 @@ public class RangeProfileBenchmark {
                     + counts[i]);
           }
         }
-      } else if (checkDetails && response.getResults().size() == 0 && !ids.isEmpty()) {
-        throw new IllegalStateException("expected returned IDs or facets");
       }
     }
 

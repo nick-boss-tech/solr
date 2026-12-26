@@ -34,3 +34,13 @@ Repeat in the reverse order with new output and work directories; run sample lat
 For CPU profiling, run a separate short JMH invocation with `-f 1 -p cpuProfile=true -p cpuFile=/absolute/private/output/range.jfr` and unique work and JSON result paths. The recording starts after setup and enables `jdk.ExecutionSample` at a requested 10 ms period. Teardown reports total samples, samples with Solr frames, samples with Lucene frames and completed requests. The categories may overlap and sampled stacks are not CPU time. Preserve the raw recording, inspect the relevant point, DocValues, filter and collector stacks, and report missing or truncated samples. Do not mix profiler samples into timing results.
 
 Only pursue a second mechanism if a repeatable hotspot remains after these controls, with the relevant Solr or Lucene ownership and a counterexample documented. Otherwise report no candidate or the precise attribution limit. No generic query rewrite or change to production code is part of this fixture.
+
+## Required response sections
+
+Full verification checks exact sorted IDs and all ten range buckets, including
+zero-hit cases. Document requests require IDs, facet requests require buckets,
+and count-only requests require the exact count. Setup also issues three real
+partial responses for a nonempty range. Each must pass in its own mode and
+fail as a full response for the expected missing section. Preserve all three
+rejection messages. The query class probe uses the trial width. Confirm actual
+server execution with representative stacks before attributing cost.
