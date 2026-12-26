@@ -422,8 +422,32 @@ def check_ingest(port, core, root):
             "source or stored copy differs at ingest, see ingest.json")
 
 
+def check_search_baseline(port, core, root):
+    # Read the indexed, unstored targets on the Solr 9 producer before backup.
+    expected = {"both": 2, "order": 1, "repeat": 1, "sorted": 1}
+    evidence = {}
+    for field in ("dv_search", "twin_search"):
+        base = {"rows": 4, "sort": "id asc", "distrib": "false", "wt": "json"}
+        response = request(port, f"/solr/{core}/select", {
+            **base, "q": "*:*", "fl": f"id,tf:termfreq({field},'z')"})["response"]
+        frequencies = {doc["id"]: doc["tf"] for doc in response["docs"]}
+        require(response["numFound"] == 4 and frequencies == expected,
+                f"unexpected producer term frequencies for {field}")
+        ids = {}
+        for label, query in (("ordinary", {"q": f"{field}:z"}),
+                             ("at_least_two", {"q": "*:*", "fq": f"{{!frange l=2}}termfreq({field},'z')"})):
+            result = request(port, f"/solr/{core}/select", {**base, **query, "fl": "id"})["response"]
+            ids[label] = [doc["id"] for doc in result["docs"]]
+            require(result["numFound"] == len(ids[label]), "incomplete producer query")
+        require(ids["ordinary"] == sorted(expected) and ids["at_least_two"] == ["both"],
+                f"unexpected producer membership for {field}")
+        evidence[field] = {"frequencies": expected, **ids}
+    save(root / "search-baseline.json", evidence)
+
+
 def build(args):
-    preservation = args.command == "preservation"
+    search_impact = args.command == "search-impact"
+    preservation = args.command in ("preservation", "search-impact")
     root = Path(args.root)
     require(os.geteuid() != 0, "launch must run as an unprivileged user")
     if not preservation:
@@ -514,7 +538,8 @@ def build(args):
         if preservation:
             config = root / "preservation-conf"
             config.mkdir(mode=0o700)
-            shutil.copyfile(HERE / "preservation-schema.xml", config / "schema.xml")
+            schema = "search-impact-schema.xml" if search_impact else "preservation-schema.xml"
+            shutil.copyfile(HERE / schema, config / "schema.xml")
             shutil.copyfile(HERE / "cloud-conf/solrconfig.xml", config / "solrconfig.xml")
         run([str(olddist / "bin/solr"), "zk", "upconfig", "-z", f"127.0.0.1:{ports[0]+1000}",
              "-n", "fixtureconf", "-d", str(config)], env=env9, timeout=90, log=root / "producer.log")
@@ -563,6 +588,8 @@ def build(args):
         old_corpus_sha256 = corpus_hash.hexdigest()
         if preservation:
             check_ingest(ports[0], oldcore, root)
+            if search_impact:
+                check_search_baseline(ports[0], oldcore, root)
         oldstatus = request(ports[0], "/solr/admin/collections", {"action": "CLUSTERSTATUS",
                             "collection": collection, "wt": "json"})
         oldshards = oldstatus["cluster"]["collections"][collection]["shards"]
@@ -599,6 +626,8 @@ def build(args):
                           "solrconfig_sha256": digest(config / "solrconfig.xml", "sha256"),
                           "ingest_sha256": digest(root / "ingest.json", "sha256"),
                           "backup_manifest_sha256": digest(root / "backup-manifest.json", "sha256")}
+            if search_impact:
+                provenance["search_baseline_sha256"] = digest(root / "search-baseline.json", "sha256")
             save(root / "provenance.json", provenance)
             print("Solr 9 producer stopped", canonical(provenance).decode())
             return
@@ -812,6 +841,11 @@ def main():
     preservation.add_argument("--solr9", required=True)
     preservation.add_argument("--producer-port", type=int, default=18083)
     preservation.set_defaults(old_docs=4, runtime_head=None)
+    search_impact = subs.add_parser("search-impact", help="produce a stopped Solr 9 search-impact backup")
+    search_impact.add_argument("--root", required=True)
+    search_impact.add_argument("--solr9", required=True)
+    search_impact.add_argument("--producer-port", type=int, default=18083)
+    search_impact.set_defaults(old_docs=4, runtime_head=None)
     finish = subs.add_parser("cleanup")
     finish.add_argument("--root", required=True)
     witness = subs.add_parser("proof")
@@ -821,7 +855,7 @@ def main():
     monitor.add_argument("--root", required=True)
     args = parser.parse_args()
     try:
-        {"launch": build, "preservation": build, "cleanup": cleanup,
+        {"launch": build, "preservation": build, "search-impact": build, "cleanup": cleanup,
          "proof": proof, "watch": watch}[args.command](args)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"fixture stopped: {error}", file=sys.stderr)

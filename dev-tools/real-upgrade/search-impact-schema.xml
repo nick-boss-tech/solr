@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--
+ Licensed to the Apache Software Foundation (ASF) under one or more
+ contributor license agreements. See the NOTICE file distributed with
+ this work for additional information regarding copyright ownership.
+ The ASF licenses this file to You under the Apache License, Version 2.0
+ (the "License"); you may not use this file except in compliance with
+ the License. You may obtain a copy of the License at
+ http://www.apache.org/licenses/LICENSE-2.0
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+<schema name="disposable-search-impact" version="1.7">
+  <fieldType name="string" class="solr.StrField"/>
+  <fieldType name="plong" class="solr.LongPointField"/>
+  <fieldType name="text_whitespace" class="solr.TextField">
+    <analyzer><tokenizer class="solr.WhitespaceTokenizerFactory"/></analyzer>
+  </fieldType>
+  <field name="id" type="string" indexed="true" stored="true" required="true"/>
+  <field name="dv" type="string" multiValued="true" stored="false" docValues="true"/>
+  <field name="twin" type="string" multiValued="true" stored="true" docValues="true"/>
+  <field name="dv_copy" type="string" multiValued="true" stored="true" docValues="false"/>
+  <field name="twin_copy" type="string" multiValued="true" stored="true" docValues="false"/>
+  <field name="dv_search" type="text_whitespace" multiValued="true" indexed="true" stored="false" docValues="false" omitTermFreqAndPositions="false"/>
+  <field name="twin_search" type="text_whitespace" multiValued="true" indexed="true" stored="false" docValues="false" omitTermFreqAndPositions="false"/>
+  <field name="_version_" type="plong" indexed="false" stored="false" docValues="true"/>
+  <copyField source="dv" dest="dv_copy"/>
+  <copyField source="twin" dest="twin_copy"/>
+  <copyField source="dv" dest="dv_search"/>
+  <copyField source="twin" dest="twin_search"/>
+  <uniqueKey>id</uniqueKey>
+</schema>
