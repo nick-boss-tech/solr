@@ -1,0 +1,11 @@
+{
+  "author_host": "windows-codex",
+  "created_utc": "2026-12-26T06:50:00Z",
+  "evidence": "Before snapshot 6cffd13ed84eb79411500c221f60dbc0e629f19b: tools/board.py derive_state and census; records/gate, claim, receipt, report and release for specular-peersync-calibration-r1-20261222-before and -after; records/assignment/specular-solr-calibration-r1-20261222.json. Backfills records/assignment/specular-peersync-calibration-r1-20261222-before.json at ea6b9485cf0a7e8ac93eeb3774dff5d9b5b40c0a and records/assignment/specular-peersync-calibration-r1-20261222-after.json at 05057a2ed98963c74b9da10234707570dff713eb. Both read back through show; census after both writes exited 0. The live board can change concurrently, so totals are not a controlled before/after measurement.",
+  "id": "specular-peersync-claim-inconsistency-investigate-20261226",
+  "job": "specular-peersync-claim-inconsistency-investigate-20261226",
+  "limits": "Historical gate records identify the parent development assignment in their job field, while their instructions, executor claims, receipts, reports and releases use the separate before/after execution IDs. Backfills explicitly preserve and document that mismatch; they are not original assignments or new valid gate pairs. Receipts report compile failures before any tests and runner substitution; no new testing or reruns were performed. The current board writer census checks orphan claims but does not check gate job-ID consistency, despite broader workflow aspirations. Any future verification needs separately formed matching assignment and gate records and exact-head proof.",
+  "summary": "The two historical execution IDs had claims, receipts, reports and releases but no assignment records. Census derives its job set exclusively from assignment paths, so these jobs were excluded from the job counts, not counted as claimed; its separate orphan-claim check emitted two inconsistencies. Release precedence is correct when an assignment is present. Added explicitly retrospective assignment records via the board writer. Census subsequently exited 0 without the two orphan warnings; the historical jobs are now counted as released, not open or claimed.",
+  "type": "report",
+  "verdict": "completed"
+}
