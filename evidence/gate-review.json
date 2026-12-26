@@ -1,0 +1,206 @@
+{
+  "job": "solr-16398-core-recovery-linux-r15-20261226",
+  "head": "594fa6ccbde02e90101196c4771977cdd81f85d2",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "seed": "16398DEC122026",
+  "overall_verdict": "gate-failed",
+  "clean_candidate_checks": "green",
+  "negative_controls": {
+    "leg12_r12_control": "verified-expected-negative-control",
+    "leg15_async_synthetic_control": "verified-expected-negative-control"
+  },
+  "prs_verdict": "REPRODUCED",
+  "prs_failure": "CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision failed at java.lang.AssertionError: PRS mixed versions matched without a joint state (CoreRecoveryPrsSnapshotProbeTest.java:160) after the terms hook fired and its state assertions passed",
+  "legs": [
+    {
+      "leg": 1,
+      "name": "source-head-clean-base-ancestry",
+      "command": "test \"$(git rev-parse HEAD)\" = 594fa6ccbde02e90101196c4771977cdd81f85d2 && test -z \"$(git status --porcelain)\" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD && test \"$(git rev-parse HEAD^)\" = b8d3da277a38164dba5a077719e3293c24dcbd7f && test \"$(git rev-parse HEAD~2)\" = 8a56f592a017786de3efc813d5baf1ac809fb345 && git diff --check HEAD^ HEAD && git diff --exit-code HEAD^ HEAD -- . ':(exclude)solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java' ':(exclude)solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java' ':(exclude)solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc' && git diff HEAD^ HEAD -- solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T06:42:07Z",
+      "ended_utc": "2026-12-26T06:42:10Z",
+      "evidence_log": "logs/leg-01-clean.log"
+    },
+    {
+      "leg": 2,
+      "name": "tidy",
+      "command": "./gradlew tidy",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T06:45:11Z",
+      "ended_utc": "2026-12-26T06:49:10Z",
+      "evidence_log": "logs/leg-02-tidy.log"
+    },
+    {
+      "leg": 3,
+      "name": "tidy-diff-clean",
+      "command": "git diff --exit-code HEAD -- && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T06:50:50Z",
+      "ended_utc": "2026-12-26T06:50:54Z",
+      "evidence_log": "logs/leg-03-clean-after-tidy.log"
+    },
+    {
+      "leg": 4,
+      "name": "openapi-errorprone-compilation",
+      "command": "./gradlew :solr:solrj:openApiGenerate :solr:api:compileJava :solr:core:compileJava -Pvalidation.errorprone=true --no-build-cache",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T06:53:03Z",
+      "ended_utc": "2026-12-26T06:57:12Z",
+      "evidence_log": "logs/leg-04-compile.log"
+    },
+    {
+      "leg": 5,
+      "name": "nine-class-candidate-tests",
+      "command": "./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:02:23Z",
+      "ended_utc": "2026-12-26T07:08:02Z",
+      "evidence_log": "logs/leg-05-candidate-tests.log"
+    },
+    {
+      "leg": 6,
+      "name": "solr-module-checks",
+      "command": "./gradlew :solr:core:check :solr:api:check :solr:solrj:check -x test",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:15:36Z",
+      "ended_utc": "2026-12-26T07:18:48Z",
+      "evidence_log": "logs/leg-06-module-checks.log"
+    },
+    {
+      "leg": 7,
+      "name": "root-check-excluding-tests-and-refguide",
+      "command": "./gradlew check -x test -Prefguide.include=false",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:20:27Z",
+      "ended_utc": "2026-12-26T07:27:09Z",
+      "evidence_log": "logs/leg-07-root-check.log"
+    },
+    {
+      "leg": 8,
+      "name": "candidate-clean-after-checks",
+      "command": "git diff --exit-code HEAD -- && test -z \"$(git status --porcelain)\"",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:27:42Z",
+      "ended_utc": "2026-12-26T07:27:46Z",
+      "evidence_log": "logs/leg-08-clean.log"
+    },
+    {
+      "leg": 9,
+      "name": "create-control-worktree",
+      "command": "test ! -e ../solr-16398-core-recovery-linux-r15-20261226-control && git worktree add --detach ../solr-16398-core-recovery-linux-r15-20261226-control 594fa6ccbde02e90101196c4771977cdd81f85d2",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:27:49Z",
+      "ended_utc": "2026-12-26T07:29:52Z",
+      "evidence_log": "logs/leg-09-control-worktree.log"
+    },
+    {
+      "leg": 10,
+      "name": "restore-r12-implementation-files",
+      "command": "git -C ../solr-16398-core-recovery-linux-r15-20261226-control restore --source=8a56f592a017786de3efc813d5baf1ac809fb345 --worktree -- solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:30:20Z",
+      "ended_utc": "2026-12-26T07:30:20Z",
+      "evidence_log": "logs/leg-10-control-restore.log"
+    },
+    {
+      "leg": 11,
+      "name": "verify-control-single-pair-diff",
+      "command": "git -C ../solr-16398-core-recovery-linux-r15-20261226-control diff --name-only && git -C ../solr-16398-core-recovery-linux-r15-20261226-control diff --exit-code 8a56f592a017786de3efc813d5baf1ac809fb345 -- solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java && git -C ../solr-16398-core-recovery-linux-r15-20261226-control diff --exit-code HEAD -- . ':(exclude)solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java' ':(exclude)solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java' && sha256sum solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryWatcherTest.java solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java solr/core/src/test/org/apache/solr/handler/admin/api/RequestCoreRecoveryAPITest.java solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java && (cd ../solr-16398-core-recovery-linux-r15-20261226-control && sha256sum solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryWatcherTest.java solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java solr/core/src/test/org/apache/solr/handler/admin/api/RequestCoreRecoveryAPITest.java solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java)",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:30:49Z",
+      "ended_utc": "2026-12-26T07:30:51Z",
+      "evidence_log": "logs/leg-11-control-hashes.log"
+    },
+    {
+      "leg": 12,
+      "name": "r12-control-negative-test",
+      "command": "(cd ../solr-16398-core-recovery-linux-r15-20261226-control && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest.testV1OnlyIfLeaderActiveKeepsLocalCheck --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testPrepareRejectsEmptyAsyncId --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest.testRequestRejectsEmptyAsyncId)",
+      "exit_code": 1,
+      "result": "expected-negative-control",
+      "started_utc": "2026-12-26T07:31:13Z",
+      "ended_utc": "2026-12-26T07:37:37Z",
+      "evidence_log": "logs/leg-12-control-test.log"
+    },
+    {
+      "leg": 13,
+      "name": "create-async-worktree",
+      "command": "test ! -e ../solr-16398-core-recovery-linux-r15-20261226-async && git worktree add --detach ../solr-16398-core-recovery-linux-r15-20261226-async 594fa6ccbde02e90101196c4771977cdd81f85d2",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:38:03Z",
+      "ended_utc": "2026-12-26T07:40:04Z",
+      "evidence_log": "logs/leg-13-async-worktree.log"
+    },
+    {
+      "leg": 14,
+      "name": "apply-async-one-line-mutation",
+      "command": "(cd ../solr-16398-core-recovery-linux-r15-20261226-async && test \"$(git rev-parse HEAD)\" = 594fa6ccbde02e90101196c4771977cdd81f85d2 && test -z \"$(git status --porcelain)\" && test \"$(git hash-object solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java)\" = 258e83e16a0a1995d2c64c07a6ba0b3511438d68 && sed -i '68s/taskObject[.]getRspObject()/\"R15 omitted failure reason\"/' solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && test \"$(git diff --name-only HEAD)\" = solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && grep -Fxq '        requestStatusResponse.response = \"R15 omitted failure reason\";' solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && git diff --check HEAD && git diff HEAD -- solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && sha256sum solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java)",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:40:56Z",
+      "ended_utc": "2026-12-26T07:41:02Z",
+      "evidence_log": "logs/leg-14-async-mutation.log"
+    },
+    {
+      "leg": 15,
+      "name": "async-synthetic-negative-control",
+      "command": "(cd ../solr-16398-core-recovery-linux-r15-20261226-async && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest.testAsyncPreparationReportsWrongNode)",
+      "exit_code": 1,
+      "result": "expected-negative-control",
+      "started_utc": "2026-12-26T07:42:40Z",
+      "ended_utc": "2026-12-26T07:50:50Z",
+      "evidence_log": "logs/leg-15-async-test.log"
+    },
+    {
+      "leg": 16,
+      "name": "create-prs-worktree",
+      "command": "(git cat-file -e f2055d45f58d21ff42cd8ec2eb57fa8d40287024^{commit} 2>/dev/null || git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review) && test \"$(git rev-parse f2055d45f58d21ff42cd8ec2eb57fa8d40287024:reviews/2026-12-26-core-recovery-r13-deep/linux-probes/CoreRecoveryPrsSnapshotProbeTest.java)\" = 5b989649d7f45694b774942ad25270e3b1c3b8f4 && test ! -e ../solr-16398-core-recovery-linux-r15-20261226-prs && git worktree add --detach ../solr-16398-core-recovery-linux-r15-20261226-prs 594fa6ccbde02e90101196c4771977cdd81f85d2",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:51:13Z",
+      "ended_utc": "2026-12-26T07:53:15Z",
+      "evidence_log": "logs/leg-16-prs-worktree.log"
+    },
+    {
+      "leg": 17,
+      "name": "copy-verified-probe-test",
+      "command": "(cd ../solr-16398-core-recovery-linux-r15-20261226-prs && test \"$(git rev-parse HEAD)\" = 594fa6ccbde02e90101196c4771977cdd81f85d2 && test -z \"$(git status --porcelain)\" && test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java && git show f2055d45f58d21ff42cd8ec2eb57fa8d40287024:reviews/2026-12-26-core-recovery-r13-deep/linux-probes/CoreRecoveryPrsSnapshotProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java)\" = 5b989649d7f45694b774942ad25270e3b1c3b8f4 && git diff --exit-code HEAD -- && test \"$(git ls-files --others --exclude-standard)\" = solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java && sha256sum solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java)",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:54:27Z",
+      "ended_utc": "2026-12-26T07:54:35Z",
+      "evidence_log": "logs/leg-17-prs-probe-copy.log"
+    },
+    {
+      "leg": 18,
+      "name": "prs-stable-snapshots",
+      "command": "(cd ../solr-16398-core-recovery-linux-r15-20261226-prs && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testStablePrsSnapshots)",
+      "exit_code": 0,
+      "result": "passed",
+      "started_utc": "2026-12-26T07:54:44Z",
+      "ended_utc": "2026-12-26T08:00:59Z",
+      "evidence_log": "logs/leg-18-prs-stable.log"
+    },
+    {
+      "leg": 19,
+      "name": "prs-change-during-decision",
+      "command": "(cd ../solr-16398-core-recovery-linux-r15-20261226-prs && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision)",
+      "exit_code": 1,
+      "result": "reproduced-prs-failure",
+      "started_utc": "2026-12-26T08:06:22Z",
+      "ended_utc": "2026-12-26T08:07:53Z",
+      "evidence_log": "logs/leg-19-prs-change.log"
+    }
+  ]
+}

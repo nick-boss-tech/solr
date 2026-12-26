@@ -1,0 +1,915 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.cloud.TestPrepRecovery" tests="2" skipped="0" failures="0" errors="0" timestamp="2026-12-26T07:07:24.906Z" hostname="localhost" time="30.528">
+  <properties/>
+  <testcase name="testLeaderNotResponding" classname="org.apache.solr.cloud.TestPrepRecovery" time="15.732"/>
+  <testcase name="testLeaderUnloaded" classname="org.apache.solr.cloud.TestPrepRecovery" time="7.129"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[Dec 26, 2026 2:07:25 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+2930 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/server/solr/configsets/_default/conf'
+2984 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/data-dir-1-001
+3130 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+3157 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+3295 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.e.j.u.r.ResourceFactory Leaked /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+3295 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+3335 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+3428 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001
+3475 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+3494 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+3501 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+3501 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+3558 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+3601 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 42429
+4032 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4039 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4185 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4227 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4242 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4250 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4250 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4269 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4269 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4273 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4274 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4276 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4276 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4276 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4277 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4277 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4278 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4279 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4280 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4281 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4281 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4285 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4732 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+4732 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+4747 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+4747 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+4752 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+4752 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+4760 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+4760 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+4761 WARN  (jetty-launcher-8-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@50bdf404{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3081ef62{STOPPED}}. May not be supported in future releases.
+4761 WARN  (jetty-launcher-8-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@242cee67{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@ed09b84{STOPPED}}. May not be supported in future releases.
+4772 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/
+4772 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/
+4780 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@242cee67{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@ed09b84{STARTED}}
+4780 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@50bdf404{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3081ef62{STARTED}}
+4843 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=33773, zkHost=127.0.0.1:42429/solr}
+4843 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=46357, zkHost=127.0.0.1:42429/solr}
+4853 ERROR (jetty-launcher-8-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+4853 ERROR (jetty-launcher-8-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+4854 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+4854 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+4862 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+4862 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+4863 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+4863 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr
+4863 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-26T07:07:28.174316012Z
+4864 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+4864 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr
+4864 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-26T07:07:28.175339528Z
+4938 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+4938 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+4983 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4983 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4983 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4983 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+4984 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4985 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+4987 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4988 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+4988 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4990 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4991 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4991 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+4992 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4993 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+4993 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+4994 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+5096 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node2/solr.xml
+5097 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node1/solr.xml
+5363 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+5377 INFO  (jetty-launcher-8-thread-2) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+5377 INFO  (jetty-launcher-8-thread-1) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+7078 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:42429/solr
+7154 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7154 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7155 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7156 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7158 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7160 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7160 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7160 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7162 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:42429/solr
+7162 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7163 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+7163 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+7165 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7166 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7167 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7167 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7167 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+7282 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+7282 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+7284 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7285 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+7286 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7286 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+7288 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7288 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7289 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7289 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+7381 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+7381 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+7452 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+7452 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+7900 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:46357_solr
+7906 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.Overseer Overseer (id=72057829177622536-127.0.0.1:46357_solr-n_0000000000) starting
+7910 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:33773_solr
+7928 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+7929 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+8052 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ZkController Publish node=127.0.0.1:46357_solr as DOWN
+8064 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+8068 INFO  (OverseerStateUpdate-72057829177622536-127.0.0.1:46357_solr-n_0000000000) [n:127.0.0.1:46357_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:46357_solr
+8075 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:46357_solr
+8077 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+8077 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+8080 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+8465 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node1
+8465 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node2
+9190 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@242cee67{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@ed09b84{STARTED}}
+9190 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@50bdf404{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3081ef62{STARTED}}
+9193 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@719c81e5{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:33773}
+9193 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@1296a1ff{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:46357}
+9195 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:46357_solr] o.e.j.s.Server Started oejs.Server@4f96ce3e{STARTING}[12.1.14,sto=0] @4445ms
+9195 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:33773_solr] o.e.j.s.Server Started oejs.Server@3d2a9f03{STARTING}[12.1.14,sto=0] @4445ms
+9228 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+9228 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:46357_solr
+9229 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9229 WARN  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+9230 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+9231 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+9233 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+9234 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9234 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+9235 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+9237 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:42429/solr ready
+9237 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:33773_solr
+9270 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.SolrTestCaseJ4 ###Starting testLeaderNotResponding
+9861 INFO  (qtp364221317-56-null-1) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-1] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+9956 INFO  (DistributedCollectionApiCommandExecutor-51-thread-1-processing-127.0.0.1:33773_solr null-1 testLeaderNotResponding) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-2] o.a.s.c.a.c.CreateCollectionCmd Create collection testLeaderNotResponding
+9957 INFO  (DistributedCollectionApiCommandExecutor-51-thread-1-processing-127.0.0.1:33773_solr null-1 testLeaderNotResponding) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-2] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+10718 INFO  (DistributedCollectionApiCommandExecutor-51-thread-1-processing-127.0.0.1:33773_solr null-1 testLeaderNotResponding) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-2] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderNotResponding_shard1_replica_n1",
+  "node_name":"127.0.0.1:33773_solr",
+  "base_url":"http://127.0.0.1:33773/solr",
+  "collection":"testLeaderNotResponding",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+10814 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@37ab4a3"
+11000 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+12449 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+12449 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderNotResponding_shard1_replica_n1' using configuration from configset testLeaderNotResponding.AUTOCREATED
+12595 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node2/testLeaderNotResponding_shard1_replica_n1], dataDir=[/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node2/testLeaderNotResponding_shard1_replica_n1/data/]
+17234 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+17243 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+17244 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+17427 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/testLeaderNotResponding.AUTOCREATED
+17448 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/testLeaderNotResponding.AUTOCREATED
+17466 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/testLeaderNotResponding.AUTOCREATED/managed-schema.xml
+17475 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+17714 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+17726 INFO  (searcherExecutor-70-thread-1-processing-127.0.0.1:33773_solr testLeaderNotResponding_shard1_replica_n1 null-2 testLeaderNotResponding shard1 core_node2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+17729 INFO  (searcherExecutor-70-thread-1-processing-127.0.0.1:33773_solr testLeaderNotResponding_shard1_replica_n1 null-2 testLeaderNotResponding shard1 core_node2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+17739 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderNotResponding/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+17742 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderNotResponding/leaders/shard1
+17754 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+17754 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+17755 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:33773/solr/testLeaderNotResponding_shard1_replica_n1/
+17757 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+17757 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy http://127.0.0.1:33773/solr/testLeaderNotResponding_shard1_replica_n1/ has no replicas
+17758 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/testLeaderNotResponding/leaders/shard1/leader after winning as /collections/testLeaderNotResponding/leader_elect/shard1/election/72057829177622535-core_node2-n_0000000000
+17766 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:33773/solr/testLeaderNotResponding_shard1_replica_n1/ shard1
+17771 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-2] o.a.s.c.ZkController I am the leader, no recovery necessary
+17809 INFO  (qtp364221317-62-null-2) [n:127.0.0.1:33773_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=testLeaderNotResponding.AUTOCREATED&newCollection=true&name=testLeaderNotResponding_shard1_replica_n1&action=CREATE&numShards=1&collection=testLeaderNotResponding&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=7061
+17836 INFO  (qtp364221317-56-null-1) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-1] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+17837 INFO  (qtp364221317-56-null-1) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={pullReplicas=0&name=testLeaderNotResponding&nrtReplicas=1&action=CREATE&numShards=1&tlogReplicas=0&wt=javabin} status=0 QTime=8380
+17839 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase waitForState (testLeaderNotResponding): Expected collection: testLeaderNotResponding to be live with 1 shard and 1 replicas
+17841 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 1
+17844 INFO  (qtp364221317-52-null-3) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-3] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for ADDREPLICA asyncId=null
+17873 INFO  (DistributedCollectionApiCommandExecutor-51-thread-2-processing-127.0.0.1:33773_solr null-3 testLeaderNotResponding) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 t:null-4] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:46357_solr for creating new replica of shard shard1 for collection testLeaderNotResponding
+17875 INFO  (DistributedCollectionApiCommandExecutor-51-thread-2-processing-127.0.0.1:33773_solr null-3 testLeaderNotResponding) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 t:null-4] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+17875 INFO  (DistributedCollectionApiCommandExecutor-51-thread-2-processing-127.0.0.1:33773_solr null-3 testLeaderNotResponding) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 t:null-4] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderNotResponding_shard1_replica_n3",
+  "node_name":"127.0.0.1:46357_solr",
+  "base_url":"http://127.0.0.1:46357/solr",
+  "collection":"testLeaderNotResponding",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"addreplica"} 
+17878 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [2])
+17884 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@30500163"
+17905 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [2])
+17917 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+17950 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+17951 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderNotResponding_shard1_replica_n3' using configuration from configset testLeaderNotResponding.AUTOCREATED
+17951 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node1/testLeaderNotResponding_shard1_replica_n3], dataDir=[/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node1/testLeaderNotResponding_shard1_replica_n3/data/]
+18101 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+18102 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+18102 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+18135 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/testLeaderNotResponding.AUTOCREATED
+18136 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/testLeaderNotResponding.AUTOCREATED
+18136 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/testLeaderNotResponding.AUTOCREATED/managed-schema.xml
+18137 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+18138 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+18140 INFO  (searcherExecutor-77-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+18140 INFO  (searcherExecutor-77-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+18144 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderNotResponding/terms/shard1 to Terms{values={core_node2=0, core_node4=0}, version=1} for registerTerm
+18144 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderNotResponding/leaders/shard1
+18147 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.ZkController Core needs to recover:testLeaderNotResponding_shard1_replica_n3
+18159 INFO  (updateExecutor-31-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.DefaultSolrCoreState Running recovery
+18163 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+18163 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy startupVersions is empty
+18172 INFO  (qtp364221317-60-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=4
+18173 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Begin buffering updates. core=[testLeaderNotResponding_shard1_replica_n3]
+18175 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+18175 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Publishing state of core [testLeaderNotResponding_shard1_replica_n3] as recovering, leader is [http://127.0.0.1:33773/solr/testLeaderNotResponding_shard1_replica_n1/] and I am [http://127.0.0.1:46357/solr/testLeaderNotResponding_shard1_replica_n3/]
+18176 INFO  (qtp1544193367-55-null-4) [n:127.0.0.1:46357_solr t:null-4] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=testLeaderNotResponding.AUTOCREATED&name=testLeaderNotResponding_shard1_replica_n3&action=CREATE&collection=testLeaderNotResponding&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=293
+18177 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [2])
+18177 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [2])
+18178 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Sending prep recovery command to [http://127.0.0.1:33773/solr]; [WaitForState: action=PREPRECOVERY&core=testLeaderNotResponding_shard1_replica_n1&nodeName=127.0.0.1:46357_solr&coreNodeName=core_node4&state=recovering&checkLive=true&onlyIfLeader=true&onlyIfLeaderActive=true]
+18180 INFO  (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr x:testLeaderNotResponding_shard1_replica_n1 t:null-4] o.a.s.u.TestInjection inject pause forever for prep recovery op
+18181 INFO  (qtp364221317-52-null-3) [n:127.0.0.1:33773_solr c:testLeaderNotResponding t:null-3] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={action=ADDREPLICA&collection=testLeaderNotResponding&shard=shard1&type=NRT&wt=javabin} status=0 QTime=337
+18182 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase waitForState (testLeaderNotResponding): Expected collection: testLeaderNotResponding to be live with 1 shard and 2 replicas
+18183 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 2
+18188 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 2
+18189 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 2
+18189 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 2
+18189 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 2
+18189 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 2
+24679 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Attempting to PeerSync from [http://127.0.0.1:33773/solr/testLeaderNotResponding_shard1_replica_n1/] - recoveringAfterStartup=[true]
+24696 WARN  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.PeerSyncWithLeader no frame of reference to tell if we've missed updates
+24696 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy PeerSync Recovery was not successful - trying replication.
+24696 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Starting Replication Recovery.
+24696 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Attempting to replicate from core [testLeaderNotResponding_shard1_replica_n1] on node [http://127.0.0.1:33773/solr].
+24893 INFO  (qtp1544193367-61-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.p.DistributedUpdateProcessor Ignoring commit while not ACTIVE - state: BUFFERING replay: false
+24893 INFO  (qtp1544193367-61-null-4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:33773/solr/testLeaderNotResponding_shard1_replica_n1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 2
+24895 INFO  (qtp364221317-56-null-4) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&openSearcher=false&commit=true&softCommit=false&wt=javabin&failOnReadOnly=false}{commit=} 0 196
+24928 INFO  (qtp364221317-54-null-4) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1 t:null-4] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=0
+24930 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.h.IndexFetcher Leader's generation: 1
+24938 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.h.IndexFetcher Leader's version: 0
+24938 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.h.IndexFetcher Follower's generation: 1
+24938 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.h.IndexFetcher Follower's version: 0
+24946 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy No replay needed.
+24946 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Replication Recovery was successful.
+24946 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Registering as Active after recovery.
+24948 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Finished recovery process, successful=[true] msTimeTaken=6785.0
+24948 INFO  (recoveryExecutor-35-thread-1-processing-127.0.0.1:46357_solr testLeaderNotResponding_shard1_replica_n3 null-4 testLeaderNotResponding shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3 t:null-4] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=6785.0
+24948 INFO  (zkCallback-65-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [2])
+24948 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [2])
+24948 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [2])
+24949 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 2 expected replica count: 2
+24950 INFO  (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr x:testLeaderNotResponding_shard1_replica_n1 t:null-4] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: core_node4, state: recovering, checkLive: true, onlyIfLeader: true, onlyIfLeaderActive: true
+24950 INFO  (TEST-TestPrepRecovery.testLeaderNotResponding-seed#[16398DEC122026]) [] o.a.s.SolrTestCaseJ4 ###Ending testLeaderNotResponding
+24961 INFO  (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderNotResponding, shard=shard1, thisCore=testLeaderNotResponding_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=active, localState=active, nodeName=127.0.0.1:46357_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46357_solr",
+  "base_url":"http://127.0.0.1:46357/solr",
+  "core":"testLeaderNotResponding_shard1_replica_n3",
+  "state":"active",
+  "type":"NRT",
+  "force_set_state":"false"}
+24961 INFO  (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderNotResponding, shard=shard1, thisCore=testLeaderNotResponding_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=active, localState=active, nodeName=127.0.0.1:46357_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46357_solr",
+  "base_url":"http://127.0.0.1:46357/solr",
+  "core":"testLeaderNotResponding_shard1_replica_n3",
+  "state":"active",
+  "type":"NRT",
+  "force_set_state":"false"}
+24961 INFO  (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderNotResponding, shard=shard1, thisCore=testLeaderNotResponding_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=active, localState=active, nodeName=127.0.0.1:46357_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46357_solr",
+  "base_url":"http://127.0.0.1:46357/solr",
+  "core":"testLeaderNotResponding_shard1_replica_n3",
+  "state":"active",
+  "type":"NRT",
+  "force_set_state":"false"}
+24961 INFO  (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderNotResponding, shard=shard1, thisCore=testLeaderNotResponding_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=active, localState=active, nodeName=127.0.0.1:46357_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46357_solr",
+  "base_url":"http://127.0.0.1:46357/solr",
+  "core":"testLeaderNotResponding_shard1_replica_n3",
+  "state":"active",
+  "type":"NRT",
+  "force_set_state":"false"}
+25000 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.SolrTestCaseJ4 ###Starting testLeaderUnloaded
+25002 INFO  (qtp364221317-58-null-5) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-5] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+25005 INFO  (DistributedCollectionApiCommandExecutor-51-thread-3-processing-127.0.0.1:33773_solr null-5 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-6] o.a.s.c.a.c.CreateCollectionCmd Create collection testLeaderUnloaded
+25006 INFO  (DistributedCollectionApiCommandExecutor-51-thread-3-processing-127.0.0.1:33773_solr null-5 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-6] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+25019 INFO  (DistributedCollectionApiCommandExecutor-51-thread-3-processing-127.0.0.1:33773_solr null-5 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-6] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderUnloaded_shard1_replica_n1",
+  "node_name":"127.0.0.1:33773_solr",
+  "base_url":"http://127.0.0.1:33773/solr",
+  "collection":"testLeaderUnloaded",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+25021 INFO  (DistributedCollectionApiCommandExecutor-51-thread-3-processing-127.0.0.1:33773_solr null-5 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-6] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderUnloaded_shard1_replica_n2",
+  "node_name":"127.0.0.1:46357_solr",
+  "base_url":"http://127.0.0.1:46357/solr",
+  "collection":"testLeaderUnloaded",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"ADDREPLICA",
+  "waitForFinalState":"false"} 
+25026 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@37e8725b"
+25027 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@62802f27"
+25079 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+25079 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+25107 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+25107 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderUnloaded_shard1_replica_n1' using configuration from configset testLeaderUnloaded.AUTOCREATED
+25108 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node2/testLeaderUnloaded_shard1_replica_n1], dataDir=[/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node2/testLeaderUnloaded_shard1_replica_n1/data/]
+25108 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+25108 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderUnloaded_shard1_replica_n2' using configuration from configset testLeaderUnloaded.AUTOCREATED
+25109 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node1/testLeaderUnloaded_shard1_replica_n2], dataDir=[/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node1/testLeaderUnloaded_shard1_replica_n2/data/]
+25243 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+25243 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+25243 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+25243 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+25243 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+25244 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+25277 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/testLeaderUnloaded.AUTOCREATED
+25278 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/testLeaderUnloaded.AUTOCREATED
+25278 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/testLeaderUnloaded.AUTOCREATED/managed-schema.xml
+25279 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+25280 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+25280 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/testLeaderUnloaded.AUTOCREATED
+25281 INFO  (searcherExecutor-84-thread-1-processing-127.0.0.1:33773_solr testLeaderUnloaded_shard1_replica_n1 null-6 testLeaderUnloaded shard1 core_node3) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+25281 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/testLeaderUnloaded.AUTOCREATED
+25281 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/testLeaderUnloaded.AUTOCREATED/managed-schema.xml
+25282 INFO  (searcherExecutor-84-thread-1-processing-127.0.0.1:33773_solr testLeaderUnloaded_shard1_replica_n1 null-6 testLeaderUnloaded shard1 core_node3) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+25282 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+25283 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+25284 INFO  (searcherExecutor-86-thread-1-processing-127.0.0.1:46357_solr testLeaderUnloaded_shard1_replica_n2 null-6 testLeaderUnloaded shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+25284 INFO  (searcherExecutor-86-thread-1-processing-127.0.0.1:46357_solr testLeaderUnloaded_shard1_replica_n2 null-6 testLeaderUnloaded shard1 core_node4) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+25286 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderUnloaded/terms/shard1 to Terms{values={core_node4=0}, version=0} for registerTerm
+25286 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ZkShardTerms Failed to save terms for registerTerm, version 0 is not a match, retrying
+25286 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderUnloaded/leaders/shard1
+25287 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderUnloaded/terms/shard1 to Terms{values={core_node3=0, core_node4=0}, version=1} for registerTerm
+25288 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderUnloaded/leaders/shard1
+25296 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+25296 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+25296 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/
+25299 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.u.PeerSync PeerSync: core=testLeaderUnloaded_shard1_replica_n1 url=http://127.0.0.1:33773/solr  START replicas=[http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/] nUpdates=100
+25300 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.u.PeerSync PeerSync: core=testLeaderUnloaded_shard1_replica_n1 url=http://127.0.0.1:33773/solr  DONE. We have no versions. sync failed.
+25308 INFO  (qtp1544193367-53-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=7
+25310 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+25310 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+25310 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SyncStrategy http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/: try and ask http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/ to sync
+25312 INFO  (qtp1544193367-55-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.u.PeerSync PeerSync: core=testLeaderUnloaded_shard1_replica_n2 url=http://127.0.0.1:46357/solr  START replicas=[http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/] nUpdates=100
+25317 INFO  (qtp1544193367-55-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.u.IndexFingerprint IndexFingerprint millis:1.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+25317 INFO  (qtp364221317-54-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.u.IndexFingerprint IndexFingerprint millis:1.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+25317 INFO  (qtp364221317-54-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=2
+25318 INFO  (qtp1544193367-55-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+25318 INFO  (qtp1544193367-55-null-6) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-6] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/&wt=javabin} status=0 QTime=6
+25319 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.SyncStrategy http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/: sync completed with http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2
+25319 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/testLeaderUnloaded/leaders/shard1/leader after winning as /collections/testLeaderUnloaded/leader_elect/shard1/election/72057829177622535-core_node3-n_0000000000
+25323 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/ shard1
+25324 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 r:core_node3 x:testLeaderUnloaded_shard1_replica_n1 t:null-6] o.a.s.c.ZkController I am the leader, no recovery necessary
+25342 INFO  (qtp364221317-60-null-6) [n:127.0.0.1:33773_solr t:null-6] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node3&collection.configName=testLeaderUnloaded.AUTOCREATED&newCollection=true&name=testLeaderUnloaded_shard1_replica_n1&action=CREATE&numShards=1&collection=testLeaderUnloaded&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=316
+26297 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [2])
+26315 INFO  (qtp1544193367-51-null-6) [n:127.0.0.1:46357_solr t:null-6] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=testLeaderUnloaded.AUTOCREATED&newCollection=true&name=testLeaderUnloaded_shard1_replica_n2&action=CREATE&numShards=1&collection=testLeaderUnloaded&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=1288
+26317 INFO  (qtp364221317-58-null-5) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-5] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+26317 INFO  (qtp364221317-58-null-5) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-5] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={pullReplicas=0&name=testLeaderUnloaded&nrtReplicas=2&action=CREATE&numShards=1&tlogReplicas=0&wt=javabin} status=0 QTime=1315
+26318 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase waitForState (testLeaderUnloaded): Expected collection: testLeaderUnloaded to be live with 1 shard and 2 replicas
+26319 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 2 expected replica count: 2
+26334 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+26334 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+26334 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+26336 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+26336 WARN  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.e.j.e.s.ServletContextHandler BaseResource file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./ is aliased to file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@73e708d3{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@7d48c680{STOPPED}}. May not be supported in future releases.
+26337 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./ -> file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/
+26337 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@73e708d3{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7d48c680{STARTED}}
+26337 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=46385, zkHost=127.0.0.1:42429/solr}
+26337 ERROR (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+26337 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+26337 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+26337 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+26338 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr
+26338 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-26T07:07:49.649060519Z
+26338 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.s.CoreContainerProvider Solr Home: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node3 (source: servlet config: solr.solr.home)
+26338 WARN  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+26338 WARN  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+26338 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+26340 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+26341 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+26342 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+26342 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+26342 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+26443 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrXmlConfig Loading solr.xml from /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node3/solr.xml
+26450 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.m.OtelRuntimeJvmMetrics JVM metrics are disabled
+26633 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:42429/solr
+26633 WARN  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+26633 WARN  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+26633 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+26635 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+26636 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+26637 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+26637 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+26637 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+26738 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+26740 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+26741 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+26741 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+26742 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+26747 WARN  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+26748 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+26749 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+26756 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.s.c.ZkController Publish node=127.0.0.1:46385_solr as DOWN
+26760 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:46385_solr
+26762 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+26762 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+26762 INFO  (zkCallback-42-thread-1) [n:127.0.0.1:33773_solr] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderNotResponding, shard=shard1, thisCore=testLeaderNotResponding_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=active, localState=active, nodeName=127.0.0.1:46357_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  "node_name":"127.0.0.1:46357_solr",
+  "base_url":"http://127.0.0.1:46357/solr",
+  "core":"testLeaderNotResponding_shard1_replica_n3",
+  "state":"active",
+  "type":"NRT",
+  "force_set_state":"false"}
+26763 INFO  (zkCallback-65-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+26763 INFO  (zkCallback-111-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (3)
+26764 WARN  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+26773 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node3
+26847 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@73e708d3{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7d48c680{STARTED}}
+26847 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@280a7378{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:46385}
+26847 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [n:127.0.0.1:46385_solr] o.e.j.s.Server Started oejs.Server@617c2a1b{STARTING}[12.1.14,sto=0] @513ms
+26850 INFO  (qtp364221317-52-null-7) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-7] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for ADDREPLICA asyncId=null
+26854 INFO  (DistributedCollectionApiCommandExecutor-51-thread-4-processing-127.0.0.1:33773_solr null-7 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 t:null-8] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:46385_solr for creating new replica of shard shard1 for collection testLeaderUnloaded
+26855 INFO  (DistributedCollectionApiCommandExecutor-51-thread-4-processing-127.0.0.1:33773_solr null-7 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 t:null-8] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+26856 INFO  (DistributedCollectionApiCommandExecutor-51-thread-4-processing-127.0.0.1:33773_solr null-7 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 t:null-8] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderUnloaded_shard1_replica_n5",
+  "node_name":"127.0.0.1:46385_solr",
+  "base_url":"http://127.0.0.1:46385/solr",
+  "collection":"testLeaderUnloaded",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"addreplica"} 
+26858 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+26858 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+26862 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@7fca0621"
+26883 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+26883 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+26891 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+26913 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+26913 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderUnloaded_shard1_replica_n5' using configuration from configset testLeaderUnloaded.AUTOCREATED
+26913 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node3/testLeaderUnloaded_shard1_replica_n5], dataDir=[/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node3/testLeaderUnloaded_shard1_replica_n5/data/]
+27039 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+27040 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+27040 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+27073 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/testLeaderUnloaded.AUTOCREATED
+27073 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/testLeaderUnloaded.AUTOCREATED
+27073 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/testLeaderUnloaded.AUTOCREATED/managed-schema.xml
+27074 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+27075 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+27076 INFO  (searcherExecutor-122-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+27077 INFO  (searcherExecutor-122-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+27078 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderUnloaded/terms/shard1 to Terms{values={core_node6=0, core_node3=0, core_node4=0}, version=2} for registerTerm
+27078 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderUnloaded/leaders/shard1
+27082 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.ZkController Core needs to recover:testLeaderUnloaded_shard1_replica_n5
+27082 INFO  (updateExecutor-103-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.DefaultSolrCoreState Running recovery
+27082 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+27082 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy startupVersions is empty
+27087 INFO  (qtp364221317-60-null-8) [n:127.0.0.1:33773_solr t:null-8] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+27088 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Begin buffering updates. core=[testLeaderUnloaded_shard1_replica_n5]
+27089 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+27089 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Publishing state of core [testLeaderUnloaded_shard1_replica_n5] as recovering, leader is [http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/] and I am [http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n5/]
+27090 INFO  (zkCallback-111-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27090 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27090 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27090 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Sending prep recovery command to [http://127.0.0.1:33773/solr]; [WaitForState: action=PREPRECOVERY&core=testLeaderUnloaded_shard1_replica_n1&nodeName=127.0.0.1:46385_solr&coreNodeName=core_node6&state=recovering&checkLive=true&onlyIfLeader=true&onlyIfLeaderActive=true]
+27092 INFO  (qtp364221317-58-null-8) [n:127.0.0.1:33773_solr x:testLeaderUnloaded_shard1_replica_n1 t:null-8] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: core_node6, state: recovering, checkLive: true, onlyIfLeader: true, onlyIfLeaderActive: true
+27092 INFO  (qtp364221317-58-null-8) [n:127.0.0.1:33773_solr t:null-8] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderUnloaded, shard=shard1, thisCore=testLeaderUnloaded_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:46385_solr, coreNodeName=core_node6, onlyIfActiveCheckResult=false, nodeProps: core_node6:{
+  "node_name":"127.0.0.1:46385_solr",
+  "base_url":"http://127.0.0.1:46385/solr",
+  "core":"testLeaderUnloaded_shard1_replica_n5",
+  "state":"down",
+  "type":"NRT",
+  "force_set_state":"false"}
+27092 INFO  (qtp364221317-58-null-8) [n:127.0.0.1:33773_solr t:null-8] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderUnloaded, shard=shard1, thisCore=testLeaderUnloaded_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:46385_solr, coreNodeName=core_node6, onlyIfActiveCheckResult=false, nodeProps: core_node6:{
+  "node_name":"127.0.0.1:46385_solr",
+  "base_url":"http://127.0.0.1:46385/solr",
+  "core":"testLeaderUnloaded_shard1_replica_n5",
+  "state":"down",
+  "type":"NRT",
+  "force_set_state":"false"}
+27092 INFO  (qtp364221317-58-null-8) [n:127.0.0.1:33773_solr t:null-8] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderUnloaded, shard=shard1, thisCore=testLeaderUnloaded_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=recovering, localState=active, nodeName=127.0.0.1:46385_solr, coreNodeName=core_node6, onlyIfActiveCheckResult=false, nodeProps: core_node6:{
+  "node_name":"127.0.0.1:46385_solr",
+  "base_url":"http://127.0.0.1:46385/solr",
+  "core":"testLeaderUnloaded_shard1_replica_n5",
+  "state":"recovering",
+  "type":"NRT",
+  "force_set_state":"false"}
+27092 INFO  (qtp364221317-58-null-8) [n:127.0.0.1:33773_solr t:null-8] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={nodeName=127.0.0.1:46385_solr&onlyIfLeaderActive=true&core=testLeaderUnloaded_shard1_replica_n1&coreNodeName=core_node6&action=PREPRECOVERY&checkLive=true&state=recovering&onlyIfLeader=true&wt=javabin} status=0 QTime=1
+27100 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr t:null-8] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node6&collection.configName=testLeaderUnloaded.AUTOCREATED&name=testLeaderUnloaded_shard1_replica_n5&action=CREATE&collection=testLeaderUnloaded&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=238
+27102 INFO  (qtp364221317-52-null-7) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-7] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={node=127.0.0.1:46385_solr&action=ADDREPLICA&collection=testLeaderUnloaded&shard=shard1&type=NRT&wt=javabin} status=0 QTime=252
+27105 INFO  (qtp364221317-56-null-9) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-9] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for DELETEREPLICA asyncId=null
+27165 INFO  (qtp364221317-54-null-10) [n:127.0.0.1:33773_solr x:testLeaderUnloaded_shard1_replica_n1 t:null-10] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@23f7434d testLeaderUnloaded_shard1_replica_n1
+27166 INFO  (qtp364221317-54-null-10) [n:127.0.0.1:33773_solr x:testLeaderUnloaded_shard1_replica_n1 t:null-10] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+27252 INFO  (qtp364221317-54-null-10) [n:127.0.0.1:33773_solr t:null-10] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderUnloaded/terms/shard1 to Terms{values={core_node6=0, core_node4=0}, version=3} for removeTerm
+27255 INFO  (zkCallback-111-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27255 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27255 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+27255 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27256 INFO  (qtp364221317-54-null-10) [n:127.0.0.1:33773_solr t:null-10] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={deleteInstanceDir=true&core=testLeaderUnloaded_shard1_replica_n1&deleteDataDir=true&action=UNLOAD&wt=javabin&deleteIndex=true} status=0 QTime=106
+27256 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27259 INFO  (qtp364221317-56-null-9) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-9] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={replica=core_node3&action=DELETEREPLICA&collection=testLeaderUnloaded&shard=shard1&wt=javabin} status=0 QTime=153
+27262 INFO  (qtp364221317-60-null-11) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-11] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for ADDREPLICA asyncId=null
+27265 INFO  (DistributedCollectionApiCommandExecutor-51-thread-5-processing-127.0.0.1:33773_solr null-11 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 t:null-12] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:46385_solr for creating new replica of shard shard1 for collection testLeaderUnloaded
+27266 INFO  (DistributedCollectionApiCommandExecutor-51-thread-5-processing-127.0.0.1:33773_solr null-11 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 t:null-12] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+27266 INFO  (DistributedCollectionApiCommandExecutor-51-thread-5-processing-127.0.0.1:33773_solr null-11 testLeaderUnloaded) [n:127.0.0.1:33773_solr c:testLeaderUnloaded s:shard1 t:null-12] o.a.s.c.o.SliceMutator createReplica() {
+  "core":"testLeaderUnloaded_shard1_replica_n7",
+  "node_name":"127.0.0.1:46385_solr",
+  "base_url":"http://127.0.0.1:46385/solr",
+  "collection":"testLeaderUnloaded",
+  "shard":"shard1",
+  "state":"down",
+  "type":"NRT",
+  "operation":"addreplica"} 
+27268 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27268 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27270 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@66e99c5f"
+27288 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27288 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+27291 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.SolrConfig Using Lucene MatchVersion: 10.6.0
+27357 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.s.IndexSchema Loaded schema default-config/1.7 with uniqueid field id
+27357 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.CoreContainer Creating SolrCore 'testLeaderUnloaded_shard1_replica_n7' using configuration from configset testLeaderUnloaded.AUTOCREATED
+27357 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.SolrCore Opening new SolrCore at [/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node3/testLeaderUnloaded_shard1_replica_n7], dataDir=[/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.TestPrepRecovery_16398DEC122026-001/tempDir-001/node3/testLeaderUnloaded_shard1_replica_n7/data/]
+27451 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir= defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+27451 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.CommitTracker Hard AutoCommit: if uncommitted for 15000ms; 
+27451 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.CommitTracker Soft AutoCommit: if uncommitted for 3000ms; 
+27484 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/testLeaderUnloaded.AUTOCREATED
+27484 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/testLeaderUnloaded.AUTOCREATED
+27484 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.s.ZkIndexSchemaReader Creating ZooKeeper watch for the managed schema at /configs/testLeaderUnloaded.AUTOCREATED/managed-schema.xml
+27485 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.s.ZkIndexSchemaReader Current schema version 0 is already the latest
+27486 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+27486 INFO  (searcherExecutor-129-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.h.c.SpellCheckComponent Loading spell index for spellchecker: default
+27486 INFO  (searcherExecutor-129-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+27486 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.ZkShardTerms Successful update of terms at /collections/testLeaderUnloaded/terms/shard1 to Terms{values={core_node6=0, core_node4=0, core_node8=0}, version=4} for registerTerm
+27487 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/testLeaderUnloaded/leaders/shard1
+27593 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Attempting to PeerSync from [http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/] - recoveringAfterStartup=[true]
+27593 WARN  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.PeerSyncWithLeader no frame of reference to tell if we've missed updates
+27593 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy PeerSync Recovery was not successful - trying replication.
+27593 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Starting Replication Recovery.
+27593 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Attempting to replicate from core [testLeaderUnloaded_shard1_replica_n1] on node [http://127.0.0.1:33773/solr].
+27597 INFO  (qtp364221317-58-null-8) [n:127.0.0.1:33773_solr t:null-8] o.a.s.s.HttpSolrCall path=/testLeaderUnloaded_shard1_replica_n1/update status=404
+27601 ERROR (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Error while trying to recover
+org.apache.solr.client.solrj.RemoteSolrException: Error from server at http://127.0.0.1:33773/solr/testLeaderUnloaded_shard1_replica_n1/update: non ok status: 404, message:null
+	at org.apache.solr.client.solrj.impl.HttpSolrClient.processErrorsAndResponse(HttpSolrClient.java:247)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.processErrorsAndResponse(HttpJettySolrClient.java:644)
+	at org.apache.solr.client.solrj.jetty.HttpJettySolrClient.request(HttpJettySolrClient.java:527)
+	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:304)
+	at org.apache.solr.client.solrj.SolrRequest.process(SolrRequest.java:350)
+	at org.apache.solr.cloud.RecoveryStrategy.commitOnLeader(RecoveryStrategy.java:322)
+	at org.apache.solr.cloud.RecoveryStrategy.replicate(RecoveryStrategy.java:250)
+	at org.apache.solr.cloud.RecoveryStrategy.doSyncOrReplicateRecovery(RecoveryStrategy.java:765)
+	at org.apache.solr.cloud.RecoveryStrategy.doRecovery(RecoveryStrategy.java:384)
+	at org.apache.solr.cloud.RecoveryStrategy.run(RecoveryStrategy.java:348)
+	at org.apache.solr.util.stats.OtelInstrumentedExecutorService$InstrumentedRunnable.run(OtelInstrumentedExecutorService.java:256)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:572)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at org.apache.solr.common.util.ExecutorUtil$MDCAwareThreadPoolExecutor.lambda$execute$0(ExecutorUtil.java:405)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+27602 ERROR (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Recovery failed - trying again... (0)
+27602 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Wait [4] seconds before trying to recover again (attempt=1)
+29756 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/
+29756 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.u.PeerSync PeerSync: core=testLeaderUnloaded_shard1_replica_n2 url=http://127.0.0.1:46357/solr  START replicas=[http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n5/, http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n7/] nUpdates=100
+29757 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.u.PeerSync PeerSync: core=testLeaderUnloaded_shard1_replica_n2 url=http://127.0.0.1:46357/solr  DONE. We have no versions. sync failed.
+29760 INFO  (qtp1327648748-157-null-13) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-13] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+29760 INFO  (qtp1327648748-159-null-14) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-14] o.a.s.c.S.Request path=/get params={distrib=false&fingerprint=false&getVersions=100&wt=javabin} status=0 QTime=0
+29762 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SyncStrategy We failed sync, but we have no versions - we can't sync in that case - so continue
+29762 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+29762 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SyncStrategy http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/: try and ask http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n5/ to sync
+29763 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SyncStrategy http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/: try and ask http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n7/ to sync
+29764 INFO  (qtp1327648748-160-null-15) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-15] o.a.s.u.PeerSync PeerSync: core=testLeaderUnloaded_shard1_replica_n5 url=http://127.0.0.1:46385/solr  START replicas=[http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/] nUpdates=100
+29764 INFO  (qtp1327648748-156-null-16) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-16] o.a.s.u.PeerSync PeerSync: core=testLeaderUnloaded_shard1_replica_n7 url=http://127.0.0.1:46385/solr  START replicas=[http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/] nUpdates=100
+29765 INFO  (qtp1327648748-160-null-15) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-15] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+29766 INFO  (qtp1327648748-156-null-16) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-16] o.a.s.u.IndexFingerprint IndexFingerprint millis:1.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+29767 INFO  (qtp1544193367-53-null-15) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-15] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+29767 INFO  (qtp1544193367-53-null-15) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-15] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=0
+29768 INFO  (qtp1544193367-55-null-16) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-16] o.a.s.u.IndexFingerprint IndexFingerprint millis:0.0 result:{maxVersionSpecified=9223372036854775807, maxVersionEncountered=0, maxInHash=0, versionsHash=0, numVersions=0, numDocs=0, maxDoc=0}
+29768 INFO  (qtp1544193367-55-null-16) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-16] o.a.s.c.S.Request path=/get params={distrib=false&getFingerprint=9223372036854775807&wt=javabin} status=0 QTime=1
+29768 INFO  (qtp1327648748-160-null-15) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-15] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+29768 INFO  (qtp1327648748-160-null-15) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-15] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/&wt=javabin} status=0 QTime=5
+29769 INFO  (qtp1327648748-156-null-16) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-16] o.a.s.u.PeerSync We are already in sync. No need to do a PeerSync 
+29769 INFO  (qtp1327648748-156-null-16) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-16] o.a.s.c.S.Request path=/get params={distrib=false&getVersions=100&sync=http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/&wt=javabin} status=0 QTime=5
+29769 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SyncStrategy http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/: sync completed with http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n5
+29770 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SyncStrategy http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/: sync completed with http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n7
+29770 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/testLeaderUnloaded/leaders/shard1/leader after winning as /collections/testLeaderUnloaded/leader_elect/shard1/election/72057829177622536-core_node4-n_0000000001
+29772 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+29772 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+29773 INFO  (zkCallback-41-thread-2) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/ shard1
+29964 ERROR (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.h.RequestHandlerBase Server exception
+org.apache.solr.cloud.ZkController$NotInClusterStateException: Timeout waiting for collection state.
+	at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepare(PrepareCoreRecovery.java:328)
+	at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepareFromV1(PrepareCoreRecovery.java:113)
+	at org.apache.solr.handler.admin.api.PrepareCoreRecovery.invokeWithV1Params(PrepareCoreRecovery.java:125)
+	at org.apache.solr.handler.admin.PrepRecoveryOp.execute(PrepRecoveryOp.java:25)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:269)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:778)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+29964 INFO  (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={nodeName=127.0.0.1:46357_solr&onlyIfLeaderActive=true&core=testLeaderNotResponding_shard1_replica_n1&coreNodeName=core_node4&action=PREPRECOVERY&checkLive=true&state=recovering&onlyIfLeader=true&wt=javabin} status=500 QTime=11785
+29968 ERROR (qtp364221317-62-null-4) [n:127.0.0.1:33773_solr t:null-4] o.a.s.s.HttpSolrCall 500 Exception
+org.apache.solr.cloud.ZkController$NotInClusterStateException: Timeout waiting for collection state.
+	at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepare(PrepareCoreRecovery.java:328)
+	at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepareFromV1(PrepareCoreRecovery.java:113)
+	at org.apache.solr.handler.admin.api.PrepareCoreRecovery.invokeWithV1Params(PrepareCoreRecovery.java:125)
+	at org.apache.solr.handler.admin.PrepRecoveryOp.execute(PrepRecoveryOp.java:25)
+	at org.apache.solr.handler.admin.CoreAdminOperation.execute(CoreAdminOperation.java:269)
+	at org.apache.solr.handler.admin.CoreAdminHandler$CallInfo.call(CoreAdminHandler.java:304)
+	at org.apache.solr.handler.admin.CoreAdminHandler.handleRequestBody(CoreAdminHandler.java:220)
+	at org.apache.solr.handler.RequestHandlerBase.handleRequest(RequestHandlerBase.java:248)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdmin(HttpSolrCall.java:778)
+	at org.apache.solr.servlet.HttpSolrCall.handleAdminRequest(HttpSolrCall.java:737)
+	at org.apache.solr.servlet.HttpSolrCall.call(HttpSolrCall.java:503)
+	at org.apache.solr.servlet.SolrServlet.dispatch(SolrServlet.java:114)
+	at org.apache.solr.servlet.SolrServlet.service(SolrServlet.java:90)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:723)
+	at org.eclipse.jetty.ee10.servlet.ServletHolder.handle(ServletHolder.java:754)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$ChainEnd.doFilter(ServletHandler.java:1642)
+	at org.apache.solr.servlet.NodeTargetProxyFilter.doFilter(NodeTargetProxyFilter.java:114)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.AuthenticationFilter.doFilter(AuthenticationFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.TracingFilter.doFilter(TracingFilter.java:55)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RateLimitFilter.doFilter(RateLimitFilter.java:50)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.apache.solr.servlet.RequiredSolrRequestFilter.doFilter(RequiredSolrRequestFilter.java:79)
+	at jakarta.servlet.http.HttpFilter.doFilter(HttpFilter.java:97)
+	at org.eclipse.jetty.ee10.servlet.FilterHolder.doFilter(FilterHolder.java:205)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$Chain.doFilter(ServletHandler.java:1601)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler$MappedServlet.handle(ServletHandler.java:1556)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.dispatch(ServletChannel.java:871)
+	at org.eclipse.jetty.ee10.servlet.ServletChannel.handle(ServletChannel.java:449)
+	at org.eclipse.jetty.ee10.servlet.ServletHandler.handle(ServletHandler.java:469)
+	at org.eclipse.jetty.server.handler.ContextHandler.handle(ContextHandler.java:1253)
+	at org.eclipse.jetty.server.Handler$Wrapper.handle(Handler.java:794)
+	at org.eclipse.jetty.rewrite.handler.RewriteHandler.handle(RewriteHandler.java:138)
+	at org.eclipse.jetty.server.Server.handle(Server.java:197)
+	at org.eclipse.jetty.server.internal.HttpChannelState$HandlerInvoker.run(HttpChannelState.java:804)
+	at org.eclipse.jetty.http2.server.internal.HttpStreamOverHTTP2.lambda$onRequest$0(HttpStreamOverHTTP2.java:132)
+	at org.eclipse.jetty.util.thread.Invocable$ReadyTask.run(Invocable.java:178)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool.runJob(QueuedThreadPool.java:1009)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.doRunJob(QueuedThreadPool.java:1240)
+	at org.eclipse.jetty.util.thread.QueuedThreadPool$Runner.run(QueuedThreadPool.java:1194)
+	at java.base/java.lang.Thread.run(Thread.java:1583)
+30491 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.ZkController Core needs to recover:testLeaderUnloaded_shard1_replica_n7
+30492 INFO  (updateExecutor-103-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.DefaultSolrCoreState Running recovery
+30492 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+30492 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy startupVersions is empty
+30496 INFO  (qtp1544193367-59-null-12) [n:127.0.0.1:46357_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+30497 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Begin buffering updates. core=[testLeaderUnloaded_shard1_replica_n7]
+30499 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+30499 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Publishing state of core [testLeaderUnloaded_shard1_replica_n7] as recovering, leader is [http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/] and I am [http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n7/]
+30500 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+30500 INFO  (zkCallback-41-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+30500 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Sending prep recovery command to [http://127.0.0.1:46357/solr]; [WaitForState: action=PREPRECOVERY&core=testLeaderUnloaded_shard1_replica_n2&nodeName=127.0.0.1:46385_solr&coreNodeName=core_node8&state=recovering&checkLive=true&onlyIfLeader=true&onlyIfLeaderActive=true]
+30502 INFO  (qtp1544193367-51-null-12) [n:127.0.0.1:46357_solr x:testLeaderUnloaded_shard1_replica_n2 t:null-12] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: core_node8, state: recovering, checkLive: true, onlyIfLeader: true, onlyIfLeaderActive: true
+30502 INFO  (qtp1544193367-51-null-12) [n:127.0.0.1:46357_solr t:null-12] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderUnloaded, shard=shard1, thisCore=testLeaderUnloaded_shard1_replica_n2, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=recovering, localState=active, nodeName=127.0.0.1:46385_solr, coreNodeName=core_node8, onlyIfActiveCheckResult=false, nodeProps: core_node8:{
+  "node_name":"127.0.0.1:46385_solr",
+  "base_url":"http://127.0.0.1:46385/solr",
+  "core":"testLeaderUnloaded_shard1_replica_n7",
+  "state":"recovering",
+  "type":"NRT",
+  "force_set_state":"false"}
+30502 INFO  (qtp1544193367-51-null-12) [n:127.0.0.1:46357_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={nodeName=127.0.0.1:46385_solr&onlyIfLeaderActive=true&core=testLeaderUnloaded_shard1_replica_n2&coreNodeName=core_node8&action=PREPRECOVERY&checkLive=true&state=recovering&onlyIfLeader=true&wt=javabin} status=0 QTime=0
+30509 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node8&collection.configName=testLeaderUnloaded.AUTOCREATED&name=testLeaderUnloaded_shard1_replica_n7&action=CREATE&collection=testLeaderUnloaded&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=3239
+30512 INFO  (qtp364221317-60-null-11) [n:127.0.0.1:33773_solr c:testLeaderUnloaded t:null-11] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={node=127.0.0.1:46385_solr&action=ADDREPLICA&collection=testLeaderUnloaded&shard=shard1&type=NRT&wt=javabin} status=0 QTime=3251
+30513 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase waitForState (testLeaderUnloaded): Expected collection: testLeaderUnloaded to be live with 1 shard and 3 replicas
+30514 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 3
+30514 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 3
+30515 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 3
+30515 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 3
+30515 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 3
+30515 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.c.SolrCloudTestCase active replica count: 1 expected replica count: 3
+31003 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Attempting to PeerSync from [http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/] - recoveringAfterStartup=[true]
+31003 WARN  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.PeerSyncWithLeader no frame of reference to tell if we've missed updates
+31003 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy PeerSync Recovery was not successful - trying replication.
+31003 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Starting Replication Recovery.
+31003 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Attempting to replicate from core [testLeaderUnloaded_shard1_replica_n2] on node [http://127.0.0.1:46357/solr].
+31011 INFO  (qtp1327648748-156-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-12] o.a.s.u.p.DistributedUpdateProcessor Ignoring commit while not ACTIVE - state: BUFFERING replay: false
+31011 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.p.DistributedUpdateProcessor Ignoring commit while not ACTIVE - state: BUFFERING replay: false
+31011 INFO  (qtp1327648748-156-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 1
+31011 INFO  (qtp1327648748-158-null-12) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 1
+31012 INFO  (qtp1544193367-53-null-12) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&openSearcher=false&commit=true&softCommit=false&wt=javabin&failOnReadOnly=false}{commit=} 0 7
+31014 INFO  (qtp1544193367-55-null-12) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-12] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=0
+31015 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.h.IndexFetcher Leader's generation: 1
+31015 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.h.IndexFetcher Leader's version: 0
+31015 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.h.IndexFetcher Follower's generation: 1
+31015 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.h.IndexFetcher Follower's version: 0
+31015 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy No replay needed.
+31016 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Replication Recovery was successful.
+31016 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Registering as Active after recovery.
+31017 INFO  (zkCallback-41-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+31017 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Finished recovery process, successful=[true] msTimeTaken=524.0
+31017 INFO  (recoveryExecutor-106-thread-2-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n7 null-12 testLeaderUnloaded shard1 core_node8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-12] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=524.0
+31017 INFO  (zkCallback-65-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+31017 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+31018 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 2 expected replica count: 3
+31604 INFO  (qtp1544193367-57-null-8) [n:127.0.0.1:46357_solr t:null-8] o.a.s.s.HttpSolrCall [admin] path=/admin/info/health params={wt=javabin} status=0 QTime=0
+31605 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Begin buffering updates. core=[testLeaderUnloaded_shard1_replica_n5]
+31607 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=BUFFERING, tlog=null}
+31607 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Publishing state of core [testLeaderUnloaded_shard1_replica_n5] as recovering, leader is [http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/] and I am [http://127.0.0.1:46385/solr/testLeaderUnloaded_shard1_replica_n5/]
+31609 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+31609 INFO  (zkCallback-41-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+31609 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Sending prep recovery command to [http://127.0.0.1:46357/solr]; [WaitForState: action=PREPRECOVERY&core=testLeaderUnloaded_shard1_replica_n2&nodeName=127.0.0.1:46385_solr&coreNodeName=core_node6&state=recovering&checkLive=true&onlyIfLeader=true&onlyIfLeaderActive=true]
+31609 INFO  (zkCallback-65-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+31609 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 2 expected replica count: 3
+31611 INFO  (qtp1544193367-61-null-8) [n:127.0.0.1:46357_solr x:testLeaderUnloaded_shard1_replica_n2 t:null-8] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: core_node6, state: recovering, checkLive: true, onlyIfLeader: true, onlyIfLeaderActive: true
+31611 INFO  (qtp1544193367-61-null-8) [n:127.0.0.1:46357_solr t:null-8] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=testLeaderUnloaded, shard=shard1, thisCore=testLeaderUnloaded_shard1_replica_n2, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=recovering, localState=active, nodeName=127.0.0.1:46385_solr, coreNodeName=core_node6, onlyIfActiveCheckResult=false, nodeProps: core_node6:{
+  "node_name":"127.0.0.1:46385_solr",
+  "base_url":"http://127.0.0.1:46385/solr",
+  "core":"testLeaderUnloaded_shard1_replica_n5",
+  "state":"recovering",
+  "type":"NRT",
+  "force_set_state":"false"}
+31611 INFO  (qtp1544193367-61-null-8) [n:127.0.0.1:46357_solr t:null-8] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={nodeName=127.0.0.1:46385_solr&onlyIfLeaderActive=true&core=testLeaderUnloaded_shard1_replica_n2&coreNodeName=core_node6&action=PREPRECOVERY&checkLive=true&state=recovering&onlyIfLeader=true&wt=javabin} status=0 QTime=0
+32112 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Starting Replication Recovery.
+32112 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Attempting to replicate from core [testLeaderUnloaded_shard1_replica_n2] on node [http://127.0.0.1:46357/solr].
+32116 INFO  (qtp1327648748-155-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.p.DistributedUpdateProcessor Ignoring commit while not ACTIVE - state: BUFFERING replay: false
+32116 INFO  (qtp1327648748-155-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 0
+32116 INFO  (qtp1327648748-157-null-8) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7 t:null-8] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:46357/solr/testLeaderUnloaded_shard1_replica_n2/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 1
+32117 INFO  (qtp1544193367-59-null-8) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-8] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&openSearcher=false&commit=true&softCommit=false&wt=javabin&failOnReadOnly=false}{commit=} 0 4
+32119 INFO  (qtp1544193367-51-null-8) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2 t:null-8] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=0
+32120 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.h.IndexFetcher Leader's generation: 1
+32120 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.h.IndexFetcher Leader's version: 0
+32120 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.h.IndexFetcher Follower's generation: 1
+32120 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.h.IndexFetcher Follower's version: 0
+32120 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy No replay needed.
+32121 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Replication Recovery was successful.
+32121 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Registering as Active after recovery.
+32122 INFO  (zkCallback-41-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+32122 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Finished recovery process, successful=[true] msTimeTaken=5039.0
+32122 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+32122 INFO  (zkCallback-65-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [3])
+32122 INFO  (recoveryExecutor-106-thread-1-processing-127.0.0.1:46385_solr testLeaderUnloaded_shard1_replica_n5 null-8 testLeaderUnloaded shard1 core_node6) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5 t:null-8] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=5039.0
+32123 INFO  (watches-64-thread-1) [] o.a.s.c.SolrCloudTestCase active replica count: 3 expected replica count: 3
+32123 INFO  (TEST-TestPrepRecovery.testLeaderUnloaded-seed#[16398DEC122026]) [] o.a.s.SolrTestCaseJ4 ###Ending testLeaderUnloaded
+32124 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+32230 INFO  (jetty-closer-134-thread-1) [] o.e.j.s.Server Stopped oejs.Server@4f96ce3e{STOPPING}[12.1.14,sto=0]
+32231 INFO  (jetty-closer-134-thread-3) [] o.e.j.s.Server Stopped oejs.Server@617c2a1b{STOPPING}[12.1.14,sto=0]
+32230 INFO  (jetty-closer-134-thread-2) [] o.e.j.s.Server Stopped oejs.Server@3d2a9f03{STOPPING}[12.1.14,sto=0]
+32233 INFO  (jetty-closer-134-thread-3) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@280a7378{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+32234 INFO  (jetty-closer-134-thread-2) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@719c81e5{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+32234 INFO  (jetty-closer-134-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@1296a1ff{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+32238 INFO  (jetty-closer-134-thread-3) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=473308301
+32238 INFO  (jetty-closer-134-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=356702643
+32238 INFO  (jetty-closer-134-thread-2) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=1250614006
+32239 INFO  (jetty-closer-134-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:33773_solr
+32239 INFO  (jetty-closer-134-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:46357_solr
+32239 INFO  (jetty-closer-134-thread-3) [n:127.0.0.1:46385_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:46385_solr
+32240 INFO  (zkCallback-41-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (0)
+32240 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (0)
+32240 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (3) -> (0)
+32241 INFO  (jetty-closer-134-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.ZkController Publish this node as DOWN...
+32241 INFO  (jetty-closer-134-thread-2) [n:127.0.0.1:33773_solr] o.a.s.c.ZkController Publish node=127.0.0.1:33773_solr as DOWN
+32241 INFO  (jetty-closer-134-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ZkController Publish this node as DOWN...
+32242 INFO  (jetty-closer-134-thread-3) [n:127.0.0.1:46385_solr] o.a.s.c.ZkController Publish this node as DOWN...
+32242 INFO  (jetty-closer-134-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ZkController Publish node=127.0.0.1:46357_solr as DOWN
+32242 INFO  (jetty-closer-134-thread-3) [n:127.0.0.1:46385_solr] o.a.s.c.ZkController Publish node=127.0.0.1:46385_solr as DOWN
+32243 INFO  (zkCallback-41-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [0])
+32244 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [0])
+32245 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [0])
+32245 INFO  (zkCallback-41-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [0])
+32246 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [0])
+32246 INFO  (zkCallback-111-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderUnloaded/state.json zxid: -1] for collection [testLeaderUnloaded] has occurred - updating... (live nodes size: [0])
+32247 INFO  (zkCallback-41-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [0])
+32247 INFO  (zkCallback-42-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/testLeaderNotResponding/state.json zxid: -1] for collection [testLeaderNotResponding] has occurred - updating... (live nodes size: [0])
+32250 INFO  (jetty-closer-134-thread-3) [n:127.0.0.1:46385_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+32250 INFO  (jetty-closer-134-thread-3) [n:127.0.0.1:46385_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+32250 INFO  (jetty-closer-134-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+32251 INFO  (coreCloseExecutor-141-thread-1-processing-127.0.0.1:33773_solr) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@626fa53c testLeaderNotResponding_shard1_replica_n1
+32251 WARN  (zkCallback-111-thread-2) [] o.a.s.c.LeaderElector Our node is no longer in line to be leader
+32251 INFO  (coreCloseExecutor-142-thread-1-processing-127.0.0.1:46385_solr) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@67f437c4 testLeaderUnloaded_shard1_replica_n5
+32251 INFO  (coreCloseExecutor-141-thread-1-processing-127.0.0.1:33773_solr) [n:127.0.0.1:33773_solr c:testLeaderNotResponding s:shard1 r:core_node2 x:testLeaderNotResponding_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+32251 INFO  (coreCloseExecutor-142-thread-1-processing-127.0.0.1:46385_solr) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node6 x:testLeaderUnloaded_shard1_replica_n5] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+32252 INFO  (coreCloseExecutor-143-thread-1-processing-127.0.0.1:46357_solr) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7faae322 testLeaderNotResponding_shard1_replica_n3
+32252 INFO  (coreCloseExecutor-143-thread-2-processing-127.0.0.1:46357_solr) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@714eb490 testLeaderUnloaded_shard1_replica_n2
+32252 INFO  (coreCloseExecutor-143-thread-1-processing-127.0.0.1:46357_solr) [n:127.0.0.1:46357_solr c:testLeaderNotResponding s:shard1 r:core_node4 x:testLeaderNotResponding_shard1_replica_n3] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+32252 INFO  (coreCloseExecutor-143-thread-2-processing-127.0.0.1:46357_solr) [n:127.0.0.1:46357_solr c:testLeaderUnloaded s:shard1 r:core_node4 x:testLeaderUnloaded_shard1_replica_n2] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+32252 INFO  (coreCloseExecutor-142-thread-2-processing-127.0.0.1:46385_solr) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@291364c9 testLeaderUnloaded_shard1_replica_n7
+32252 INFO  (coreCloseExecutor-142-thread-2-processing-127.0.0.1:46385_solr) [n:127.0.0.1:46385_solr c:testLeaderUnloaded s:shard1 r:core_node8 x:testLeaderUnloaded_shard1_replica_n7] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+12月 26, 2026 7:07:55 午前 io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+警告: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+12月 26, 2026 7:07:55 午前 io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+警告: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+12月 26, 2026 7:07:55 午前 io.opentelemetry.sdk.common.internal.ThrottlingLogger doLog
+警告: CallbackRegistration{instrumentDescriptors=[InstrumentDescriptor{name=solr.client.request.async_permits, description=Outstanding async HTTP request permits in the Jetty SolrJ client (state=max: configured ceiling; state=available: currently unused permits)., unit=, type=OBSERVABLE_GAUGE, valueType=LONG, advice=Advice{explicitBucketBoundaries=null, attributes=null}}]} has called close() multiple times.
+32282 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+32285 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+32285 INFO  (closeThreadPool-146-thread-1-processing-127.0.0.1:46357_solr) [n:127.0.0.1:46357_solr] o.a.s.c.Overseer Overseer (id=72057829177622536-127.0.0.1:46357_solr-n_0000000000) closing
+32285 INFO  (OverseerStateUpdate-72057829177622536-127.0.0.1:46357_solr-n_0000000000) [n:127.0.0.1:46357_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:46357_solr
+32286 INFO  (closeThreadPool-146-thread-2-processing-127.0.0.1:46357_solr) [n:127.0.0.1:46357_solr] o.a.s.c.Overseer Overseer (id=72057829177622536-127.0.0.1:46357_solr-n_0000000000) closing
+32286 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+32385 INFO  (jetty-closer-134-thread-2) [n:127.0.0.1:33773_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@242cee67{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@ed09b84{STOPPED}}
+32386 INFO  (jetty-closer-134-thread-3) [n:127.0.0.1:46385_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@73e708d3{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@7d48c680{STOPPED}}
+32387 INFO  (jetty-closer-134-thread-1) [n:127.0.0.1:46357_solr] o.a.s.c.Overseer Overseer (id=72057829177622536-127.0.0.1:46357_solr-n_0000000000) closing
+32388 INFO  (jetty-closer-134-thread-1) [n:127.0.0.1:46357_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@50bdf404{/solr,/solr,b=file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3081ef62{STOPPED}}
+32389 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+32389 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+32490 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+32595 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+Maximum concurrent create/delete watches above limit:
+
+	15	/solr/collections/testLeaderUnloaded/terms/shard1
+	5	/solr/collections/testLeaderNotResponding/terms/shard1
+	4	/solr/clusterprops.json
+	4	/solr/aliases.json
+	4	/solr/configs/testLeaderUnloaded.AUTOCREATED/managed-schema.xml
+	3	/solr/packages.json
+	3	/solr/security.json
+	3	/solr/configs/testLeaderUnloaded.AUTOCREATED
+	2	/solr/collections/testLeaderNotResponding/collectionprops.json
+	2	/solr/configs/testLeaderNotResponding.AUTOCREATED
+	2	/solr/collections/testLeaderUnloaded/collectionprops.json
+	2	/solr/configs/testLeaderNotResponding.AUTOCREATED/managed-schema.xml
+
+Maximum concurrent data watches above limit:
+
+	37	/solr/collections/testLeaderUnloaded/state.json
+	26	/zookeeper/config
+	14	/solr/collections/testLeaderNotResponding/state.json
+	2	/solr/overseer_elect/election/72057829177622536-127.0.0.1:46357_solr-n_0000000000
+
+Maximum concurrent children watches above limit:
+
+	15	/solr/live_nodes
+	10	/solr/collections
+	4	/solr/collections/testLeaderUnloaded/state.json
+	3	/solr/collections/testLeaderNotResponding/state.json
+
+32631 INFO  (SUITE-TestPrepRecovery-seed#[16398DEC122026]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+]]></system-err>
+</testsuite>

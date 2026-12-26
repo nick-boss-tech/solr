@@ -1,0 +1,28 @@
+leg=leg14-async-mutation
+cwd=/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226
+host=localhost
+os=Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64
+java=openjdk version "21.0.12.1" 2026-08-18 LTS
+seed=16398DEC122026
+start=2026-12-26T07:40:56Z
+command:
+#!/bin/bash
+set -u
+(cd ../solr-16398-core-recovery-linux-r15-20261226-async && test "$(git rev-parse HEAD)" = 594fa6ccbde02e90101196c4771977cdd81f85d2 && test -z "$(git status --porcelain)" && test "$(git hash-object solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java)" = 258e83e16a0a1995d2c64c07a6ba0b3511438d68 && sed -i '68s/taskObject[.]getRspObject()/"R15 omitted failure reason"/' solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && test "$(git diff --name-only HEAD)" = solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && grep -Fxq '        requestStatusResponse.response = "R15 omitted failure reason";' solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && git diff --check HEAD && git diff HEAD -- solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java && sha256sum solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java)
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java b/solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java
+index 258e83e16a0..08037a47179 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/GetNodeCommandStatus.java
+@@ -65,7 +65,7 @@ public class GetNodeCommandStatus extends CoreAdminAPIBase implements GetNodeCom
+         requestStatusResponse.response = taskObject.getRspObject();
+         requestStatusResponse.response = taskObject.getOperationRspObject();
+       } else if (status.equals(FAILED)) {
+-        requestStatusResponse.response = taskObject.getRspObject();
++        requestStatusResponse.response = "R15 omitted failure reason";
+       }
+     }
+ 
+97deac598c22f22fc3bf5f74ed7fc4635be146fa95fb77247e8833484bf3491c  solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java
+d303a92343e4213e1a4f124fb045d9e705dd904b6f1185a8248ce4a8d67eff73  solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java
+end=2026-12-26T07:41:02Z
+rc=0

@@ -1,0 +1,73 @@
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java b/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
+index 1ad5b6d35d7..8c38e5ec76d 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java
+@@ -84,7 +84,8 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+       throw new SolrException(
+           ErrorCode.BAD_REQUEST, "Invalid replica state: " + requestBody.state, e);
+     }
+-    RequestCoreRecovery.validateRecoveryRequest(coreContainer, asyncId);
++    if (!coreContainer.isZooKeeperAware())
++      throw new SolrException(ErrorCode.BAD_REQUEST, "Only valid for SolrCloud");
+     try (SolrCore core = coreContainer.getCore(coreName)) {
+       checkTarget(core, requestBody.onlyIfLeader).requireSuccess(coreName, false);
+     }
+@@ -160,13 +161,6 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+     return WaitResult.SUCCESS;
+   }
+ 
+-  private static boolean isActiveInShard(Slice slice, CloudDescriptor receiver) {
+-    // The local lastPublished value starts at ACTIVE, even before registration.
+-    String id = receiver.getCoreNodeName();
+-    Replica replica = id == null ? null : slice.getReplica(id);
+-    return replica != null && replica.getState() == Replica.State.ACTIVE;
+-  }
+-
+   private void prepare(String cname, PrepareCoreRecoveryRequestBody body, boolean legacy)
+       throws Exception {
+     assert TestInjection.injectPrepRecoveryOpPauseForever();
+@@ -279,9 +273,9 @@ public class PrepareCoreRecovery extends CoreAdminAPIBase implements PrepareCore
+                     }
+ 
+                     boolean onlyIfActiveCheckResult =
+-                        Boolean.TRUE.equals(onlyIfLeaderActive)
+-                            && (localState != Replica.State.ACTIVE
+-                                || (!legacy && !isActiveInShard(slice, cloudDescriptor)));
++                        onlyIfLeaderActive != null
++                            && onlyIfLeaderActive
++                            && localState != Replica.State.ACTIVE;
+                     if (log.isInfoEnabled()) {
+                       log.info(
+                           "In WaitForState("
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java
+index 4d102fee05f..7048eb56162 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java
+@@ -52,7 +52,9 @@ public class RequestCoreRecovery extends CoreAdminAPIBase implements RequestCore
+   @PermissionName(CORE_EDIT_PERM)
+   public AsyncJerseyResponse requestCoreRecovery(String coreName, String asyncId) throws Exception {
+     ensureRequiredParameterProvided(CORE, coreName);
+-    validateRecoveryRequest(coreContainer, asyncId);
++    if (!coreContainer.isZooKeeperAware()) {
++      throw new SolrException(ErrorCode.BAD_REQUEST, "Only valid for SolrCloud");
++    }
+     try (SolrCore core = coreContainer.getCore(coreName)) {
+       if (core == null) {
+         throw new SolrException(ErrorCode.NOT_FOUND, "Unable to locate core " + coreName);
+@@ -69,16 +71,6 @@ public class RequestCoreRecovery extends CoreAdminAPIBase implements RequestCore
+         () -> recover(coreName, ErrorCode.NOT_FOUND));
+   }
+ 
+-  static void validateRecoveryRequest(CoreContainer coreContainer, String asyncId) {
+-    if (!coreContainer.isZooKeeperAware()) {
+-      throw new SolrException(ErrorCode.BAD_REQUEST, "Only valid for SolrCloud");
+-    }
+-    // Polling a node command requires a nonempty request ID in the path.
+-    if (asyncId != null && asyncId.isEmpty()) {
+-      throw new SolrException(ErrorCode.BAD_REQUEST, "async must not be empty");
+-    }
+-  }
+-
+   public AsyncJerseyResponse recover(String coreName) {
+     return recover(coreName, ErrorCode.BAD_REQUEST);
+   }

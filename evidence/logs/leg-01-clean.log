@@ -1,0 +1,29 @@
+leg=leg01-clean
+cwd=/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226
+host=localhost
+os=Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64
+java=openjdk version "21.0.12.1" 2026-08-18 LTS
+seed=16398DEC122026
+start=2026-12-26T06:42:07Z
+command:
+#!/bin/bash
+set -u
+test "$(git rev-parse HEAD)" = 594fa6ccbde02e90101196c4771977cdd81f85d2 && test -z "$(git status --porcelain)" && git merge-base --is-ancestor 004522363321349776d0082f0573027d718d536b HEAD && test "$(git rev-parse HEAD^)" = b8d3da277a38164dba5a077719e3293c24dcbd7f && test "$(git rev-parse HEAD~2)" = 8a56f592a017786de3efc813d5baf1ac809fb345 && git diff --check HEAD^ HEAD && git diff --exit-code HEAD^ HEAD -- . ':(exclude)solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java' ':(exclude)solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java' ':(exclude)solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc' && git diff HEAD^ HEAD -- solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
+diff --git a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
+index 1c5072cb9a8..1aed1878a56 100644
+--- a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
++++ b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
+@@ -221,6 +221,11 @@ The `prep-recovery` and `request-recovery` commands have been removed from `POST
+ Send the replacement requests to the SolrCloud node hosting the named core.
+ The v1 CoreAdmin actions `PREPRECOVERY` and `REQUESTRECOVERY` are unchanged.
+ 
++During a rolling upgrade, use the v2 request format supported by the node hosting the core.
++If you need one format across all nodes, you can use the v1 actions until every target node supports the new paths.
++For v1 `PREPRECOVERY`, supply the replica's actual `nodeName` along with `coreNodeName` and `state`.
++In v1, `onlyIfLeaderActive` checks only the receiving core's local state.
++
+ * *Prepare recovery.* Use `POST /api/cores/\{coreName}/prep-recovery` and send the contents of the old `prep-recovery` object as the request body.
+ Keep `coreNodeName` (the replica ID) and `state`.
+ Solr now derives the node from the replica even when you set `checkLive`.
+end=2026-12-26T06:42:10Z
+rc=0

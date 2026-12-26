@@ -1,0 +1,118 @@
+leg=leg05-candidate-tests
+cwd=/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226
+host=localhost
+os=Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64
+java=openjdk version "21.0.12.1" 2026-08-18 LTS
+seed=16398DEC122026
+start=2026-12-26T07:02:23Z
+command:
+#!/bin/bash
+set -u
+./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest --tests org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest --tests org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest --tests org.apache.solr.handler.admin.api.V2CoreAPIMappingTest --tests org.apache.solr.cloud.TestPrepRecovery --tests org.apache.solr.handler.admin.CoreAdminOperationTest --tests org.apache.solr.handler.admin.CoreAdminHandlerActionTest
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:core:processResources
+> Task :solr:api:compileJava
+> Task :solr:api:classes
+> Task :solr:api:resolve UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:core:processTestResources
+> Task :solr:api:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:test-framework:processResources
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:solrj:compileJava
+
+> Task :solr:solrj-jetty:compileJava
+Note: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/solrj-jetty/src/java/org/apache/solr/client/solrj/jetty/HttpJettySolrClient.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-zookeeper:compileJava
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:classes
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-zookeeper:classes
+> Task :solr:solrj-zookeeper:jar
+
+> Task :solr:solrj-streaming:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:core:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:classes
+> Task :solr:core:jar
+
+> Task :solr:modules:analysis-extras:compileJava
+Note: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226/solr/modules/analysis-extras/src/java/org/apache/solr/schema/ICUCollationField.java uses or overrides a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:modules:analysis-extras:classes
+> Task :solr:modules:analysis-extras:jar
+
+> Task :solr:test-framework:compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+> Task :solr:core:compileTestJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :solr:core:testClasses
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=16398DEC122026
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+:solr:core:test (SUCCESS): 73 test(s)
+
+> Task :solr:core:wipeTaskTemp
+The slowest tests (exceeding 500 ms) during this run:
+  15.73s TestPrepRecovery.testLeaderNotResponding (:solr:core)
+   7.13s TestPrepRecovery.testLeaderUnloaded (:solr:core)
+   5.37s PrepareCoreRecoveryAPITest.testPreparationOnExistingCore (:solr:core)
+   1.54s CoreAdminOperationTest.testSwapMissingOtherParamResultsIn400SolrException (:solr:core)
+   1.46s RequestCoreRecoveryAPITest.testRequestRecoveryOnExistingCore (:solr:core)
+   1.14s PrepareCoreRecoveryAPITest.testLeadershipGuardAndReplicaIdentity (:solr:core)
+   0.66s CoreRecoveryV2PermissionTest.testEditPermissionRequired (:solr:core)
+The slowest suites (exceeding 1s) during this run:
+  31.46s TestPrepRecovery (:solr:core)
+   8.91s PrepareCoreRecoveryAPITest (:solr:core)
+   6.80s CoreAdminHandlerActionTest (:solr:core)
+   3.38s CoreRecoveryV2PermissionTest (:solr:core)
+   3.28s RequestCoreRecoveryAPITest (:solr:core)
+   1.93s CoreRecoveryV2StandaloneTest (:solr:core)
+   1.88s CoreAdminOperationTest (:solr:core)
+
+BUILD SUCCESSFUL in 5m 37s
+34 actionable tasks: 28 executed, 6 up-to-date
+end=2026-12-26T07:08:02Z
+rc=0

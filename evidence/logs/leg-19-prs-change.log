@@ -1,0 +1,245 @@
+leg=leg19-prs-change
+cwd=/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226
+host=localhost
+os=Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64
+java=openjdk version "21.0.12.1" 2026-08-18 LTS
+seed=16398DEC122026
+start=2026-12-26T08:06:22Z
+command:
+#!/bin/bash
+set -u
+(cd ../solr-16398-core-recovery-linux-r15-20261226-prs && ./gradlew :solr:core:test --rerun --no-build-cache -Ptests.seed=16398DEC122026 --tests org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision)
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:core:processTestResources UP-TO-DATE
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:solrj:processResources UP-TO-DATE
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-streaming:processResources UP-TO-DATE
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:test-framework:processResources UP-TO-DATE
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:api:resolve UP-TO-DATE
+> Task :solr:api:jar UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar UP-TO-DATE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-jetty:jar UP-TO-DATE
+> Task :solr:solrj-streaming:classes UP-TO-DATE
+> Task :solr:solrj-streaming:jar UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:solrj-zookeeper:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:jar UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:core:jar UP-TO-DATE
+> Task :solr:modules:analysis-extras:compileJava UP-TO-DATE
+> Task :solr:modules:analysis-extras:classes UP-TO-DATE
+> Task :solr:modules:analysis-extras:jar UP-TO-DATE
+> Task :solr:test-framework:compileJava UP-TO-DATE
+> Task :solr:test-framework:classes UP-TO-DATE
+> Task :solr:test-framework:jar UP-TO-DATE
+> Task :solr:core:compileTestJava UP-TO-DATE
+> Task :solr:core:testClasses UP-TO-DATE
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=16398DEC122026
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+
+CoreRecoveryPrsSnapshotProbeTest > testPrsChangeDuringDecision FAILED
+    java.lang.AssertionError: PRS mixed versions matched without a joint state
+        at __randomizedtesting.SeedInfo.seed([16398DEC122026:2776D15B7DABACBA]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.junit.Assert.assertFalse(Assert.java:65)
+        at org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.lambda$exercise$2(CoreRecoveryPrsSnapshotProbeTest.java:160)
+        at org.mockito.internal.stubbing.StubbedInvocationMatcher.answer(StubbedInvocationMatcher.java:42)
+        at org.mockito.internal.handler.MockHandlerImpl.handle(MockHandlerImpl.java:103)
+        at org.mockito.internal.handler.NullResultGuardian.handle(NullResultGuardian.java:29)
+        at org.mockito.internal.handler.InvocationNotifierHandler.handle(InvocationNotifierHandler.java:34)
+        at org.mockito.internal.creation.bytebuddy.access.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:84)
+        at org.mockito.internal.creation.bytebuddy.access.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:58)
+        at org.mockito.internal.creation.bytebuddy.access.MockMethodInterceptor$DispatcherDefaultingToRealMethod.interceptSuperCallable(MockMethodInterceptor.java:147)
+        at org.apache.solr.common.cloud.ZkStateReader$MockitoMock$XBMjGb6Q.waitForState(Unknown Source)
+        at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepare(PrepareCoreRecovery.java:205)
+        at org.apache.solr.handler.admin.api.PrepareCoreRecovery.lambda$prepareCoreRecovery$0(PrepareCoreRecovery.java:99)
+        at org.apache.solr.handler.admin.api.CoreAdminAPIBase.runCoreTask(CoreAdminAPIBase.java:135)
+        at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepareCoreRecovery(PrepareCoreRecovery.java:93)
+        at org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.exercise(CoreRecoveryPrsSnapshotProbeTest.java:181)
+        at org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision(CoreRecoveryPrsSnapshotProbeTest.java:66)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest > test suite's output saved to /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226-prs/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.txt, copied below:
+  2> Dec 26, 2026 3:07:49 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> 2530 INFO  (SUITE-CoreRecoveryPrsSnapshotProbeTest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226-prs/solr/server/solr/configsets/_default/conf'
+  2> 5137 INFO  (TEST-CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision-seed#[16398DEC122026]) [ x:b-core] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: a, state: recovering, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: true
+  2> 5153 INFO  (TEST-CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision-seed#[16398DEC122026]) [ x:b-core] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=books, shard=shard1, thisCore=b-core, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=recovering, localState=active, nodeName=null, coreNodeName=a, onlyIfActiveCheckResult=true, nodeProps: a:{
+  2>   "base_url":"http://a-node/solr",
+  2>   "node_name":"a-node",
+  2>   "core":"a-core",
+  2>   "state":"down",
+  2>   "type":"NRT"}
+  2> 5154 INFO  (TEST-CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision-seed#[16398DEC122026]) [ x:b-core] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=books, shard=shard1, thisCore=b-core, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=recovering, localState=active, nodeName=null, coreNodeName=a, onlyIfActiveCheckResult=false, nodeProps: a:{
+  2>   "base_url":"http://a-node/solr",
+  2>   "node_name":"a-node",
+  2>   "core":"a-core",
+  2>   "state":"down",
+  2>   "type":"NRT"}
+   >     java.lang.AssertionError: PRS mixed versions matched without a joint state
+   >         at __randomizedtesting.SeedInfo.seed([16398DEC122026:2776D15B7DABACBA]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.junit.Assert.assertFalse(Assert.java:65)
+   >         at org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.lambda$exercise$2(CoreRecoveryPrsSnapshotProbeTest.java:160)
+   >         at org.mockito.internal.stubbing.StubbedInvocationMatcher.answer(StubbedInvocationMatcher.java:42)
+   >         at org.mockito.internal.handler.MockHandlerImpl.handle(MockHandlerImpl.java:103)
+   >         at org.mockito.internal.handler.NullResultGuardian.handle(NullResultGuardian.java:29)
+   >         at org.mockito.internal.handler.InvocationNotifierHandler.handle(InvocationNotifierHandler.java:34)
+   >         at org.mockito.internal.creation.bytebuddy.access.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:84)
+   >         at org.mockito.internal.creation.bytebuddy.access.MockMethodInterceptor.doIntercept(MockMethodInterceptor.java:58)
+   >         at org.mockito.internal.creation.bytebuddy.access.MockMethodInterceptor$DispatcherDefaultingToRealMethod.interceptSuperCallable(MockMethodInterceptor.java:147)
+   >         at org.apache.solr.common.cloud.ZkStateReader$MockitoMock$XBMjGb6Q.waitForState(Unknown Source)
+   >         at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepare(PrepareCoreRecovery.java:205)
+   >         at org.apache.solr.handler.admin.api.PrepareCoreRecovery.lambda$prepareCoreRecovery$0(PrepareCoreRecovery.java:99)
+   >         at org.apache.solr.handler.admin.api.CoreAdminAPIBase.runCoreTask(CoreAdminAPIBase.java:135)
+   >         at org.apache.solr.handler.admin.api.PrepareCoreRecovery.prepareCoreRecovery(PrepareCoreRecovery.java:93)
+   >         at org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.exercise(CoreRecoveryPrsSnapshotProbeTest.java:181)
+   >         at org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision(CoreRecoveryPrsSnapshotProbeTest.java:66)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision -Dtests.seed=16398DEC122026 -Dtests.locale=da-Latn-DK -Dtests.timezone=Asia/Ust-Nera -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=524, maxMBSortInHeap=5.0656889755279035, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=da-Latn-DK, timezone=Asia/Ust-Nera
+  2> NOTE: Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64/Eclipse Adoptium 21.0.12.1 (64-bit)/cpus=1,threads=1,free=214859144,total=257425408
+  2> NOTE: All tests run in this JVM: [CoreRecoveryPrsSnapshotProbeTest]
+
+:solr:core:test (FAILURE): 1 test(s), 1 failure(s)
+
+1 test completed, 1 failed
+
+> Task :solr:core:test FAILED
+> Task :solr:core:wipeTaskTemp
+ERROR: The following test(s) have failed:
+  - org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision (:solr:core)
+    Test history: https://develocity.apache.org/scans/tests?search.rootProjectNames=solr-root&tests.container=org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest&tests.test=testPrsChangeDuringDecision http://fucit.org/solr-jenkins-reports/history-trend-of-recent-failures.html#series/org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision
+    Test output: /workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226-prs/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.txt
+    Reproduce with: ./gradlew :solr:core:test --tests "org.apache.solr.handler.admin.api.CoreRecoveryPrsSnapshotProbeTest.testPrsChangeDuringDecision" "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m" -Ptests.seed=16398DEC122026 -Ptests.useSecurityManager=true -Ptests.file.encoding=US-ASCII -Ptests.docker=null
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:test'.
+> There were failing tests. See the results at: file:///workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226-prs/solr/core/build/test-results/test/
+
+BUILD FAILED in 1m 29s
+34 actionable tasks: 7 executed, 27 up-to-date
+end=2026-12-26T08:07:53Z
+rc=1

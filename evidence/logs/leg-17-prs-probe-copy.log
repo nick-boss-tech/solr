@@ -1,0 +1,14 @@
+leg=leg17-prs-probe-copy
+cwd=/workspace/worktrees/solr-16398-core-recovery-linux-r15-20261226
+host=localhost
+os=Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64
+java=openjdk version "21.0.12.1" 2026-08-18 LTS
+seed=16398DEC122026
+start=2026-12-26T07:54:27Z
+command:
+#!/bin/bash
+set -u
+(cd ../solr-16398-core-recovery-linux-r15-20261226-prs && test "$(git rev-parse HEAD)" = 594fa6ccbde02e90101196c4771977cdd81f85d2 && test -z "$(git status --porcelain)" && test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java && git show f2055d45f58d21ff42cd8ec2eb57fa8d40287024:reviews/2026-12-26-core-recovery-r13-deep/linux-probes/CoreRecoveryPrsSnapshotProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java && test "$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java)" = 5b989649d7f45694b774942ad25270e3b1c3b8f4 && git diff --exit-code HEAD -- && test "$(git ls-files --others --exclude-standard)" = solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java && sha256sum solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java)
+c96fa662283577f95cc44a7fb31f4f68a388d490d54dcbedba99a2b049ffdec8  solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryPrsSnapshotProbeTest.java
+end=2026-12-26T07:54:35Z
+rc=0
