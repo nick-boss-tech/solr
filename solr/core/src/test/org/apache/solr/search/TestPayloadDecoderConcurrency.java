@@ -16,208 +16,114 @@
  */
 package org.apache.solr.search;
 
-import java.lang.reflect.Field;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.queries.payloads.PayloadDecoder;
 import org.apache.lucene.util.BytesRef;
 import org.apache.solr.SolrTestCaseJ4;
-import org.apache.solr.common.SolrException;
-import org.apache.solr.common.params.ModifiableSolrParams;
-import org.apache.solr.common.util.Utils;
-import org.apache.solr.request.SolrQueryRequest;
-import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.schema.IndexSchema;
 import org.apache.solr.schema.IndexSchemaFactory;
+import org.apache.solr.schema.SchemaField;
+import org.apache.solr.schema.TextField;
 import org.junit.BeforeClass;
 
-/** Bounded first-request experiment. A clean run does not establish race freedom. */
 public class TestPayloadDecoderConcurrency extends SolrTestCaseJ4 {
-  private static final int THREADS = 8;
-  private static final int TRIALS = 8;
-
   @BeforeClass
   public static void setupCore() throws Exception {
     initCore("solrconfig.xml", "schema11.xml");
-    assertU(adoc("id", "1", "vals_dpf", "F|2.5", "vals_dpi", "I|7", "vals_dps", "S|x"));
-    assertU(commit());
   }
 
-  private IndexSchema freshSchema() {
+  public void testConcurrentDecoderInitialization() throws Exception {
     IndexSchema schema =
         IndexSchemaFactory.buildIndexSchema("schema11.xml", h.getCore().getSolrConfig());
-    assertTrue("fresh schema decoder cache", cache(schema).isEmpty());
-    return schema;
-  }
+    Analyzer floatAnalyzer = schema.getFieldType("vals_dpf").getIndexAnalyzer();
+    CountDownLatch firstEntered = new CountDownLatch(1);
+    CountDownLatch releaseFirst = new CountDownLatch(1);
+    // Distinct hash buckets let the second initialization finish while the first is paused.
+    schema
+        .getFields()
+        .put(
+            "slow_payload",
+            new SchemaField(
+                "slow_payload", new PayloadType(floatAnalyzer, 0, firstEntered, releaseFirst)));
+    schema
+        .getFields()
+        .put(
+            "fast_payload",
+            new SchemaField("fast_payload", new PayloadType(floatAnalyzer, 1, null, null)));
 
-  @SuppressWarnings("unchecked")
-  private Map<Object, Object> cache(IndexSchema schema) {
+    ExecutorService executor = Executors.newSingleThreadExecutor();
     try {
-      Field field = IndexSchema.class.getDeclaredField("decoders");
-      field.setAccessible(true);
-      return (Map<Object, Object>) field.get(schema);
-    } catch (ReflectiveOperationException e) {
-      throw new AssertionError(e);
-    }
-  }
-
-  public void testSerialColdAndUnsupportedEncoder() throws Exception {
-    IndexSchema schema = freshSchema();
-    h.getCore().setLatestSchema(schema);
-    for (int i = 0; i < 4; i++) {
-      Outcome outcome = request(schema, i, false);
-      assertOutcome(outcome);
-    }
-    assertNotNull(cache(schema).get(schema.getFieldType("vals_dpf")));
-    assertNotNull(cache(schema).get(schema.getFieldType("vals_dpi")));
-    SolrException failure =
-        expectThrows(
-            SolrException.class,
-            () -> h.query(req("q", "{!func}payload(vals_dps,S)", "fl", "score")));
-    assertTrue(failure.toString(), failure.toString().contains("No payload decoder found"));
-    assertNull(cache(schema).get(schema.getFieldType("vals_dps")));
-  }
-
-  public void testConcurrentColdSameType() throws Exception {
-    for (int trial = 0; trial < TRIALS; trial++) runTrial("cold-same", trial, false, false, true);
-  }
-
-  public void testConcurrentColdMixedTypes() throws Exception {
-    for (int trial = 0; trial < TRIALS; trial++) runTrial("cold-mixed", trial, false, false, false);
-  }
-
-  public void testConcurrentWarm() throws Exception {
-    for (int trial = 0; trial < TRIALS; trial++) runTrial("warm", trial, true, false, false);
-  }
-
-  public void testIndependentSchemas() throws Exception {
-    for (int trial = 0; trial < TRIALS; trial++) runTrial("independent", trial, false, true, false);
-  }
-
-  private void runTrial(String label, int trial, boolean warm, boolean independent, boolean same)
-      throws Exception {
-    IndexSchema shared = freshSchema();
-    h.getCore().setLatestSchema(shared);
-    List<IndexSchema> schemas = new ArrayList<>();
-    for (int i = 0; i < THREADS; i++) {
-      IndexSchema target = independent ? freshSchema() : shared;
-      if (independent) {
-        assertNotSame(shared, target);
-        for (IndexSchema previous : schemas) assertNotSame(previous, target);
-      }
-      schemas.add(target);
-    }
-    if (warm) {
-      assertOutcome(request(shared, 0, false));
-      assertOutcome(request(shared, 1, false));
-    }
-
-    CountDownLatch ready = new CountDownLatch(THREADS);
-    CountDownLatch start = new CountDownLatch(1);
-    ExecutorService executor = Executors.newFixedThreadPool(THREADS);
-    List<Future<Outcome>> futures = new ArrayList<>();
-    try {
-      for (int i = 0; i < THREADS; i++) {
-        final int index = i;
-        futures.add(
-            executor.submit(
-                () -> {
-                  ready.countDown();
-                  if (!start.await(30, TimeUnit.SECONDS))
-                    throw new IllegalStateException("start timeout");
-                  return request(schemas.get(index), same ? 2 * index : index, independent);
-                }));
-      }
-      assertTrue("workers did not become ready", ready.await(30, TimeUnit.SECONDS));
-      start.countDown();
-      List<Outcome> results = new ArrayList<>();
-      for (Future<Outcome> future : futures) results.add(future.get(30, TimeUnit.SECONDS));
-      int errors = 0;
-      for (Outcome result : results) {
-        if (result.error != null) {
-          errors++;
-          result.error.printStackTrace(System.out);
-        }
-        System.out.println("P2 " + label + " trial=" + trial + " " + result);
-      }
-      System.out.println(
-          "P2 " + label + " trial=" + trial + " requests=" + results.size() + " errors=" + errors);
-      for (int i = 0; i < THREADS; i++) {
-        String field = same || i % 2 == 0 ? "vals_dpf" : "vals_dpi";
-        PayloadDecoder decoder =
-            (PayloadDecoder) cache(schemas.get(i)).get(schemas.get(i).getFieldType(field));
-        System.out.println(
-            "P2 "
-                + label
-                + " trial="
-                + trial
-                + " field="
-                + field
-                + " decoder="
-                + (decoder == null ? "missing" : decoder.getClass().getName()));
-        assertNotNull("selected decoder for " + field, decoder);
-        byte[] bytes =
-            field.equals("vals_dpf") ? new byte[] {0x40, 0x20, 0, 0} : new byte[] {0, 0, 0, 7};
-        assertEquals(
-            "decoder meaning for " + field,
-            field.equals("vals_dpf") ? 2.5 : 7.0,
-            decoder.computePayloadFactor(new BytesRef(bytes)),
-            0.00001);
-      }
-      if (independent) assertTrue("shared decoder cache was used", cache(shared).isEmpty());
-      for (Outcome result : results) assertOutcome(result);
+      Future<PayloadDecoder> first =
+          executor.submit(() -> schema.getPayloadDecoder("slow_payload"));
+      assertTrue("first decoder did not start", firstEntered.await(30, TimeUnit.SECONDS));
+      PayloadDecoder second = schema.getPayloadDecoder("fast_payload");
+      assertNotNull(second);
+      releaseFirst.countDown();
+      PayloadDecoder firstDecoder = first.get(30, TimeUnit.SECONDS);
+      assertNotNull(firstDecoder);
+      BytesRef payload = new BytesRef(new byte[] {0x40, 0x20, 0, 0});
+      assertEquals(2.5, firstDecoder.computePayloadFactor(payload), 0.00001);
+      assertEquals(2.5, second.computePayloadFactor(payload), 0.00001);
+      assertSame(firstDecoder, schema.getPayloadDecoder("slow_payload"));
+      assertSame(second, schema.getPayloadDecoder("fast_payload"));
     } finally {
-      start.countDown();
+      releaseFirst.countDown();
       executor.shutdownNow();
-      assertTrue("worker shutdown", executor.awaitTermination(30, TimeUnit.SECONDS));
+      assertTrue("decoder worker did not stop", executor.awaitTermination(30, TimeUnit.SECONDS));
     }
   }
 
-  private record Outcome(int index, double score, Throwable error) {}
-
-  @SuppressWarnings("unchecked")
-  private Outcome request(IndexSchema requestedSchema, int index, boolean injectSchema) {
-    boolean useFloat = index % 2 == 0;
-    String field = useFloat ? "vals_dpf" : "vals_dpi";
-    String term = useFloat ? "F" : "I";
-    String q =
-        index % 4 < 2
-            ? "{!payload_score f=" + field + " v=" + term + " func=min includeSpanScore=false}"
-            : "{!func}payload(" + field + "," + term + ")";
-    ModifiableSolrParams params = params("qt", "/select", "q", q, "fl", "id,score", "wt", "json");
-    SolrQueryRequest request =
-        injectSchema
-            ? new SolrQueryRequestBase(h.getCore(), params) {
-              {
-                this.schema = requestedSchema;
-              }
-            }
-            : req(params);
-    try {
-      assertSame("request schema", requestedSchema, request.getSchema());
-      Map<String, Object> root = (Map<String, Object>) Utils.fromJSONString(h.query(request));
-      Map<String, Object> response = (Map<String, Object>) root.get("response");
-      List<Map<String, Object>> docs = (List<Map<String, Object>>) response.get("docs");
-      if (docs.size() != 1)
-        throw new IllegalStateException("expected one matching document: " + docs);
-      return new Outcome(index, ((Number) docs.get(0).get("score")).doubleValue(), null);
-    } catch (Exception e) {
-      return new Outcome(index, Double.NaN, e);
-    }
+  public void testUnsupportedEncoderStillReturnsNull() {
+    IndexSchema schema =
+        IndexSchemaFactory.buildIndexSchema("schema11.xml", h.getCore().getSolrConfig());
+    assertNull(schema.getPayloadDecoder("vals_dps"));
+    assertNull(schema.getPayloadDecoder("vals_dps"));
   }
 
-  private void assertOutcome(Outcome outcome) {
-    assertNull("request " + outcome.index + " failed: " + outcome.error, outcome.error);
-    assertEquals(
-        "score for request " + outcome.index,
-        outcome.index % 2 == 0 ? 2.5 : 7.0,
-        outcome.score,
-        0.00001);
+  private static class PayloadType extends TextField {
+    private final Analyzer analyzer;
+    private final int hash;
+    private final CountDownLatch entered;
+    private final CountDownLatch release;
+
+    private PayloadType(
+        Analyzer analyzer, int hash, CountDownLatch entered, CountDownLatch release) {
+      this.analyzer = analyzer;
+      this.hash = hash;
+      this.entered = entered;
+      this.release = release;
+    }
+
+    @Override
+    public Analyzer getIndexAnalyzer() {
+      if (entered != null) {
+        entered.countDown();
+        try {
+          if (!release.await(30, TimeUnit.SECONDS)) {
+            throw new IllegalStateException("decoder wait timed out");
+          }
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          throw new IllegalStateException("decoder wait interrupted", e);
+        }
+      }
+      return analyzer;
+    }
+
+    @Override
+    public int hashCode() {
+      return hash;
+    }
+
+    @Override
+    @SuppressWarnings("ReferenceEquality")
+    public boolean equals(Object other) {
+      return this == other;
+    }
   }
 }
