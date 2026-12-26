@@ -21,6 +21,7 @@ import static org.apache.solr.common.params.CommonParams.ID;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.net.ConnectException;
 import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.ArrayList;
@@ -40,6 +41,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
+import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
@@ -239,6 +241,81 @@ public abstract class CloudSolrClient extends SolrClient {
     return parallelUpdates;
   }
 
+  // Carry the replay decision across sendRequest without changing the caller's exception.
+  private static final class RoutedUpdateFailure extends SolrServerException {
+    private static final long serialVersionUID = 1L;
+
+    RoutedUpdateFailure(Exception cause) {
+      super(cause);
+    }
+  }
+
+  private static boolean routeWasNotSent(LBSolrClient.Req route, Throwable failure) {
+    // The LB reports only its last failure. With several endpoints, that does not describe
+    // earlier attempts. Endpoint failover within the LB is independent of Cloud batch replay.
+    if (route.getEndpoints().size() != 1 || SolrException.hasCause(failure, SolrException.class)) {
+      return false;
+    }
+    Throwable cause = SolrException.getRootCause(failure);
+    return cause instanceof ConnectException
+        || cause instanceof UnknownHostException
+        || SolrException.hasCause(failure, RequestNotSentException.class);
+  }
+
+  private static boolean allRoutesUnsent(
+      Map<String, ? extends LBSolrClient.Req> routes, NamedList<Throwable> failures) {
+    if (failures.size() != routes.size()) {
+      return false;
+    }
+    for (var failure : failures) {
+      if (!routeWasNotSent(routes.get(failure.getKey()), failure.getValue())) {
+        return false;
+      }
+    }
+    return true;
+  }
+
+  private void refreshAfterRoutedFailure(List<DocCollection> collections, Throwable failure) {
+    // Any failed shard can signal stale state, regardless of which cause the caller sees first.
+    boolean invalidate = false;
+    boolean refresh = false;
+    List<Throwable> errors = new ArrayList<>();
+    if (failure instanceof RouteException routes) {
+      routes.getThrowables().forEach((url, error) -> errors.add(error));
+    } else {
+      errors.add(failure);
+    }
+    for (Throwable error : errors) {
+      if (SolrException.getRootCause(error) instanceof SolrException se) {
+        invalidate |= se.code() == 404 || se.code() == SolrException.ErrorCode.INVALID_STATE.code;
+        refresh |= se.code() == 503;
+      }
+      refresh |= wasCommError(error);
+    }
+    for (DocCollection collection : collections) {
+      String name = collection.getName();
+      try {
+        if (invalidate) {
+          collectionStateCache.remove(name);
+          triggerCollectionRefresh(name);
+        } else if (refresh) {
+          refreshIfOutsideBackoff(name, collectionStateCache.peek(name));
+        }
+      } catch (RejectedExecutionException e) {
+        if (e != failure) {
+          failure.addSuppressed(e);
+        }
+      }
+    }
+  }
+
+  private void refreshIfOutsideBackoff(String name, ExpiringCachedDocCollection entry) {
+    if (entry == null
+        || (entry.markMaybeStaleIfOutsideBackoff(retryExpiryTimeNano) && entry.shouldRetry())) {
+      triggerCollectionRefresh(name);
+    }
+  }
+
   @SuppressWarnings({"unchecked"})
   private NamedList<Object> directUpdate(UpdateRequest request, String collection)
       throws SolrServerException {
@@ -343,7 +420,8 @@ public abstract class CloudSolrClient extends SolrClient {
           shardResponses.add(url, responseFuture.get());
         } catch (InterruptedException e) {
           Thread.currentThread().interrupt();
-          throw new RuntimeException(e);
+          // Submitted routes can still finish after this thread stops waiting.
+          throw new RoutedUpdateFailure(e);
         } catch (ExecutionException e) {
           exceptions.add(url, e.getCause());
         }
@@ -351,12 +429,15 @@ public abstract class CloudSolrClient extends SolrClient {
 
       if (exceptions.size() > 0) {
         Throwable firstException = exceptions.getVal(0);
-        if (firstException instanceof SolrException e) {
-          throw getRouteException(
-              SolrException.ErrorCode.getErrorCode(e.code()), exceptions, routes);
-        } else {
-          throw getRouteException(SolrException.ErrorCode.SERVER_ERROR, exceptions, routes);
+        SolrException.ErrorCode code =
+            firstException instanceof SolrException e
+                ? SolrException.ErrorCode.getErrorCode(e.code())
+                : SolrException.ErrorCode.SERVER_ERROR;
+        RouteException failure = getRouteException(code, exceptions, routes);
+        if (routes.size() > 1 && !allRoutesUnsent(routes, exceptions)) {
+          throw new RoutedUpdateFailure(failure);
         }
+        throw failure;
       }
     } else {
       for (Map.Entry<String, ? extends LBSolrClient.Req> entry : routes.entrySet()) {
@@ -366,11 +447,13 @@ public abstract class CloudSolrClient extends SolrClient {
           NamedList<Object> rsp = getLbClient().request(lbRequest).getResponse();
           shardResponses.add(url, rsp);
         } catch (Exception e) {
-          if (e instanceof SolrException) {
-            throw (SolrException) e;
-          } else {
-            throw new SolrServerException(e);
+          if (routes.size() > 1 && (shardResponses.size() > 0 || !routeWasNotSent(lbRequest, e))) {
+            throw new RoutedUpdateFailure(e);
           }
+          if (e instanceof SolrException se) {
+            throw se;
+          }
+          throw new SolrServerException(e);
         }
       }
     }
@@ -703,6 +786,15 @@ public abstract class CloudSolrClient extends SolrClient {
           getDocCollection((String) e.getKey(), ((Number) e.getValue()).intValue());
         }
       }
+    } catch (RoutedUpdateFailure blocked) {
+      Throwable failure = blocked.getCause();
+      if (requestedCollections != null) {
+        refreshAfterRoutedFailure(requestedCollections, failure);
+      }
+      if (failure instanceof SolrException se) {
+        throw se;
+      }
+      throw new SolrServerException(failure);
     } catch (Exception exc) {
 
       Throwable rootCause = SolrException.getRootCause(exc);
