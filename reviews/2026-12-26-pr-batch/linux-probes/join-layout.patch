@@ -1,0 +1,87 @@
+diff --git a/solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java b/solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java
+--- a/solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java
++++ b/solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java
+@@ -511,4 +511,83 @@
++  public void testProbeParentSplit() throws Exception {
++    checkProbeLayout(3, 10);
++  }
++
++  public void testProbeChildSplit() throws Exception {
++    checkProbeLayout(10, 2);
++  }
++
++  public void testProbeSingleSegment() throws Exception {
++    checkProbeLayout(10, 10);
++  }
++
++  private static String probeSizes(IndexReader reader) {
++    return reader.leaves().stream().map(leaf -> leaf.reader().maxDoc()).toList().toString();
++  }
++
++  private void checkProbeLayout(int parentBuffer, int childBuffer) throws Exception {
++    try (Directory parentsDir = newDirectory();
++        Directory childrenDir = newDirectory();
++        IndexWriter parentsWriter =
++            new IndexWriter(
++                parentsDir,
++                newIndexWriterConfig(new MockAnalyzer(random()))
++                    .setMaxBufferedDocs(parentBuffer)
++                    .setMergePolicy(NoMergePolicy.INSTANCE));
++        IndexWriter childrenWriter =
++            new IndexWriter(
++                childrenDir,
++                newIndexWriterConfig(new MockAnalyzer(random()))
++                    .setMaxBufferedDocs(childBuffer)
++                    .setMergePolicy(NoMergePolicy.INSTANCE))) {
++      for (int i = 0; i < 6; i++) {
++        parentsWriter.addDocument(parentDoc("parent" + i, "red"));
++        if (i == 0 || i == 3 || i == 5) {
++          childrenWriter.addDocument(childDoc("child" + i, "parent" + i));
++        }
++      }
++      try (IndexReader parentsReader = DirectoryReader.open(parentsWriter);
++          IndexReader childrenReader = DirectoryReader.open(childrenWriter)) {
++        System.out.println(
++            "JOIN_LAYOUT parents=" + probeSizes(parentsReader)
++                + " children=" + probeSizes(childrenReader)
++                + " parentBuffer=" + parentBuffer + " childBuffer=" + childBuffer);
++        IndexSearcher parentsSearcher = new IndexSearcher(parentsReader);
++        Query join =
++            joinIndex.newJoinQuery(
++                PARENT_ID_FK,
++                new MatchAllDocsQuery(),
++                new IndexSearcher(childrenReader),
++                PARENT_ID,
++                null);
++        Weight weight =
++            parentsSearcher.createWeight(parentsSearcher.rewrite(join), COMPLETE_NO_SCORES, 1f);
++        ScorerSupplier supplier = weight.scorerSupplier(parentsReader.leaves().get(0));
++        assertNotNull(supplier);
++        Scorer scorer = supplier.get(1);
++        TwoPhaseIterator twoPhase = scorer.twoPhaseIterator();
++        assertNotNull(twoPhase);
++        DocIdSetIterator approximation = twoPhase.approximation();
++
++        assertEquals(0, approximation.nextDoc());
++        int firstEnd = approximation.docIDRunEnd();
++        System.out.println("JOIN_INITIAL doc=" + approximation.docID() + " end=" + firstEnd);
++        assertEquals(6, firstEnd);
++        assertTrue(twoPhase.matches());
++        assertEquals(1, approximation.nextDoc());
++        assertFalse(twoPhase.matches());
++        assertEquals(3, approximation.nextDoc());
++        int refinedEnd = approximation.docIDRunEnd();
++        System.out.println("JOIN_REFINED doc=" + approximation.docID() + " end=" + refinedEnd);
++        assertEquals(4, refinedEnd);
++        assertTrue(twoPhase.matches());
++        assertEquals(5, approximation.nextDoc());
++        assertTrue(twoPhase.matches());
++        assertEquals(DocIdSetIterator.NO_MORE_DOCS, approximation.nextDoc());
++      }
++    }
++  }
++
+   public void testConvergenceInvalidatesApproximationRun() throws Exception {
+     try (Directory parentsDir = newDirectory();
+         Directory childrenDir = newDirectory();
+         IndexWriter parentsWriter =
