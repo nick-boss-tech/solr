@@ -1,0 +1,83 @@
+{
+  "author_host": "0609f7968656",
+  "created_utc": "2026-12-26T06:20:49Z",
+  "evidence_archive": {
+    "archive_sha256_url": "https://github.com/nick-boss-tech/solr/blob/fe60b6272a2b36582e03caf95d7c937b5a4db1ac/gate-evidence/solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-10pct-20261226/evidence.tar.gz.sha256",
+    "archive_url": "https://github.com/nick-boss-tech/solr/blob/fe60b6272a2b36582e03caf95d7c937b5a4db1ac/gate-evidence/solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-10pct-20261226/evidence.tar.gz",
+    "branch": "solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-10pct-evidence-20261226",
+    "checksums_url": "https://github.com/nick-boss-tech/solr/blob/fe60b6272a2b36582e03caf95d7c937b5a4db1ac/gate-evidence/solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-10pct-20261226/SHA256SUMS",
+    "commit": "fe60b6272a2b36582e03caf95d7c937b5a4db1ac",
+    "remote_paths_and_bytes_verified": true,
+    "sha256": "e5203c03e256c2b0ef1c6335b57b3f773426308736c4375da4e319daa48f6b24"
+  },
+  "exclusions": [
+    "Antora site-build",
+    "Dependent link-check tasks",
+    "Root check and tidy are outside this J1 gate"
+  ],
+  "head": "84f5d2326a9901ebbacc1e3c691f76dcdd79e378",
+  "id": "solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-10pct-20261226",
+  "job": "solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-10pct-20261226",
+  "legs": [
+    {
+      "classification": "passed",
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": [
+        "logs/leg-01-spotless-java-check.log"
+      ],
+      "exit_code": 0,
+      "leg": 1,
+      "name": "spotless-java-check"
+    },
+    {
+      "classification": "passed",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "errors": 0,
+      "evidence": [
+        "xml/leg-02-test-clear-controls-DEC25C01.xml",
+        "logs/leg-02-test-clear-controls-DEC25C01.log",
+        "rows/leg-02-prior.json"
+      ],
+      "exit_code": 0,
+      "failures": 0,
+      "leg": 2,
+      "name": "test-clear-controls-DEC25C01",
+      "prior_rows_validated": 4,
+      "skipped": 0,
+      "test_method_executed": true,
+      "tests": 1
+    },
+    {
+      "classification": "incomplete-delivery-observation-or-unexpected-result",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "errors": 0,
+      "evidence": [
+        "xml/leg-03-iterator-after-clear-DEC25C01.xml",
+        "logs/leg-03-iterator-after-clear-DEC25C01.log",
+        "meta/leg-03-independent-validation.json"
+      ],
+      "exit_code": 1,
+      "failures": 1,
+      "leg": 3,
+      "name": "iterator-after-clear-DEC25C01",
+      "read_only_independent_review": "After removing only that leading prefix, the exact expected omission message and all 12 DELIVERY row invariants validated; the three expected negative rows were HTTP-JavaBinRequestWriter-reuse, CLOUD_GENERAL-JavaBinRequestWriter-reuse, and CLOUD_ROUTING-JavaBinRequestWriter-reuse. This review did not rerun a command or alter run-state.json.",
+      "runner_validation_error": "The runner compared the JUnit failure message literally and rejected the standard leading `java.lang.AssertionError: ` prefix.",
+      "skipped": 0,
+      "test_method_executed": true,
+      "tests": 1
+    },
+    {
+      "classification": "unrun-after-stop-on-first-unexpected-result",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "evidence": [
+        "Not run; the runner stopped after leg 3. No retry occurred within R6."
+      ],
+      "exit_code": null,
+      "leg": 4,
+      "name": "iterator-after-clear-DEC25C02"
+    }
+  ],
+  "notes": "The source fixture remains test-only and unchanged during R6. The 10% inode floor was used; postflight free inodes were 15.08%. Both required host locks were held; postflight found no Gradle process or actual shared-cache lock owner. No Docker. This attempt is preserved as inconclusive per owner instruction: seed DEC25C02 is unrun, so there is no two-seed conclusion and no claim that the delivery regression is fixed.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
