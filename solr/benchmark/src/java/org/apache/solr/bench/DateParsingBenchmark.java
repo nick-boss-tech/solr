@@ -18,12 +18,18 @@ package org.apache.solr.bench;
 
 import java.io.IOException;
 import java.nio.file.Path;
+import java.text.ParsePosition;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeFormatterBuilder;
+import java.time.format.ResolverStyle;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import jdk.jfr.Recording;
@@ -76,6 +82,8 @@ public class DateParsingBenchmark {
   public static class DateState {
     @Param({
       "first",
+      "second",
+      "last",
       "late",
       "ambiguous-first-us",
       "offset",
@@ -165,11 +173,17 @@ public class DateParsingBenchmark {
           inputs.stream()
               .filter(
                   item ->
-                      scenario.equals("mixed")
-                          ? !item.kind().equals("invalid") && !item.kind().equals("pretyped")
-                          : item.kind().equals(scenario))
+                      switch (scenario) {
+                        case "mixed" ->
+                            !item.kind().equals("invalid") && !item.kind().equals("pretyped");
+                        case "first" -> item.kind().equals("offset");
+                        case "second" -> item.kind().equals("slash-us");
+                        case "last" -> item.kind().equals("locale");
+                        default -> item.kind().equals(scenario);
+                      })
               .toList();
       if (selectedInputs.isEmpty()) throw new IllegalStateException("unknown scenario " + scenario);
+      verifyFormatOrder();
       verifyProcessor();
       verifyJsonChain();
       verifyBinaryChain();
@@ -195,6 +209,47 @@ public class DateParsingBenchmark {
               + zone
               + " scenario="
               + scenario);
+    }
+
+    private void verifyFormatOrder() {
+      List<DateTimeFormatter> parsers =
+          FORMATS.stream()
+              .map(
+                  format ->
+                      new DateTimeFormatterBuilder()
+                          .parseLenient()
+                          .parseCaseInsensitive()
+                          .appendPattern(format)
+                          .toFormatter(Locale.forLanguageTag(locale.replace('_', '-')))
+                          .withResolverStyle(ResolverStyle.LENIENT)
+                          .withZone(ZoneId.of(zone)))
+              .toList();
+      for (DateInput item : inputs) {
+        int expectedIndex =
+            switch (item.kind()) {
+              case "offset" -> 0;
+              case "slash-us" -> 1;
+              case "locale" -> 4;
+              default -> -1;
+            };
+        if (expectedIndex < 0) continue;
+        int firstMatch = -1;
+        for (int i = 0; i < parsers.size(); i++) {
+          Object parsed =
+              ParseDateFieldUpdateProcessorFactory.parsePossibleDate(
+                  item.input(), List.of(parsers.get(i)), new ParsePosition(0));
+          if (parsed != null) {
+            firstMatch = i;
+            break;
+          }
+        }
+        if (firstMatch != expectedIndex) {
+          throw new IllegalStateException(
+              "unexpected first parser for " + item.kind() + ": " + firstMatch);
+        }
+        System.out.println(
+            "P4 format_order kind=" + item.kind() + " first_match_index=" + firstMatch);
+      }
     }
 
     private void verifyProcessor() throws IOException {
