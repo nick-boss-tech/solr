@@ -1,0 +1,35 @@
+{
+  "author_host": "windows-codex",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "commands": [
+    "./gradlew --no-daemon :solr:benchmark:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26C01 --tests org.apache.solr.bench.SharedWorkloadTest",
+    "./gradlew :solr:benchmark:spotlessJavaCheck --console=plain",
+    "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload tiny \"$P0_OUTPUT/tiny-a\" 42 c5f80fd74fa9af772532969955dfb08ed834646f",
+    "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload tiny \"$P0_OUTPUT/tiny-b\" 42 c5f80fd74fa9af772532969955dfb08ed834646f",
+    "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload large \"$P0_OUTPUT/large-a\" 42 c5f80fd74fa9af772532969955dfb08ed834646f",
+    "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload large \"$P0_OUTPUT/large-b\" 42 c5f80fd74fa9af772532969955dfb08ed834646f",
+    "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload tiny \"$P0_OUTPUT/tiny-changed\" 43 c5f80fd74fa9af772532969955dfb08ed834646f",
+    "cmp \"$P0_OUTPUT/tiny-a/records.tsv\" \"$P0_OUTPUT/tiny-b/records.tsv\" && cmp \"$P0_OUTPUT/tiny-a/facet-reference.tsv\" \"$P0_OUTPUT/tiny-b/facet-reference.tsv\" && cmp \"$P0_OUTPUT/tiny-a/range-reference.txt\" \"$P0_OUTPUT/tiny-b/range-reference.txt\" && cmp \"$P0_OUTPUT/tiny-a/manifest.txt\" \"$P0_OUTPUT/tiny-b/manifest.txt\"",
+    "cmp \"$P0_OUTPUT/large-a/records.tsv\" \"$P0_OUTPUT/large-b/records.tsv\" && cmp \"$P0_OUTPUT/large-a/facet-reference.tsv\" \"$P0_OUTPUT/large-b/facet-reference.tsv\" && cmp \"$P0_OUTPUT/large-a/range-reference.txt\" \"$P0_OUTPUT/large-b/range-reference.txt\" && cmp \"$P0_OUTPUT/large-a/manifest.txt\" \"$P0_OUTPUT/large-b/manifest.txt\"",
+    "test -s \"$P0_OUTPUT/tiny-a/records.tsv\" && test -s \"$P0_OUTPUT/tiny-changed/records.tsv\" && (cmp -s \"$P0_OUTPUT/tiny-a/records.tsv\" \"$P0_OUTPUT/tiny-changed/records.tsv\"; test $? -eq 1)",
+    "sha256sum \"$P0_OUTPUT/tiny-a/records.tsv\" \"$P0_OUTPUT/tiny-a/facet-reference.tsv\" \"$P0_OUTPUT/tiny-a/range-reference.txt\" \"$P0_OUTPUT/large-a/records.tsv\" \"$P0_OUTPUT/large-a/facet-reference.tsv\" \"$P0_OUTPUT/large-a/range-reference.txt\""
+  ],
+  "created_utc": "2026-12-26T05:47:00Z",
+  "environment": "Authorized isolated Linux gate host, JDK 21 on PATH, repository Gradle wrapper, clean exact-head checkout, private Gradle and temporary paths. Set P0_OUTPUT to a newly created empty absolute private directory that persists across legs; record its sanitized location. Check actual competing execution and cache/host locks, claim independently and heartbeat every five minutes and before each leg. No live Solr, shared TEST, Docker or deployment.",
+  "id": "solr-p0-workload-foundation-linux-r1-20261226",
+  "job": "solr-p0-workload-foundation-linux-r1-20261226",
+  "origin": "solr-p0-benchmark-foundation-dev-20261226",
+  "phase": "P0 shared benchmark foundation reproducibility, round 1",
+  "requirements": [
+    "Verify clean checkout, actual fork head and sole three benchmark-file delta from base. Record source, JDK, wrapper and host, exact commands, timestamps and exits. Verify P0_OUTPUT is new, empty, private and absolute before running; do not reuse stale artifacts. Check board and lock owners before execution.",
+    "Require all SharedWorkloadTest methods to execute without skips or failures, including the hand-calculated facet and range example, deliberate mismatch rejection, date and zone cases, repeat generation, changed-seed tenant selection, exact counts and timestamp distribution. A compile, initialization, dependency or setup failure is inconclusive and stops subsequent legs; do not change the tested head. Require formatting to pass separately.",
+    "Generate each preset in a separate output directory, then require byte-identical same-seed records, independent reference answers and manifests for tiny and large. Compare the sha256sum leg with both manifests. Require changed-seed tiny records to differ; the test leg verifies changed selected-tenant identities while preserving counts and pre-delete cardinality on its 1000-row control. Check that requested segments are identified as requested, not measured, and date expectations include lenient overflow and rejected input.",
+    "Archive fresh JUnit XML, full sanitized command logs, tiny manifests/records/answers, large manifest and reference artifacts, checksums and a reproducible pointer for larger records. Report exact commands, per-leg exits, counts and any unrun legs. No Solr timing, production correctness, actual segment layout or downstream study validation follows from this generator gate. Publish evidence and a receipt before release; repairs require a separate head and gate."
+  ],
+  "source": {
+    "branch": "solr-p0-benchmark-foundation",
+    "head": "c5f80fd74fa9af772532969955dfb08ed834646f",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
