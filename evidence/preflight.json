@@ -1,0 +1,87 @@
+{
+  "job": "async-create-reply-observation-linux-r2-20261226",
+  "assignment": {
+    "author_host": "windows-codex",
+    "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+    "created_utc": "2026-12-26T04:49:35Z",
+    "id": "async-create-reply-observation-linux-r2-20261226",
+    "implementation_assignment": "writable-upgrade-round5-o1-followup-20261224",
+    "notes": "Linux pool, gate ID async-create-reply-observation-linux-r2-20261226. Gate records/gate/async-create-reply-observation-linux-r2-20261226.json, claim records/claim/async-create-reply-observation-linux-r2-20261226.json, receipt records/receipt/async-create-reply-observation-linux-r2-20261226-receipt.json. Supersedes async-create-reply-observation-linux-r1-20261224 in full. Use the repaired fork branch async-create-proxy-cleanup, not the original async-create-reply-observation branch. Source, base and scope in gate. Direct development runs are context only. Read all requirements before claiming. Requires an eligible Linux host with a working Solr test runtime, JDK 21, Mockito, loopback, Gradle and full root check including reference guide prerequisites. Check host locks and competing execution, serialize shared host work. Synthetic HTTP/1.1 fixture only. No source changes, live clusters or upstream action.",
+    "origin": "async-create-reply-observation-linux-r1-20261224",
+    "phase": "O1 retained asynchronous CREATE after a lost reply, round 2 on the repaired proxy",
+    "source": {
+      "branch": "async-create-proxy-cleanup",
+      "head": "9c7bc2eb21c343b7752827ab2707afe3f3c915f7",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Verify retained CREATE results across nodes and bounded proxy cleanup in both command modes",
+    "tags": [
+      "linux-gate",
+      "solrcloud",
+      "solrj",
+      "v2-api",
+      "test-only"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "windows-codex",
+    "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+    "commands": [
+      "./gradlew :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+      "./gradlew tidy --no-build-cache --console=plain",
+      "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE01 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+      "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE02 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+      "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE03 --tests org.apache.solr.handler.admin.api.ClusterCommandsTest",
+      "./gradlew check -x test --no-build-cache --console=plain"
+    ],
+    "created_utc": "2026-12-26T04:49:43Z",
+    "environment": "Qualified Linux pool executor. Unprivileged, clean isolated checkout on the pinned fork head, full Git history to the recorded base, JDK 21, normal test security, private absolute temp directory, verified Gradle cache and dependencies including Mockito and guide build tools. Synthetic loopback MiniSolrCloudCluster only. HTTP/1.1 on proxy path, tests.ssl=false. No shared TEST, deployment, paid resources or upstream writes.",
+    "id": "async-create-reply-observation-linux-r2-20261226",
+    "job": "async-create-reply-observation-linux-r2-20261226",
+    "origin": "async-create-reply-observation-linux-r1-20261224",
+    "phase": "O1 retained asynchronous CREATE after a lost reply, round 2 on the repaired proxy",
+    "requirements": [
+      "Supersedes async-create-reply-observation-linux-r1-20261224 after compilation and subsequent fixture repairs. Check all three test files changed since Apache base 99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3 (merge base, not parent). Verify live async-create-proxy-cleanup head 9c7bc2eb21c343b7752827ab2707afe3f3c915f7 and direct parent b814fc5e0d5d957bb4ed918e6960ab2745f4c1c1. Require git diff --check against base and only AsyncCreateObservationTest.java, CreateReplyProxy.java, CreateReplyProxyCleanupTest.java under solr/core/src/test/org/apache/solr/handler/admin/api/ changed. Confirm clean git status including untracked files before starting, after tidy and at finish. Recheck both HEAD and live fork ref at finish. Credit no prior runs.",
+      "Reconcile existing claims, actual execution and locks before starting. Claim this gate independently, hold the host lock, heartbeat at the start of every leg and every five minutes. Confirm an available Gradle cache and functional Lucene104 test runtime. A host with an unresolved missing codec provider must resolve that environment issue or leave the job to a capable worker. Do not patch dependencies or bypass test security. Preserve test JVM setup failures separately from assertions.",
+      "Use the checkout wrapper. Run all six commands separately in order. Stop at the first failure, skip, stale ref or XML, missing proof or dirty tree. Preserve actual exits, timestamps, JVM, environment, seeds, test names, counts, full logs and fresh per-class JUnit XML outside the checkout before another leg overwrites them. Record unrun legs. No in-place repairs or automatic retries. The root check excludes only test. Do not exclude the reference guide site-link task.",
+      "For each of C0FFEE01 and C0FFEE02 require 10 AsyncCreateObservationTest cases (five methods, each with overseer=true and false) and both CreateReplyProxyCleanupTest cases. No skips, errors or failures. Require both nodes' runner assertions, distinct sender and observer, and INFO evidence for the delivery, drop, pre-forward and duplicate cases per mode. Record ids, tagged arrivals, physical attempts, command event counts, faults and observation results as applicable. Both modes run within each seed.",
+      "Delivered and DROP_SUCCESS: one physical submission, one tagged arrival on sender, none on observer, one matching CreateCollectionCmd INFO event and exactly one forward. Drop only after validating a matching successful JavaBin acceptance and status zero, with no reply bytes delivered and an IOException-rooted sender failure. Require two COMPLETED reads from the other node with matching retained success, explicit deletion of only that ID, then NOT_FOUND with the collection still present. No replay.",
+      "DROP_BEFORE_FORWARD: one attempt, zero forwards, tagged arrivals and command events, NOT_FOUND and absent collection. Duplicate control: two submissions and two tagged arrivals, one matching command event, explicit rejection of the second submission and the caught failure of the single-attempt assertion. Guard controls must reject FAILED and expired deadline. Require the interrupted and timed-out drain tests to verify shutdownNow, plus restored interrupt on interruption. Check for proxy or executor leaks. A Mockito assumption skip does not qualify.",
+      "Require all four ClusterCommandsTest cases on C0FFEE03 with no skips including assumption exits on FAILED or timeout. Total 28 executed cases across the three test legs. A green receipt requires all six legs, all controls, complete evidence and a clean tree. This only tests the synthetic HTTP path. The command log is after alias refresh and before existing-name validation, not an exact method-entry count. Tagged arrivals do not measure out-of-band traffic. No TLS, failover, durability, rollback or general replay guarantee.",
+      "Publish sanitized evidence with SHA-256 checksums and verified fork links. Keep private host details and credentials out of shared material. Post records/receipt/async-create-reply-observation-linux-r2-20261226-receipt.json with exact head, each command, actual exit and evidence, skips, exclusions and limits. Report, read back and release only your own gate. A repair on a new head needs a new gate. Independent readiness review and human review remain separate."
+    ],
+    "source": {
+      "branch": "async-create-proxy-cleanup",
+      "head": "9c7bc2eb21c343b7752827ab2707afe3f3c915f7",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "9c7bc2eb21c343b7752827ab2707afe3f3c915f7",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "branch": "async-create-proxy-cleanup",
+  "status_porcelain": "",
+  "fork_ref": "9c7bc2eb21c343b7752827ab2707afe3f3c915f7\trefs/heads/async-create-proxy-cleanup",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   80G   59G  58% /home/hatch",
+  "environment": "Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "./gradlew :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew tidy --no-build-cache --console=plain",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE01 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE02 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+    "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE03 --tests org.apache.solr.handler.admin.api.ClusterCommandsTest",
+    "./gradlew check -x test --no-build-cache --console=plain"
+  ],
+  "executed": [
+    "~/workspace/tools/solr-gradle.sh :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+    "~/workspace/tools/solr-gradle.sh tidy --no-build-cache --console=plain",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE01 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE02 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+    "~/workspace/tools/solr-gradle.sh :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE03 --tests org.apache.solr.handler.admin.api.ClusterCommandsTest",
+    "~/workspace/tools/solr-gradle.sh check -x test --no-build-cache --console=plain"
+  ],
+  "started_utc": "2026-12-26T05:40:51Z"
+}
