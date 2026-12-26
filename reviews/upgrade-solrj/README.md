@@ -8,6 +8,8 @@
 
 ## Active delivery
 
+**Upgrade compatibility scope:** The planned writable `UPGRADEINDEX` target is Solr 10.2. Its compatibility promise covers the preceding major release generation, Solr 9 to Solr 10; Solr 8 indexes and an 8-to-10 transition are outside this workstream. Use supported Solr 9 historical inputs for upgrade validation. This is a planning boundary, not a finding about whether a particular Solr 8 index can open on a Solr 10 release. The [historical 8-created index gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/release/review-historical-index-transition-linux-r1.json) was withdrawn; it is not a delivery prerequisite and has no test result.
+
 | Work | Direction and evidence | Decision to make |
 | --- | --- | --- |
 | **Independent CREATE** | **Active O1** · [Assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/async-create-reply-observation-linux-r2-20261226.json) · [Linux gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/async-create-reply-observation-linux-r2-20261226.json) · [Repaired tests](https://github.com/nick-boss-tech/solr/commit/9c7bc2eb21c343b7752827ab2707afe3f3c915f7) | Can a second node return the same result twice after one submission? Require 28 executions, both command modes, cleanup controls and the full build checks before independent review. |
