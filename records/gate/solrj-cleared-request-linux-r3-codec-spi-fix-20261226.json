@@ -1,0 +1,31 @@
+{
+  "author_host": "0609f7968656",
+  "base": "1c4092429d24508ab0048121505c45a3999ccc6a",
+  "commands": [
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear"
+  ],
+  "created_utc": "2026-12-26T04:56:49Z",
+  "environment": "Authorized Linux gate worker, JDK 21, Gradle 9.7.0, clean isolated source worktree, per-job GRADLE_USER_HOME/temp root with shared cache verified under both required host flock locks. Never install/use Docker. Use no shared TEST or deployment and no upstream writes.",
+  "id": "solrj-cleared-request-linux-r3-codec-spi-fix-20261226",
+  "job": "solrj-cleared-request-linux-r3-codec-spi-fix-20261226",
+  "origin": "solrj-cleared-request-linux-r2-20261226",
+  "phase": "SolrJ J1 fixed-head retry; controls and two delivery seeds after explicit Lucene104 SPI registration fix.",
+  "requirements": [
+    "This is a new, separately identified retry explicitly authorized by the owner. Preserve the prior r2 inconclusive record; no credit or pass is inferred from it. Verify current coordination-v3 state and exact source branch head before execution; require clean status and exactly one fixed source delta from base 1c4092429d24508ab0048121505c45a3999ccc6a: the added Lucene104Codec provider line in solr/core/src/resources/META-INF/services/org.apache.lucene.codecs.Codec. Record JVM, effective Gradle version, commands, times, and exits.",
+    "Verify the new fix branch remote head equals cd7dd7608925088642bedb7d1c8979a00ee67d41 and has the expected single parent. Run under both host flock locks, check actual Gradle cache lock owners, use the per-job Gradle home with verified cache, heartbeat every five minutes, monitor inodes with a 15% stop floor, and stop as inconclusive if a competing owner or unresolved condition appears. No Docker.",
+    "Run sequentially with stop-on-unexpected-result. Require spotlessJavaCheck and one passing testClearControls with no skips and all four PRIOR rows for old iterators with/without a cleared map. Controls cover empty, retained map, per-item options, delete-only, and discarded IDs. Do not change mixed-input behavior.",
+    "For each delivery seed require one executed testIteratorAfterClear and all 12 DELIVERY rows. Direct HTTP and general Cloud bypass routing; Cloud with routing enabled records fallback. Each row has one queued update and completed encoding, status 0, no discarded ID. Fresh both writers and XML reuse show one iterator read, one encoded new ID, and an acknowledged version matching direct leader RTG.",
+    "The only expected negative per seed is the final assertion 'Successful update omitted the new iterator ID after clear()' naming HTTP, CLOUD_GENERAL and CLOUD_ROUTING JavaBinRequestWriter-reuse; require zero reads, empty encoded IDs, no adds, and no new ID on the leader despite success. Continue to the second seed only for that exact negative or a clean pass. Both seeds must agree for a conclusion. Do not claim the SPI fix proves the delivery regression fixed.",
+    "Stop at any other failure, setup error, skip, stale XML, or missing observation. Preserve first cause as inconclusive, with separate fresh XML and console log per test leg. No retry of a leg. Archive sanitized rows, XML, logs, checksums, and provenance on the fork and verify remote paths. Post a receipt including every executed command and every unrun leg, a report, then release the claim.",
+    "Exclude Antora site-build and dependent link-check tasks; root check and tidy are outside this J1 gate."
+  ],
+  "source": {
+    "branch": "solrj-cleared-request-regression-codec-spi-fix",
+    "head": "cd7dd7608925088642bedb7d1c8979a00ee67d41",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
