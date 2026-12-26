@@ -1,0 +1,9 @@
+# Dual-port ZooKeeper status diagnostic
+
+The corrected probe was run once per revision in isolated Linux checkouts with OpenJDK 21.0.13, seed `6A3E5A0126122601`, one test JVM and a maximum of two Gradle workers. Each preflight, fixture, test and cleanup command exited 0. Each fresh XML records one executed method, zero failures and zero skips. The source commits were base `004522363321349776d0082f0573027d718d536b` and head `d8f4c4318218516d622ff420f2ca758d0146ae83`; the common probe is at `211a51b2a9c46bc9f5d68ed45e0ec83b5a7b2e39`.
+
+Both fixtures had a healthy plaintext leader, an initial TLS session and a working independent TLS control. On the base the ensemble cache was populated with the plaintext port and the handlers returned `ok=true`, yellow due to a connection-string mismatch warning. On the head the cache was empty, the raw status probe targeted the TLS port and both handlers returned `ok=false`, red, with an empty response, while the independent TLS control remained functional. The predicted status difference was reproduced for this controlled setup.
+
+After a forced client-handle reset, the base reported no fresh session or root read within the 18-second observation window; the head reported a fresh session and successful root read. This is a bounded synthetic observation, not proof of permanent failure, real session-expiry behavior, or frequency.
+
+The XML is sanitized from the fresh test reports: environment properties, host names, stderr and unrelated output were removed. Only probe observation rows remain in system-out. Command records contain exact assigned commands, timestamps and exits. Console files contain bounded safe extracts; original outputs remain in restricted scratch. Generated stores, credentials, keys, internal paths, raw environment, test working directories and data directories are excluded. This is a focused diagnostic, not a general product gate or HTTP/browser test.

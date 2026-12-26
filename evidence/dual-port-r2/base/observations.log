@@ -1,0 +1,12 @@
+ZK_PORTS plain=127.0.0.1:46003 tls=127.0.0.1:46759
+ZK_CONFIG server.1=127.0.0.1:44809:34017:participant;127.0.0.1:46003|version=0
+ZK_PLAIN host=127.0.0.1:46003 ok=true role=leader
+ZK_OPEN connected=true session=true
+ZK_CACHE provider=127.0.0.1:46003 connected=true config=server.1=127.0.0.1:44809:34017:participant;127.0.0.1:46003|version=0
+ZK_TARGET addr=127.0.0.1:46003 cmd=ruok
+ZK_TARGET addr=127.0.0.1:46003 cmd=mntr
+ZK_TARGET addr=127.0.0.1:46003 cmd=conf
+ZK_V2 host=127.0.0.1:46003 ok=true health=yellow dynamic=true problems=[Your ZK connection string (1 hosts) is different from the dynamic ensemble config (1 hosts). Solr does not currently support dynamic reconfiguration and will only be able to connect to the zk hosts in your connection string.]
+ZK_V1 host=127.0.0.1:46003 ok=true status=yellow dynamic=true errors=[Your ZK connection string (1 hosts) is different from the dynamic ensemble config (1 hosts). Solr does not currently support dynamic reconfiguration and will only be able to connect to the zk hosts in your connection string.]
+ZK_CONTROL afterStatus=true connected=true provider=127.0.0.1:46003
+ZK_RESET provider=127.0.0.1:46003 freshSession=false read=false controlRead=true
