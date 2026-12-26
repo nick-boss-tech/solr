@@ -40,3 +40,15 @@ Repeat matched runs with alternating order and independent forks. Capture JMH ra
 For exception attribution, run a **separate** short `processorOnly` profile with `-f 1 -p exceptionProfile=true -p exceptionFile=/absolute/private/output/first.jfr` and its own work directory and output name. The JFR recording enables `jdk.JavaExceptionThrow` only after setup controls; teardown reports all recorded `DateTimeParseException` events, those whose captured stack contains `ParseDateFieldUpdateProcessorFactory.parsePossibleDate`, and the number of local processor calls and successful JSON updates during recording. Both warm-up and measurement are included. Keep the raw recording and report missing or truncated stacks, event configuration, warm-up/measurement interval and all counts. Other threads can contribute to the all-events number. Local processor calls and completed JSON updates are different denominators; neither is an exact count of all server-side processor invocations. This instrumented run includes overhead and must not be compared as a timing sample.
 
 For CPU sampling, use another separate run with `-f 1 -p cpuProfile=true -p exceptionProfile=false` and a unique `exceptionFile` path. It enables JFR `jdk.ExecutionSample` at a requested 10 ms period after setup and reports both total samples and samples with the processor's parsing method in the captured stack. A sample count is not CPU time or proof of causation. Keep the recording, validate sample availability, describe stack truncation and compare matched runs. Record exceptions, allocations and throughput with repeated controls; if the cost disappears in the real chain or semantics differ, stop rather than proposing an optimization.
+
+## Matched offset comparison
+
+Use `scenario=offset` with `offsetLast=false` and `offsetLast=true`.
+The string, timezone, locale and update chain stay fixed. The processor and
+server both receive the chosen order. Setup checks the first matching position
+and round-trips the control values. Moving the offset formatter last preserves
+the precedence of the two ambiguous slash formats. Compare within each
+endpoint, repeat in reverse order, and keep profiling separate. Report the
+actual first-match positions, exact instants and raw samples before drawing
+conclusions. The single-document overwrite workload does not establish batch
+ingestion cost.

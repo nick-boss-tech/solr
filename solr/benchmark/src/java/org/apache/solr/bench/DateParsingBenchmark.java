@@ -95,6 +95,12 @@ public class DateParsingBenchmark {
     })
     public String scenario;
 
+    /** Only move the unambiguous offset format. Keep the two slash formats in order. */
+    @Param({"false"})
+    public boolean offsetLast;
+
+    private List<String> formats;
+
     @Param({"en_US"})
     public String locale;
 
@@ -128,6 +134,15 @@ public class DateParsingBenchmark {
       this.solr = solr;
       System.setProperty("p4.locale", locale);
       System.setProperty("p4.zone", zone);
+      formats = new ArrayList<>(FORMATS);
+      if (offsetLast) {
+        if (!scenario.equals("offset"))
+          throw new IllegalArgumentException("order control requires offset");
+        formats.add(formats.remove(0));
+      }
+      for (int i = 0; i < formats.size(); i++) {
+        System.setProperty("p4.format." + i, formats.get(i));
+      }
       solr.startSolr(1);
       solr.cluster.uploadConfigSet(Path.of("src/resources/configs/p4-date/conf"), "p4-date");
       CollectionAdminRequest.createCollection(COLLECTION, "p4-date", 1, 1)
@@ -160,7 +175,7 @@ public class DateParsingBenchmark {
       args.add("fieldName", "date_dt");
       args.add("locale", locale);
       args.add("defaultTimeZone", zone);
-      for (String format : FORMATS) args.add("format", format);
+      for (String format : formats) args.add("format", format);
       factory.init(args);
       factory.inform(core);
       sink = new CountingSink();
@@ -208,12 +223,16 @@ public class DateParsingBenchmark {
               + " zone="
               + zone
               + " scenario="
-              + scenario);
+              + scenario
+              + " offsetLast="
+              + offsetLast
+              + " formats="
+              + formats);
     }
 
     private void verifyFormatOrder() {
       List<DateTimeFormatter> parsers =
-          FORMATS.stream()
+          formats.stream()
               .map(
                   format ->
                       new DateTimeFormatterBuilder()
@@ -227,9 +246,9 @@ public class DateParsingBenchmark {
       for (DateInput item : inputs) {
         int expectedIndex =
             switch (item.kind()) {
-              case "offset" -> 0;
-              case "slash-us" -> 1;
-              case "locale" -> 4;
+              case "offset" -> offsetLast ? 4 : 0;
+              case "slash-us" -> offsetLast ? 0 : 1;
+              case "locale" -> offsetLast ? 3 : 4;
               default -> -1;
             };
         if (expectedIndex < 0) continue;
@@ -420,6 +439,7 @@ public class DateParsingBenchmark {
         if (core != null) core.close();
         System.clearProperty("p4.locale");
         System.clearProperty("p4.zone");
+        for (int i = 0; i < FORMATS.size(); i++) System.clearProperty("p4.format." + i);
       }
     }
   }
