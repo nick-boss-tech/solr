@@ -1,0 +1,31 @@
+{
+  "author_host": "0609f7968656",
+  "base": "54a4b61532db66936f30349cf62fdb6fe985c31a",
+  "commands": [
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear"
+  ],
+  "created_utc": "2026-12-26T06:08:27Z",
+  "environment": "Authorized Linux gate worker, JDK 21, Gradle 9.7.0, isolated R6 source worktree at the exact published fixture-fix head, per-job GRADLE_USER_HOME and temp root, shared Gradle cache serialized under both required host flock locks. No Docker, shared TEST or deployment, or upstream writes.",
+  "id": "solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-20261226",
+  "job": "solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-20261226",
+  "origin": "solrj-cleared-request-linux-r5-log4j-cache-policy-fix-20261226",
+  "phase": "Fresh SolrJ J1 exact-head gate after the test fixture correction for descriptive IDs.",
+  "requirements": [
+    "This is a distinct exact-head J1 attempt after R5 was released inconclusive. Verify the fork branch head 84f5d2326a9901ebbacc1e3c691f76dcdd79e378, its sole parent 54a4b61532db66936f30349cf62fdb6fe985c31a, the clean R6 worktree, the one-file test-only source delta, and the expected file blob before execution. Preserve R2\u2013R5 records and attempts unchanged.",
+    "Use a per-job GRADLE_USER_HOME and temp root whose caches path resolves to the verified shared Gradle cache. Acquire both host locks (/workspace/tools/.gradle-cue-gate-sandbox.lock and /workspace/tools/.gradle-phone-agent-2.lock); check competing Gradle processes and actual shared-cache lock owners. Heartbeat every five minutes and at every leg start, monitor free inodes continuously, and stop as inconclusive on a busy lock, unresolved owner, heartbeat failure, setup issue, timeout, or free-inode fraction at or below 15%. Use finite timeouts: 1800 seconds for formatting and 5400 seconds per test command. Never install or use Docker.",
+    "The corrected runner must accept PRIOR writer content types with parameters and validate exactly four PRIOR rows in the controls leg. Require exactly one executed testClearControls, zero failures/errors/skips, and all four valid PRIOR rows. Preserve the prior 15% floor and content-type-aware parser; do not change prior run artifacts.",
+    "For each delivery seed, require exactly one executed testIteratorAfterClear, zero skips, and all 12 DELIVERY rows. HTTP and CLOUD_GENERAL bypass routing; CLOUD_ROUTING records fallback. Each row must show one queued update and completed encoding, status 0, no discarded ID, and one iterator read/encoded new ID with an acknowledged version matching direct leader RTG except for the precisely expected JavaBin reuse omission observation.",
+    "The only expected negative per seed is the final assertion Successful update omitted the new iterator ID after clear() naming HTTP, CLOUD_GENERAL, and CLOUD_ROUTING JavaBinRequestWriter reuse; require zero reads, empty encoded IDs, no adds, and no new ID on the leader despite success. Continue only for that exact negative or a clean pass. Both seeds must agree for a delivery conclusion; no earlier fix or test fixture correction alone proves the delivery regression fixed.",
+    "Stop on the first unexpected result, setup error, skip, stale XML, wrong testcase, missing observation, timeout, inode stop, or heartbeat failure. Do not retry a leg within this attempt. Preserve the exact cause, every executed command, every unrun leg, fresh XML and console logs. Publish a sanitized archive with checksums to a separate evidence branch and verify remote paths and exact bytes; post receipt, report, and release. Planned evidence branch: solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-evidence-20261226.",
+    "Exclude Antora site-build and dependent link-check tasks. Root check and tidy are outside this J1 gate."
+  ],
+  "source": {
+    "branch": "solrj-cleared-request-regression-cloud-minimal-fixture-fix-20261226",
+    "head": "84f5d2326a9901ebbacc1e3c691f76dcdd79e378",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
