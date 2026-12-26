@@ -1,0 +1,981 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:core:processResources
+
+> Task :randomizationInfo
+Running tests with randomization seed: tests.seed=DEC26006
+
+> Task :solr:api:compileJava
+> Task :solr:api:classes
+> Task :solr:api:resolve
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:core:processTestResources
+> Task :solr:solrj:generatedSpotlessHelper
+> Task :solr:api:jar
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:solrj-streaming:processResources
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:test-framework:processResources
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:solrj:generatedSpotless
+
+> Task :solr:solrj:compileJava
+
+> Task :solr:solrj-jetty:compileJava
+
+> Task :solr:solrj-zookeeper:compileJava
+> Task :solr:solrj:processResources
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar
+> Task :solr:solrj-jetty:classes
+> Task :solr:solrj-jetty:jar
+> Task :solr:solrj-zookeeper:classes
+> Task :solr:solrj-zookeeper:jar
+
+> Task :solr:solrj-streaming:compileJava
+
+> Task :solr:solrj-streaming:classes
+> Task :solr:solrj-streaming:jar
+> Task :solr:core:compileJava
+
+> Task :solr:core:classes
+> Task :solr:core:jar
+
+> Task :solr:modules:analysis-extras:compileJava
+
+> Task :solr:modules:analysis-extras:classes
+> Task :solr:modules:analysis-extras:jar
+
+> Task :solr:test-framework:compileJava
+
+> Task :solr:test-framework:classes
+> Task :solr:test-framework:jar
+> Task :solr:core:compileTestJava
+
+> Task :solr:core:testClasses
+
+> Task :solr:core:test
+
+RealCloudCopyFieldPreservationTest > testStoredCopiesAfterUpgrade FAILED
+    java.lang.AssertionError: Stored copy changed after upgrade: [both [z, a, z] -> [a, z], order [z, a] -> [a, z], repeat [a, a, z] -> [a, z]]
+        at __randomizedtesting.SeedInfo.seed([DEC26006:E5F61B871440FF30]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade(RealCloudCopyFieldPreservationTest.java:165)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest > test suite's output saved to $CONSUMER/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.txt, copied below:
+  2> Dec 26, 2026 2:43:32 AM org.apache.lucene.internal.vectorization.PanamaVectorizationProvider logIncubatorSetup
+  2> INFO: Java vector incubator API enabled; uses preferredBitSize=128; FMA enabled
+  2> 2537 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '$CONSUMER/solr/server/solr/configsets/_default/conf'
+  2> 2579 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/data-dir-1-001
+  2> 2720 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+  2> 2751 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+  2> 2883 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.e.j.u.r.ResourceFactory Leaked $CONSUMER/solr/test-framework/build/libs/solr-test-framework-10.2.0-SNAPSHOT.jar for jar:file://$CONSUMER/solr/test-framework/build/libs/solr-test-framework-10.2.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+  2> 2883 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.util.RandomizeSSL(reason="", value=0.0/0.0, ssl=0.0/0.0, clientAuth=0.0/0.0)
+  2> 2921 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+  2> 3392 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 2 servers in $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001
+  2> 3445 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+  2> 3464 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+  2> 3470 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+  2> 3470 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+  2> 3523 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+  2> 3570 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 36877
+  2> 3943 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3950 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4144 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4180 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4192 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4200 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4200 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4214 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4214 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4218 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4219 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4220 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4220 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4221 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4221 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4222 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4222 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4223 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4224 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4225 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4225 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4230 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4638 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+  2> 4638 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+  2> 4654 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+  2> 4654 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+  2> 4657 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+  2> 4657 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.12.1+1-LTS
+  2> 4664 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+  2> 4664 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+  2> 4666 WARN  (jetty-launcher-8-thread-2) [] o.e.j.e.s.ServletContextHandler BaseResource file://$CONSUMER/solr/core/build/tmp/tests-cwd/./ is aliased to file://$CONSUMER/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@26db64e3{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@7c84d477{STOPPED}}. May not be supported in future releases.
+  2> 4666 WARN  (jetty-launcher-8-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file://$CONSUMER/solr/core/build/tmp/tests-cwd/./ is aliased to file://$CONSUMER/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@6b5fd181{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@3f3a7a4e{STOPPED}}. May not be supported in future releases.
+  2> 4671 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file://$CONSUMER/solr/core/build/tmp/tests-cwd/./ -> file://$CONSUMER/solr/core/build/tmp/tests-cwd/
+  2> 4671 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file://$CONSUMER/solr/core/build/tmp/tests-cwd/./ -> file://$CONSUMER/solr/core/build/tmp/tests-cwd/
+  2> 4681 INFO  (jetty-launcher-8-thread-2) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@26db64e3{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7c84d477{STARTED}}
+  2> 4681 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@6b5fd181{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3f3a7a4e{STARTED}}
+  2> 4740 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41865, zkHost=127.0.0.1:36877/solr}
+  2> 4740 INFO  (jetty-launcher-8-thread-2) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=41557, zkHost=127.0.0.1:36877/solr}
+  2> 4758 ERROR (jetty-launcher-8-thread-2) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+  2> 4758 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+  2> 4758 ERROR (jetty-launcher-8-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+  2> 4759 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+  2> 4768 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 10.2.0
+  2> 4768 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 10.2.0
+  2> 4768 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+  2> 4768 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+  2> 4768 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: $CONSUMER/solr
+  2> 4768 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: $CONSUMER/solr
+  2> 4768 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-26T07:43:34.599919754Z
+  2> 4768 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-26T07:43:34.599967087Z
+  2> 4884 INFO  (jetty-launcher-8-thread-2) [] o.a.s.s.CoreContainerProvider Solr Home: $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2 (source: servlet config: solr.solr.home)
+  2> 4884 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+  2> 4991 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4991 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4991 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4991 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4992 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4992 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4993 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4994 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4995 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4996 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4996 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4997 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4997 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4998 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4998 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4999 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5100 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.SolrXmlConfig Loading solr.xml from $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/solr.xml
+  2> 5100 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/solr.xml
+  2> 5258 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+  2> 5258 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+  2> 5972 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+  2> 6170 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.CoreContainer Allowing use of paths: [$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001]
+  2> 6170 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.CoreContainer Allowing use of paths: [$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001]
+  2> 6860 INFO  (jetty-launcher-8-thread-2) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:36877/solr
+  2> 6861 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:36877/solr
+  2> 6938 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 6938 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 6938 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 6938 WARN  (jetty-launcher-8-thread-2) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 6939 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 6939 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 6941 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 6941 INFO  (jetty-launcher-8-thread-2) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 6942 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 6942 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 6944 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 6944 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 6945 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 6945 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 6945 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 6945 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 7077 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 7077 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 7078 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 7078 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 7079 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 7079 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 7080 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 7080 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 7081 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 7081 INFO  (jetty-launcher-8-thread-2-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 7173 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+  2> 7173 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+  2> 7256 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+  2> 7256 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.a.s.c.ZkController The Overseer is enabled.  It will process all cluster commands & state updates.
+  2> 7318 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:41865_solr
+  2> 7325 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.Overseer Overseer (id=72058080165625864-127.0.0.1:41865_solr-n_0000000000) starting
+  2> 7328 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:41557_solr
+  2> 7339 INFO  (zkCallback-39-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 7340 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 7515 WARN  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+  2> 7868 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41865_solr as DOWN
+  2> 7883 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:41865_solr
+  2> 7886 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:41865_solr
+  2> 7888 INFO  (zkCallback-39-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+  2> 7888 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (2)
+  2> 7890 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+  2> 9155 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2
+  2> 9155 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1
+  2> 10217 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@26db64e3{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@7c84d477{STARTED}}
+  2> 10217 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@6b5fd181{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@3f3a7a4e{STARTED}}
+  2> 10220 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@b3a0c12{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41865}
+  2> 10220 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@55e33af8{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:41557}
+  2> 10222 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:41865_solr] o.e.j.s.Server Started oejs.Server@7241f746{STARTING}[12.1.14,sto=0] @5566ms
+  2> 10222 INFO  (jetty-launcher-8-thread-2) [n:127.0.0.1:41557_solr] o.e.j.s.Server Started oejs.Server@713fbc18{STARTING}[12.1.14,sto=0] @5566ms
+  2> 10254 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=2
+  2> 10254 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41557_solr
+  2> 10254 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 10254 WARN  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 10255 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 10256 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 10259 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 10259 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 10259 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 10261 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (2)
+  2> 10263 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36877/solr ready
+  2> 10263 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:41865_solr
+  2> 10271 INFO  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [] o.a.s.SolrTestCaseJ4 ###Starting testStoredCopiesAfterUpgrade
+  2> 11080 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.RestoreCmd Config with name fixtureconf does not already exist in ZooKeeper. Will restore from Backup.
+  2> 11252 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.RestoreCmd Starting restore into collection=copy_control with backup_name=fixture_backup at location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/
+  2> 11253 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.CreateCollectionCmd Create collection copy_control
+  2> 11253 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+  2> 11274 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.c.ZkStateReader /collections/copy_control/state.json is deleted, stop watching children
+  2> 11277 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 11302 WARN  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.CreateCollectionCmd It is unusual to create a collection (copy_control) without cores.
+  2> 11319 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state invoked for collection: copy_control with message: {
+  2>   "operation":"updateshardstate",
+  2>   "shard1":"construction",
+  2>   "collection":"copy_control"}
+  2> 11319 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state shard1 to construction
+  2> 11673 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.RestoreCmd Adding replica for shard=shard1 collection=DocCollection(copy_control//collections/copy_control/state.json/0 )={
+  2>   "pullReplicas":0,
+  2>   "configName":"fixtureconf",
+  2>   "nrtReplicas":2,
+  2>   "replicationFactor":2,
+  2>   "tlogReplicas":0,
+  2>   "router":{"name":"compositeId"},
+  2>   "shards":{"shard1":{
+  2>       "range":"80000000-7fffffff",
+  2>       "replicas":{},
+  2>       "state":"active"}}} 
+  2> 11686 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:41557_solr for creating new replica of shard shard1 for collection copy_control
+  2> 11698 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+  2> 11709 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator createReplica() {
+  2>   "core":"copy_control_shard1_replica_n1",
+  2>   "node_name":"127.0.0.1:41557_solr",
+  2>   "base_url":"http://127.0.0.1:41557/solr",
+  2>   "collection":"copy_control",
+  2>   "shard":"shard1",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "operation":"addreplica"} 
+  2> 11817 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 11881 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr x:copy_control_shard1_replica_n1 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@7cc5e68f"
+  2> 12026 WARN  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.SolrConfig You should not use LATEST as luceneMatchVersion property: if you use this setting, and then Solr upgrades to a newer release of Lucene, sizable changes may happen. If precise back compatibility is important then you should instead explicitly specify an actual Lucene version.
+  2> 12369 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.s.IndexSchema Loaded schema disposable-old-upgrade/1.7 with uniqueid field id
+  2> 12370 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'copy_control_shard1_replica_n1' using configuration from configset fixtureconf
+  2> 12472 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_control_shard1_replica_n1], dataDir=[$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_control_shard1_replica_n1/data/]
+  2> 16102 WARN  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.D.s.PingRequestHandler Solr loaded a deprecated plugin/analysis class [solr.PingRequestHandler]. Please consult documentation how to replace it accordingly.
+  2> 17258 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+  2> 17267 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+  2> 17267 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+  2> 17471 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/fixtureconf
+  2> 17497 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/fixtureconf
+  2> 17642 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+  2> 17659 INFO  (searcherExecutor-64-thread-1-processing-127.0.0.1:41557_solr copy_control_shard1_replica_n1 null-2 copy_control shard1 core_node2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 17691 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_control/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+  2> 17701 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/copy_control/leaders/shard1
+  2> 17720 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+  2> 17720 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+  2> 17720 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41557/solr/copy_control_shard1_replica_n1/
+  2> 17729 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+  2> 17730 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy http://127.0.0.1:41557/solr/copy_control_shard1_replica_n1/ has no replicas
+  2> 17737 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/copy_control/leaders/shard1/leader after winning as /collections/copy_control/leader_elect/shard1/election/72058080165625863-core_node2-n_0000000000
+  2> 17745 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41557/solr/copy_control_shard1_replica_n1/ shard1
+  2> 17747 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.ZkController I am the leader, no recovery necessary
+  2> 17810 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=fixtureconf&name=copy_control_shard1_replica_n1&action=CREATE&collection=copy_control&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=5982
+  2> 17851 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 18176 INFO  (qtp1819525234-68-null-3) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-3] o.a.s.c.SolrCore Updating index properties... index=restore.20261226084347834
+  2> 18230 INFO  (qtp1819525234-68-null-3) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-3] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+  2> 18335 INFO  (searcherExecutor-64-thread-1-processing-127.0.0.1:41557_solr copy_control_shard1_replica_n1 null-3 copy_control shard1 core_node2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-3] o.a.s.c.SolrCore Registered new searcher autowarm time: 41 ms
+  2> 18337 INFO  (qtp1819525234-68-null-3) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-3] o.a.s.h.RestoreCore Successfully restored to the backup index
+  2> 18345 INFO  (qtp1819525234-68-null-3) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-3] o.a.s.c.SolrCore Following snapshots exist in the index directory $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_control_shard1_replica_n1/data/index/ : []
+  2> 18345 INFO  (qtp1819525234-68-null-3) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-3] o.a.s.c.SolrCore Removing index directory $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_control_shard1_replica_n1/data/index/ since all named snapshots are deleted.
+  2> 18369 INFO  (qtp1819525234-68-null-3) [n:127.0.0.1:41557_solr t:null-3] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_control_shard1_replica_n1&name=&shardBackupId=md_shard1_0&action=RESTORECORE&location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/fixture_backup/fixture_bf2561d4181b69f76d197169ece7c701/&wt=javabin} status=0 QTime=422
+  2> 18374 INFO  (OverseerThreadFactory-49-thread-2) [ c:copy_control s:shard1 t:null-3] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_control/terms/shard1 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+  2> 18385 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr c:copy_control t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={shardBackupId=md_shard1_0&action=INSTALLSHARDDATA&location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/fixture_backup/fixture_bf2561d4181b69f76d197169ece7c701/&collection=copy_control&shard=shard1&wt=javabin} status=0 QTime=462
+  2> 18387 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.RestoreCmd Adding replicas to restored collection=copy_control
+  2> 18388 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state invoked for collection: copy_control with message: {
+  2>   "operation":"updateshardstate",
+  2>   "collection":"copy_control",
+  2>   "shard1":"active"}
+  2> 18388 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state shard1 to active
+  2> 18395 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:41865_solr for creating new replica of shard shard1 for collection copy_control
+  2> 18396 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+  2> 18398 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator createReplica() {
+  2>   "core":"copy_control_shard1_replica_n3",
+  2>   "node_name":"127.0.0.1:41865_solr",
+  2>   "base_url":"http://127.0.0.1:41865/solr",
+  2>   "collection":"copy_control",
+  2>   "shard":"shard1",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "operation":"addreplica"} 
+  2> 18501 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 18501 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 18506 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@75f02a13"
+  2> 18536 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.s.IndexSchema Loaded schema disposable-old-upgrade/1.7 with uniqueid field id
+  2> 18536 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'copy_control_shard1_replica_n3' using configuration from configset fixtureconf
+  2> 18536 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_control_shard1_replica_n3], dataDir=[$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_control_shard1_replica_n3/data/]
+  2> 18633 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 18642 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+  2> 18642 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+  2> 18642 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+  2> 18675 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/fixtureconf
+  2> 18676 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/fixtureconf
+  2> 18677 INFO  (searcherExecutor-71-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 18679 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_control/terms/shard1 to Terms{values={core_node2=1, core_node4=0}, version=2} for registerTerm
+  2> 18679 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/copy_control/leaders/shard1
+  2> 18683 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.ZkController Core needs to recover:copy_control_shard1_replica_n3
+  2> 18698 INFO  (updateExecutor-23-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.DefaultSolrCoreState Running recovery
+  2> 18701 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+  2> 18702 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy startupVersions is empty
+  2> 18714 INFO  (qtp853297980-65-null-2) [n:127.0.0.1:41865_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=fixtureconf&name=copy_control_shard1_replica_n3&action=CREATE&collection=copy_control&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=208
+  2> 18715 INFO  (OverseerThreadFactory-49-thread-1) [ c:copy_control t:null-2] o.a.s.c.a.c.RestoreCmd Completed restoring collection=DocCollection(copy_control//collections/copy_control/state.json/5 )={
+  2>   "pullReplicas":0,
+  2>   "configName":"fixtureconf",
+  2>   "nrtReplicas":2,
+  2>   "replicationFactor":2,
+  2>   "tlogReplicas":0,
+  2>   "router":{"name":"compositeId"},
+  2>   "shards":{"shard1":{
+  2>       "range":"80000000-7fffffff",
+  2>       "state":"construction",
+  2>       "stateTimestamp":"1798271021150277747",
+  2>       "replicas":{"core_node2":{
+  2>           "core":"copy_control_shard1_replica_n1",
+  2>           "node_name":"127.0.0.1:41557_solr",
+  2>           "type":"NRT",
+  2>           "state":"active",
+  2>           "leader":"true",
+  2>           "force_set_state":"false",
+  2>           "base_url":"http://127.0.0.1:41557/solr"}}}}} backupName=fixture_backup
+  2> 18717 INFO  (qtp1819525234-66-null-1) [n:127.0.0.1:41557_solr c:copy_control t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=fixture_backup&nrtReplicas=2&action=RESTORE&location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/&collection=copy_control&wt=javabin} status=0 QTime=8260
+  2> 18719 INFO  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: copy_control
+  2> 18944 INFO  (qtp1819525234-68-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=null params={{params(distrib=false),defaults(q={!lucene}*:*&echoParams=all)}} hits=4 status=0 QTime=209
+  2> 18944 INFO  (qtp1819525234-68-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/admin/ping params={wt=javabin} status=0 QTime=238
+  2> 18945 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Begin buffering updates. core=[copy_control_shard1_replica_n3]
+  2> 18946 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+  2> 18947 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Publishing state of core [copy_control_shard1_replica_n3] as recovering, leader is [http://127.0.0.1:41557/solr/copy_control_shard1_replica_n1/] and I am [http://127.0.0.1:41865/solr/copy_control_shard1_replica_n3/]
+  2> 18947 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_control/terms/shard1 to Terms{values={core_node2=1, core_node4_recovering=0, core_node4=1}, version=3} for startRecovering
+  2> 18949 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Sending prep recovery command to [http://127.0.0.1:41557/solr]; [WaitForState: action=PREPRECOVERY&core=copy_control_shard1_replica_n1&nodeName=127.0.0.1:41865_solr&coreNodeName=core_node4&state=recovering&checkLive=true&onlyIfLeader=true&onlyIfLeaderActive=true]
+  2> 18951 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr x:copy_control_shard1_replica_n1 t:null-2] o.a.s.h.a.PrepRecoveryOp Going to wait for coreNodeName: core_node4, state: recovering, checkLive: true, onlyIfLeader: true, onlyIfLeaderActive: true
+  2> 18956 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr t:null-2] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_control, shard=shard1, thisCore=copy_control_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41865_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41865_solr",
+  2>   "base_url":"http://127.0.0.1:41865/solr",
+  2>   "core":"copy_control_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 18956 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr t:null-2] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_control, shard=shard1, thisCore=copy_control_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41865_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41865_solr",
+  2>   "base_url":"http://127.0.0.1:41865/solr",
+  2>   "core":"copy_control_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 18956 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr t:null-2] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_control, shard=shard1, thisCore=copy_control_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41865_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41865_solr",
+  2>   "base_url":"http://127.0.0.1:41865/solr",
+  2>   "core":"copy_control_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 18956 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr t:null-2] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_control, shard=shard1, thisCore=copy_control_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41865_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41865_solr",
+  2>   "base_url":"http://127.0.0.1:41865/solr",
+  2>   "core":"copy_control_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 19051 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 19051 INFO  (zkCallback-59-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 19051 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 19052 INFO  (watches-43-thread-1) [n:127.0.0.1:41557_solr] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_control, shard=shard1, thisCore=copy_control_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=recovering, localState=active, nodeName=127.0.0.1:41865_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41865_solr",
+  2>   "base_url":"http://127.0.0.1:41865/solr",
+  2>   "core":"copy_control_shard1_replica_n3",
+  2>   "state":"recovering",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 19053 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={nodeName=127.0.0.1:41865_solr&onlyIfLeaderActive=true&core=copy_control_shard1_replica_n1&coreNodeName=core_node4&action=PREPRECOVERY&checkLive=true&state=recovering&onlyIfLeader=true&wt=javabin} status=0 QTime=102
+  2> 19554 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Attempting to PeerSync from [http://127.0.0.1:41557/solr/copy_control_shard1_replica_n1/] - recoveringAfterStartup=[true]
+  2> 19585 WARN  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.PeerSyncWithLeader no frame of reference to tell if we've missed updates
+  2> 19585 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy PeerSync Recovery was not successful - trying replication.
+  2> 19585 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Starting Replication Recovery.
+  2> 19585 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Attempting to replicate from core [copy_control_shard1_replica_n1] on node [http://127.0.0.1:41557/solr].
+  2> 19732 INFO  (qtp853297980-61-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.p.DistributedUpdateProcessor Ignoring commit while not ACTIVE - state: BUFFERING replay: false
+  2> 19733 INFO  (qtp853297980-61-null-2) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:41557/solr/copy_control_shard1_replica_n1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 1
+  2> 19734 INFO  (qtp1819525234-70-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&openSearcher=false&commit=true&softCommit=false&wt=javabin&failOnReadOnly=false}{commit=} 0 146
+  2> 19735 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.PluginBag Going to create a new requestHandler with {type = requestHandler,name = /replication,class = solr.ReplicationHandler,attributes = {startup=lazy, name=/replication, class=solr.ReplicationHandler},} 
+  2> 19847 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+  2> 19878 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.PluginBag Going to create a new requestHandler with {type = requestHandler,name = /replication,class = solr.ReplicationHandler,attributes = {startup=lazy, name=/replication, class=solr.ReplicationHandler},} 
+  2> 19878 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+  2> 19879 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=1
+  2> 19880 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Leader's generation: 2
+  2> 19888 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Leader's version: 1798270191632
+  2> 19888 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Follower's generation: 1
+  2> 19888 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Follower's version: 0
+  2> 19888 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Starting replication process
+  2> 19913 INFO  (qtp1819525234-66-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&wt=javabin&command=filelist} status=0 QTime=23
+  2> 19922 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Number of files in latest index in leader: 13
+  2> 19939 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Starting download (fullCopy=true) to NRTCachingDirectory(MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_control_shard1_replica_n3/data/index.20261226084349753 lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9; maxCacheMB=48.0 maxMergeSizeMB=4.0)
+  2> 19940 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher tmpIndexDir_type  : class org.apache.lucene.store.NRTCachingDirectory , MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_control_shard1_replica_n3/data/index.20261226084349753 lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9
+  2> 19982 INFO  (qtp1819525234-68-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.tim&checksum=true&wt=filestream&command=filecontent} status=0 QTime=1
+  2> 20000 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.si&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20019 INFO  (qtp1819525234-70-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.psm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20035 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fdm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20052 INFO  (qtp1819525234-66-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene90_0.dvd&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20069 INFO  (qtp1819525234-68-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.doc&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20085 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fdx&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20102 INFO  (qtp1819525234-70-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.tip&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20118 INFO  (qtp1819525234-62-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.tmd&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20136 INFO  (qtp1819525234-66-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fdt&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20152 INFO  (qtp1819525234-68-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene90_0.dvm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20169 INFO  (qtp1819525234-64-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fnm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20186 INFO  (qtp1819525234-70-null-2) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-2] o.a.s.c.S.Request path=/replication params={generation=2&file=segments_2&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 20195 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Bytes downloaded: 3802, Bytes skipped downloading: 0
+  2> 20195 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher Total time taken for download (fullCopy=true,bytesDownloaded=3802) : 0 secs (null bytes/sec) to NRTCachingDirectory(MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_control_shard1_replica_n3/data/index.20261226084349753 lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9; maxCacheMB=48.0 maxMergeSizeMB=4.0)
+  2> 20198 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.SolrCore Updating index properties... index=index.20261226084349753
+  2> 20228 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.h.IndexFetcher removing old index directory NRTCachingDirectory(MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_control_shard1_replica_n3/data/index lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9; maxCacheMB=48.0 maxMergeSizeMB=4.0)
+  2> 20260 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+  2> 20275 INFO  (searcherExecutor-71-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 20301 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy No replay needed.
+  2> 20303 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Replication Recovery was successful.
+  2> 20303 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Registering as Active after recovery.
+  2> 20304 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_control/terms/shard1 to Terms{values={core_node2=1, core_node4=1}, version=4} for doneRecovering
+  2> 20305 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Finished recovery process, successful=[true] msTimeTaken=1603.0
+  2> 20305 INFO  (recoveryExecutor-30-thread-1-processing-127.0.0.1:41865_solr copy_control_shard1_replica_n3 null-2 copy_control shard1 core_node4) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-2] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=1603.0
+  2> 20407 INFO  (zkCallback-59-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 20407 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 20407 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [2])
+  2> 20427 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.RestoreCmd Config with name fixtureconf already exists. Skipping upload to Zookeeper and using existing config.
+  2> 20427 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.RestoreCmd Starting restore into collection=copy_upgrade with backup_name=fixture_backup at location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/
+  2> 20428 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.CreateCollectionCmd Create collection copy_upgrade
+  2> 20428 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+  2> 20432 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.c.ZkStateReader /collections/copy_upgrade/state.json is deleted, stop watching children
+  2> 20534 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeCreated path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 20535 WARN  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.CreateCollectionCmd It is unusual to create a collection (copy_upgrade) without cores.
+  2> 20537 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state invoked for collection: copy_upgrade with message: {
+  2>   "operation":"updateshardstate",
+  2>   "shard1":"construction",
+  2>   "collection":"copy_upgrade"}
+  2> 20537 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state shard1 to construction
+  2> 20538 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.RestoreCmd Adding replica for shard=shard1 collection=DocCollection(copy_upgrade//collections/copy_upgrade/state.json/0 )={
+  2>   "pullReplicas":0,
+  2>   "configName":"fixtureconf",
+  2>   "nrtReplicas":2,
+  2>   "replicationFactor":2,
+  2>   "tlogReplicas":0,
+  2>   "router":{"name":"compositeId"},
+  2>   "shards":{"shard1":{
+  2>       "range":"80000000-7fffffff",
+  2>       "replicas":{},
+  2>       "state":"active"}}} 
+  2> 20539 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:41865_solr for creating new replica of shard shard1 for collection copy_upgrade
+  2> 20541 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+  2> 20542 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator createReplica() {
+  2>   "core":"copy_upgrade_shard1_replica_n1",
+  2>   "node_name":"127.0.0.1:41865_solr",
+  2>   "base_url":"http://127.0.0.1:41865/solr",
+  2>   "collection":"copy_upgrade",
+  2>   "shard":"shard1",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "operation":"addreplica"} 
+  2> 20645 INFO  (zkCallback-40-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 20648 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@5a5d32b2"
+  2> 20671 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.s.IndexSchema Loaded schema disposable-old-upgrade/1.7 with uniqueid field id
+  2> 20671 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.CoreContainer Creating SolrCore 'copy_upgrade_shard1_replica_n1' using configuration from configset fixtureconf
+  2> 20671 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.SolrCore Opening new SolrCore at [$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_upgrade_shard1_replica_n1], dataDir=[$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_upgrade_shard1_replica_n1/data/]
+  2> 20748 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+  2> 20748 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+  2> 20748 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+  2> 20778 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/fixtureconf
+  2> 20779 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/fixtureconf
+  2> 20780 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+  2> 20780 INFO  (searcherExecutor-80-thread-1-processing-127.0.0.1:41865_solr copy_upgrade_shard1_replica_n1 null-5 copy_upgrade shard1 core_node2) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 20784 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_upgrade/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+  2> 20784 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/copy_upgrade/leaders/shard1
+  2> 20789 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+  2> 20789 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+  2> 20789 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/
+  2> 20790 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+  2> 20790 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.SyncStrategy http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/ has no replicas
+  2> 20790 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/copy_upgrade/leaders/shard1/leader after winning as /collections/copy_upgrade/leader_elect/shard1/election/72058080165625864-core_node2-n_0000000000
+  2> 20894 INFO  (zkCallback-40-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 20895 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/ shard1
+  2> 20896 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.ZkController I am the leader, no recovery necessary
+  2> 20913 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr t:null-5] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=fixtureconf&name=copy_upgrade_shard1_replica_n1&action=CREATE&collection=copy_upgrade&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=266
+  2> 20999 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 21070 INFO  (qtp853297980-67-null-6) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-6] o.a.s.c.SolrCore Updating index properties... index=restore.20261226084350753
+  2> 21120 INFO  (qtp853297980-67-null-6) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-6] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+  2> 21143 INFO  (searcherExecutor-80-thread-1-processing-127.0.0.1:41865_solr copy_upgrade_shard1_replica_n1 null-6 copy_upgrade shard1 core_node2) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-6] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 21143 INFO  (qtp853297980-67-null-6) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-6] o.a.s.h.RestoreCore Successfully restored to the backup index
+  2> 21143 INFO  (qtp853297980-67-null-6) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-6] o.a.s.c.SolrCore Following snapshots exist in the index directory $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_upgrade_shard1_replica_n1/data/index/ : []
+  2> 21144 INFO  (qtp853297980-67-null-6) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-6] o.a.s.c.SolrCore Removing index directory $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node1/copy_upgrade_shard1_replica_n1/data/index/ since all named snapshots are deleted.
+  2> 21163 INFO  (qtp853297980-67-null-6) [n:127.0.0.1:41865_solr t:null-6] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n1&name=&shardBackupId=md_shard1_0&action=RESTORECORE&location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/fixture_backup/fixture_bf2561d4181b69f76d197169ece7c701/&wt=javabin} status=0 QTime=242
+  2> 21164 INFO  (OverseerThreadFactory-49-thread-4) [n:127.0.0.1:41865_solr t:null-6] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_upgrade/terms/shard1 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+  2> 21167 INFO  (qtp853297980-65-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade t:null-5] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={shardBackupId=md_shard1_0&action=INSTALLSHARDDATA&location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/fixture_backup/fixture_bf2561d4181b69f76d197169ece7c701/&collection=copy_upgrade&shard=shard1&wt=javabin} status=0 QTime=251
+  2> 21169 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.RestoreCmd Adding replicas to restored collection=copy_upgrade
+  2> 21169 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.AddReplicaCmd Node Identified 127.0.0.1:41557_solr for creating new replica of shard shard1 for collection copy_upgrade
+  2> 21169 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state invoked for collection: copy_upgrade with message: {
+  2>   "operation":"updateshardstate",
+  2>   "collection":"copy_upgrade",
+  2>   "shard1":"active"}
+  2> 21169 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator Update shard state shard1 to active
+  2> 21171 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.AddReplicaCmd Returning CreateReplica command.
+  2> 21172 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.o.SliceMutator createReplica() {
+  2>   "core":"copy_upgrade_shard1_replica_n3",
+  2>   "node_name":"127.0.0.1:41557_solr",
+  2>   "base_url":"http://127.0.0.1:41557/solr",
+  2>   "collection":"copy_upgrade",
+  2>   "shard":"shard1",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "operation":"addreplica"} 
+  2> 21274 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 21277 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@2e1309e"
+  2> 21300 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.s.IndexSchema Loaded schema disposable-old-upgrade/1.7 with uniqueid field id
+  2> 21301 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.CoreContainer Creating SolrCore 'copy_upgrade_shard1_replica_n3' using configuration from configset fixtureconf
+  2> 21301 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.SolrCore Opening new SolrCore at [$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_upgrade_shard1_replica_n3], dataDir=[$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_upgrade_shard1_replica_n3/data/]
+  2> 21376 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+  2> 21376 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+  2> 21376 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+  2> 21398 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 21410 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/fixtureconf
+  2> 21410 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/fixtureconf
+  2> 21411 INFO  (searcherExecutor-86-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 21413 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_upgrade/terms/shard1 to Terms{values={core_node2=1, core_node4=0}, version=2} for registerTerm
+  2> 21413 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/copy_upgrade/leaders/shard1
+  2> 21416 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.ZkController Core needs to recover:copy_upgrade_shard1_replica_n3
+  2> 21416 INFO  (updateExecutor-24-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.DefaultSolrCoreState Running recovery
+  2> 21416 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Starting recovery process. recoveringAfterStartup=true
+  2> 21416 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy startupVersions is empty
+  2> 21420 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=null params={{params(distrib=false),defaults(q={!lucene}*:*&echoParams=all)}} hits=4 status=0 QTime=0
+  2> 21420 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/admin/ping params={wt=javabin} status=0 QTime=0
+  2> 21421 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Begin buffering updates. core=[copy_upgrade_shard1_replica_n3]
+  2> 21422 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.UpdateLog Starting to buffer updates. FSUpdateLog{state=ACTIVE, tlog=null}
+  2> 21422 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Publishing state of core [copy_upgrade_shard1_replica_n3] as recovering, leader is [http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/] and I am [http://127.0.0.1:41557/solr/copy_upgrade_shard1_replica_n3/]
+  2> 21423 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_upgrade/terms/shard1 to Terms{values={core_node2=1, core_node4_recovering=0, core_node4=1}, version=3} for startRecovering
+  2> 21424 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Sending prep recovery command to [http://127.0.0.1:41865/solr]; [WaitForState: action=PREPRECOVERY&core=copy_upgrade_shard1_replica_n1&nodeName=127.0.0.1:41557_solr&coreNodeName=core_node4&state=recovering&checkLive=true&onlyIfLeader=true&onlyIfLeaderActive=true]
+  2> 21426 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.h.a.PrepRecoveryOp Going to wait for coreNodeName: core_node4, state: recovering, checkLive: true, onlyIfLeader: true, onlyIfLeaderActive: true
+  2> 21426 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr t:null-5] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_upgrade, shard=shard1, thisCore=copy_upgrade_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41557_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41557_solr",
+  2>   "base_url":"http://127.0.0.1:41557/solr",
+  2>   "core":"copy_upgrade_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 21426 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr t:null-5] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_upgrade, shard=shard1, thisCore=copy_upgrade_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41557_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41557_solr",
+  2>   "base_url":"http://127.0.0.1:41557/solr",
+  2>   "core":"copy_upgrade_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 21426 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr t:null-5] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_upgrade, shard=shard1, thisCore=copy_upgrade_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41557_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41557_solr",
+  2>   "base_url":"http://127.0.0.1:41557/solr",
+  2>   "core":"copy_upgrade_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 21426 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr t:null-5] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_upgrade, shard=shard1, thisCore=copy_upgrade_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=down, localState=active, nodeName=127.0.0.1:41557_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41557_solr",
+  2>   "base_url":"http://127.0.0.1:41557/solr",
+  2>   "core":"copy_upgrade_shard1_replica_n3",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 21433 INFO  (qtp1819525234-66-null-5) [n:127.0.0.1:41557_solr t:null-5] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node4&collection.configName=fixtureconf&name=copy_upgrade_shard1_replica_n3&action=CREATE&collection=copy_upgrade&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=156
+  2> 21434 INFO  (OverseerThreadFactory-49-thread-3) [ c:copy_upgrade t:null-5] o.a.s.c.a.c.RestoreCmd Completed restoring collection=DocCollection(copy_upgrade//collections/copy_upgrade/state.json/3 )={
+  2>   "pullReplicas":0,
+  2>   "configName":"fixtureconf",
+  2>   "nrtReplicas":2,
+  2>   "replicationFactor":2,
+  2>   "tlogReplicas":0,
+  2>   "router":{"name":"compositeId"},
+  2>   "shards":{"shard1":{
+  2>       "range":"80000000-7fffffff",
+  2>       "state":"construction",
+  2>       "stateTimestamp":"1798271030368424542",
+  2>       "replicas":{"core_node2":{
+  2>           "core":"copy_upgrade_shard1_replica_n1",
+  2>           "node_name":"127.0.0.1:41865_solr",
+  2>           "type":"NRT",
+  2>           "state":"down",
+  2>           "leader":"true",
+  2>           "force_set_state":"false",
+  2>           "base_url":"http://127.0.0.1:41865/solr"}}}}} backupName=fixture_backup
+  2> 21436 INFO  (qtp1819525234-62-null-4) [n:127.0.0.1:41557_solr c:copy_upgrade t:null-4] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={name=fixture_backup&nrtReplicas=2&action=RESTORE&location=file://$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/copy-backup-001/&collection=copy_upgrade&wt=javabin} status=0 QTime=1024
+  2> 21436 INFO  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: copy_upgrade
+  2> 21529 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 21529 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 21530 INFO  (zkCallback-59-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 21531 INFO  (watches-44-thread-1) [n:127.0.0.1:41865_solr] o.a.s.h.a.PrepRecoveryOp In WaitForState(recovering): collection=copy_upgrade, shard=shard1, thisCore=copy_upgrade_shard1_replica_n1, leaderDoesNotNeedRecovery=false, isLeader=true, live=true, checkLive=true, currentState=recovering, localState=active, nodeName=127.0.0.1:41557_solr, coreNodeName=core_node4, onlyIfActiveCheckResult=false, nodeProps: core_node4:{
+  2>   "node_name":"127.0.0.1:41557_solr",
+  2>   "base_url":"http://127.0.0.1:41557/solr",
+  2>   "core":"copy_upgrade_shard1_replica_n3",
+  2>   "state":"recovering",
+  2>   "type":"NRT",
+  2>   "force_set_state":"false"}
+  2> 21531 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr t:null-5] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={nodeName=127.0.0.1:41557_solr&onlyIfLeaderActive=true&core=copy_upgrade_shard1_replica_n1&coreNodeName=core_node4&action=PREPRECOVERY&checkLive=true&state=recovering&onlyIfLeader=true&wt=javabin} status=0 QTime=106
+  2> 22032 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Attempting to PeerSync from [http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/] - recoveringAfterStartup=[true]
+  2> 22033 WARN  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.PeerSyncWithLeader no frame of reference to tell if we've missed updates
+  2> 22033 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy PeerSync Recovery was not successful - trying replication.
+  2> 22033 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Starting Replication Recovery.
+  2> 22033 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Attempting to replicate from core [copy_upgrade_shard1_replica_n1] on node [http://127.0.0.1:41865/solr].
+  2> 22039 INFO  (qtp1819525234-70-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.p.DistributedUpdateProcessor Ignoring commit while not ACTIVE - state: BUFFERING replay: false
+  2> 22039 INFO  (qtp1819525234-70-null-5) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=false&commit=true&softCommit=false&distrib.from=http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 1
+  2> 22040 INFO  (qtp853297980-65-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={waitSearcher=true&openSearcher=false&commit=true&softCommit=false&wt=javabin&failOnReadOnly=false}{commit=} 0 6
+  2> 22041 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.PluginBag Going to create a new requestHandler with {type = requestHandler,name = /replication,class = solr.ReplicationHandler,attributes = {startup=lazy, name=/replication, class=solr.ReplicationHandler},} 
+  2> 22041 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+  2> 22042 INFO  (qtp853297980-69-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.PluginBag Going to create a new requestHandler with {type = requestHandler,name = /replication,class = solr.ReplicationHandler,attributes = {startup=lazy, name=/replication, class=solr.ReplicationHandler},} 
+  2> 22042 INFO  (qtp853297980-69-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+  2> 22043 INFO  (qtp853297980-69-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={wt=javabin&command=indexversion} status=0 QTime=0
+  2> 22043 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Leader's generation: 2
+  2> 22043 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Leader's version: 1798270191632
+  2> 22043 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Follower's generation: 1
+  2> 22043 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Follower's version: 0
+  2> 22043 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Starting replication process
+  2> 22065 INFO  (qtp853297980-61-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&wt=javabin&command=filelist} status=0 QTime=20
+  2> 22066 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Number of files in latest index in leader: 13
+  2> 22074 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Starting download (fullCopy=true) to NRTCachingDirectory(MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_upgrade_shard1_replica_n3/data/index.20261226084351897 lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9; maxCacheMB=48.0 maxMergeSizeMB=4.0)
+  2> 22074 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher tmpIndexDir_type  : class org.apache.lucene.store.NRTCachingDirectory , MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_upgrade_shard1_replica_n3/data/index.20261226084351897 lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9
+  2> 22081 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.tim&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22097 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.si&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22113 INFO  (qtp853297980-65-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.psm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22130 INFO  (qtp853297980-69-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fdm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22146 INFO  (qtp853297980-61-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene90_0.dvd&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22162 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.doc&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22178 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fdx&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22199 INFO  (qtp853297980-65-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.tip&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22215 INFO  (qtp853297980-69-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene912_0.tmd&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22231 INFO  (qtp853297980-61-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fdt&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22246 INFO  (qtp853297980-63-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0_Lucene90_0.dvm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22264 INFO  (qtp853297980-67-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=_0.fnm&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22280 INFO  (qtp853297980-65-null-5) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/replication params={generation=2&file=segments_2&checksum=true&wt=filestream&command=filecontent} status=0 QTime=0
+  2> 22288 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Bytes downloaded: 3802, Bytes skipped downloading: 0
+  2> 22288 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher Total time taken for download (fullCopy=true,bytesDownloaded=3802) : 0 secs (null bytes/sec) to NRTCachingDirectory(MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_upgrade_shard1_replica_n3/data/index.20261226084351897 lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9; maxCacheMB=48.0 maxMergeSizeMB=4.0)
+  2> 22291 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.SolrCore Updating index properties... index=index.20261226084351897
+  2> 22323 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.h.IndexFetcher removing old index directory NRTCachingDirectory(MMapDirectory@$CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001/tempDir-001/node2/copy_upgrade_shard1_replica_n3/data/index lockFactory=org.apache.lucene.store.NativeFSLockFactory@1141b2e9; maxCacheMB=48.0 maxMergeSizeMB=4.0)
+  2> 22355 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.u.DefaultSolrCoreState New IndexWriter is ready to be used.
+  2> 22370 INFO  (searcherExecutor-86-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 22389 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy No replay needed.
+  2> 22391 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Replication Recovery was successful.
+  2> 22391 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Registering as Active after recovery.
+  2> 22392 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.ZkShardTerms Successful update of terms at /collections/copy_upgrade/terms/shard1 to Terms{values={core_node2=1, core_node4=1}, version=4} for doneRecovering
+  2> 22393 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Finished recovery process, successful=[true] msTimeTaken=976.0
+  2> 22393 INFO  (recoveryExecutor-29-thread-1-processing-127.0.0.1:41557_solr copy_upgrade_shard1_replica_n3 null-5 copy_upgrade shard1 core_node4) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-5] o.a.s.c.RecoveryStrategy Finished recovery process. recoveringAfterStartup=true msTimeTaken=976.0
+  2> 22495 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 22495 INFO  (zkCallback-59-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  2> 22495 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [2])
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=both Row[version=1885622964428210176, copy=[z, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=order Row[version=1885622964458618880, copy=[z, a]]
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=repeat Row[version=1885622964459667456, copy=[a, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=sorted Row[version=1885622964459667457, copy=[a, z]]
+  2> 22523 INFO  (qtp1819525234-68-null-7) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-7] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=both, dv_copy=[z, a, z], twin=[z, a, z], twin_copy=[z, a, z], dv=[a, z], _version_=1885622964428210176}
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=order, dv_copy=[z, a], twin=[z, a], twin_copy=[z, a], dv=[a, z], _version_=1885622964458618880}
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=repeat, dv_copy=[a, a, z], twin=[a, a, z], twin_copy=[a, a, z], dv=[a, z], _version_=1885622964459667456}
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=sorted, dv_copy=[a, z], twin=[a, z], twin_copy=[a, z], dv=[a, z], _version_=1885622964459667457}
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=both Row[version=1885622964428210176, copy=[z, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=order Row[version=1885622964458618880, copy=[z, a]]
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=repeat Row[version=1885622964459667456, copy=[a, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=sorted Row[version=1885622964459667457, copy=[a, z]]
+  2> 22782 INFO  (qtp853297980-63-null-8) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-8] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=both, dv_copy=[z, a, z], twin=[z, a, z], twin_copy=[z, a, z], dv=[a, z], _version_=1885622964428210176}
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=order, dv_copy=[z, a], twin=[z, a], twin_copy=[z, a], dv=[a, z], _version_=1885622964458618880}
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=repeat, dv_copy=[a, a, z], twin=[a, a, z], twin_copy=[a, a, z], dv=[a, z], _version_=1885622964459667456}
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=sorted, dv_copy=[a, z], twin=[a, z], twin_copy=[a, z], dv=[a, z], _version_=1885622964459667457}
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=both Row[version=1885622964428210176, copy=[z, a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=order Row[version=1885622964458618880, copy=[z, a]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=repeat Row[version=1885622964459667456, copy=[a, a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=sorted Row[version=1885622964459667457, copy=[a, z]]
+  2> 22787 INFO  (qtp853297980-67-null-9) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-9] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=both, dv_copy=[z, a, z], twin=[z, a, z], twin_copy=[z, a, z], dv=[a, z], _version_=1885622964428210176}
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=order, dv_copy=[z, a], twin=[z, a], twin_copy=[z, a], dv=[a, z], _version_=1885622964458618880}
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=repeat, dv_copy=[a, a, z], twin=[a, a, z], twin_copy=[a, a, z], dv=[a, z], _version_=1885622964459667456}
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=sorted, dv_copy=[a, z], twin=[a, z], twin_copy=[a, z], dv=[a, z], _version_=1885622964459667457}
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=both Row[version=1885622964428210176, copy=[z, a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=order Row[version=1885622964458618880, copy=[z, a]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=repeat Row[version=1885622964459667456, copy=[a, a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=sorted Row[version=1885622964459667457, copy=[a, z]]
+  2> 22790 INFO  (qtp1819525234-64-null-10) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-10] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=both, dv_copy=[z, a, z], twin=[z, a, z], twin_copy=[z, a, z], dv=[a, z], _version_=1885622964428210176}
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=order, dv_copy=[z, a], twin=[z, a], twin_copy=[z, a], dv=[a, z], _version_=1885622964458618880}
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=repeat, dv_copy=[a, a, z], twin=[a, a, z], twin_copy=[a, a, z], dv=[a, z], _version_=1885622964459667456}
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=sorted, dv_copy=[a, z], twin=[a, z], twin_copy=[a, z], dv=[a, z], _version_=1885622964459667457}
+  2> 22816 INFO  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1] o.a.s.u.LogListener Creating LogListener-DEBUG-1 for log messages from: org.apache.solr.cloud.api.collections.OverseerCollectionMessageHandler
+  2> 22816 INFO  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1] o.a.s.u.LogListener LogListener-DEBUG-1 (temporarily) increasing level of org.apache.solr.cloud.api.collections.OverseerCollectionMessageHandler to DEBUG in order to record matching logs
+  2> 22958 DEBUG (OverseerThreadFactory-49-thread-5) [ c:copy_upgrade] o.a.s.c.a.c.OverseerCollectionMessageHandler OverseerCollectionMessageHandler.processMessage : upgradeindex , {
+  2>   "name":"copy_upgrade",
+  2>   "async":"c0fb754b-3014-46e9-b4b6-1ed3f7740f64",
+  2>   "operation":"upgradeindex"}
+  2> 22962 INFO  (qtp1819525234-62-null-11) [n:127.0.0.1:41557_solr c:copy_upgrade t:null-11] o.a.s.s.HttpSolrCall method=POST path= query-params={wt=json} entity={  "async":"c0fb754b-3014-46e9-b4b6-1ed3f7740f64"} status=0 QTime=110
+  2> 22994 INFO  (qtp853297980-61-null-13) [n:127.0.0.1:41865_solr t:null-13] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=10
+  2> 23049 INFO  (qtp853297980-63-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n1&action=UPGRADEINDEX&checkOnly=true&checkPolicyOwnership=true&wt=javabin} status=0 QTime=14
+  2> 23056 INFO  (qtp1819525234-64-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n3&action=UPGRADEINDEX&checkOnly=true&checkPolicyOwnership=true&wt=javabin} status=0 QTime=5
+  2> 23066 INFO  (qtp853297980-67-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n1&action=UPGRADEINDEX&latestVersionMergePolicy=enable&latestVersionMergePolicyOwner=c57a112d-c916-41e0-8677-509d6e45ecd0&wt=javabin} status=0 QTime=8
+  2> 23068 INFO  (qtp1819525234-70-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n3&action=UPGRADEINDEX&latestVersionMergePolicy=enable&latestVersionMergePolicyOwner=c57a112d-c916-41e0-8677-509d6e45ecd0&wt=javabin} status=0 QTime=0
+  2> 23086 INFO  (qtp853297980-65-null-12) [n:127.0.0.1:41865_solr x:copy_upgrade_shard1_replica_n1 t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395&core=copy_upgrade_shard1_replica_n1&action=UPGRADEINDEX&wt=javabin} status=0 QTime=9
+  2> 23091 INFO  (OverseerThreadFactory-49-thread-5) [ c:copy_upgrade t:null-12] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:41865_solr/core_node2/c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395
+  2> 23092 INFO  (qtp853297980-69-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.h.a.CoreAdminOperation Checking request status for : c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395
+  2> 23092 INFO  (qtp853297980-69-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+  2> 23257 INFO  (qtp853297980-61-null-14) [n:127.0.0.1:41865_solr t:null-14] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=3
+  2> 23338 INFO  (qtp1819525234-66-null-12) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&failOnVersionConflicts=false&distrib.from=http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/&wt=javabin}{add=[both (1885623846679085056), order (1885623846832177152), repeat (1885623846833225728), sorted (1885623846834274304)]} 0 40
+  2> 23339 INFO  (parallelCoreAdminAPIExpensiveExecutor-53-thread-1-processing-127.0.0.1:41865_solr copy_upgrade_shard1_replica_n1 null-12 c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395 upgradeindex) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-12] o.a.s.u.p.LogUpdateProcessorFactory {add=[both (1885623846679085056), order (1885623846832177152), repeat (1885623846833225728), sorted (1885623846834274304)]} 0 245
+  2> 23511 INFO  (qtp853297980-63-null-15) [n:127.0.0.1:41865_solr t:null-15] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+  2> 23603 INFO  (searcherExecutor-80-thread-1-processing-copy_upgrade_shard1_replica_n1 null-12 c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395 core_node2 upgradeindex 127.0.0.1:41865_solr copy_upgrade shard1) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-12] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 23611 INFO  (parallelCoreAdminAPIExpensiveExecutor-53-thread-1-processing-127.0.0.1:41865_solr copy_upgrade_shard1_replica_n1 null-12 c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395 upgradeindex) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-12] o.a.s.h.a.a.UpgradeCoreIndex UPGRADEINDEX on core [copy_upgrade_shard1_replica_n1]: pass 1 left 0 of 4 live documents in older-format segments
+  2> 23765 INFO  (qtp853297980-67-null-16) [n:127.0.0.1:41865_solr t:null-16] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  2> 24019 INFO  (qtp853297980-65-null-17) [n:127.0.0.1:41865_solr t:null-17] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  2> 24094 INFO  (qtp853297980-69-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.h.a.CoreAdminOperation Checking request status for : c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395
+  2> 24094 INFO  (qtp853297980-69-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=c0fb754b-3014-46e9-b4b6-1ed3f7740f647437078060395&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+  2> 24097 INFO  (qtp1819525234-62-null-12) [n:127.0.0.1:41557_solr x:copy_upgrade_shard1_replica_n3 t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={async=c0fb754b-3014-46e9-b4b6-1ed3f7740f647438104752592&core=copy_upgrade_shard1_replica_n3&action=UPGRADEINDEX&wt=javabin} status=0 QTime=0
+  2> 24097 INFO  (OverseerThreadFactory-49-thread-5) [ c:copy_upgrade t:null-12] o.a.s.c.a.c.CollectionHandlingUtils I am Waiting for: 127.0.0.1:41557_solr/core_node4/c0fb754b-3014-46e9-b4b6-1ed3f7740f647438104752592
+  2> 24098 INFO  (qtp1819525234-68-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.h.a.CoreAdminOperation Checking request status for : c0fb754b-3014-46e9-b4b6-1ed3f7740f647438104752592
+  2> 24098 INFO  (qtp1819525234-68-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=c0fb754b-3014-46e9-b4b6-1ed3f7740f647438104752592&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+  2> 24273 INFO  (qtp853297980-61-null-18) [n:127.0.0.1:41865_solr t:null-18] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  2> 24341 INFO  (searcherExecutor-86-thread-1-processing-copy_upgrade_shard1_replica_n3 null-12 c0fb754b-3014-46e9-b4b6-1ed3f7740f647438104752592 core_node4 upgradeindex 127.0.0.1:41557_solr copy_upgrade shard1) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-12] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 24527 INFO  (qtp853297980-63-null-19) [n:127.0.0.1:41865_solr t:null-19] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  2> 24780 INFO  (qtp853297980-67-null-20) [n:127.0.0.1:41865_solr t:null-20] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  2> 25033 INFO  (qtp853297980-65-null-21) [n:127.0.0.1:41865_solr t:null-21] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  2> 25101 INFO  (qtp1819525234-64-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.h.a.CoreAdminOperation Checking request status for : c0fb754b-3014-46e9-b4b6-1ed3f7740f647438104752592
+  2> 25101 INFO  (qtp1819525234-64-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={requestid=c0fb754b-3014-46e9-b4b6-1ed3f7740f647438104752592&action=REQUESTSTATUS&wt=javabin} status=0 QTime=0
+  2> 25109 INFO  (qtp853297980-69-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n1&action=UPGRADEINDEX&checkOnly=true&wt=javabin} status=0 QTime=6
+  2> 25118 INFO  (qtp1819525234-70-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n3&action=UPGRADEINDEX&checkOnly=true&wt=javabin} status=0 QTime=6
+  2> 25121 INFO  (qtp853297980-61-null-12) [n:127.0.0.1:41865_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n1&action=UPGRADEINDEX&latestVersionMergePolicy=disable&latestVersionMergePolicyOwner=c57a112d-c916-41e0-8677-509d6e45ecd0&wt=javabin} status=0 QTime=0
+  2> 25122 INFO  (qtp1819525234-66-null-12) [n:127.0.0.1:41557_solr t:null-12] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={core=copy_upgrade_shard1_replica_n3&action=UPGRADEINDEX&latestVersionMergePolicy=disable&latestVersionMergePolicyOwner=c57a112d-c916-41e0-8677-509d6e45ecd0&wt=javabin} status=0 QTime=0
+  2> 25288 INFO  (qtp853297980-63-null-22) [n:127.0.0.1:41865_solr t:null-22] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=2
+  2> 25299 INFO  (qtp853297980-67-null-23) [n:127.0.0.1:41865_solr t:null-23] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  2> 25305 INFO  (qtp853297980-65-null-24) [n:127.0.0.1:41865_solr t:null-24] o.a.s.s.HttpSolrCall method=GET path= query-params={wt=json} entity={} status=0 QTime=1
+  1> U6 validated distributed=false id=c0fb754b-3014-46e9-b4b6-1ed3f7740f64
+  2> 25313 INFO  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1] o.a.s.u.LogListener Closing LogListener-DEBUG-1 after recording 1 log messages
+  1> U6 reconstructed ReAdd[id=both, version=1885622964428210176, dv=[a, z], twin=[z, a, z], hasTarget=false]
+  1> U6 reconstructed ReAdd[id=order, version=1885622964458618880, dv=[a, z], twin=[z, a], hasTarget=false]
+  1> U6 reconstructed ReAdd[id=repeat, version=1885622964459667456, dv=[a, z], twin=[a, a, z], hasTarget=false]
+  1> U6 reconstructed ReAdd[id=sorted, version=1885622964459667457, dv=[a, z], twin=[a, z], hasTarget=false]
+  2> 25320 WARN  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [n:127.0.0.1:41865_solr] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'copy_upgrade', broadcasting to all shards.
+  2> 25327 INFO  (qtp1819525234-62-null-25) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-25] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={update.distrib=FROMLEADER&waitSearcher=true&openSearcher=true&commit=true&softCommit=false&distrib.from=http://127.0.0.1:41865/solr/copy_upgrade_shard1_replica_n1/&commit_end_point=replicas&wt=javabin&expungeDeletes=false}{commit=} 0 2
+  2> 25328 INFO  (qtp853297980-67-null-25) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-25] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=copy_upgrade:8&waitSearcher=true&commit=true&softCommit=false&wt=javabin}{commit=} 0 4
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=both Row[version=1885622964428210176, copy=[z, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=order Row[version=1885622964458618880, copy=[z, a]]
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=repeat Row[version=1885622964459667456, copy=[a, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n1 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=sorted Row[version=1885622964459667457, copy=[a, z]]
+  2> 25331 INFO  (qtp1819525234-68-null-26) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1 t:null-26] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=both, dv_copy=[z, a, z], twin=[z, a, z], twin_copy=[z, a, z], dv=[a, z], _version_=1885622964428210176}
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=order, dv_copy=[z, a], twin=[z, a], twin_copy=[z, a], dv=[a, z], _version_=1885622964458618880}
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=repeat, dv_copy=[a, a, z], twin=[a, a, z], twin_copy=[a, a, z], dv=[a, z], _version_=1885622964459667456}
+  1> U6 API core=copy_control_shard1_replica_n1 SolrDocument{id=sorted, dv_copy=[a, z], twin=[a, z], twin_copy=[a, z], dv=[a, z], _version_=1885622964459667457}
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=both Row[version=1885622964428210176, copy=[z, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=order Row[version=1885622964458618880, copy=[z, a]]
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=repeat Row[version=1885622964459667456, copy=[a, a, z]]
+  1> U6 stored core=copy_control_shard1_replica_n3 major=9 segment=92efd1eae35ad9d266ffab5bf7e2aab0 id=sorted Row[version=1885622964459667457, copy=[a, z]]
+  2> 25333 INFO  (qtp853297980-65-null-27) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3 t:null-27] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=both, dv_copy=[z, a, z], twin=[z, a, z], twin_copy=[z, a, z], dv=[a, z], _version_=1885622964428210176}
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=order, dv_copy=[z, a], twin=[z, a], twin_copy=[z, a], dv=[a, z], _version_=1885622964458618880}
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=repeat, dv_copy=[a, a, z], twin=[a, a, z], twin_copy=[a, a, z], dv=[a, z], _version_=1885622964459667456}
+  1> U6 API core=copy_control_shard1_replica_n3 SolrDocument{id=sorted, dv_copy=[a, z], twin=[a, z], twin_copy=[a, z], dv=[a, z], _version_=1885622964459667457}
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436d id=both Row[version=1885623846679085056, copy=[a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436d id=order Row[version=1885623846832177152, copy=[a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436d id=repeat Row[version=1885623846833225728, copy=[a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n1 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436d id=sorted Row[version=1885623846834274304, copy=[a, z]]
+  2> 25336 INFO  (qtp853297980-69-null-28) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1 t:null-28] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=both, twin=[z, a, z], twin_copy=[z, a, z], dv_copy=[a, z], dv=[a, z], _version_=1885623846679085056}
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=order, twin=[z, a], twin_copy=[z, a], dv_copy=[a, z], dv=[a, z], _version_=1885623846832177152}
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=repeat, twin=[a, a, z], twin_copy=[a, a, z], dv_copy=[a, z], dv=[a, z], _version_=1885623846833225728}
+  1> U6 API core=copy_upgrade_shard1_replica_n1 SolrDocument{id=sorted, twin=[a, z], twin_copy=[a, z], dv_copy=[a, z], dv=[a, z], _version_=1885623846834274304}
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436e id=both Row[version=1885623846679085056, copy=[a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436e id=order Row[version=1885623846832177152, copy=[a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436e id=repeat Row[version=1885623846833225728, copy=[a, z]]
+  1> U6 stored core=copy_upgrade_shard1_replica_n3 major=10 segment=c2af1a86fdc8a4fecb00299fbdd1436e id=sorted Row[version=1885623846834274304, copy=[a, z]]
+  2> 25338 INFO  (qtp1819525234-64-null-29) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3 t:null-29] o.a.s.c.S.Request path=/select params={q=*:*&distrib=false&fl=id,_version_,dv,twin,dv_copy,twin_copy&rows=4&wt=javabin} hits=4 status=0 QTime=0
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=both, twin=[z, a, z], twin_copy=[z, a, z], dv_copy=[a, z], dv=[a, z], _version_=1885623846679085056}
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=order, twin=[z, a], twin_copy=[z, a], dv_copy=[a, z], dv=[a, z], _version_=1885623846832177152}
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=repeat, twin=[a, a, z], twin_copy=[a, a, z], dv_copy=[a, z], dv=[a, z], _version_=1885623846833225728}
+  1> U6 API core=copy_upgrade_shard1_replica_n3 SolrDocument{id=sorted, twin=[a, z], twin_copy=[a, z], dv_copy=[a, z], dv=[a, z], _version_=1885623846834274304}
+  2> 25339 INFO  (TEST-RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade-seed#[DEC26006]) [n:127.0.0.1:41557_solr] o.a.s.SolrTestCaseJ4 ###Ending testStoredCopiesAfterUpgrade
+   >     java.lang.AssertionError: Stored copy changed after upgrade: [both [z, a, z] -> [a, z], order [z, a] -> [a, z], repeat [a, a, z] -> [a, z]]
+   >         at __randomizedtesting.SeedInfo.seed([DEC26006:E5F61B871440FF30]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade(RealCloudCopyFieldPreservationTest.java:165)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Dtests.seed=DEC26006 -Dtests.locale=ee-GH -Dtests.timezone=Europe/Podgorica -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 25347 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 25452 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [] o.e.j.s.Server Stopped oejs.Server@7241f746{STOPPING}[12.1.14,sto=0]
+  2> 25453 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [] o.e.j.s.Server Stopped oejs.Server@713fbc18{STOPPING}[12.1.14,sto=0]
+  2> 25453 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@b3a0c12{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+  2> 25454 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@55e33af8{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+  2> 25454 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2094943567
+  2> 25454 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=2095795085
+  2> 25455 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41865_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:41865_solr
+  2> 25455 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:41557_solr
+  2> 25456 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+  2> 25456 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (2) -> (0)
+  2> 25457 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr] o.a.s.c.ZkController Publish this node as DOWN...
+  2> 25457 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41557_solr as DOWN
+  2> 25457 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41865_solr] o.a.s.c.ZkController Publish this node as DOWN...
+  2> 25457 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41865_solr] o.a.s.c.ZkController Publish node=127.0.0.1:41865_solr as DOWN
+  2> 25461 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [0])
+  2> 25461 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_upgrade/state.json zxid: -1] for collection [copy_upgrade] has occurred - updating... (live nodes size: [0])
+  2> 25462 INFO  (zkCallback-40-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [0])
+  2> 25463 INFO  (zkCallback-39-thread-2) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/copy_control/state.json zxid: -1] for collection [copy_control] has occurred - updating... (live nodes size: [0])
+  2> 25471 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41865_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+  2> 25471 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr] o.a.s.c.ShardLeaderElectionContextBase No version found for ephemeral leader parent node, won't remove previous leader registration.
+  2> 25480 INFO  (coreCloseExecutor-102-thread-1-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@2c1effdb copy_control_shard1_replica_n1
+  2> 25480 INFO  (coreCloseExecutor-102-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@dd287ef copy_upgrade_shard1_replica_n3
+  2> 25481 INFO  (coreCloseExecutor-103-thread-1-processing-127.0.0.1:41865_solr) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@7f084163 copy_control_shard1_replica_n3
+  2> 25482 INFO  (coreCloseExecutor-102-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr c:copy_upgrade s:shard1 r:core_node4 x:copy_upgrade_shard1_replica_n3] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+  2> 25482 INFO  (coreCloseExecutor-102-thread-1-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr c:copy_control s:shard1 r:core_node2 x:copy_control_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+  2> 25482 INFO  (coreCloseExecutor-103-thread-1-processing-127.0.0.1:41865_solr) [n:127.0.0.1:41865_solr c:copy_control s:shard1 r:core_node4 x:copy_control_shard1_replica_n3] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+  2> 25482 INFO  (coreCloseExecutor-103-thread-2-processing-127.0.0.1:41865_solr) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@1b603889 copy_upgrade_shard1_replica_n1
+  2> 25483 INFO  (coreCloseExecutor-103-thread-2-processing-127.0.0.1:41865_solr) [n:127.0.0.1:41865_solr c:copy_upgrade s:shard1 r:core_node2 x:copy_upgrade_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close()  ... SKIPPED (unnecessary).
+  2> 25531 INFO  (closeThreadPool-105-thread-1-processing-127.0.0.1:41865_solr) [n:127.0.0.1:41865_solr] o.a.s.c.Overseer Overseer (id=72058080165625864-127.0.0.1:41865_solr-n_0000000000) closing
+  2> 25531 INFO  (OverseerStateUpdate-72058080165625864-127.0.0.1:41865_solr-n_0000000000) [n:127.0.0.1:41865_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:41865_solr
+  2> 25532 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 25532 INFO  (closeThreadPool-105-thread-2-processing-127.0.0.1:41865_solr) [n:127.0.0.1:41865_solr] o.a.s.c.Overseer Overseer (id=72058080165625864-127.0.0.1:41865_solr-n_0000000000) closing
+  2> 25533 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 25635 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41865_solr] o.a.s.c.Overseer Overseer (id=72058080165625864-127.0.0.1:41865_solr-n_0000000000) closing
+  2> 25644 INFO  (jetty-closer-97-thread-2-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41865_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@6b5fd181{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@3f3a7a4e{STOPPED}}
+  2> 25644 INFO  (jetty-closer-97-thread-1-processing-127.0.0.1:41557_solr) [n:127.0.0.1:41557_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@26db64e3{/solr,/solr,b=file://$CONSUMER/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@7c84d477{STOPPED}}
+  2> 25645 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [n:127.0.0.1:41557_solr] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+  2> 25645 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 25746 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 25859 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+  2> Maximum concurrent create/delete watches above limit:
+  2> 
+  2> 	11	/solr/collections/copy_control/terms/shard1
+  2> 	10	/solr/collections/copy_upgrade/terms/shard1
+  2> 	3	/solr/clusterprops.json
+  2> 	3	/solr/aliases.json
+  2> 	2	/solr/packages.json
+  2> 	2	/solr/security.json
+  2> 	2	/solr/collections/copy_control/collectionprops.json
+  2> 	2	/solr/configs/fixtureconf
+  2> 	2	/solr/collections/copy_upgrade/collectionprops.json
+  2> 
+  2> Maximum concurrent data watches above limit:
+  2> 
+  2> 	20	/zookeeper/config
+  2> 	20	/solr/collections/copy_control/state.json
+  2> 	19	/solr/collections/copy_upgrade/state.json
+  2> 
+  2> Maximum concurrent children watches above limit:
+  2> 
+  2> 	45	/solr/overseer/queue
+  2> 	16	/solr/overseer/collection-queue-work
+  2> 	9	/solr/live_nodes
+  2> 	9	/solr/collections
+  2> 	6	/solr/collections/copy_control/state.json
+  2> 	5	/solr/collections/copy_upgrade/state.json
+  2> 
+  2> 25883 INFO  (SUITE-RealCloudCopyFieldPreservationTest-seed#[DEC26006]-worker) [n:127.0.0.1:41557_solr] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+  2> NOTE: leaving temporary files on disk at: $CONSUMER/solr/core/build/tmp/tests-tmp/org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest_DEC26006-001
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=351, maxMBSortInHeap=7.437788611565175, sim=Asserting(RandomSimilarity(queryNorm=true): {}), locale=ee-GH, timezone=Europe/Podgorica
+  2> NOTE: Linux 6.1.189-236.400.amzn2023.aarch64.microvm aarch64/Eclipse Adoptium 21.0.12.1 (64-bit)/cpus=4,threads=2,free=194956952,total=268435456
+  2> NOTE: All tests run in this JVM: [RealCloudCopyFieldPreservationTest]
+
+:solr:core:test (FAILURE): 1 test(s), 1 failure(s)
+
+> Task :solr:core:test FAILED
+> Task :solr:core:wipeTaskTemp
+35 actionable tasks: 31 executed, 4 up-to-date
