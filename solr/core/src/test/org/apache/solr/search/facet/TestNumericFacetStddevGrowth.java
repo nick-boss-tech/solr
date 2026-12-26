@@ -27,8 +27,8 @@ import org.apache.solr.client.solrj.response.json.BucketJsonFacet;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.core.SolrCore;
-import org.apache.solr.request.LocalSolrQueryRequest;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.search.QueryContext;
 import org.apache.solr.search.function.FieldNameValueSource;
 import org.apache.solr.util.EmbeddedSolrServerTestRule;
@@ -97,7 +97,7 @@ public class TestNumericFacetStddevGrowth extends SolrTestCase {
 
     // The regular field source must select the single-valued accumulator under study.
     try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_COLLECTION_NAME);
-        SolrQueryRequest request = new LocalSolrQueryRequest(core, new ModifiableSolrParams())) {
+        SolrQueryRequest request = new SolrQueryRequestBase(core, new ModifiableSolrParams())) {
       FacetContext context = new FacetContext();
       context.qcontext = QueryContext.newContext(request.getSearcher());
       try (SlotAcc acc =
