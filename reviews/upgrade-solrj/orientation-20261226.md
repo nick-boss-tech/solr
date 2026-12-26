@@ -4,6 +4,8 @@
 
 **26 December 2026, 07:23 UTC.** This is a worked example of getting oriented. It compares the [plan before this update](https://github.com/nick-boss-tech/solr/blob/e6ed622e4e6ff2d1fbacc3e05179ec5d6968499a/reviews/upgrade-solrj/README.md) with the [board at the cutoff](https://github.com/nick-boss-tech/solr/tree/e3afd80f31ac4dfe04a0a6179718f3708d0bfa39/records). For new work, first confirm the active board and wrapper in the current workspace instructions. The board links here identify the authority used for this snapshot. The study names and decisions below explain where to look even after the jobs change.
 
+**Later study update.** The P1 pause and the gate states in this historical snapshot have been superseded. [P1 and P2 now have separate baseline and candidate revisions](performance/relocation-and-decoder-controls-20261226.md). P3 through P5 are sequential research only. The public board and its status helper cover archived work.
+
 ## Where I would start
 
 | Outcome | What the evidence supports | Next decision and who can make it |

@@ -2,7 +2,7 @@
 
 [Roadmap](README.md#performance-and-correctness) · [Luxir and SoLux scouting](luxir-solux.md) · [Miller scouting](miller-after-round-six-20261225.md#what-the-dev-list-was-comparing)
 
-**P1 is paused by owner direction. P2 can proceed independently.** After the [fixture review and repairs](performance/review-repairs-20261226.md), P3–P5 require a successful P0 receipt for the specified revision before claim. See the [dated results and replacement gates](orientation-20261226.md#parallel-performance-and-correctness-work) and check the live board before acting. The [assignment appendix](research-appendix.md) describes the study designs. O1 remains first for independent contribution review.
+**P1 and P2 are the priority upstream candidates in this study group.** [Current source and acceptance criteria](performance/relocation-and-decoder-controls-20261226.md). Linux proof is pending. P3 through P5 are research only. They require a passing P0 result and run sequentially. The earlier public board links describe archived work.
 
 | Job | Worker | First deliverable |
 | --- | --- | --- |
@@ -15,7 +15,7 @@
 
 ## How to run the investigations
 
-1. Check the assignment, related work, latest upstream code and contributor activity before claiming. The shared input is [Apache main at `004522363321349776d0082f0573027d718d536b`](https://github.com/apache/solr/commit/004522363321349776d0082f0573027d718d536b). If main moved, record the new tip and affected paths. Preserve the pinned comparison. If upstream already resolved it, show why and close or narrow the question.
+1. Check the assignment, related work, latest upstream code and contributor activity before claiming. P1 uses the newer baseline in the current source note. The original shared input is [Apache main at `004522363321349776d0082f0573027d718d536b`](https://github.com/apache/solr/commit/004522363321349776d0082f0573027d718d536b). If main moved, record the new tip and affected paths. Preserve the pinned comparison. If upstream already resolved it, show why and close or narrow the question.
 2. Use an isolated test or benchmark branch on `nick-boss-tech/solr` named in the assignment. Keep outside patches as attributed references. Develop an independent check on ordinary Solr. No production changes, new dependency, external post, live cluster or shared TEST. Publish the scoped branch and verify its full head and paths. Put the analysis and evidence links under `reviews/upgrade-solrj/performance/Pn/` on `code-review`, replacing Pn with the study ID.
 3. Development workers prepare runnable experiments. Windows does source and documentation work only. Use an authorized isolated Linux development host for exploratory runs. For formal results, hand off a distinct Linux gate linked by `implementation_assignment` once commands, full fork head, base, fixtures and machine needs are known. Include formatting, positive and negative controls, seeds, expected assertions, raw logs and fresh results. Gate workers claim only that gate. Check existing execution and host locks before starting.
 4. Report the base, branch, head, precise commands, what actually ran, artifact links, limitations and next decision. A fixture alone is **proof pending**. A setup failure, skipped controls or ambiguous path is inconclusive. A verified negative closes the tested case. An observed defect earns an independent review and a check with existing contributors before any separate fix proposal.
