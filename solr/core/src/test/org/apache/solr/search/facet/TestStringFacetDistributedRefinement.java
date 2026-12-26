@@ -37,6 +37,7 @@ import org.junit.BeforeClass;
 /** Skewed distributed top-one facet with a deliberately missing shard contribution. */
 public class TestStringFacetDistributedRefinement extends SolrTestCaseHS {
   private static SolrInstances servers;
+  private static String previousAllowListSetting;
   private static final ConcurrentLinkedQueue<String> TRACE = new ConcurrentLinkedQueue<>();
 
   /** Diagnostic only: record actual shard requests and their facet processor tree. */
@@ -62,6 +63,7 @@ public class TestStringFacetDistributedRefinement extends SolrTestCaseHS {
 
   @BeforeClass
   public static void setupCore() throws Exception {
+    previousAllowListSetting = System.getProperty(AllowListUrlChecker.ENABLE_URL_ALLOW_LIST);
     System.setProperty(AllowListUrlChecker.ENABLE_URL_ALLOW_LIST, "false");
     initCore("solrconfig-tlog.xml", "schema-docValuesJoin.xml");
     servers =
@@ -70,8 +72,16 @@ public class TestStringFacetDistributedRefinement extends SolrTestCaseHS {
 
   @AfterClass
   public static void stopServers() throws Exception {
-    if (servers != null) servers.stop();
-    servers = null;
+    try {
+      if (servers != null) servers.stop();
+    } finally {
+      servers = null;
+      if (previousAllowListSetting == null) {
+        System.clearProperty(AllowListUrlChecker.ENABLE_URL_ALLOW_LIST);
+      } else {
+        System.setProperty(AllowListUrlChecker.ENABLE_URL_ALLOW_LIST, previousAllowListSetting);
+      }
+    }
   }
 
   public void testRefinementProcessorSelection() throws Exception {
