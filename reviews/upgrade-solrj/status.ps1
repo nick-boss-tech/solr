@@ -67,7 +67,9 @@ foreach ($path in $paths) {
     $item = & .\research\git-source.ps1 show $path | ConvertFrom-Json
     if ($LASTEXITCODE) { throw "Cannot verify link for $other" }
     foreach ($parent in @($item.origin,$item.implementation_assignment)) {
-        if ($parent -and $display -contains $parent) { $successors[$parent] += @($other) }
+        if ($parent -and $display -contains $parent -and $successors[$parent] -notcontains $other) {
+            $successors[$parent] += @($other)
+        }
     }
 }
 $recordsByJob = @{}
