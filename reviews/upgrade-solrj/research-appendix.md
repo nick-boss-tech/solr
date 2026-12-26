@@ -2,7 +2,7 @@
 
 26 December 2026 · [Roadmap](README.md) · [Study designs](performance.md) · [Backlog](backlog.md)
 
-Two new development assignments support existing work. The J1 investigation decides whether the original control can run on Linux. P0 supplies reproducible inputs for P3–P5. P1 and P3 retain separate owners. U6b stays conditional. Existing assignments, gate commands, heads and receipts retain their original scope. If a posted gate omits a new check, record that gap and arrange separate proof when needed. Never change a running gate.
+The J1 investigation concerns the original test-only environment. The [R7 assessment](j1-r7-receipt-assessment-20261226.md) separately established the delivery omission and made J2 eligible. P0 supplies reproducible inputs for P3–P5. P1 is paused. U6b stays conditional. Check [current decisions and replacement gates](orientation-20261226.md) alongside the original designs below.
 
 ## J1 Linux runtime diagnosis
 
@@ -33,7 +33,7 @@ Save the seed, generator revision, dimensions, field types, document order, requ
 
 Publish the branch, a sample manifest, expected answers, comparison instructions and a results template under [the study archive](performance.md#how-to-run-the-investigations) in `performance/P0/`. Hand off formatting and reproducibility checks for the exact head to a separate Linux gate. A prepared fixture remains unverified until that proof returns. The template should capture JVM and hardware, cache state, warm-up, repetitions, raw samples, CPU, allocation, memory, throughput and latency, with reasons for missing measures.
 
-**Consumption.** P3–P5 may prepare their fixtures and explore independently. Before formal timing, pin the shared version or demonstrate equivalent inputs and reference answers using an existing fixture. Keep unmatched samples exploratory. P0 can finish without study results. P1 and P2 have no P0 prerequisite. Each study keeps its own controls, gate and [measurement rules](performance.md#measurement-rules).
+**Consumption.** The [replacement gates](performance/review-repairs-20261226.md) for P3–P5 require all required P0 legs to pass at `0dc9ee894fbbc69acd5e2b4376357e160b69de32` before claim. Equivalent inputs may help exploratory work but cannot satisfy these posted gates. P0 can finish independently. P1 and P2 have no P0 prerequisite. Each study keeps its own controls, gate and [measurement rules](performance.md#measurement-rules).
 
 ## P1 and P3 facet correctness
 

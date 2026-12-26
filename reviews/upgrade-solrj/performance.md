@@ -2,7 +2,7 @@
 
 [Roadmap](README.md#performance-and-correctness) · [Luxir and SoLux scouting](luxir-solux.md) · [Miller scouting](miller-after-round-six-20261225.md#what-the-dev-list-was-comparing)
 
-**Prioritize P1 and P2 for correctness.** P0 develops common inputs in parallel. P3 and P4 measure costs independently. P5 begins with profiling. The [assignment appendix](research-appendix.md) coordinates shared work and preserves each posted gate. Keep O1 first for independent contribution review.
+**P1 is paused by owner direction. P2 can proceed independently.** After the [fixture review and repairs](performance/review-repairs-20261226.md), P3–P5 require a successful P0 receipt for the specified revision before claim. See the [dated results and replacement gates](orientation-20261226.md#parallel-performance-and-correctness-work) and check the live board before acting. The [assignment appendix](research-appendix.md) describes the study designs. O1 remains first for independent contribution review.
 
 | Job | Worker | First deliverable |
 | --- | --- | --- |
@@ -64,6 +64,6 @@ Which component actually costs time in a filtered numeric range? Begin with a pr
 
 ## Measurement rules
 
-P3–P5 can develop in parallel with [P0](research-appendix.md#p0-shared-benchmark-foundation). For formal measurements, record the pinned generator and manifest or verify an existing generator against the same population, controls and expected answers. Identify unmatched runs as exploratory. P0 owns fixture reproducibility. Each study owns its workload, semantic checks and measurements.
+The current P3–P5 gates require verified [P0](research-appendix.md#p0-shared-benchmark-foundation) success before claim. Record the pinned generator and manifest for formal measurement. Treat comparisons with alternative inputs as exploratory for these gates. P0 owns fixture reproducibility. Each study owns its workload, semantic checks and measurements.
 
 For P3–P5, publish the workload, expected results, fixed seeds, distribution, index and segment sizes, versions, JDK, CPU, memory, thread counts and cache state. Keep client concurrency and JVM settings matched. Verify the path and semantics before timing. Separate fresh readers, warm-up and measured requests. Repeat independent runs in alternating order and retain raw samples, variability, throughput, latency percentiles, allocations, memory and setup costs as applicable. Isolate profiling overhead. If the effect disappears, record the counterexample. A single run, unequal answers or an unexplained fallback cannot support a performance recommendation.
