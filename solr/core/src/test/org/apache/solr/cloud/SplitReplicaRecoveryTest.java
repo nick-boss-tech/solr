@@ -193,6 +193,10 @@ public class SplitReplicaRecoveryTest extends SolrCloudTestCase {
           + round;
     }
 
+    private static String coreUrl(String url) {
+      return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
+    }
+
     // Observe the actual route lists without replacing, sorting or restricting them.
     private void routes(Map<String, ? extends LBSolrClient.Req> routes) {
       assertNotNull(routes);
@@ -203,12 +207,15 @@ public class SplitReplicaRecoveryTest extends SolrCloudTestCase {
         var endpoints = entry.getValue().getEndpoints();
         assertEquals(2, endpoints.size());
         String shard = shardByCore.get(endpoints.get(0).getCore());
-        assertEquals(collection.getLeader(shard).getCoreUrl(), endpoints.get(0).getUrl());
+        assertEquals(
+            coreUrl(collection.getLeader(shard).getCoreUrl()), coreUrl(endpoints.get(0).getUrl()));
         assertEquals(
             collection.getSlice(shard).getReplicas().stream()
-                .map(Replica::getCoreUrl)
+                .map(replica -> coreUrl(replica.getCoreUrl()))
                 .collect(Collectors.toSet()),
-            endpoints.stream().map(LBSolrClient.Endpoint::getUrl).collect(Collectors.toSet()));
+            endpoints.stream()
+                .map(endpoint -> coreUrl(endpoint.getUrl()))
+                .collect(Collectors.toSet()));
         order.put(entry.getKey(), shard);
         System.out.println(
             "SPLIT_ROUTE "
@@ -454,7 +461,9 @@ public class SplitReplicaRecoveryTest extends SolrCloudTestCase {
       assertEquals(fault == Fault.PRE_SEND_503 ? firstRoutes : 0, rejected.get());
       if (mixed) {
         String expected = fault == Fault.LOSS_PRIMARY ? a : b;
-        assertEquals(List.of(collection.getLeader(expected).getCoreUrl()), primary);
+        assertEquals(
+            List.of(coreUrl(collection.getLeader(expected).getCoreUrl())),
+            primary.stream().map(Trial::coreUrl).toList());
       }
       if (fault == Fault.ALTERNATE) {
         assertNull(error);
