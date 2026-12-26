@@ -1,0 +1,143 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" tests="13" skipped="0" failures="0" errors="0" timestamp="2026-12-26T17:16:12.236Z" hostname="htch-runtime" time="0.685">
+  <properties/>
+  <testcase name="testV1OnlyIfLeaderActiveKeepsLocalCheck" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.578"/>
+  <testcase name="testNodeMismatchDiscoveredByWatcherReturnsBadRequest" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.005"/>
+  <testcase name="testCheckLiveFalseUsesReplicaNode" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.006"/>
+  <testcase name="testCoreRemovedDuringWait" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.005"/>
+  <testcase name="testWaitForReceivingReplicaToBecomeActive" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.009"/>
+  <testcase name="testLeadershipLostDuringWait" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.006"/>
+  <testcase name="testMissingPrsEntriesAndLocalRecovery" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.008"/>
+  <testcase name="testPrsFlagDisabledAndSameReceiver" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.006"/>
+  <testcase name="testReaderCloseWithoutMatchFailsAsyncTask" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.006"/>
+  <testcase name="testLeadershipLostBeforeAsyncExecution" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.006"/>
+  <testcase name="testPrsMissingPeerIsDown" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.006"/>
+  <testcase name="testReaderCloseWithoutMatchReturnsUnavailable" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.004"/>
+  <testcase name="testPrsChangesDuringReadinessDecision" classname="org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest" time="0.022"/>
+  <system-out><![CDATA[]]></system-out>
+  <system-err><![CDATA[44399 INFO  (SUITE-PrepareCoreRecoveryWatcherTest-seed#[16398DEC122026]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '/home/hatch/workspace/tools/solr-16398-core-recovery-prs-linux-r16-20261226-checkout/solr/server/solr/configsets/_default/conf'
+44972 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testV1OnlyIfLeaderActiveKeepsLocalCheck-seed#[16398DEC122026]) [] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: true
+44978 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testV1OnlyIfLeaderActiveKeepsLocalCheck-seed#[16398DEC122026]) [] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=actual-node, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"active",
+  "type":"NRT"}
+44983 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testNodeMismatchDiscoveredByWatcherReturnsBadRequest-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: null
+44988 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testCheckLiveFalseUsesReplicaNode-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: false, onlyIfLeader: null, onlyIfLeaderActive: null
+44989 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testCheckLiveFalseUsesReplicaNode-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=false, checkLive=false, currentState=active, localState=null, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"active",
+  "type":"NRT"}
+44994 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testCoreRemovedDuringWait-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: null
+45000 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: null
+45001 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"active",
+  "type":"NRT"}
+45001 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: true
+45002 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=true, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"active",
+  "type":"NRT"}
+45002 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=true, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"active",
+  "type":"NRT"}
+45003 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=recovering, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=true, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"active",
+  "type":"NRT"}
+45003 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testWaitForReceivingReplicaToBecomeActive-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"active",
+  "type":"NRT"}
+45009 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testLeadershipLostDuringWait-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: true, onlyIfLeaderActive: null
+45016 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testMissingPrsEntriesAndLocalRecovery-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: true
+45016 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testMissingPrsEntriesAndLocalRecovery-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=down, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45017 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testMissingPrsEntriesAndLocalRecovery-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=true, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45017 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testMissingPrsEntriesAndLocalRecovery-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=recovering, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=true, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45017 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testMissingPrsEntriesAndLocalRecovery-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45022 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsFlagDisabledAndSameReceiver-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: null
+45022 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsFlagDisabledAndSameReceiver-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45023 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsFlagDisabledAndSameReceiver-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: true
+45023 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsFlagDisabledAndSameReceiver-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(active): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45029 INFO  (parallelCoreAdminAPIBaseExecutor-361-thread-1-processing-queued leader preprecovery) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: null
+45035 INFO  (parallelCoreAdminAPIBaseExecutor-363-thread-1-processing-queued leader preprecovery) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: true, onlyIfLeaderActive: null
+45041 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsMissingPeerIsDown-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: down, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: true
+45042 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsMissingPeerIsDown-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(down): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=down, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45046 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testReaderCloseWithoutMatchReturnsUnavailable-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: active, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: null
+45067 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsChangesDuringReadinessDecision-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery Going to wait for coreNodeName: replica1, state: recovering, checkLive: null, onlyIfLeader: null, onlyIfLeaderActive: true
+45068 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsChangesDuringReadinessDecision-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=recovering, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=true, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45068 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsChangesDuringReadinessDecision-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=recovering, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=true, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45068 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsChangesDuringReadinessDecision-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=active, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+45068 INFO  (TEST-PrepareCoreRecoveryWatcherTest.testPrsChangesDuringReadinessDecision-seed#[16398DEC122026]) [ x:leader] o.a.s.h.a.a.PrepareCoreRecovery In WaitForState(recovering): collection=books, shard=shard1, thisCore=leader, leaderDoesNotNeedRecovery=false, isLeader=false, live=true, checkLive=null, currentState=recovering, localState=active, nodeName=null, coreNodeName=replica1, onlyIfActiveCheckResult=false, nodeProps: replica1:{
+  "base_url":"http://actual-node/solr",
+  "node_name":"actual-node",
+  "core":"peer",
+  "state":"down",
+  "type":"NRT"}
+]]></system-err>
+</testsuite>
