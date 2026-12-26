@@ -253,6 +253,13 @@ allprojects {
                   .of("${gradleUserHome}/caches/${gradle.gradleVersion}/workerMain/gradle-worker.jar")
                   .toAbsolutePath()
                   .toString()
+          // The Gradle cache may be redirected outside the user-home directory by a symlink.
+          // Resolve it so the test policy grants reads for the paths used by classpath JARs.
+          def gradleCacheDir = gradleUserHome.toPath().resolve('caches').toAbsolutePath()
+          if (java.nio.file.Files.exists(gradleCacheDir)) {
+            gradleCacheDir = gradleCacheDir.toRealPath()
+          }
+          systemProperty 'gradle.cache.dir', gradleCacheDir.toString()
           systemProperty 'gradle.user.home', gradleUserHome.toPath().toAbsolutePath().toString()
         }
 
