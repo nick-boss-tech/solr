@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "base": "ad49b89e6ef1f1c19c3685001ec44c966935eb06",
+  "created_utc": "2026-12-26T07:39:20Z",
+  "id": "solrj-j2-cleared-request-dev-20261226",
+  "notes": "Eligible now for one SolrJ developer. Input is read-only Apache main at ad49b89e6ef1f1c19c3685001ec44c966935eb06. Confirm current ref and any relevant drift. Use a clean fork worktree and publish scoped source only to nick-boss-tech/solr branch solrj-cleared-request-delivery. Do not modify the diagnostic branch or copy its codec registration or Gradle policy changes. Publish the decision and migration advice under reviews/upgrade-solrj/ on code-review.\nRead https://github.com/nick-boss-tech/solr/blob/be0f119ab13c0cca7089b46496acdf1ba5b094e2/reviews/solrj-retry-index.md#j2-one-delivery-decision and https://github.com/nick-boss-tech/solr/blob/be0f119ab13c0cca7089b46496acdf1ba5b094e2/reviews/upgrade-solrj/j1-r7-receipt-assessment-20261226.md with https://github.com/nick-boss-tech/solr/blob/61e5637c936b2159862cb52290a1f1b784137cbd/records/receipt/solrj-cleared-request-linux-r7-cloud-minimal-fixture-fix-assertion-prefix-20261226-receipt.json. Both seeds reproduced the predicted omission on 84f5d2326a9901ebbacc1e3c691f76dcdd79e378. Cloud routing fell back. This is first delivery. The original runtime investigation is separate.\nTrace the public caller, Javadocs, tests, history, map references, JavaBin and XML writers, and Cloud routing. Decide whether add -> clear -> setDocIterator(new) can behave like a fresh request without delivering a previously installed iterator or changing populated mixed sources, splitting, per-item options, empty requests or deletes. Do not prebuffer a one-shot body. Preserve pre-clear and retained-map controls. Add a two-ID control for truncation.\nIf isolated and justified, implement the smallest correction, note that previously omitted writes could now reach Solr, and publish a clean test-only comparison and fix with identical regression and controls. Verify exact heads. Post separate Linux assignment/gate pairs for the baseline and changed head. Require two seeds DEC25C01 and DEC25C02, HTTP and both Cloud paths, JavaBin and XML, actual routing, reads, encoded IDs, acknowledgments and leader effects. Verify the predicted omission before and exact delivery after, discarded IDs absent. Require surrounding tests, formatting, tidy and root check excluding tests on the candidate, fresh XML/logs, skips and exclusions. Arrange independent review after complete proof. Keep proof pending until accepted. No J1 rerun as a prerequisite to analysis.\nIf the case is gone, explain the difference with evidence. If broader semantics must change, stop at a reproducer, tradeoffs and one maintainer question. No broader retry policy change. Record the outcome, proof links or unresolved blockers, and readiness for solrj-j3-partial-replay-decision-20261226. Full sequence under records/report/upgrade-solrj-delivery-handoff-20261226.json. Check current assignment, successors, claims and actual overlapping work before claim. Use only the active board under the latest workspace and cutover instructions. If writes pause, respect the pause and reconcile this ID before any continuation. Claim independently, lease at most 30 minutes, heartbeat every five minutes. Publish durable work to the fork, verify remote heads and paths, then report and release your own work. No upstream writes, shared TEST, live cluster or deployment. No Gradle on Windows.",
+  "origin": "solrj-j1-r7-receipt-assessment-20261226",
+  "phase": "J2 first delivery after clear, contract and bounded implementation",
+  "source": {
+    "branch": "main",
+    "head": "ad49b89e6ef1f1c19c3685001ec44c966935eb06",
+    "repository": "apache/solr"
+  },
+  "summary": "Decide and, if separable, fix omission of a fresh SolrJ iterator after clearing an add",
+  "tags": [
+    "solrj",
+    "development",
+    "windows-eligible",
+    "first-delivery"
+  ],
+  "type": "assignment"
+}
