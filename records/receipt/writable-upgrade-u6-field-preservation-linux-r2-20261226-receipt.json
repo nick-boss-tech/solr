@@ -1,0 +1,91 @@
+{
+  "author_host": "vm2",
+  "created_utc": "2026-12-26T08:24:04Z",
+  "evidence_archive": "evidence/writable-upgrade-u6-field-preservation-linux-r2-20261226 ee434a61c732d6ebbd27b27fa9ced2feced5d94e",
+  "exclusions": "All seven gate commands were run with no retries and no unrun leg. Per standing instruction Antora site generation and :solr:solr-ref-guide:buildLocalAntoraSite were excluded; the literal leg 7 command ran check tasks including ref-guide checkSiteLinks/check. No contract decision, source fix, production change, upstream post, comment or PR was made. Raw host details, private paths, caches, build trees and local fixture were not published; only sanitized logs, rows, XML, hashes and provenance are on the fork.",
+  "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+  "id": "writable-upgrade-u6-field-preservation-linux-r2-20261226-receipt",
+  "job": "writable-upgrade-u6-field-preservation-linux-r2-20261226",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+      "end_utc": "2026-12-26T07:26:20Z",
+      "evidence": "ee434a61c732d6ebbd27b27fa9ced2feced5d94e:leg1-source-spotless/leg.json",
+      "exit": 0,
+      "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+      "label": "source-spotless",
+      "leg": 1,
+      "start_utc": "2026-12-26T07:23:11Z",
+      "tests": "validateSourcePatterns and spotlessJavaCheck passed; clean consumer and producer status before and after"
+    },
+    {
+      "command": "./gradlew tidy --console=plain",
+      "end_utc": "2026-12-26T07:28:50Z",
+      "evidence": "ee434a61c732d6ebbd27b27fa9ced2feced5d94e:leg2-tidy/leg.json",
+      "exit": 0,
+      "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+      "label": "tidy",
+      "leg": 2,
+      "start_utc": "2026-12-26T07:27:41Z",
+      "tests": "tidy completed; clean consumer and producer status before and after"
+    },
+    {
+      "command": "python3 -B \"$PRODUCER/dev-tools/real-upgrade/cloud-fixture.py\" preservation --root \"$FIXTURE\" --solr9 \"$SOLR9_ARCHIVE\"",
+      "end_utc": "2026-12-26T07:29:52Z",
+      "evidence": "ee434a61c732d6ebbd27b27fa9ced2feced5d94e:leg3-producer/producer.log",
+      "exit": 0,
+      "head": "bf99dd2d5583fdb53e089b14291755ff722f2c5c",
+      "label": "producer",
+      "leg": 3,
+      "start_utc": "2026-12-26T07:29:42Z",
+      "tests": "pinned producer bf99dd2d5583fdb53e089b14291755ff722f2c5c built genuine Solr 9.11.0 backup; input both=[z,a,z], order=[z,a], repeat=[a,a,z], sorted=[a,z]; backup manifest SHA-256 fb55ee0b2a3844adc4553ce61a1933ee1078acf75e0b8bf82e3b0c3df7b92f63; producer exit 0; fixture state processes empty; watchdog absent; insured backup/ingest/provenance match pins"
+    },
+    {
+      "command": "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --preservation --manifest-sha256 \"$MANIFEST_SHA256\"",
+      "end_utc": "2026-12-26T07:35:29Z",
+      "evidence": "ee434a61c732d6ebbd27b27fa9ced2feced5d94e:leg4-stage/stdout.log",
+      "exit": 0,
+      "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+      "label": "stage",
+      "leg": 4,
+      "start_utc": "2026-12-26T07:35:28Z",
+      "tests": "verified 18 backup files and manifest fb55ee0b2a3844adc4553ce61a1933ee1078acf75e0b8bf82e3b0c3df7b92f63; staged backup under consumer core build; clean status after"
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true",
+      "end_utc": "2026-12-26T07:43:58Z",
+      "evidence": "ee434a61c732d6ebbd27b27fa9ced2feced5d94e:leg5-overseer/verification.json",
+      "exit": 1,
+      "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+      "label": "overseer-mode",
+      "leg": 5,
+      "start_utc": "2026-12-26T07:38:36Z",
+      "tests": "one test executed, zero skipped, sole final assertion at line 165; actual marker distributed=false id=c0fb754b-3014-46e9-b4b6-1ed3f7740f64; four reconstructed rows, 32 U6 stored rows, 32 U6 API rows; both replicas agree; controls, pre-upgrade versions, twin, sorted and no-upgrade restore unchanged; stored copies changed for both, order and repeat only, each [z,a,z] or [z,a] or [a,a,z] -> [a,z]"
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false",
+      "end_utc": "2026-12-26T07:51:03Z",
+      "evidence": "ee434a61c732d6ebbd27b27fa9ced2feced5d94e:leg6-distributed/verification.json",
+      "exit": 1,
+      "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+      "label": "distributed-mode",
+      "leg": 6,
+      "start_utc": "2026-12-26T07:48:12Z",
+      "tests": "one test executed, zero skipped, sole final assertion at line 165; actual marker distributed=true id=50bb25bd-d506-4a36-84a4-f364b72943d2; four reconstructed rows, 32 U6 stored rows, 32 U6 API rows; both replicas agree; controls, pre-upgrade versions, twin, sorted and no-upgrade restore unchanged; stored copies changed for both, order and repeat only, each [z,a,z] or [z,a] or [a,a,z] -> [a,z]"
+    },
+    {
+      "command": "./gradlew check -x test --console=plain",
+      "end_utc": "2026-12-26T08:06:50Z",
+      "evidence": "ee434a61c732d6ebbd27b27fa9ced2feced5d94e:leg7-check/leg.json",
+      "exit": 0,
+      "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+      "label": "root-check",
+      "leg": 7,
+      "start_utc": "2026-12-26T07:52:19Z",
+      "tests": "BUILD SUCCESSFUL; 551 actionable tasks, 524 executed, 27 up-to-date; clean consumer and producer status and exact heads before and after; no test tasks run"
+    }
+  ],
+  "notes": "Claim writable-upgrade-u6-field-preservation-linux-r2-20261226 by vm2. Consumer head 5bfc471a30373c9f5f937e46bb97aff858861e8b (parent e5d2f9837a366c81ec2dacd1a25864ca63092791); pinned producer head bf99dd2d5583fdb53e089b14291755ff722f2c5c (parent a8bc206a7629add58349fe7308e5129c4a13a5e0); both worktrees clean before and after every leg. JDK Temurin 21.0.12.1+1, Python 3.11.17 with tarfile data filter, seed DEC26006; host lock serialized Gradle legs. Both command modes exercised and agreed on the same precise negative field outcome, so leg 7 was run only after that agreement. Verdict reproduced per gate rule. Evidence branch evidence/writable-upgrade-u6-field-preservation-linux-r2-20261226 at ee434a61c732d6ebbd27b27fa9ced2feced5d94e verified by fresh remote clone against SHA256SUMS; includes sanitized gate, assignment, claim, environment, provenance, ingest, producer-segment, backup-manifest, shutdown-check and per-leg logs, XML, rows, verification and checksums.",
+  "type": "receipt",
+  "verdict": "reproduced"
+}
