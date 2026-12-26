@@ -17,6 +17,7 @@
 package org.apache.solr.search.facet;
 
 import static org.apache.solr.SolrTestCaseJ4.DEFAULT_TEST_COLLECTION_NAME;
+import static org.apache.solr.SolrTestCaseJ4.newRandomConfig;
 
 import java.util.List;
 import org.apache.solr.SolrTestCase;
@@ -49,6 +50,7 @@ public class TestNumericFacetStddevGrowth extends SolrTestCase {
   @BeforeClass
   public static void setupCore() throws Exception {
     solrTestRule.startSolr();
+    newRandomConfig();
     solrTestRule
         .newCollection()
         .withConfigSet(ExternalPaths.SOURCE_HOME.resolve("core/src/test-files/solr/collection1/conf"))
