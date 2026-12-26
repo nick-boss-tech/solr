@@ -92,4 +92,19 @@ $records = @{
 }
 Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Active J1'
 Assert-StatusValue (Read-ExampleStatus).Coverage '2/2 exact in order, 2 reported, 1 explicitly unrun. Inspect exits and evidence'
+$records = @{}
+foreach ($n in 1..5) {
+    $job = "solr-p$n-study-dev-example"
+    $plan = "| **P$n** | **Research** |"
+    $row = Read-ExampleStatus
+    Assert-StatusValue $row.TrackDirection "Research P$n"
+    Assert-StatusValue $row.BoardState 'Open'
+    Assert-StatusValue $row.Coverage 'No gate on this job'
+    Assert-StatusValue (Read-ExampleStatus $false).TrackDirection 'Unknown'
+    $plan = $plan.Replace('Research','Paused')
+    Assert-StatusValue (Read-ExampleStatus).TrackDirection 'HELD'
+}
+$job = 'solr-p5-study-dev-example'
+$plan = '| **P5** | **Research P4** |'
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Unknown'
 Write-Output 'Status checks passed.'

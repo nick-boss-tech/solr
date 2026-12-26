@@ -14,13 +14,18 @@ if ($Job -like 'async-create-*') {
 } elseif ($Job -like 'writable-upgrade-*') {
     $track = 'Writable UPGRADEINDEX'
     $steps = '6[B-D]|U6|U7'
+} elseif ($Job -match '^solr-(p[1-5])-') {
+    $track = $Matches[1].ToUpperInvariant()
+    $steps = $track
 } else {
     $track = 'Unknown'
     $steps = '(?!)'
 }
-$rows = [regex]::Matches($Plan, '(?m)^\| \*\*' + $track + '\*\* \| \*\*(Paused|(?:Active|Verified) (?:' + $steps + '))\*\* ')
+$directionPattern = if ($track -match '^P[1-5]$') { 'Research|Verified' } else { '(?:Active|Verified) (?:' + $steps + ')' }
+$rows = [regex]::Matches($Plan, '(?m)^\| \*\*' + $track + '\*\* \| \*\*(Paused|' + $directionPattern + ')\*\* ')
 $direction = if (!$Current -or $rows.Count -ne 1) { 'Unknown' }
     elseif ($rows[0].Groups[1].Value -eq 'Paused') { 'HELD' }
+    elseif ($track -match '^P[1-5]$') { "$($rows[0].Groups[1].Value) $track" }
     else { $rows[0].Groups[1].Value }
 $depends = switch -Wildcard ($Job) {
     'async-create-*' { 'Independent O1 proof on the repaired proxy before readiness review' }
@@ -33,6 +38,11 @@ $depends = switch -Wildcard ($Job) {
     '*-full-*' { 'Full proof for 6B. Check replacements'; break }
     '*-r6b-*' { 'Requires full verification and implementation report' }
     'solrj-cleared-request-*' { 'Independent J1 controls and first delivery' }
+    'solr-p1-*' { 'Rehash and no-growth controls on a single-valued statistic'; break }
+    'solr-p2-*' { 'Concurrent cold requests with serial and warm controls'; break }
+    'solr-p3-*' { 'Establish path, counts and order before comparing Java facet methods'; break }
+    'solr-p4-*' { 'Preserve ordered date parsing and isolate processor cost'; break }
+    'solr-p5-*' { 'Profile first. Stop without a reproducible hotspot'; break }
     default { 'Consult the plan' }
 }
 $claim = $Records.claim

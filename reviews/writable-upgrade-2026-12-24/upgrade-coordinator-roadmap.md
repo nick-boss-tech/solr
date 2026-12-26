@@ -4,7 +4,7 @@
 
 **Build a complete writable upgrade on the fork. Offer one independently useful change at a time upstream.** An operator should be able to submit one upgrade, disconnect, return with the same ID and tell which replicas finished, which steps remain uncertain and whether cleanup succeeded. Keep the coordinator useful even if Solr never adopts a general framework.
 
-**26 December 2026.** [Round 6 closed at 6D](../upgrade-solrj/6d-full-r2-20261225.md). Follow the [active plan](../upgrade-solrj/README.md#active-delivery) for U6 field preservation and the independent O1 gate. [O1 comes first for upstream review](../upgrade-solrj/README.md#upstream-contribution-sequence). U6 uses its own four-document backup and `SOLR_PRESERVATION_BACKUP`. The 150,000-document fixture and instructions below belong to Round 6.
+**26 December 2026.** [Round 6 closed at 6D](../upgrade-solrj/6d-full-r2-20261225.md). Follow the [active plan](../upgrade-solrj/README.md#active-delivery) for U6 field preservation and the independent O1 gate. [O1 comes first for upstream review](../upgrade-solrj/README.md#upstream-contribution-sequence). U6 uses its own four-document backup and `SOLR_PRESERVATION_BACKUP`. The 150,000-document fixture and instructions below belong to Round 6. The [Luxir and SoLux comparisons](../upgrade-solrj/luxir-solux.md#field-preservation) supply optional type and stale-identity controls for later work. The [P track](../upgrade-solrj/performance.md) has separate evidence and owners.
 
 ## Round 6 delivery plan
 

@@ -1,8 +1,8 @@
 # Read the jobs linked from README.md. Run from the Solr-issues workspace root.
 # Usage: & '<code-review worktree>\reviews\upgrade-solrj\status.ps1'
-# Optional: -Track Upgrade, -Track SolrJ or -Track O1. No claims, posts or test execution.
+# Optional: -Track Upgrade, SolrJ, Both, O1 or Performance. Read only.
 [CmdletBinding()]
-param([ValidateSet('All','Both','Upgrade','SolrJ','O1')][string]$Track = 'All')
+param([ValidateSet('All','Both','Upgrade','SolrJ','O1','Performance')][string]$Track = 'All')
 
 $ErrorActionPreference = 'Stop'
 $repo = 'nick-boss-tech/solr'
@@ -47,7 +47,8 @@ if (!$plan) { throw 'Readiness unknown. No readable plan.' }
 
 $pattern = '/coordination-v3/records/(?:assignment|gate)/([a-z0-9-]+)\.json'
 $jobs = @([regex]::Matches($plan,$pattern) | ForEach-Object { $_.Groups[1].Value } |
-    Where-Object { $Track -eq 'All' -or ($Track -eq 'Both' -and $_ -notlike 'async-create-*') -or
+    Where-Object { $Track -eq 'All' -or ($Track -eq 'Both' -and $_ -match '^(writable-upgrade|solrj)-') -or
+        ($Track -eq 'Performance' -and $_ -match '^solr-p[1-5]-') -or
         ($Track -eq 'SolrJ' -and $_ -like 'solrj-*') -or
         ($Track -eq 'O1' -and $_ -like 'async-create-*') -or
         ($Track -eq 'Upgrade' -and $_ -like 'writable-upgrade-*') } | Select-Object -Unique)
