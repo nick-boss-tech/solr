@@ -1,0 +1,47 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-26T05:38:02Z",
+  "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+  "id": "writable-upgrade-u6-field-preservation-linux-r1-20261226-receipt",
+  "job": "writable-upgrade-u6-field-preservation-linux-r1-20261226",
+  "legs": [
+    {
+      "command": "leg1 /home/hatch/workspace/tools/solr-gradle.sh :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+      "exit": 0,
+      "n": 1
+    },
+    {
+      "command": "leg2 /home/hatch/workspace/tools/solr-gradle.sh tidy --console=plain",
+      "exit": 0,
+      "n": 2
+    },
+    {
+      "command": "leg3 python3 -B /home/hatch/workspace/tools/u6-producer/dev-tools/real-upgrade/cloud-fixture.py preservation --root /tmp/u6-fixture-4584 --solr9 /home/hatch/workspace/tools/solr-9.11.0-slim.tgz",
+      "exit": 1,
+      "n": 3
+    },
+    {
+      "command": "leg4 python3 -B dev-tools/real-upgrade/stage-cloud-backup.py /tmp/u6-fixture-4584 --preservation --manifest-sha256",
+      "exit": 1,
+      "n": 4
+    },
+    {
+      "command": "leg5 /home/hatch/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true",
+      "exit": 1,
+      "n": 5
+    },
+    {
+      "command": "leg6 /home/hatch/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false",
+      "exit": 1,
+      "n": 6
+    },
+    {
+      "command": "leg7 /home/hatch/workspace/tools/solr-gradle.sh check -x test --console=plain",
+      "exit": 0,
+      "n": 7
+    }
+  ],
+  "notes": "Producer bf99dd2d5583. Leg3 exit1: launch must run as unprivileged user (this host root). No fixture; legs4-6 downstream failures, no tests, no field result. Legs1,2,7 exit0. Evidence local gate-u6/evidence with SHA256SUMS. Needs unprivileged host rerun.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
