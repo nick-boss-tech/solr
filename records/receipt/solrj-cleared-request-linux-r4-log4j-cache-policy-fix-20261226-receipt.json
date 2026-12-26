@@ -1,0 +1,64 @@
+{
+  "author_host": "0609f7968656",
+  "created_utc": "2026-12-26T05:50:48Z",
+  "evidence_archive": {
+    "archive_url": "https://github.com/nick-boss-tech/solr/blob/d010ad860ad1ad62c2f6726e920cf08a768a6ec6/gate-evidence/solrj-cleared-request-linux-r4-log4j-cache-policy-fix-20261226/evidence.tar.gz",
+    "branch": "solrj-cleared-request-linux-r4-log4j-cache-policy-fix-evidence-20261226",
+    "checksums_url": "https://github.com/nick-boss-tech/solr/blob/d010ad860ad1ad62c2f6726e920cf08a768a6ec6/gate-evidence/solrj-cleared-request-linux-r4-log4j-cache-policy-fix-20261226/SHA256SUMS",
+    "commit": "d010ad860ad1ad62c2f6726e920cf08a768a6ec6",
+    "remote_paths_and_bytes_verified": true,
+    "sha256": "86061834f64230ce14fb0c63ffe10c19cfcff93db19926215d6499e275994c85"
+  },
+  "exclusions": [
+    "Antora site-build",
+    "Dependent link-check tasks",
+    "Root check and tidy are outside this J1 gate"
+  ],
+  "head": "54a4b61532db66936f30349cf62fdb6fe985c31a",
+  "id": "solrj-cleared-request-linux-r4-log4j-cache-policy-fix-20261226",
+  "job": "solrj-cleared-request-linux-r4-log4j-cache-policy-fix-20261226",
+  "legs": [
+    {
+      "classification": "passed",
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "exit_code": 0,
+      "leg": 1,
+      "log": "logs/leg-01-spotless-java-check.log (in evidence archive)",
+      "name": "spotless-java-check"
+    },
+    {
+      "classification": "test-passed-runner-validation-stop",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "errors": 0,
+      "exit_code": 0,
+      "failures": 0,
+      "leg": 2,
+      "log": "logs/leg-02-test-clear-controls-DEC25C01.log (in evidence archive)",
+      "name": "test-clear-controls-DEC25C01",
+      "prior_rows_manually_validated": 4,
+      "runner_exit_code": 1,
+      "skipped": 0,
+      "stop_reason": "After the Gradle command passed, the runner parser using \\S+ rejected the valid XML writer value application/xml; charset=UTF-8 at the semicolon.",
+      "test_method_executed": true,
+      "tests": 1,
+      "xml": "xml/leg-02-test-clear-controls-DEC25C01.xml (in evidence archive)"
+    },
+    {
+      "classification": "unrun-after-leg-2-runner-validation-stop",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "exit_code": null,
+      "leg": 3,
+      "name": "iterator-after-clear-DEC25C01"
+    },
+    {
+      "classification": "unrun-after-leg-2-runner-validation-stop",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "exit_code": null,
+      "leg": 4,
+      "name": "iterator-after-clear-DEC25C02"
+    }
+  ],
+  "notes": "The test JVM initialized with Log4j Core; the prior SimpleLoggerContext-to-Core LoggerContext cast failure did not recur. The controls method executed with zero failures/errors/skips; manual review confirms all four expected PRIOR rows, including application/xml; charset=UTF-8. The runner parser rejected that valid writer value and stopped the attempt after leg 2. Delivery legs 3 and 4 are unrun, so there is no delivery observation or regression conclusion. Linux, JDK 21.0.12.1, Gradle 9.7.0; both host locks held and actual shared-cache lock owners checked; no Docker. r2 and r3 remain released/inconclusive and unchanged.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
