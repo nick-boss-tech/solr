@@ -53,7 +53,8 @@ public class TestNumericFacetStddevGrowth extends SolrTestCase {
     newRandomConfig();
     solrTestRule
         .newCollection()
-        .withConfigSet(ExternalPaths.SOURCE_HOME.resolve("core/src/test-files/solr/collection1/conf"))
+        .withConfigSet(
+            ExternalPaths.SOURCE_HOME.resolve("core/src/test-files/solr/collection1/conf"))
         .withConfigFile("solrconfig-tlog.xml")
         .withSchemaFile("schema.xml")
         .create();
@@ -120,7 +121,8 @@ public class TestNumericFacetStddevGrowth extends SolrTestCase {
     query.set("json.facet", facet);
     QueryResponse response = client.query(query);
     assertTrue(
-        response.toString(), response.getResponse().toString().contains("FacetFieldProcessorByHashDV"));
+        response.toString(),
+        response.getResponse().toString().contains("FacetFieldProcessorByHashDV"));
     List<BucketJsonFacet> buckets =
         response.getJsonFacetingResponse().getBucketBasedFacets("b").getBuckets();
     assertEquals(bucketCount, buckets.size());
