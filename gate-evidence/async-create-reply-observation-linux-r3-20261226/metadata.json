@@ -1,0 +1,172 @@
+{
+  "created_utc": "2026-12-26T09:14:59.958028+00:00",
+  "source_head": "9c7bc2eb21c343b7752827ab2707afe3f3c915f7",
+  "base": "99fcdf42444029d5bca2d9a32ce48baa2d1ef3c3",
+  "parent": "b814fc5e0d5d957bb4ed918e6960ab2745f4c1c1",
+  "jdk": "OpenJDK 21.0.13",
+  "gradle": "9.7.0",
+  "seeds": [
+    "C0FFEE01",
+    "C0FFEE02",
+    "C0FFEE03"
+  ],
+  "ui_revision": "473a55ef64a9a1605e00eb6c1c386887d4cb7dac",
+  "ui_artifact_sha256": "654494303e4af3b8bfb26a83d250603f19033820295591d88db0597991ce8ad2",
+  "legs": [
+    {
+      "leg": 1,
+      "command_executed": "./gradlew :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+      "started_utc": "2026-12-26T09:03:17Z",
+      "ended_utc": "2026-12-26T09:05:26Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 2,
+      "command_executed": "./gradlew tidy --no-build-cache --console=plain",
+      "started_utc": "2026-12-26T09:05:56Z",
+      "ended_utc": "2026-12-26T09:06:08Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 3,
+      "command_executed": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE01 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+      "started_utc": "2026-12-26T09:06:59Z",
+      "ended_utc": "2026-12-26T09:08:32Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 4,
+      "command_executed": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE02 --tests org.apache.solr.handler.admin.api.AsyncCreateObservationTest --tests org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest",
+      "started_utc": "2026-12-26T09:09:52Z",
+      "ended_utc": "2026-12-26T09:10:22Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 5,
+      "command_executed": "./gradlew :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=C0FFEE03 --tests org.apache.solr.handler.admin.api.ClusterCommandsTest",
+      "started_utc": "2026-12-26T09:11:37Z",
+      "ended_utc": "2026-12-26T09:11:57Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 6,
+      "command_executed": "./gradlew check -x test --no-build-cache --console=plain",
+      "started_utc": "2026-12-26T09:12:32Z",
+      "ended_utc": "2026-12-26T09:14:51Z",
+      "exit_code": 0
+    }
+  ],
+  "raw_xml_sha256": {
+    "leg3/TEST-org.apache.solr.handler.admin.api.AsyncCreateObservationTest.xml": "e3144639eca95ae4c012feebddb4c1cebb073d85dd5851521fa5fc2a16cbc4b4",
+    "leg3/TEST-org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest.xml": "a69937396c8a9b0e0306ebfa790e16a684b1113bd4e5287651c4f5418dc08ff4",
+    "leg4/TEST-org.apache.solr.handler.admin.api.AsyncCreateObservationTest.xml": "82ca8eab92acb8901a082c781098ae32c2f1f2bb15ed1e2c82b65a22f9eed576",
+    "leg4/TEST-org.apache.solr.handler.admin.api.CreateReplyProxyCleanupTest.xml": "fa0870a37b3baa679c0b21eba1090bd7035657b5ce66bd8e9bc0d52bffd4db39",
+    "leg5/TEST-org.apache.solr.handler.admin.api.ClusterCommandsTest.xml": "b77966d65f443d0c30055cc1c47725b4d9a914d476c5647f292a36ed263ccbb0"
+  },
+  "validation": {
+    "leg3": [
+      {
+        "name": "AsyncCreateObservationTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "testDeliveredControl[overseer=false]",
+          "testLossBeforeForwarding[overseer=false]",
+          "testDuplicateAttemptFailsSingleAttemptAssertion[overseer=false]",
+          "testPollGuardsRejectFailureAndDeadline[overseer=false]",
+          "testLostSuccessfulResponse[overseer=false]",
+          "testDeliveredControl[overseer=true]",
+          "testLossBeforeForwarding[overseer=true]",
+          "testDuplicateAttemptFailsSingleAttemptAssertion[overseer=true]",
+          "testPollGuardsRejectFailureAndDeadline[overseer=true]",
+          "testLostSuccessfulResponse[overseer=true]"
+        ],
+        "observation_rows": [
+          "mode=false fault=DELIVER id=81b8f62e-19af-4c63-9ba8-eb3f6ec8de9c sender=127.0.0.1:36719_solr observer=127.0.0.1:32949_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice",
+          "mode=false fault=DROP_BEFORE_FORWARD id=f2be7ab8-e3d9-4bea-b16c-e6424610728f sender=127.0.0.1:38961_solr observer=127.0.0.1:43695_solr attempts=1 arrivals=0 starts=0 status=NOT_FOUND",
+          "mode=false duplicate id=6fab26ca-cde6-4e18-8e8a-7b4bb30eca97 attempts=2 arrivals=2 starts=1",
+          "mode=false fault=DROP_SUCCESS id=57786787-e808-453b-93c3-7ad083976207 sender=127.0.0.1:37911_solr observer=127.0.0.1:42893_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice",
+          "mode=true fault=DELIVER id=ddded49b-cf0f-4e91-bf72-d6381f0af7eb sender=127.0.0.1:33363_solr observer=127.0.0.1:33281_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice",
+          "mode=true fault=DROP_BEFORE_FORWARD id=5a69c592-60f0-4466-9119-ec0ad998be53 sender=127.0.0.1:35483_solr observer=127.0.0.1:45565_solr attempts=1 arrivals=0 starts=0 status=NOT_FOUND",
+          "mode=true duplicate id=3d627385-6270-4a49-83a8-9c43f878e124 attempts=2 arrivals=2 starts=1",
+          "mode=true fault=DROP_SUCCESS id=b849cb48-3eb8-4888-8a9e-5a03aa35f113 sender=127.0.0.1:40371_solr observer=127.0.0.1:38125_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice"
+        ]
+      },
+      {
+        "name": "CreateReplyProxyCleanupTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "testInterruptedDrainRestoresInterruptAndStopsExecutor",
+          "testDrainTimeoutFailsAndStopsExecutor"
+        ],
+        "observation_rows": []
+      }
+    ],
+    "leg4": [
+      {
+        "name": "AsyncCreateObservationTest",
+        "tests": 10,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "testPollGuardsRejectFailureAndDeadline[overseer=false]",
+          "testDuplicateAttemptFailsSingleAttemptAssertion[overseer=false]",
+          "testLostSuccessfulResponse[overseer=false]",
+          "testDeliveredControl[overseer=false]",
+          "testLossBeforeForwarding[overseer=false]",
+          "testPollGuardsRejectFailureAndDeadline[overseer=true]",
+          "testDuplicateAttemptFailsSingleAttemptAssertion[overseer=true]",
+          "testLostSuccessfulResponse[overseer=true]",
+          "testDeliveredControl[overseer=true]",
+          "testLossBeforeForwarding[overseer=true]"
+        ],
+        "observation_rows": [
+          "mode=false duplicate id=58e09c9c-4f4f-491b-8b0e-d43ca5e5e974 attempts=2 arrivals=2 starts=1",
+          "mode=false fault=DROP_SUCCESS id=f2ace33e-de0d-42bd-96fb-c5d16f52aa38 sender=127.0.0.1:37189_solr observer=127.0.0.1:35497_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice",
+          "mode=false fault=DELIVER id=77b8d04b-7c8c-450e-97c1-30a8cb1d4335 sender=127.0.0.1:36917_solr observer=127.0.0.1:42805_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice",
+          "mode=false fault=DROP_BEFORE_FORWARD id=be7c0cda-31a0-4cd1-8ee4-73e18e0259c0 sender=127.0.0.1:37061_solr observer=127.0.0.1:39481_solr attempts=1 arrivals=0 starts=0 status=NOT_FOUND",
+          "mode=true duplicate id=e7f85941-d618-4b81-82d0-088184f0e808 attempts=2 arrivals=2 starts=1",
+          "mode=true fault=DROP_SUCCESS id=9c28a27b-da6f-4118-b40c-547365468d33 sender=127.0.0.1:41631_solr observer=127.0.0.1:44709_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice",
+          "mode=true fault=DELIVER id=c34688ba-df85-4c08-8af0-f3aa4ffbeba3 sender=127.0.0.1:46883_solr observer=127.0.0.1:40977_solr attempts=1 arrivals=1 starts=1 retained=COMPLETED twice",
+          "mode=true fault=DROP_BEFORE_FORWARD id=069f5131-a1ec-4b96-9a9c-db06ee91aeba sender=127.0.0.1:38179_solr observer=127.0.0.1:34913_solr attempts=1 arrivals=0 starts=0 status=NOT_FOUND"
+        ]
+      },
+      {
+        "name": "CreateReplyProxyCleanupTest",
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "testInterruptedDrainRestoresInterruptAndStopsExecutor",
+          "testDrainTimeoutFailsAndStopsExecutor"
+        ],
+        "observation_rows": []
+      }
+    ],
+    "leg5": [
+      {
+        "name": "ClusterCommandsTest",
+        "tests": 4,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0,
+        "cases": [
+          "testDeleteUnknownCommandStatus",
+          "testGetAndDeleteSingleCommandStatus",
+          "testGetCommandStatusNotFound",
+          "testDeleteAllCommandStatuses"
+        ],
+        "observation_rows": []
+      }
+    ]
+  },
+  "sanitization": "Host, user and scratch identifiers redacted. XML retains all testcases and the fixture's observation and CREATE command rows; unrelated stdout/stderr removed. Original XML is retained privately and its SHA-256 is recorded here.",
+  "postflight": "Head and fork ref matched; checkout clean after tidy and at finish. Root check excluded tests as assigned, verified the UI artifact and ran guide site-link check."
+}
