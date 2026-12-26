@@ -2,10 +2,11 @@
 
 [Roadmap](README.md#performance-and-correctness) · [Luxir and SoLux scouting](luxir-solux.md) · [Miller scouting](miller-after-round-six-20261225.md#what-the-dev-list-was-comparing)
 
-**Start with P1 and P2 for correctness.** P3 and P4 measure costs independently. P5 first asks whether profiling justifies one further experiment. These investigations share a baseline and evidence rules. No P result is a prerequisite for another P assignment or for delivery. Keep O1 first for independent contribution review.
+**Prioritize P1 and P2 for correctness.** P0 develops common inputs in parallel. P3 and P4 measure costs independently. P5 begins with profiling. The [assignment appendix](research-appendix.md) coordinates shared work and preserves each posted gate. Keep O1 first for independent contribution review.
 
 | Job | Worker | First deliverable |
 | --- | --- | --- |
+| [P0](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solr-p0-benchmark-foundation-dev-20261226.json) | Java benchmark developer | [Shared inputs, expected answers and sample manifests](research-appendix.md#p0-shared-benchmark-foundation) |
 | [P1](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solr-p1-stddev-resize-dev-20261226.json) | Solr facet test developer | [JSON facet standard deviation](#p1-json-facet-standard-deviation) |
 | [P2](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solr-p2-payload-decoder-dev-20261226.json) | Solr concurrency test developer | [Payload decoder concurrency](#p2-payload-decoder-concurrency) |
 | [P3](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/solr-p3-facet-selection-dev-20261226.json) | Java facet benchmark developer | [Adaptive string facets](#p3-adaptive-string-facets) |
@@ -26,6 +27,7 @@ Can a numeric terms facet lose its statistic during growth? On the [hash path](h
 - Use numeric DocValues buckets with enough distinct keys to exceed the production starting capacity. Give each bucket multiple nonzero, **single-valued** observations with different spreads. Sort on `stddev` so it collects as the table grows. Demonstrate a resize and the selected [accumulator](https://github.com/apache/solr/blob/004522363321349776d0082f0573027d718d536b/solr/core/src/java/org/apache/solr/search/facet/StddevAgg.java#L32-L61).
 - Check sample standard deviation, counts, bucket IDs and order against a hand-computed reference. Compare a small no-growth case and variance with the same data. Retain the failing seed and stack or first wrong bucket. A bounds error in setup proves nothing.
 - Decide whether the supported path fails, passes through verified growth or needs another control. Confirm what SearchScale already covers. Keep P1 separate from choosing a faster algorithm.
+- Share the triggering cardinality, encounter order, seed and expected bucket statistics with [P3](research-appendix.md#p1-and-p3-facet-correctness). P1 retains its numeric scope.
 
 ## P2 Payload decoder concurrency
 
@@ -40,6 +42,7 @@ Can first requests on one schema interfere? [IndexSchema](https://github.com/apa
 [SOLR-12820](https://issues.apache.org/jira/browse/SOLR-12820) describes tenant filters on a high-cardinality field. The [current selector](https://github.com/apache/solr/blob/004522363321349776d0082f0573027d718d536b/solr/core/src/java/org/apache/solr/search/facet/FacetField.java#L138-L165) still leaves automatic hash selection open. The [array implementation](https://github.com/apache/solr/blob/004522363321349776d0082f0573027d718d536b/solr/core/src/java/org/apache/solr/search/facet/FacetFieldProcessorByArrayDV.java#L105-L131) already chooses between per-segment and global counting. Measure both decisions separately.
 
 - Start with single-valued string DocValues, positive minimum count and no prefix. Compare default SMART, explicit `dv` and `dvhash` for the same JSON terms request. Confirm actual processors. Check term IDs, counts, tie ordering and a nested statistic against a reference before timing. Use prefix, zero minimum and multivalued fields to verify eligibility boundaries.
+- Run the [P1 and P3 checks](research-appendix.md#p1-and-p3-facet-correctness) for string growth and distributed refinement. Report the selected processor per phase. Exclude incorrect comparisons from timing.
 - Sweep all live documents down to a selective tenant filter. Vary distinct terms independently of hits, segment count, skew, deletes and reader warmth. Record global cardinality and summed segment ordinals. Include a low-cardinality control. Keep Miller’s classic all-live case separate from JSON results.
 - Report repeatable crossover regions or overlap, including allocation and preparation cost. Test a different distribution before recommending a heuristic. Respect explicit methods. SearchScale’s threshold applies to its native setup and cannot determine the Java threshold.
 
@@ -60,5 +63,7 @@ Which component actually costs time in a filtered numeric range? Begin with a pr
 - Deliver one attributed candidate and its counterexample, or close with no candidate and the limiting evidence. No generic query rewrite, native port or dependency change.
 
 ## Measurement rules
+
+P3–P5 can develop in parallel with [P0](research-appendix.md#p0-shared-benchmark-foundation). For formal measurements, record the pinned generator and manifest or verify an existing generator against the same population, controls and expected answers. Identify unmatched runs as exploratory. P0 owns fixture reproducibility. Each study owns its workload, semantic checks and measurements.
 
 For P3–P5, publish the workload, expected results, fixed seeds, distribution, index and segment sizes, versions, JDK, CPU, memory, thread counts and cache state. Keep client concurrency and JVM settings matched. Verify the path and semantics before timing. Separate fresh readers, warm-up and measured requests. Repeat independent runs in alternating order and retain raw samples, variability, throughput, latency percentiles, allocations, memory and setup costs as applicable. Isolate profiling overhead. If the effect disappears, record the counterexample. A single run, unequal answers or an unexplained fallback cannot support a performance recommendation.
