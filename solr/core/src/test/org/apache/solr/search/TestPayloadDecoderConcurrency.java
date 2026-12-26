@@ -105,7 +105,14 @@ public class TestPayloadDecoderConcurrency extends SolrTestCaseJ4 {
     IndexSchema shared = freshSchema();
     h.getCore().setLatestSchema(shared);
     List<IndexSchema> schemas = new ArrayList<>();
-    for (int i = 0; i < THREADS; i++) schemas.add(independent ? freshSchema() : shared);
+    for (int i = 0; i < THREADS; i++) {
+      IndexSchema target = independent ? freshSchema() : shared;
+      if (independent) {
+        assertNotSame(shared, target);
+        for (IndexSchema previous : schemas) assertNotSame(previous, target);
+      }
+      schemas.add(target);
+    }
     if (warm) {
       assertOutcome(request(shared, 0, false));
       assertOutcome(request(shared, 1, false));
@@ -163,6 +170,7 @@ public class TestPayloadDecoderConcurrency extends SolrTestCaseJ4 {
             decoder.computePayloadFactor(new BytesRef(bytes)),
             0.00001);
       }
+      if (independent) assertTrue("shared decoder cache was used", cache(shared).isEmpty());
       for (Outcome result : results) assertOutcome(result);
     } finally {
       start.countDown();
@@ -174,7 +182,7 @@ public class TestPayloadDecoderConcurrency extends SolrTestCaseJ4 {
   private record Outcome(int index, double score, Throwable error) {}
 
   @SuppressWarnings("unchecked")
-  private Outcome request(IndexSchema schema, int index, boolean injectSchema) {
+  private Outcome request(IndexSchema requestedSchema, int index, boolean injectSchema) {
     boolean useFloat = index % 2 == 0;
     String field = useFloat ? "vals_dpf" : "vals_dpi";
     String term = useFloat ? "F" : "I";
@@ -187,12 +195,12 @@ public class TestPayloadDecoderConcurrency extends SolrTestCaseJ4 {
         injectSchema
             ? new SolrQueryRequestBase(h.getCore(), params) {
               {
-                this.schema = schema;
+                this.schema = requestedSchema;
               }
             }
             : req(params);
     try {
-      assertSame("request schema", schema, request.getSchema());
+      assertSame("request schema", requestedSchema, request.getSchema());
       Map<String, Object> root = (Map<String, Object>) Utils.fromJSONString(h.query(request));
       Map<String, Object> response = (Map<String, Object>) root.get("response");
       List<Map<String, Object>> docs = (List<Map<String, Object>>) response.get("docs");
