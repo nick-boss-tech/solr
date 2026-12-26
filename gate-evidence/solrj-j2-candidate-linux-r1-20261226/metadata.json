@@ -1,0 +1,142 @@
+{
+  "created_utc": "2026-12-26T09:03:55.818744+00:00",
+  "source_head": "7db2ccedd813939746dd5a2a032665f88d9583c0",
+  "base": "ed505983b0630e7c551676cfb6db1c01e74594ba",
+  "test_blob": "572730912c00763082b6e383146a81fcfbe9df34",
+  "jdk": "OpenJDK 21.0.13",
+  "gradle": "9.7.0",
+  "seeds": [
+    "DEC25C01",
+    "DEC25C02"
+  ],
+  "legs": [
+    {
+      "leg": 1,
+      "command_executed": "./gradlew :solr:core:spotlessJavaCheck :solr:solrj:spotlessJavaCheck --console=plain",
+      "started_utc": "2026-12-26T08:49:32Z",
+      "ended_utc": "2026-12-26T08:51:31Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 2,
+      "command_executed": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest",
+      "started_utc": "2026-12-26T08:52:11Z",
+      "ended_utc": "2026-12-26T08:53:45Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 3,
+      "command_executed": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest",
+      "started_utc": "2026-12-26T08:55:10Z",
+      "ended_utc": "2026-12-26T08:55:41Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 4,
+      "command_executed": "./gradlew --no-daemon :solr:solrj:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC25C01 --tests org.apache.solr.client.solrj.request.TestUpdateRequest --tests org.apache.solr.client.solrj.request.TestUpdateRequestCodec --tests org.apache.solr.client.solrj.impl.CloudSolrClientRoutingTest",
+      "started_utc": "2026-12-26T08:56:57Z",
+      "ended_utc": "2026-12-26T08:57:28Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 5,
+      "command_executed": "./gradlew tidy --console=plain",
+      "started_utc": "2026-12-26T08:58:18Z",
+      "ended_utc": "2026-12-26T08:58:29Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 6,
+      "command_executed": "./gradlew check -x test --console=plain",
+      "started_utc": "2026-12-26T08:59:14Z",
+      "ended_utc": "2026-12-26T09:01:42Z",
+      "exit_code": 0
+    }
+  ],
+  "raw_xml_sha256": {
+    "leg2.xml": "91c1775f2a84d6746675d036a5e6a67f6410ea5282590585a1200cd521338090",
+    "leg3.xml": "78e5d8964eb9b055850516462405992845a980960aa33dfa0037f5170300a549",
+    "leg4/TEST-org.apache.solr.client.solrj.impl.CloudSolrClientRoutingTest.xml": "693761f8997bc01d2bdfdd90a4402d52d3dac10703cbab32e21ff7132da7ad4f",
+    "leg4/TEST-org.apache.solr.client.solrj.request.TestUpdateRequest.xml": "85510c76f3eb911721b5ad62c4f99bb28ffc2ad9c1547762ea9cc59184863dfa",
+    "leg4/TEST-org.apache.solr.client.solrj.request.TestUpdateRequestCodec.xml": "1a39064a49c002176c380eae19cb555ebee442102469265bcbfef2d89e0825de"
+  },
+  "regression_validation": [
+    {
+      "suite": {
+        "name": "org.apache.solr.cloud.ClearedUpdateRequestTest",
+        "tests": "5",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-26T08:53:39.401Z",
+        "hostname": "redacted",
+        "time": "5.425"
+      },
+      "cases": [
+        "testIteratorAfterClear",
+        "testClearControls",
+        "testIteratorReinstallationAfterClear",
+        "testTwoIteratorDocumentsAfterClear",
+        "testDirectRoutingMapControl"
+      ],
+      "rows": {
+        "DELIVERY": 12,
+        "TWO": 12,
+        "ROUTED": 2,
+        "PRIOR": 4
+      },
+      "validated": true
+    },
+    {
+      "suite": {
+        "name": "org.apache.solr.cloud.ClearedUpdateRequestTest",
+        "tests": "5",
+        "skipped": "0",
+        "failures": "0",
+        "errors": "0",
+        "timestamp": "2026-12-26T08:55:36.038Z",
+        "hostname": "redacted",
+        "time": "5.033"
+      },
+      "cases": [
+        "testClearControls",
+        "testDirectRoutingMapControl",
+        "testIteratorReinstallationAfterClear",
+        "testIteratorAfterClear",
+        "testTwoIteratorDocumentsAfterClear"
+      ],
+      "rows": {
+        "DELIVERY": 12,
+        "TWO": 12,
+        "ROUTED": 2,
+        "PRIOR": 4
+      },
+      "validated": true
+    }
+  ],
+  "solrj_validation": [
+    {
+      "name": "org.apache.solr.client.solrj.request.TestUpdateRequest",
+      "tests": 5,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "org.apache.solr.client.solrj.request.TestUpdateRequestCodec",
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "name": "org.apache.solr.client.solrj.impl.CloudSolrClientRoutingTest",
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "sanitization": "Host and scratch identifiers redacted in logs and XML. XML retains all testcases, failures and delivery/control rows; nonessential stdout/stderr is removed. Original XML remains in private scratch with SHA-256 recorded here.",
+  "postflight": "Source head and fork branch matched; tracked and untracked status clean after tidy and at finish. Root check excluded tests as assigned and ran guide site-link check."
+}
