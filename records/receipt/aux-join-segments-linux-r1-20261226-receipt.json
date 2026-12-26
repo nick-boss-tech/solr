@@ -1,0 +1,63 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-26T06:17:07Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226",
+  "exclusions": "Diagnostic only. Formatting and root checks were outside the assignment. No skipped tests. Published XML is sanitized, and console logs are extracts. Full originals remain in private Linux scratch.",
+  "head": "61b61cede24bcd9692d71a032554139d7f4ed375",
+  "id": "aux-join-segments-linux-r1-20261226-receipt",
+  "job": "aux-join-segments-linux-r1-20261226",
+  "legs": [
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-aux-join-segments-r1 | cut -f1)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test \"$(uname -s)\" = Linux && test -x \"$JAVA_HOME/bin/java\" && grep -E '^JAVA_VERSION=\"21([.]|\")' \"$JAVA_HOME/release\" && \"$JAVA_HOME/bin/java\" -version && python3 --version && git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test \"$(git rev-parse 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/join-layout.patch)\" = fae5d81eb31c68c1a4fd8ca6be194fbfb7a8c581",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226/leg0",
+      "exit_code": 0,
+      "name": "source and environment preflight",
+      "notes": "Exit 0, full clean checkout, source and probe hashes verified."
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 831b31434f307fae3eb58dfdcac178fcfaeedadb && timeout --kill-after=60s 35m ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=6A3E5A0126122602 --tests org.apache.solr.search.join.auxindexjoin.TestAuxIndexJoin.testConvergenceInvalidatesApproximationRun",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226/leg1",
+      "exit_code": 0,
+      "name": "unmodified test",
+      "notes": "Exit 0, one test executed, no skips or failures."
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 831b31434f307fae3eb58dfdcac178fcfaeedadb && git show 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/join-layout.patch | git apply --check - && git show 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/join-layout.patch | git apply - && test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test \"$(git status --porcelain --untracked-files=all)\" = \" M solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 0621680aa0c81c64f47c3bc64c30c9dbde33fac6",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226/leg2",
+      "exit_code": 0,
+      "name": "apply test probe",
+      "notes": "Exit 0, exact pinned test-only overlay applied."
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test \"$(git status --porcelain --untracked-files=all)\" = \" M solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 0621680aa0c81c64f47c3bc64c30c9dbde33fac6 && timeout --kill-after=60s 35m ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=6A3E5A0126122602 --tests org.apache.solr.search.join.auxindexjoin.TestAuxIndexJoin.testProbeParentSplit",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226/leg3",
+      "exit_code": 1,
+      "name": "parent split",
+      "notes": "Exit 1 as predicted, one test failed at initial run end, expected 6 and observed 1 on parents [3,3] and children [3]."
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test \"$(git status --porcelain --untracked-files=all)\" = \" M solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 0621680aa0c81c64f47c3bc64c30c9dbde33fac6 && timeout --kill-after=60s 35m ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=6A3E5A0126122602 --tests org.apache.solr.search.join.auxindexjoin.TestAuxIndexJoin.testProbeChildSplit",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226/leg4",
+      "exit_code": 1,
+      "name": "child split",
+      "notes": "Exit 1 as predicted, one test failed at initial run end, expected 6 and observed 4 on parents [6] and children [2,1]."
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test \"$(git status --porcelain --untracked-files=all)\" = \" M solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 0621680aa0c81c64f47c3bc64c30c9dbde33fac6 && timeout --kill-after=60s 35m ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=6A3E5A0126122602 --tests org.apache.solr.search.join.auxindexjoin.TestAuxIndexJoin.testProbeSingleSegment",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226/leg5",
+      "exit_code": 0,
+      "name": "single segment control",
+      "notes": "Exit 0, one test passed, parents [6] and children [3], initial end 6 and refined end 4."
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375 && test \"$(git status --porcelain --untracked-files=all)\" = \" M solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 0621680aa0c81c64f47c3bc64c30c9dbde33fac6 && git show 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/join-layout.patch | git apply --reverse --check - && git show 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/join-layout.patch | git apply --reverse - && test \"$(git hash-object solr/core/src/test/org/apache/solr/search/join/auxindexjoin/TestAuxIndexJoin.java)\" = 831b31434f307fae3eb58dfdcac178fcfaeedadb && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git rev-parse HEAD)\" = 61b61cede24bcd9692d71a032554139d7f4ed375",
+      "evidence": "https://github.com/nick-boss-tech/solr/tree/870e35c7dcd270621614235f0e6e104605f4bebd/evidence/join-segment-observation-20261226/leg6",
+      "exit_code": 0,
+      "name": "reverse probe and verify cleanliness",
+      "notes": "Exit 0, pinned overlay reversed, source SHA and clean checkout verified."
+    }
+  ],
+  "notes": "Exact head, JDK 21.0.13 and seed 6A3E5A0126122602. Exclusive host lock held for all legs. Both controlled negative assertions reproduced before convergence and the positive control passed. This is not a clean product gate or evidence of a natural failure rate or wrong production results.",
+  "type": "receipt",
+  "verdict": "diagnostic-reproduced"
+}
