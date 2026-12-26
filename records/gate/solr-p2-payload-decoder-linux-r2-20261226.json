@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "commands": [
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26B01 --tests org.apache.solr.search.TestPayloadDecoderConcurrency.testSerialColdAndUnsupportedEncoder",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26B01 --tests org.apache.solr.search.TestPayloadDecoderConcurrency.testIndependentSchemas",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26B01 --tests org.apache.solr.search.TestPayloadDecoderConcurrency.testConcurrentWarm",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26B01 --tests org.apache.solr.search.TestPayloadDecoderConcurrency.testConcurrentColdSameType",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26B02 --tests org.apache.solr.search.TestPayloadDecoderConcurrency.testConcurrentColdSameType",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26B01 --tests org.apache.solr.search.TestPayloadDecoderConcurrency.testConcurrentColdMixedTypes",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26B02 --tests org.apache.solr.search.TestPayloadDecoderConcurrency.testConcurrentColdMixedTypes",
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain"
+  ],
+  "created_utc": "2026-12-26T06:53:47Z",
+  "environment": "Authorized isolated Linux gate host with JDK 21, checkout wrapper, clean exact-head worktree, isolated cache and temp directory. Check actual competing execution and host/cache locks; claim independently and heartbeat every five minutes and before each leg. No shared TEST, live systems, Docker or deployment. This round supersedes withdrawn solr-p2-payload-decoder-linux-r1-20261226; verify its release and investigate any concurrent claim.",
+  "id": "solr-p2-payload-decoder-linux-r2-20261226",
+  "job": "solr-p2-payload-decoder-linux-r2-20261226",
+  "origin": "solr-performance-fixtures-review-repair-dev-20261226",
+  "phase": "P2 payload decoder concurrency diagnostic, round 2",
+  "requirements": [
+    "Verify current board, source fork ref, exact head, clean status, sole test-file delta and full base before execution. Record Linux host, JDK and Gradle, seed, actual commands, start/end times and exit codes; retain fresh per-leg XML and full sanitized logs. Check locks and do not interrupt another worker.",
+    "Require serial cold, separate-schema and concurrent warm controls to execute without failures or skips before cold legs. The independent-schema control injects a separate schema per request; label it a diagnostic control, not a separate physical core. The shared tests install one fresh schema on the core and assert every request shares it; cache reflection happens before or after workers, not during the race. Check unsupported identity encoder path and scores 2.5 float and 7 integer for both payload_score and payload(). Any control, compile, schema, timeout, initialization or provider failure is inconclusive and stops cold execution.",
+    "Each cold method requests eight trials with eight simultaneous workers, fresh cold schema per trial, bounded waits and captured request exceptions and scores. Check actual completed trial and request counts; the fixture stops at first failing trial. Save all P2 lines and original exception stacks. Verify actual request failure separately from reflection/cache or assertion failure; diagnostic cache absence or a forced harness issue alone is not a production request failure. Repeat each cold case with both seeds when controls pass; a failure attributable to the actual concurrent request may continue to its second seed, while setup and unexpected failures stop the run.",
+    "Run formatting after completed test legs and record its exit independently, including after an attributable request failure. Never change the tested head. A formatting or fixture repair requires a new source head and gate. Root check and tidy are outside this diagnostic. A clean bounded stress run does not establish race freedom; a request failure does not establish its frequency in production.",
+    "Archive sanitized raw logs, fresh XML, trial counts, scores, exception stacks, post-race decoder observations and checksums with provenance; publish receipt and report before release, explicitly account for unrun legs and exact head.",
+    "This successor intentionally tests the same source head after a renewed static review. The old gate was withdrawn unclaimed; no execution result is imported from it."
+  ],
+  "source": {
+    "branch": "solr-p2-payload-decoder",
+    "head": "81414c3c93ea1354b128a548ec88b104c3015d34",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
