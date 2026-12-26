@@ -1,0 +1,42 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-26T06:44:45Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/6d4fb2d962357428da926e1fa8759cbdce6b91bb/evidence/dual-port-compile/README.md",
+  "exclusions": "No test method executed; no test XML or behavioral observations were generated. Private scratch, fixture stores, credentials, keys, test working and data directories and raw environment excluded.",
+  "head": "d8f4c4318218516d622ff420f2ca758d0146ae83",
+  "id": "zk-dual-port-head-linux-r1-20261226-receipt",
+  "job": "zk-dual-port-head-linux-r1-20261226",
+  "legs": [
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = d8f4c4318218516d622ff420f2ca758d0146ae83 && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-zk-dual-port-head-r1 | cut -f1)\" = d8f4c4318218516d622ff420f2ca758d0146ae83 && test \"$(uname -s)\" = Linux && test -x \"$JAVA_HOME/bin/java\" && grep -E '^JAVA_VERSION=\"21([.]|\")' \"$JAVA_HOME/release\" && \"$JAVA_HOME/bin/java\" -version && python3 --version && git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test \"$(git rev-parse 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/DualPortStatusProbeTest.java)\" = 6f82d7ed52afa5493f19192b56969f74cac692b2 && test \"$(git rev-parse 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/fixture.sh)\" = 16537816e8a1a4bd0ea805dd5b9a3670481a0845",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/6d4fb2d962357428da926e1fa8759cbdce6b91bb/evidence/dual-port-compile/README.md",
+      "exit_code": 0,
+      "name": "preflight",
+      "note": "Completed as assigned."
+    },
+    {
+      "command": "set -euo pipefail; test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java && (set -C && git show 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/DualPortStatusProbeTest.java > solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java) && test \"$(git rev-parse HEAD)\" = d8f4c4318218516d622ff420f2ca758d0146ae83 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java)\" = 6f82d7ed52afa5493f19192b56969f74cac692b2 && git show 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/fixture.sh | bash -s -- create",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/6d4fb2d962357428da926e1fa8759cbdce6b91bb/evidence/dual-port-compile/README.md",
+      "exit_code": 0,
+      "name": "overlay-and-fixture",
+      "note": "Completed as assigned."
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = d8f4c4318218516d622ff420f2ca758d0146ae83 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java)\" = 6f82d7ed52afa5493f19192b56969f74cac692b2 && timeout --kill-after=60s 35m ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=6A3E5A0126122601 --tests org.apache.solr.handler.admin.api.DualPortStatusProbeTest.testDualPortStatus",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/6d4fb2d962357428da926e1fa8759cbdce6b91bb/evidence/dual-port-compile/README.md",
+      "exit_code": 1,
+      "name": "dual-port-test",
+      "note": "Compilation failed on the pinned probe before the test method ran: javac [try] warning promoted to an error."
+    },
+    {
+      "command": "set -euo pipefail; git show 41040f2484bd5f09d4da577c967e997f65315230:reviews/2026-12-26-pr-batch/linux-probes/fixture.sh | bash -s -- clean && test \"$(git rev-parse HEAD)\" = d8f4c4318218516d622ff420f2ca758d0146ae83 && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java)\" = 6f82d7ed52afa5493f19192b56969f74cac692b2 && rm -- solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git rev-parse HEAD)\" = d8f4c4318218516d622ff420f2ca758d0146ae83",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/6d4fb2d962357428da926e1fa8759cbdce6b91bb/evidence/dual-port-compile/README.md",
+      "exit_code": 0,
+      "name": "cleanup",
+      "note": "Completed as assigned."
+    }
+  ],
+  "notes": "Windows-driven Linux run on JDK 21.0.13 using the pinned test overlay. The test leg failed at compileTestJava, not in the product or a test assertion. The guard cleanup exited 0. Head cleanup was resumed after interruption; heartbeat cadence was interrupted while the runner waited. See evidence for timing and limits.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
