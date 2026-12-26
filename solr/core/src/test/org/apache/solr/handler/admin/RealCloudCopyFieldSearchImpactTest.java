@@ -412,7 +412,7 @@ public class RealCloudCopyFieldSearchImpactTest extends SolrCloudTestCase {
     assertEquals(INPUT.size(), values.size());
     var ordinary = new TreeSet<String>();
     var atLeastTwo = new TreeSet<String>();
-    var unseen = new TreeSet<>(rows.keySet());
+    var unseen = new TreeSet<String>(rows.keySet());
     for (var doc : values) {
       String id = (String) doc.getFieldValue("id");
       assertTrue(id, unseen.remove(id));
