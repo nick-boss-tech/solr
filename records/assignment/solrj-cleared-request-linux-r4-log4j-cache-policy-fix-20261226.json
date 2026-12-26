@@ -1,0 +1,23 @@
+{
+  "author_host": "0609f7968656",
+  "base": "cd7dd7608925088642bedb7d1c8979a00ee67d41",
+  "created_utc": "2026-12-26T05:37:57Z",
+  "id": "solrj-cleared-request-linux-r4-log4j-cache-policy-fix-20261226",
+  "implementation_assignment": "solrj-cleared-request-regression-20261225",
+  "notes": "Owner explicitly authorized diagnosis, a separate supported Log4j runtime fix, and self-healing continuation. The r3 failure was reproduced under the preserved worker classpath and Solr test policy: the per-attempt Gradle home\u2019s caches symlink resolves to a shared cache path outside the policy\u2019s logical gradle.user.home grant, so Log4j API/Core JAR reads were denied and the API selected SimpleLoggerContext. The new source head passes the canonical cache path to test JVMs and grants read access only under that resolved cache subtree. Preserve r2 and r3 as released/inconclusive; neither prior record is rewritten or credited as a pass.",
+  "origin": "solrj-cleared-request-linux-r3-codec-spi-fix-20261226",
+  "phase": "Separate Log4j security-policy runtime fix and new exact-head SolrJ J1 gate attempt.",
+  "source": {
+    "branch": "solrj-cleared-request-regression-log4j-cache-policy-fix",
+    "head": "54a4b61532db66936f30349cf62fdb6fe985c31a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Run the SolrJ J1 gate on the exact new head after repairing test SecurityManager access to symlinked Gradle caches so Log4j Core provider discovery works.",
+  "tags": [
+    "linux-gate",
+    "solrj",
+    "diagnostic",
+    "log4j-cache-policy-fix"
+  ],
+  "type": "assignment"
+}
