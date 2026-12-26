@@ -64,4 +64,32 @@ $row = Read-ExampleStatus
 Assert-StatusValue $row.TrackDirection 'Verified 6D'
 Assert-StatusValue (@($row.Dependency).Count) 1
 Assert-StatusValue $row.Dependency 'Full proof for 6D. Check replacements'
+$plan = @'
+| **Independent CREATE** | **Active O1** |
+| **Writable UPGRADEINDEX** | **Active U6** |
+| **SolrJ update delivery** | **Active J1** |
+'@
+$job = 'async-create-reply-observation-linux-r2-example'
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Active O1'
+Assert-StatusValue (Read-ExampleStatus $false).TrackDirection 'Unknown'
+$plan = $plan.Replace('Active O1','Paused')
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'HELD'
+$job = 'writable-upgrade-u6-field-preservation-linux-r1-example'
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Active U6'
+$plan = $plan.Replace('Active U6','Active J1')
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Unknown'
+$records.claim = @{job=$job;author_host='one';created_utc='2026-12-25T11:45:00Z';lease_expires_utc='2026-12-25T12:15:00Z'}
+Assert-StatusValue (Read-ExampleStatus).LeaseWarning $null
+$records.claim.lease_expires_utc='2026-12-25T15:45:00Z'
+$row = Read-ExampleStatus
+Assert-StatusValue $row.BoardState 'Claimed'
+Assert-StatusValue ($row.LeaseWarning -like '*exceeds 30 minutes*') $true
+$job = 'solrj-cleared-request-linux-r2-example'
+$records = @{
+    assignment = @{id=$job;source=$source;base='def'}
+    gate = @{job=$job;source=$source;phase='diagnostic';base='def';commands=@('first','second')}
+    receipt = @{job=$job;head='abc';legs=@(@{command='first';exit=1},@{command='second';exit=$null;status='unrun after first leg'})}
+}
+Assert-StatusValue (Read-ExampleStatus).TrackDirection 'Active J1'
+Assert-StatusValue (Read-ExampleStatus).Coverage '2/2 exact in order, 2 reported, 1 explicitly unrun. Inspect exits and evidence'
 Write-Output 'Status checks passed.'

@@ -2,13 +2,13 @@
 
 [Current delivery plan](README.md) · [Detailed experiment designs](../upgrade-solrj-roadmap-extensions-2026-12-25.md) · [Upgrade wishlist](../writable-upgrade-2026-12-24/wishlist.md) · [SolrJ evidence](../solrj-retry-index.md)
 
-Finish the current step before adding another. A concrete failure on the supported path can interrupt its own track. Record the failing control, affected claim and required retest. A possible future use stays here. A promotion needs one named role, a pinned input, a result that changes a decision and a stopping condition.
+[O1 verification](README.md#active-delivery) proceeds independently of U6 and J1. Those three rows govern current work. The six entries below preserve the original research order. Promote another item only with a named owner, a pinned input, a decision that depends on the result and a stopping condition. A concrete failure interrupts only the affected track.
 
 ## Six research entries
 
 | Order and owner | Start when | Smallest deliverable and exit |
 | --- | --- | --- |
-| **First upgrade follow-up · U6 field preservation** | The 6D baseline is accepted, or an actual deployment requirement depends on ordered values. | On a disposable restore, compare a stored copy from a DocValues string list with its stored-source twin and a no-rewrite control. Check order and duplicates. Rule out missing poly-field fixes on an older branch. A verified difference warrants a scoped restriction or reproducer. Stop if there is no observable distinction. |
+| **Active · U6 field preservation** | The accepted 6D baseline met the prerequisite. Follow [the current gate and decision](README.md#work-in-order). | Use the [four-input comparison](https://github.com/nick-boss-tech/solr/blob/5bfc471a30373c9f5f937e46bb97aff858861e8b/dev-tools/real-upgrade/PRESERVATION.md) for order, duplicates and a stored twin. Isolate the earlier poly-field difference. Stop on verified agreement or preserve the controlled example for a schema or rebuild decision. |
 | **First SolrJ follow-up · Per-document replies** | After J3, if a caller needs to identify skipped edits. Can run on main independently of the upgrade. | Use a competing write, one valid edit and one stale edit. Compare leader, forwarded, routed and general replies with effects. Reuse [SOLR-8733](https://issues.apache.org/jira/browse/SOLR-8733) and [SOLR-14427](https://issues.apache.org/jira/browse/SOLR-14427). Separate server omissions from client parsing. Stop at a precise contract question or a passing control. |
 | **Shared comparison · Conditional conflicts** | Only if conditional writers matter, a stable upgrade fixture exists and the response control above explains what can be trusted. | Upgrade owner supplies an old target and current control. SolrJ owner supplies one conditional edit per trial. Compare rewrite-only with no rewrite and competing writer, then measure unpaused conflicts. Publish one assessment of operator impact. Never auto-retry a conflict. |
 | **Upgrade · U6 search checks** | A representative query or sparse field escapes the first preservation check. | Select eligible IDs per reader and filter. Compare query membership and stable sort order. Stop at an example if ordinary queries suffice. A partial shard response is unknown. |
@@ -16,6 +16,10 @@ Finish the current step before adding another. A concrete failure on the support
 | **Upgrade · U4 reload and ownership** | A supported core reload can overlap protection and cleanup. | Establish the writer lifecycle first. Compare no reload, permitted reload and metadata-only replacement on a compatible build. Check real owner and policy after each. Document serialization or refusal if it prevents overlap. |
 
 The read-only inventory helps select examples. Only isolated fixtures perform rewrites. [MCP issue 343](https://github.com/apache/solr-mcp/issues/343) already covers the description join. [Solr PR 5552](https://github.com/apache/solr/pull/5552) proposes copy-source metadata. Keep snapshots inside the value and query comparisons. Use the fork's per-writer ownership check for O7 before proposing any additional endpoint.
+
+## Separate performance research
+
+[Miller’s string-facet comparison](miller-after-round-six-20261225.md#what-the-dev-list-was-comparing) belongs to a performance investigator only if an actual workload justifies the benchmark. Pin the Lucene and Solr revisions, codec, Java or native path, threads and cache state. Start with all live documents on a single-valued string field. Compare sparse filters, deletes and a multivalued control. Stop if counts or ordering differ, or if execution paths cannot be identified. Measure warm and cold latency, throughput, memory and preparation cost before proposing a change. Keep any result separate from upgrade and delivery evidence.
 
 ## Board routing
 

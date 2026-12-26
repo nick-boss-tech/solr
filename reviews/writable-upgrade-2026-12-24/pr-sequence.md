@@ -8,7 +8,7 @@ The first reviewable change is a **public, synthetic test of a command whose rep
 
 See the [coordinator roadmap](upgrade-coordinator-roadmap.md) for the fork build order, evidence for each slice and the decision about a shared framework.
 
-**[A1 progress](round-five-and-create-20261224.md#independent-create).** O1 has direct development results on the repaired CREATE test. Formal proof and independent review remain. U1 has separate fork evidence. Use the [admission comparison](../upgrade-solrj/reference-checks.md#collection-commands) to distinguish rejection from deleted history without adding a new dependency.
+**O1 is the first candidate for A1.** The [direct CREATE run](round-five-and-create-20261224.md#independent-create) passed its focused cases. The [pool assignment](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/assignment/async-create-reply-observation-linux-r2-20261226.json) and [round two gate](https://github.com/nick-boss-tech/solr/blob/coordination-v3/records/gate/async-create-reply-observation-linux-r2-20261226.json) cover the repaired tests independently of U6 and J1. Require formal proof and an independent review of the caller example, scope and current main before proposing a submission. The command log measures a point inside CREATE. The test deletes retained history explicitly. Neither a literal executor-entry count nor time-based expiry is established. Narrow the claims or obtain separate evidence for those broader A1 goals. Keep the [admission comparison](../upgrade-solrj/reference-checks.md#collection-commands) separate.
 
 ## How to split the work
 

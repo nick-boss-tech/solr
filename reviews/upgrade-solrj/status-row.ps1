@@ -5,12 +5,26 @@ param(
     [DateTimeOffset]$Now = [DateTimeOffset]::UtcNow
 )
 $ErrorActionPreference = 'Stop'
-$track = if ($Job -like 'solrj-*') { 'SolrJ update delivery' } else { 'Writable UPGRADEINDEX' }
-$rows = [regex]::Matches($Plan, '(?m)^\| \*\*' + $track + '\*\* \| \*\*(Paused|(?:Active|Verified) (?:6[B-D]|J[1-3]))\*\* ')
+if ($Job -like 'async-create-*') {
+    $track = 'Independent CREATE'
+    $steps = 'O1'
+} elseif ($Job -like 'solrj-*') {
+    $track = 'SolrJ update delivery'
+    $steps = 'J[1-3]'
+} elseif ($Job -like 'writable-upgrade-*') {
+    $track = 'Writable UPGRADEINDEX'
+    $steps = '6[B-D]|U6|U7'
+} else {
+    $track = 'Unknown'
+    $steps = '(?!)'
+}
+$rows = [regex]::Matches($Plan, '(?m)^\| \*\*' + $track + '\*\* \| \*\*(Paused|(?:Active|Verified) (?:' + $steps + '))\*\* ')
 $direction = if (!$Current -or $rows.Count -ne 1) { 'Unknown' }
     elseif ($rows[0].Groups[1].Value -eq 'Paused') { 'HELD' }
     else { $rows[0].Groups[1].Value }
 $depends = switch -Wildcard ($Job) {
+    'async-create-*' { 'Independent O1 proof on the repaired proxy before readiness review' }
+    'writable-upgrade-u6-field-preservation-*' { 'Compare two restores with the pinned four-document producer' }
     '*-r6c-*-full-*' { 'Full proof for 6C. Check replacements'; break }
     '*-r6c-*' { 'Verify accepted 6B head, full gate and report before claiming' }
     '*-r6d-*-full-*' { 'Full proof for 6D. Check replacements'; break }
@@ -25,6 +39,7 @@ $claim = $Records.claim
 $hb = $Records.heartbeat
 $until = $null
 $lease = 'None'
+$leaseWarning = $null
 if ($claim -or $hb) {
     try {
         if (!$claim -or $claim.job -ne $Job) { throw 'Missing or mismatched claim' }
@@ -36,6 +51,9 @@ if ($claim -or $hb) {
             } else {
                 if ($record.lease_expires_utc -notmatch '(Z|[+-]\d\d:\d\d)$') { throw 'Missing zone' }
                 [DateTimeOffset]::Parse($record.lease_expires_utc)
+            }
+            if ($record.created_utc -and $timestamp -gt ([DateTimeOffset]$record.created_utc).AddMinutes(30)) {
+                $leaseWarning = 'Recorded lease exceeds 30 minutes. Reconcile worker and lock before takeover.'
             }
             if (!$until -or $timestamp -gt $until) { $until = $timestamp }
         }
@@ -73,7 +91,9 @@ $coverage = if (!$gate) {
     for ($i=0; $i -lt [math]::Min($commands.Count,$legs.Count); $i++) {
         if ($commands[$i] -and $commands[$i] -ceq $legs[$i].command) { $matched++ }
     }
-    "$matched/$($commands.Count) exact in order, $($legs.Count) reported. Inspect exits and evidence"
+    $unrun = @($legs | Where-Object { $_.status -like 'unrun*' }).Count
+    $detail = if ($unrun) { ", $unrun explicitly unrun" } else { '' }
+    "$matched/$($commands.Count) exact in order, $($legs.Count) reported$detail. Inspect exits and evidence"
 }
 [pscustomobject]@{
     Job = $Job
@@ -83,6 +103,7 @@ $coverage = if (!$gate) {
     ClaimOwner = $claim.owner
     Lease = if ($Records.release) { 'Ended by release' } else { $lease }
     RecordedExpiryUTC = if ($until) { $until.UtcDateTime.ToString('u') }
+    LeaseWarning = if (!$Records.release) { $leaseWarning }
     GateScope = if ($gate) { $gate.phase }
     Coverage = $coverage
     Input = $source.head
