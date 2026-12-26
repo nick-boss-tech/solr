@@ -1,0 +1,881 @@
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.0/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+> Task :build-infra:compileJava UP-TO-DATE
+> Task :build-infra:pluginDescriptors UP-TO-DATE
+> Task :build-infra:processResources UP-TO-DATE
+> Task :build-infra:classes UP-TO-DATE
+> Task :build-infra:jar UP-TO-DATE
+> Task :solr:api:processResources NO-SOURCE
+> Task :solr:core:processResources UP-TO-DATE
+> Task :gitStatus
+
+> Task :errorProneSkipped
+WARNING: errorprone disabled (skipped on builds not running inside CI environments, pass -Pvalidation.errorprone=true to enable)
+
+> Task :solr:core:processTestResources UP-TO-DATE
+> Task :solr:solrj:processResources UP-TO-DATE
+> Task :solr:api:compileJava UP-TO-DATE
+> Task :solr:solrj-jetty:processResources NO-SOURCE
+> Task :solr:api:classes UP-TO-DATE
+> Task :solr:solrj-streaming:processResources UP-TO-DATE
+> Task :solr:solrj-zookeeper:processResources NO-SOURCE
+> Task :solr:test-framework:processResources UP-TO-DATE
+> Task :solr:modules:analysis-extras:processResources NO-SOURCE
+> Task :solr:api:resolve UP-TO-DATE
+> Task :solr:api:jar UP-TO-DATE
+
+> Task :solr:solrj:openApiGenerate
+File (reserved word) cannot be used as model name. Renamed to ModelFile
+
+> Task :solr:solrj:generatedSpotlessHelper UP-TO-DATE
+> Task :solr:solrj:generatedSpotless
+> Task :solr:solrj:compileJava
+> Task :solr:solrj-streaming:compileJava UP-TO-DATE
+> Task :solr:solrj-jetty:compileJava UP-TO-DATE
+> Task :solr:solrj:classes
+> Task :solr:solrj:jar UP-TO-DATE
+> Task :solr:solrj-jetty:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:compileJava UP-TO-DATE
+> Task :solr:solrj-jetty:jar UP-TO-DATE
+> Task :solr:solrj-streaming:classes UP-TO-DATE
+> Task :solr:solrj-streaming:jar UP-TO-DATE
+> Task :solr:solrj-zookeeper:classes UP-TO-DATE
+> Task :solr:solrj-zookeeper:jar UP-TO-DATE
+> Task :solr:core:compileJava UP-TO-DATE
+> Task :solr:core:classes UP-TO-DATE
+> Task :solr:core:jar UP-TO-DATE
+> Task :solr:modules:analysis-extras:compileJava UP-TO-DATE
+> Task :solr:modules:analysis-extras:classes UP-TO-DATE
+> Task :solr:test-framework:compileJava UP-TO-DATE
+> Task :solr:modules:analysis-extras:jar UP-TO-DATE
+> Task :solr:test-framework:classes UP-TO-DATE
+> Task :solr:test-framework:jar UP-TO-DATE
+> Task :solr:core:compileTestJava UP-TO-DATE
+> Task :solr:core:testClasses UP-TO-DATE
+
+> Task :solr:core:test
+Running tests with randomization seed: tests.seed=DEC25C02
+WARNING: Using incubator modules: jdk.incubator.vector
+WARNING: A command line option has enabled the Security Manager
+WARNING: The Security Manager is deprecated and will be removed in a future release
+
+ClearedUpdateRequestTest > testIteratorReinstallationAfterClear FAILED
+    java.lang.AssertionError: expected:<[replacement-iterator]> but was:<[]>
+        at __randomizedtesting.SeedInfo.seed([DEC25C02:E8D36248D65376D2]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.failNotEquals(Assert.java:835)
+        at org.junit.Assert.assertEquals(Assert.java:120)
+        at org.junit.Assert.assertEquals(Assert.java:146)
+        at org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorReinstallationAfterClear(ClearedUpdateRequestTest.java:378)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+ClearedUpdateRequestTest > testIteratorAfterClear FAILED
+    java.lang.AssertionError: Successful update omitted the new iterator ID after clear(): [HTTP-JavaBinRequestWriter-reuse, CLOUD_GENERAL-JavaBinRequestWriter-reuse, CLOUD_ROUTING-JavaBinRequestWriter-reuse]
+        at __randomizedtesting.SeedInfo.seed([DEC25C02:EA7B4038834B50EC]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear(ClearedUpdateRequestTest.java:224)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+ClearedUpdateRequestTest > testTwoIteratorDocumentsAfterClear FAILED
+    java.lang.AssertionError: Successful update omitted two iterator IDs after clear(): [two-HTTP-JavaBinRequestWriter-reuse, two-CLOUD_GENERAL-JavaBinRequestWriter-reuse, two-CLOUD_ROUTING-JavaBinRequestWriter-reuse]
+        at __randomizedtesting.SeedInfo.seed([DEC25C02:6ED2AB95897FEFEA]:0)
+        at org.junit.Assert.fail(Assert.java:89)
+        at org.junit.Assert.assertTrue(Assert.java:42)
+        at org.apache.solr.cloud.ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear(ClearedUpdateRequestTest.java:316)
+        at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+        at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+        at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+        at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+        at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+        at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+        at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+        at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+        at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+        at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+        at java.base/java.lang.Thread.run(Thread.java:1583)
+
+org.apache.solr.cloud.ClearedUpdateRequestTest > test suite's output saved to <scratch>/source/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.cloud.ClearedUpdateRequestTest.txt, copied below:
+  2> Dec 26, 2026 3:38:22 AM org.apache.lucene.internal.vectorization.VectorizationProvider lookup
+  2> WARNING: C2 compiler is disabled; Java vector incubator API can't be enabled
+  2> 972  INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.SolrTestCase Setting 'solr.configset.default.confdir' system property to test-framework derived value of '<scratch>/source/solr/server/solr/configsets/_default/conf'
+  2> 983  INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.SolrTestCaseJ4 Created dataDir: <scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001/data-dir-1-001
+  2> 993  INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.u.ErrorLogMuter Creating ErrorLogMuter-regex-1 for ERROR logs matching regex: ignore_exception
+  2> 1017 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.SolrTestCaseJ4 Using PointFields (NUMERIC_POINTS_SYSPROP=true) w/NUMERIC_DOCVALUES_SYSPROP=false
+  2> 1044 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.e.j.u.r.ResourceFactory Leaked <scratch>/source/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar for jar:file://<scratch>/source/solr/test-framework/build/libs/solr-test-framework-11.0.0-SNAPSHOT.jar!/SSLTestConfig.hostname-and-ip-missmatch.keystore
+  2> 1044 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.SolrTestCaseJ4 Randomized ssl (false) and clientAuth (false) via: @org.apache.solr.SolrTestCaseJ4.SuppressSSL(bugUrl="None")
+  2> 1110 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.SolrTestCaseJ4 SecureRandom sanity checks: test.solr.allowed.securerandom=null & java.security.egd=file:/dev/./urandom
+  2> 1116 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.MiniSolrCloudCluster Starting cluster of 1 servers in <scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001/tempDir-001
+  2> 1120 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.ZkTestServer STARTING ZK TEST SERVER
+  2> 1122 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.ZkTestServer ZkTestServer requires the 'stat' command, temporarily manipulating your whitelist
+  2> 1123 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer client port: /127.0.0.1:0
+  2> 1124 INFO  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Starting server
+  2> 1147 WARN  (ZkTestServer Run Thread) [] o.a.z.s.ServerCnxnFactory maxCnxns is not configured, using default value 0.
+  2> 1223 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.ZkTestServer start zk server on port: 36507
+  2> 1496 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1496 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1538 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 1556 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 1568 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 1575 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1576 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1590 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1590 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1591 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 1592 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 1594 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 1594 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1594 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1595 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1595 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1595 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 1597 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 1598 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 1599 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1599 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1601 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 1803 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Start Jetty (configured port=0, binding port=0)
+  2> 1805 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Trying to start Jetty on port 0 try number 2 ...
+  2> 1809 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.Server jetty-12.1.14; built: 2026-10-02T05:48:05.032Z; git: 15cecbd757a2f6b0fdc6a8944f4c6d0020b17da0; jvm 21.0.13+9-LTS
+  2> 1815 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.DefaultSessionIdManager Session workerName=node0
+  2> 1816 WARN  (jetty-launcher-8-thread-1) [] o.e.j.e.s.ServletContextHandler BaseResource file://<scratch>/source/solr/core/build/tmp/tests-cwd/./ is aliased to file://<scratch>/source/solr/core/build/tmp/tests-cwd/ in oeje10s.ServletContextHandler@6f774fe{/solr,/solr,b=file://<scratch>/source/solr/core/build/tmp/tests-cwd/./,a=STOPPED,h=oeje10s.ServletHandler@35294065{STOPPED}}. May not be supported in future releases.
+  2> 1821 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler /solr Base Resource is an alias: file://<scratch>/source/solr/core/build/tmp/tests-cwd/./ -> file://<scratch>/source/solr/core/build/tmp/tests-cwd/
+  2> 1826 INFO  (jetty-launcher-8-thread-1) [] o.e.j.s.h.ContextHandler Started oeje10s.ServletContextHandler@6f774fe{/solr,/solr,b=file://<scratch>/source/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@35294065{STARTED}}
+  2> 1829 INFO  (jetty-launcher-8-thread-1) [] o.a.s.e.JettySolrRunner Jetty properties: {hostPort=37465, zkHost=127.0.0.1:36507/solr}
+  2> 1830 ERROR (jetty-launcher-8-thread-1) [] o.a.s.u.StartupLoggingUtils Missing Java Option solr.logs.dir. Logging may be missing or incomplete.
+  2> 1831 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Using logger factory org.apache.logging.slf4j.Log4jLoggerFactory
+  2> 1833 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider  ___      _       Welcome to Apache Solr™ version 11.0.0
+  2> 1833 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider / __| ___| |_ _   Starting in cloud mode on port null
+  2> 1834 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider \__ \/ _ \ | '_|  Install dir: <scratch>/source/solr
+  2> 1834 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider |___/\___/_|_|    Start time: 2026-12-26T08:38:23.493128056Z
+  2> 1888 INFO  (jetty-launcher-8-thread-1) [] o.a.s.s.CoreContainerProvider Solr Home: <scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001/tempDir-001/node1 (source: servlet config: solr.solr.home)
+  2> 1895 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1895 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 1895 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 1897 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 1899 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 1900 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1900 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 1901 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 2003 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Loading solr.xml from <scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001/tempDir-001/node1/solr.xml
+  2> 2020 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.SolrXmlConfig Metrics collection is disabled.
+  2> 2070 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.OpenTelemetryConfigurator OpenTelemetry loaded with simple propagation only.
+  2> 2377 INFO  (jetty-launcher-8-thread-1) [] o.a.s.c.ZkContainer Zookeeper client=127.0.0.1:36507/solr
+  2> 2383 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 2383 WARN  (jetty-launcher-8-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 2384 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 2385 INFO  (jetty-launcher-8-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 2388 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 2389 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 2389 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 2389 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 2494 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 2495 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 2497 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 2498 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 2498 INFO  (jetty-launcher-8-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 2531 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.ZkController Contents of zookeeper /security.json are world-readable; consider setting up ACLs as described in https://solr.apache.org/guide/solr/latest/deployment-guide/zookeeper-access-control.html
+  2> 2548 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.ZkController The Overseer is disabled.  Cluster commands & state updates will happen on any/all nodes.
+  2> 2579 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.OverseerElectionContext I am going to be the leader 127.0.0.1:37465_solr
+  2> 2581 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.Overseer Overseer (id=72186699209310213-127.0.0.1:37465_solr-n_0000000000) starting
+  2> 2596 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.ZkController Register node as live in ZooKeeper: /live_nodes/127.0.0.1:37465_solr
+  2> 2597 INFO  (OverseerStateUpdate-72186699209310213-127.0.0.1:37465_solr-n_0000000000) [n:127.0.0.1:37465_solr] o.a.s.c.Overseer Starting to work on the main queue : 127.0.0.1:37465_solr
+  2> 2606 INFO  (zkCallback-24-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 2623 WARN  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.CoreContainer Not all security plugins configured!  authentication=disabled authorization=disabled.  Solr is only as secure as you make it. Consider configuring authentication/authorization before exposing Solr to users internal or external.  See https://s.apache.org/solrsecurity for more info
+  2> 2700 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.CorePropertiesLocator Found 0 core definitions underneath <scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001/tempDir-001/node1
+  2> 3120 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.e.j.e.s.ServletContextHandler Started oeje10s.ServletContextHandler@6f774fe{/solr,/solr,b=file://<scratch>/source/solr/core/build/tmp/tests-cwd/,a=AVAILABLE,h=oeje10s.ServletHandler@35294065{STARTED}}
+  2> 3122 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.e.j.s.AbstractConnector Started oejs.ServerConnector@7136e7{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:37465}
+  2> 3123 INFO  (jetty-launcher-8-thread-1) [n:127.0.0.1:37465_solr] o.e.j.s.Server Started oejs.Server@3e58ade{STARTING}[12.1.14,sto=0] @1317ms
+  2> 3129 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForAllNodes: numServers=1
+  2> 3130 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForNode: 127.0.0.1:37465_solr
+  2> 3130 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3130 WARN  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 3131 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 3132 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 3133 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 3134 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3134 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 3135 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 3136 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 3306 INFO  (qtp36010353-50-null-1) [n:127.0.0.1:37465_solr c:request_reuse t:null-1] o.a.s.c.a.c.DistributedCollectionConfigSetCommandRunner Running Collection API locally for CREATE asyncId=null
+  2> 3315 INFO  (DistributedCollectionApiCommandExecutor-29-thread-1-processing-127.0.0.1:37465_solr null-1 request_reuse) [n:127.0.0.1:37465_solr c:request_reuse t:null-2] o.a.s.c.a.c.CreateCollectionCmd Create collection request_reuse
+  2> 3316 INFO  (DistributedCollectionApiCommandExecutor-29-thread-1-processing-127.0.0.1:37465_solr null-1 request_reuse) [n:127.0.0.1:37465_solr c:request_reuse t:null-2] o.a.s.c.a.c.CreateCollectionCmd solr.cloud.prs.enabled : false and collection prs : null, isPRS : false
+  2> 3351 INFO  (DistributedCollectionApiCommandExecutor-29-thread-1-processing-127.0.0.1:37465_solr null-1 request_reuse) [n:127.0.0.1:37465_solr c:request_reuse t:null-2] o.a.s.c.o.SliceMutator createReplica() {
+  2>   "core":"request_reuse_shard1_replica_n1",
+  2>   "node_name":"127.0.0.1:37465_solr",
+  2>   "base_url":"http://127.0.0.1:37465/solr",
+  2>   "collection":"request_reuse",
+  2>   "shard":"shard1",
+  2>   "state":"down",
+  2>   "type":"NRT",
+  2>   "operation":"ADDREPLICA",
+  2>   "waitForFinalState":"false"} 
+  2> 3439 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.h.a.a.CreateCore core create command "org.apache.solr.client.api.model.CreateCoreParams@145631d1"
+  2> 3503 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.s.IndexSchema Loaded schema minimal/1.7 with uniqueid field id
+  2> 3503 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.CoreContainer Creating SolrCore 'request_reuse_shard1_replica_n1' using configuration from configset conf
+  2> 3516 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Opening new SolrCore at [<scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001/tempDir-001/node1/request_reuse_shard1_replica_n1], dataDir=[<scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001/tempDir-001/node1/request_reuse_shard1_replica_n1/data/]
+  2> 3960 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.u.UpdateLog Initializing UpdateLog: dataDir=null defaultSyncLevel=FLUSH numRecordsToKeep=100 maxNumLogsToKeep=10
+  2> 3961 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Hard AutoCommit: disabled
+  2> 3961 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.u.CommitTracker Soft AutoCommit: disabled
+  2> 3986 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Configured ZooKeeperStorageIO with znodeBase: /configs/conf
+  2> 3988 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.r.ManagedResourceStorage Loaded null at path _rest_managed.json using ZooKeeperStorageIO:path=/configs/conf
+  2> 3993 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.h.ReplicationHandler Commits will be reserved for 10000 ms
+  2> 4000 INFO  (searcherExecutor-43-thread-1-processing-127.0.0.1:37465_solr request_reuse_shard1_replica_n1 null-2 request_reuse shard1 core_node2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.SolrCore Registered new searcher autowarm time: 0 ms
+  2> 4006 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.ZkShardTerms Successful update of terms at /collections/request_reuse/terms/shard1 to Terms{values={core_node2=0}, version=0} for registerTerm
+  2> 4007 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase make sure parent is created /collections/request_reuse/leaders/shard1
+  2> 4014 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext Enough replicas found to continue.
+  2> 4014 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I may be the new leader - try and sync
+  2> 4014 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync replicas to http://127.0.0.1:37465/solr/request_reuse_shard1_replica_n1/
+  2> 4015 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy Sync Success - now sync replicas to me
+  2> 4015 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.SyncStrategy http://127.0.0.1:37465/solr/request_reuse_shard1_replica_n1/ has no replicas
+  2> 4016 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContextBase Creating leader registration node /collections/request_reuse/leaders/shard1/leader after winning as /collections/request_reuse/leader_elect/shard1/election/72186699209310213-core_node2-n_0000000000
+  2> 4021 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.ShardLeaderElectionContext I am the new leader: http://127.0.0.1:37465/solr/request_reuse_shard1_replica_n1/ shard1
+  2> 4023 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-2] o.a.s.c.ZkController I am the leader, no recovery necessary
+  2> 4032 INFO  (qtp36010353-53-null-2) [n:127.0.0.1:37465_solr t:null-2] o.a.s.s.HttpSolrCall [admin] path=/admin/cores params={coreNodeName=core_node2&collection.configName=conf&newCollection=true&name=request_reuse_shard1_replica_n1&action=CREATE&numShards=1&collection=request_reuse&shard=shard1&wt=javabin&replicaType=NRT} status=0 QTime=666
+  2> 4047 INFO  (qtp36010353-50-null-1) [n:127.0.0.1:37465_solr c:request_reuse t:null-1] o.a.s.h.a.CollectionsHandler Wait for new collection to be active for at most 45 seconds. Check all shard replicas
+  2> 4048 INFO  (qtp36010353-50-null-1) [n:127.0.0.1:37465_solr c:request_reuse t:null-1] o.a.s.s.HttpSolrCall [admin] path=/admin/collections params={collection.configName=conf&name=request_reuse&nrtReplicas=1&action=CREATE&numShards=1&wt=javabin} status=0 QTime=790
+  2> 4050 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.MiniSolrCloudCluster waitForActiveCollection: request_reuse
+  2> 4058 INFO  (TEST-ClearedUpdateRequestTest.testClearControls-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Starting testClearControls
+  1> PRIOR writer=application/javabin withMap=false retained=true reads=[prior] encoded=[prior]
+  1> PRIOR writer=application/javabin withMap=true retained=true reads=[] encoded=[]
+  1> PRIOR writer=application/xml; charset=UTF-8 withMap=false retained=true reads=[prior] encoded=[prior]
+  1> PRIOR writer=application/xml; charset=UTF-8 withMap=true retained=true reads=[prior] encoded=[prior]
+  2> 4071 INFO  (TEST-ClearedUpdateRequestTest.testClearControls-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Ending testClearControls
+  2> 4076 INFO  (TEST-ClearedUpdateRequestTest.testDirectRoutingMapControl-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Starting testDirectRoutingMapControl
+  2> 4092 INFO  (qtp36010353-51-null-3) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-3] o.a.s.c.S.Request path=/get params={ids=routed-JavaBinRequestWriter&wt=javabin} status=0 QTime=8
+  2> 4099 WARN  (CloudSolrClient ThreadPool-50-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4099 WARN  (CloudSolrClient ThreadPool-50-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4099 INFO  (CloudSolrClient ThreadPool-50-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4100 INFO  (CloudSolrClient ThreadPool-50-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4101 INFO  (CloudSolrClient ThreadPool-50-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4102 INFO  (CloudSolrClient ThreadPool-50-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4102 INFO  (CloudSolrClient ThreadPool-50-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4103 INFO  (CloudSolrClient ThreadPool-50-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 4104 INFO  (CloudSolrClient ThreadPool-50-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 4158 INFO  (qtp36010353-50-null-4) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-4] o.a.s.c.ZkShardTerms Successful update of terms at /collections/request_reuse/terms/shard1 to Terms{values={core_node2=1}, version=1} for ensureHighestTermsAreNotZero
+  2> 4159 INFO  (qtp36010353-50-null-4) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-4] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[routed-JavaBinRequestWriter (1885627278458617856)]} 0 47
+  2> 4164 INFO  (qtp36010353-48-null-5) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-5] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=routed-JavaBinRequestWriter&wt=javabin} status=0 QTime=2
+  1> ROUTED id=routed-JavaBinRequestWriter routes=[routed=1] queued=[/solr/request_reuse_shard1_replica_n1/update] status=0 adds={routed-JavaBinRequestWriter=1885627278458617856} leader=SolrDocument{id=routed-JavaBinRequestWriter, _version_=1885627278458617856}
+  2> 4169 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4277 INFO  (qtp36010353-51-null-6) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-6] o.a.s.c.S.Request path=/get params={ids=routed-XMLRequestWriter&wt=javabin} status=0 QTime=1
+  2> 4281 WARN  (CloudSolrClient ThreadPool-56-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4281 WARN  (CloudSolrClient ThreadPool-56-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4282 INFO  (CloudSolrClient ThreadPool-56-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4283 INFO  (CloudSolrClient ThreadPool-56-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4284 INFO  (CloudSolrClient ThreadPool-56-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4285 INFO  (CloudSolrClient ThreadPool-56-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4285 INFO  (CloudSolrClient ThreadPool-56-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4285 INFO  (CloudSolrClient ThreadPool-56-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 4286 INFO  (CloudSolrClient ThreadPool-56-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 4318 INFO  (qtp36010353-50-null-7) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-7] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[routed-XMLRequestWriter (1885627278663090176)]} 0 27
+  2> 4322 INFO  (qtp36010353-48-null-8) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-8] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=routed-XMLRequestWriter&wt=javabin} status=0 QTime=1
+  1> ROUTED id=routed-XMLRequestWriter routes=[routed=1] queued=[/solr/request_reuse_shard1_replica_n1/update] status=0 adds={routed-XMLRequestWriter=1885627278663090176} leader=SolrDocument{id=routed-XMLRequestWriter, _version_=1885627278663090176}
+  2> 4324 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4427 INFO  (TEST-ClearedUpdateRequestTest.testDirectRoutingMapControl-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Ending testDirectRoutingMapControl
+  2> 4432 INFO  (TEST-ClearedUpdateRequestTest.testIteratorReinstallationAfterClear-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Starting testIteratorReinstallationAfterClear
+  2> 4433 INFO  (TEST-ClearedUpdateRequestTest.testIteratorReinstallationAfterClear-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Ending testIteratorReinstallationAfterClear
+   >     java.lang.AssertionError: expected:<[replacement-iterator]> but was:<[]>
+   >         at __randomizedtesting.SeedInfo.seed([DEC25C02:E8D36248D65376D2]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.failNotEquals(Assert.java:835)
+   >         at org.junit.Assert.assertEquals(Assert.java:120)
+   >         at org.junit.Assert.assertEquals(Assert.java:146)
+   >         at org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorReinstallationAfterClear(ClearedUpdateRequestTest.java:378)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests ClearedUpdateRequestTest.testIteratorReinstallationAfterClear -Dtests.seed=DEC25C02 -Dtests.locale=en-IL -Dtests.timezone=Pacific/Enderbury -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 4443 INFO  (TEST-ClearedUpdateRequestTest.testIteratorAfterClear-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Starting testIteratorAfterClear
+  2> 4454 INFO  (qtp36010353-50-null-9) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-9] o.a.s.c.S.Request path=/get params={ids=HTTP-JavaBinRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4456 INFO  (qtp36010353-48-null-10) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-10] o.a.s.c.S.Request path=/get params={ids=HTTP-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 4462 INFO  (qtp36010353-52-null-11) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-11] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{add=[HTTP-JavaBinRequestWriter-fresh (1885627278814085120)]} 0 2
+  2> 4465 INFO  (qtp36010353-53-null-12) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-12] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=HTTP-JavaBinRequestWriter-fresh&wt=javabin} status=0 QTime=1
+  2> 4467 INFO  (qtp36010353-50-null-13) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-13] o.a.s.c.S.Request path=/get params={ids=HTTP-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=HTTP-JavaBinRequestWriter-fresh old=HTTP-JavaBinRequestWriter-fresh-discarded routes=[] queued=[/solr/request_reuse/update] writer=application/javabin writes=1 reads=[HTTP-JavaBinRequestWriter-fresh] encoded=[HTTP-JavaBinRequestWriter-fresh] status=0 adds={HTTP-JavaBinRequestWriter-fresh=1885627278814085120} leader=SolrDocument{id=HTTP-JavaBinRequestWriter-fresh, _version_=1885627278814085120} discarded=null
+  2> 4470 INFO  (qtp36010353-48-null-14) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-14] o.a.s.c.S.Request path=/get params={ids=HTTP-JavaBinRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4472 INFO  (qtp36010353-49-null-15) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-15] o.a.s.c.S.Request path=/get params={ids=HTTP-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 4474 INFO  (qtp36010353-51-null-16) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-16] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{} 0 0
+  2> 4476 INFO  (qtp36010353-52-null-17) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-17] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=HTTP-JavaBinRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4478 INFO  (qtp36010353-53-null-18) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-18] o.a.s.c.S.Request path=/get params={ids=HTTP-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=HTTP-JavaBinRequestWriter-reuse old=HTTP-JavaBinRequestWriter-reuse-discarded routes=[] queued=[/solr/request_reuse/update] writer=application/javabin writes=1 reads=[] encoded=[] status=0 adds=null leader=null discarded=null
+  2> 4483 INFO  (qtp36010353-48-null-19) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-19] o.a.s.c.S.Request path=/get params={ids=HTTP-XMLRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4485 INFO  (qtp36010353-49-null-20) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-20] o.a.s.c.S.Request path=/get params={ids=HTTP-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 4490 INFO  (qtp36010353-53-null-21) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-21] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{add=[HTTP-XMLRequestWriter-fresh (1885627278843445248)]} 0 1
+  2> 4492 INFO  (qtp36010353-50-null-22) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-22] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=HTTP-XMLRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4494 INFO  (qtp36010353-48-null-23) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-23] o.a.s.c.S.Request path=/get params={ids=HTTP-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=HTTP-XMLRequestWriter-fresh old=HTTP-XMLRequestWriter-fresh-discarded routes=[] queued=[/solr/request_reuse/update] writer=application/xml; charset=UTF-8 writes=1 reads=[HTTP-XMLRequestWriter-fresh] encoded=[HTTP-XMLRequestWriter-fresh] status=0 adds={HTTP-XMLRequestWriter-fresh=1885627278843445248} leader=SolrDocument{id=HTTP-XMLRequestWriter-fresh, _version_=1885627278843445248} discarded=null
+  2> 4497 INFO  (qtp36010353-49-null-24) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-24] o.a.s.c.S.Request path=/get params={ids=HTTP-XMLRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4498 INFO  (qtp36010353-51-null-25) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-25] o.a.s.c.S.Request path=/get params={ids=HTTP-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 4501 INFO  (qtp36010353-52-null-26) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-26] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{add=[HTTP-XMLRequestWriter-reuse (1885627278854979584)]} 0 1
+  2> 4503 INFO  (qtp36010353-53-null-27) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-27] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=HTTP-XMLRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4505 INFO  (qtp36010353-50-null-28) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-28] o.a.s.c.S.Request path=/get params={ids=HTTP-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=HTTP-XMLRequestWriter-reuse old=HTTP-XMLRequestWriter-reuse-discarded routes=[] queued=[/solr/request_reuse/update] writer=application/xml; charset=UTF-8 writes=1 reads=[HTTP-XMLRequestWriter-reuse] encoded=[HTTP-XMLRequestWriter-reuse] status=0 adds={HTTP-XMLRequestWriter-reuse=1885627278854979584} leader=SolrDocument{id=HTTP-XMLRequestWriter-reuse, _version_=1885627278854979584} discarded=null
+  2> 4510 INFO  (qtp36010353-49-null-29) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-29] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-JavaBinRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4511 INFO  (qtp36010353-51-null-30) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-30] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 4512 WARN  (CloudSolrClient ThreadPool-65-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4513 WARN  (CloudSolrClient ThreadPool-65-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4513 INFO  (CloudSolrClient ThreadPool-65-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4514 INFO  (CloudSolrClient ThreadPool-65-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4515 INFO  (CloudSolrClient ThreadPool-65-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4515 INFO  (CloudSolrClient ThreadPool-65-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4516 INFO  (CloudSolrClient ThreadPool-65-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4516 INFO  (CloudSolrClient ThreadPool-65-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 4517 INFO  (CloudSolrClient ThreadPool-65-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 4522 INFO  (qtp36010353-50-null-31) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-31] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[CLOUD_GENERAL-JavaBinRequestWriter-fresh (1885627278876999680)]} 0 1
+  2> 4524 INFO  (qtp36010353-48-null-32) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-32] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_GENERAL-JavaBinRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4525 INFO  (qtp36010353-49-null-33) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-33] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_GENERAL-JavaBinRequestWriter-fresh old=CLOUD_GENERAL-JavaBinRequestWriter-fresh-discarded routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/javabin writes=1 reads=[CLOUD_GENERAL-JavaBinRequestWriter-fresh] encoded=[CLOUD_GENERAL-JavaBinRequestWriter-fresh] status=0 adds={CLOUD_GENERAL-JavaBinRequestWriter-fresh=1885627278876999680} leader=SolrDocument{id=CLOUD_GENERAL-JavaBinRequestWriter-fresh, _version_=1885627278876999680} discarded=null
+  2> 4527 INFO  (qtp36010353-51-null-34) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-34] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-JavaBinRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4529 INFO  (qtp36010353-52-null-35) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-35] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 4531 INFO  (qtp36010353-53-null-36) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-36] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{} 0 0
+  2> 4533 INFO  (qtp36010353-50-null-37) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-37] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_GENERAL-JavaBinRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4534 INFO  (qtp36010353-48-null-38) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-38] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_GENERAL-JavaBinRequestWriter-reuse old=CLOUD_GENERAL-JavaBinRequestWriter-reuse-discarded routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/javabin writes=1 reads=[] encoded=[] status=0 adds=null leader=null discarded=null
+  2> 4535 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4643 INFO  (qtp36010353-51-null-39) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-39] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-XMLRequestWriter-fresh&wt=javabin} status=0 QTime=1
+  2> 4645 INFO  (qtp36010353-52-null-40) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-40] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 4647 WARN  (CloudSolrClient ThreadPool-71-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4647 WARN  (CloudSolrClient ThreadPool-71-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4648 INFO  (CloudSolrClient ThreadPool-71-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4649 INFO  (CloudSolrClient ThreadPool-71-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4650 INFO  (CloudSolrClient ThreadPool-71-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4650 INFO  (CloudSolrClient ThreadPool-71-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4650 INFO  (CloudSolrClient ThreadPool-71-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4651 INFO  (CloudSolrClient ThreadPool-71-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 4652 INFO  (CloudSolrClient ThreadPool-71-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 4657 INFO  (qtp36010353-48-null-41) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-41] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[CLOUD_GENERAL-XMLRequestWriter-fresh (1885627279018557440)]} 0 1
+  2> 4659 INFO  (qtp36010353-49-null-42) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-42] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_GENERAL-XMLRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4661 INFO  (qtp36010353-51-null-43) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-43] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_GENERAL-XMLRequestWriter-fresh old=CLOUD_GENERAL-XMLRequestWriter-fresh-discarded routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/xml; charset=UTF-8 writes=1 reads=[CLOUD_GENERAL-XMLRequestWriter-fresh] encoded=[CLOUD_GENERAL-XMLRequestWriter-fresh] status=0 adds={CLOUD_GENERAL-XMLRequestWriter-fresh=1885627279018557440} leader=SolrDocument{id=CLOUD_GENERAL-XMLRequestWriter-fresh, _version_=1885627279018557440} discarded=null
+  2> 4664 INFO  (qtp36010353-52-null-44) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-44] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-XMLRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4666 INFO  (qtp36010353-53-null-45) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-45] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 4668 INFO  (qtp36010353-50-null-46) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-46] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[CLOUD_GENERAL-XMLRequestWriter-reuse (1885627279031140352)]} 0 1
+  2> 4670 INFO  (qtp36010353-48-null-47) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-47] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_GENERAL-XMLRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4672 INFO  (qtp36010353-49-null-48) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-48] o.a.s.c.S.Request path=/get params={ids=CLOUD_GENERAL-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_GENERAL-XMLRequestWriter-reuse old=CLOUD_GENERAL-XMLRequestWriter-reuse-discarded routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/xml; charset=UTF-8 writes=1 reads=[CLOUD_GENERAL-XMLRequestWriter-reuse] encoded=[CLOUD_GENERAL-XMLRequestWriter-reuse] status=0 adds={CLOUD_GENERAL-XMLRequestWriter-reuse=1885627279031140352} leader=SolrDocument{id=CLOUD_GENERAL-XMLRequestWriter-reuse, _version_=1885627279031140352} discarded=null
+  2> 4673 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4780 INFO  (qtp36010353-52-null-49) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-49] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-JavaBinRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4782 INFO  (qtp36010353-53-null-50) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-50] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 4783 WARN  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4784 WARN  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4784 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4785 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4786 INFO  (CloudSolrClient ThreadPool-77-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4786 INFO  (CloudSolrClient ThreadPool-77-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4786 INFO  (CloudSolrClient ThreadPool-77-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4787 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 4788 INFO  (CloudSolrClient ThreadPool-77-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 4789 WARN  (TEST-ClearedUpdateRequestTest.testIteratorAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 4793 INFO  (qtp36010353-49-null-51) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-51] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[CLOUD_ROUTING-JavaBinRequestWriter-fresh (1885627279161163776)]} 0 1
+  2> 4795 INFO  (qtp36010353-51-null-52) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-52] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_ROUTING-JavaBinRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4797 INFO  (qtp36010353-52-null-53) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-53] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_ROUTING-JavaBinRequestWriter-fresh old=CLOUD_ROUTING-JavaBinRequestWriter-fresh-discarded routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/javabin writes=1 reads=[CLOUD_ROUTING-JavaBinRequestWriter-fresh] encoded=[CLOUD_ROUTING-JavaBinRequestWriter-fresh] status=0 adds={CLOUD_ROUTING-JavaBinRequestWriter-fresh=1885627279161163776} leader=SolrDocument{id=CLOUD_ROUTING-JavaBinRequestWriter-fresh, _version_=1885627279161163776} discarded=null
+  2> 4799 INFO  (qtp36010353-53-null-54) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-54] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-JavaBinRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4800 INFO  (qtp36010353-50-null-55) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-55] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 4801 WARN  (TEST-ClearedUpdateRequestTest.testIteratorAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 4802 INFO  (qtp36010353-48-null-56) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-56] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{} 0 0
+  2> 4804 INFO  (qtp36010353-49-null-57) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-57] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_ROUTING-JavaBinRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4805 INFO  (qtp36010353-51-null-58) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-58] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_ROUTING-JavaBinRequestWriter-reuse old=CLOUD_ROUTING-JavaBinRequestWriter-reuse-discarded routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/javabin writes=1 reads=[] encoded=[] status=0 adds=null leader=null discarded=null
+  2> 4807 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 4913 INFO  (qtp36010353-53-null-59) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-59] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-XMLRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4915 INFO  (qtp36010353-50-null-60) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-60] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 4916 WARN  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4917 WARN  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 4917 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 4918 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 4919 INFO  (CloudSolrClient ThreadPool-83-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 4920 INFO  (CloudSolrClient ThreadPool-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4920 INFO  (CloudSolrClient ThreadPool-83-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 4920 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 4921 INFO  (CloudSolrClient ThreadPool-83-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 4922 WARN  (TEST-ClearedUpdateRequestTest.testIteratorAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 4926 INFO  (qtp36010353-51-null-61) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-61] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[CLOUD_ROUTING-XMLRequestWriter-fresh (1885627279300624384)]} 0 1
+  2> 4928 INFO  (qtp36010353-52-null-62) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-62] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_ROUTING-XMLRequestWriter-fresh&wt=javabin} status=0 QTime=0
+  2> 4930 INFO  (qtp36010353-53-null-63) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-63] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_ROUTING-XMLRequestWriter-fresh old=CLOUD_ROUTING-XMLRequestWriter-fresh-discarded routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/xml; charset=UTF-8 writes=1 reads=[CLOUD_ROUTING-XMLRequestWriter-fresh] encoded=[CLOUD_ROUTING-XMLRequestWriter-fresh] status=0 adds={CLOUD_ROUTING-XMLRequestWriter-fresh=1885627279300624384} leader=SolrDocument{id=CLOUD_ROUTING-XMLRequestWriter-fresh, _version_=1885627279300624384} discarded=null
+  2> 4933 INFO  (qtp36010353-50-null-64) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-64] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-XMLRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4934 INFO  (qtp36010353-48-null-65) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-65] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 4935 WARN  (TEST-ClearedUpdateRequestTest.testIteratorAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 4937 INFO  (qtp36010353-49-null-66) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-66] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[CLOUD_ROUTING-XMLRequestWriter-reuse (1885627279312158720)]} 0 1
+  2> 4938 INFO  (qtp36010353-51-null-67) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-67] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=CLOUD_ROUTING-XMLRequestWriter-reuse&wt=javabin} status=0 QTime=0
+  2> 4939 INFO  (qtp36010353-52-null-68) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-68] o.a.s.c.S.Request path=/get params={ids=CLOUD_ROUTING-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> DELIVERY id=CLOUD_ROUTING-XMLRequestWriter-reuse old=CLOUD_ROUTING-XMLRequestWriter-reuse-discarded routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] writer=application/xml; charset=UTF-8 writes=1 reads=[CLOUD_ROUTING-XMLRequestWriter-reuse] encoded=[CLOUD_ROUTING-XMLRequestWriter-reuse] status=0 adds={CLOUD_ROUTING-XMLRequestWriter-reuse=1885627279312158720} leader=SolrDocument{id=CLOUD_ROUTING-XMLRequestWriter-reuse, _version_=1885627279312158720} discarded=null
+  2> 4941 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5044 INFO  (TEST-ClearedUpdateRequestTest.testIteratorAfterClear-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Ending testIteratorAfterClear
+   >     java.lang.AssertionError: Successful update omitted the new iterator ID after clear(): [HTTP-JavaBinRequestWriter-reuse, CLOUD_GENERAL-JavaBinRequestWriter-reuse, CLOUD_ROUTING-JavaBinRequestWriter-reuse]
+   >         at __randomizedtesting.SeedInfo.seed([DEC25C02:EA7B4038834B50EC]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear(ClearedUpdateRequestTest.java:224)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests ClearedUpdateRequestTest.testIteratorAfterClear -Dtests.seed=DEC25C02 -Dtests.locale=en-IL -Dtests.timezone=Pacific/Enderbury -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 5048 INFO  (TEST-ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Starting testTwoIteratorDocumentsAfterClear
+  2> 5057 INFO  (qtp36010353-51-null-69) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-69] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5059 INFO  (qtp36010353-52-null-70) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-70] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5060 INFO  (qtp36010353-53-null-71) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-71] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 5064 INFO  (qtp36010353-49-null-72) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-72] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{add=[two-HTTP-JavaBinRequestWriter-fresh-1 (1885627279445327872), two-HTTP-JavaBinRequestWriter-fresh-2 (1885627279446376448)]} 0 1
+  2> 5066 INFO  (qtp36010353-51-null-73) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-73] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-JavaBinRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5067 INFO  (qtp36010353-52-null-74) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-74] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-JavaBinRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5068 INFO  (qtp36010353-53-null-75) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-75] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-HTTP-JavaBinRequestWriter-fresh routes=[] queued=[/solr/request_reuse/update] reads=[two-HTTP-JavaBinRequestWriter-fresh-1, two-HTTP-JavaBinRequestWriter-fresh-2] encoded=[two-HTTP-JavaBinRequestWriter-fresh-1, two-HTTP-JavaBinRequestWriter-fresh-2] status=0 adds={two-HTTP-JavaBinRequestWriter-fresh-1=1885627279445327872, two-HTTP-JavaBinRequestWriter-fresh-2=1885627279446376448} leader1=SolrDocument{id=two-HTTP-JavaBinRequestWriter-fresh-1, _version_=1885627279445327872} leader2=SolrDocument{id=two-HTTP-JavaBinRequestWriter-fresh-2, _version_=1885627279446376448} discarded=null
+  2> 5070 INFO  (qtp36010353-50-null-76) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-76] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5071 INFO  (qtp36010353-48-null-77) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-77] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5072 INFO  (qtp36010353-49-null-78) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-78] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 5074 INFO  (qtp36010353-51-null-79) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-79] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{} 0 0
+  2> 5075 INFO  (qtp36010353-52-null-80) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-80] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-JavaBinRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5076 INFO  (qtp36010353-53-null-81) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-81] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-JavaBinRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5077 INFO  (qtp36010353-50-null-82) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-82] o.a.s.c.S.Request path=/get params={ids=two-HTTP-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-HTTP-JavaBinRequestWriter-reuse routes=[] queued=[/solr/request_reuse/update] reads=[] encoded=[] status=0 adds=null leader1=null leader2=null discarded=null
+  2> 5081 INFO  (qtp36010353-49-null-83) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-83] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5082 INFO  (qtp36010353-51-null-84) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-84] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5083 INFO  (qtp36010353-52-null-85) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-85] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 5087 INFO  (qtp36010353-48-null-86) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-86] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{add=[two-HTTP-XMLRequestWriter-fresh-1 (1885627279469445120), two-HTTP-XMLRequestWriter-fresh-2 (1885627279470493696)]} 0 1
+  2> 5089 INFO  (qtp36010353-49-null-87) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-87] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-XMLRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5090 INFO  (qtp36010353-51-null-88) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-88] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-XMLRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5092 INFO  (qtp36010353-52-null-89) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-89] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-HTTP-XMLRequestWriter-fresh routes=[] queued=[/solr/request_reuse/update] reads=[two-HTTP-XMLRequestWriter-fresh-1, two-HTTP-XMLRequestWriter-fresh-2] encoded=[two-HTTP-XMLRequestWriter-fresh-1, two-HTTP-XMLRequestWriter-fresh-2] status=0 adds={two-HTTP-XMLRequestWriter-fresh-1=1885627279469445120, two-HTTP-XMLRequestWriter-fresh-2=1885627279470493696} leader1=SolrDocument{id=two-HTTP-XMLRequestWriter-fresh-1, _version_=1885627279469445120} leader2=SolrDocument{id=two-HTTP-XMLRequestWriter-fresh-2, _version_=1885627279470493696} discarded=null
+  2> 5094 INFO  (qtp36010353-53-null-90) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-90] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5095 INFO  (qtp36010353-50-null-91) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-91] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5096 INFO  (qtp36010353-48-null-92) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-92] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 5098 INFO  (qtp36010353-49-null-93) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-93] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={versions=true&wt=javabin}{add=[two-HTTP-XMLRequestWriter-reuse-1 (1885627279482028032), two-HTTP-XMLRequestWriter-reuse-2 (1885627279482028033)]} 0 1
+  2> 5100 INFO  (qtp36010353-51-null-94) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-94] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-XMLRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5101 INFO  (qtp36010353-52-null-95) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-95] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-HTTP-XMLRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5102 INFO  (qtp36010353-53-null-96) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-96] o.a.s.c.S.Request path=/get params={ids=two-HTTP-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-HTTP-XMLRequestWriter-reuse routes=[] queued=[/solr/request_reuse/update] reads=[two-HTTP-XMLRequestWriter-reuse-1, two-HTTP-XMLRequestWriter-reuse-2] encoded=[two-HTTP-XMLRequestWriter-reuse-1, two-HTTP-XMLRequestWriter-reuse-2] status=0 adds={two-HTTP-XMLRequestWriter-reuse-1=1885627279482028032, two-HTTP-XMLRequestWriter-reuse-2=1885627279482028033} leader1=SolrDocument{id=two-HTTP-XMLRequestWriter-reuse-1, _version_=1885627279482028032} leader2=SolrDocument{id=two-HTTP-XMLRequestWriter-reuse-2, _version_=1885627279482028033} discarded=null
+  2> 5107 INFO  (qtp36010353-48-null-97) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-97] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5108 INFO  (qtp36010353-49-null-98) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-98] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5109 INFO  (qtp36010353-51-null-99) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-99] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 5110 WARN  (CloudSolrClient ThreadPool-92-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5110 WARN  (CloudSolrClient ThreadPool-92-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5111 INFO  (CloudSolrClient ThreadPool-92-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 5112 INFO  (CloudSolrClient ThreadPool-92-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 5113 INFO  (CloudSolrClient ThreadPool-92-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 5113 INFO  (CloudSolrClient ThreadPool-92-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5113 INFO  (CloudSolrClient ThreadPool-92-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5114 INFO  (CloudSolrClient ThreadPool-92-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 5115 INFO  (CloudSolrClient ThreadPool-92-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 5119 INFO  (qtp36010353-50-null-100) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-100] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-1 (1885627279502999552), two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-2 (1885627279502999553)]} 0 1
+  2> 5120 INFO  (qtp36010353-48-null-101) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-101] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5121 INFO  (qtp36010353-49-null-102) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-102] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5122 INFO  (qtp36010353-51-null-103) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-103] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-1, two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-2] encoded=[two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-1, two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-2] status=0 adds={two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-1=1885627279502999552, two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-2=1885627279502999553} leader1=SolrDocument{id=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-1, _version_=1885627279502999552} leader2=SolrDocument{id=two-CLOUD_GENERAL-JavaBinRequestWriter-fresh-2, _version_=1885627279502999553} discarded=null
+  2> 5124 INFO  (qtp36010353-52-null-104) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-104] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5125 INFO  (qtp36010353-53-null-105) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-105] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5127 INFO  (qtp36010353-50-null-106) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-106] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 5128 INFO  (qtp36010353-48-null-107) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-107] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{} 0 0
+  2> 5129 INFO  (qtp36010353-49-null-108) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-108] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-JavaBinRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5130 INFO  (qtp36010353-51-null-109) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-109] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-JavaBinRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5132 INFO  (qtp36010353-52-null-110) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-110] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_GENERAL-JavaBinRequestWriter-reuse routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[] encoded=[] status=0 adds=null leader1=null leader2=null discarded=null
+  2> 5132 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5239 INFO  (qtp36010353-50-null-111) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-111] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5241 INFO  (qtp36010353-48-null-112) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-112] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5242 INFO  (qtp36010353-49-null-113) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-113] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 5243 WARN  (CloudSolrClient ThreadPool-98-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5243 WARN  (CloudSolrClient ThreadPool-98-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5243 INFO  (CloudSolrClient ThreadPool-98-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 5244 INFO  (CloudSolrClient ThreadPool-98-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 5246 INFO  (CloudSolrClient ThreadPool-98-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 5246 INFO  (CloudSolrClient ThreadPool-98-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5246 INFO  (CloudSolrClient ThreadPool-98-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5247 INFO  (CloudSolrClient ThreadPool-98-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 5248 INFO  (CloudSolrClient ThreadPool-98-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 5252 INFO  (qtp36010353-53-null-114) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-114] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[two-CLOUD_GENERAL-XMLRequestWriter-fresh-1 (1885627279642460160), two-CLOUD_GENERAL-XMLRequestWriter-fresh-2 (1885627279642460161)]} 0 1
+  2> 5253 INFO  (qtp36010353-50-null-115) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-115] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-XMLRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5255 INFO  (qtp36010353-48-null-116) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-116] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-XMLRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5256 INFO  (qtp36010353-49-null-117) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-117] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_GENERAL-XMLRequestWriter-fresh routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[two-CLOUD_GENERAL-XMLRequestWriter-fresh-1, two-CLOUD_GENERAL-XMLRequestWriter-fresh-2] encoded=[two-CLOUD_GENERAL-XMLRequestWriter-fresh-1, two-CLOUD_GENERAL-XMLRequestWriter-fresh-2] status=0 adds={two-CLOUD_GENERAL-XMLRequestWriter-fresh-1=1885627279642460160, two-CLOUD_GENERAL-XMLRequestWriter-fresh-2=1885627279642460161} leader1=SolrDocument{id=two-CLOUD_GENERAL-XMLRequestWriter-fresh-1, _version_=1885627279642460160} leader2=SolrDocument{id=two-CLOUD_GENERAL-XMLRequestWriter-fresh-2, _version_=1885627279642460161} discarded=null
+  2> 5258 INFO  (qtp36010353-51-null-118) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-118] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5260 INFO  (qtp36010353-52-null-119) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-119] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5261 INFO  (qtp36010353-53-null-120) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-120] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 5264 INFO  (qtp36010353-50-null-121) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-121] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[two-CLOUD_GENERAL-XMLRequestWriter-reuse-1 (1885627279655043072), two-CLOUD_GENERAL-XMLRequestWriter-reuse-2 (1885627279655043073)]} 0 1
+  2> 5265 INFO  (qtp36010353-48-null-122) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-122] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-XMLRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5266 INFO  (qtp36010353-49-null-123) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-123] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_GENERAL-XMLRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5267 INFO  (qtp36010353-51-null-124) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-124] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_GENERAL-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_GENERAL-XMLRequestWriter-reuse routes=[] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[two-CLOUD_GENERAL-XMLRequestWriter-reuse-1, two-CLOUD_GENERAL-XMLRequestWriter-reuse-2] encoded=[two-CLOUD_GENERAL-XMLRequestWriter-reuse-1, two-CLOUD_GENERAL-XMLRequestWriter-reuse-2] status=0 adds={two-CLOUD_GENERAL-XMLRequestWriter-reuse-1=1885627279655043072, two-CLOUD_GENERAL-XMLRequestWriter-reuse-2=1885627279655043073} leader1=SolrDocument{id=two-CLOUD_GENERAL-XMLRequestWriter-reuse-1, _version_=1885627279655043072} leader2=SolrDocument{id=two-CLOUD_GENERAL-XMLRequestWriter-reuse-2, _version_=1885627279655043073} discarded=null
+  2> 5269 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5374 INFO  (qtp36010353-53-null-125) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-125] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5376 INFO  (qtp36010353-50-null-126) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-126] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5377 INFO  (qtp36010353-48-null-127) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-127] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 5377 WARN  (CloudSolrClient ThreadPool-104-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5378 WARN  (CloudSolrClient ThreadPool-104-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5378 INFO  (CloudSolrClient ThreadPool-104-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 5379 INFO  (CloudSolrClient ThreadPool-104-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 5380 INFO  (CloudSolrClient ThreadPool-104-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 5380 INFO  (CloudSolrClient ThreadPool-104-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5380 INFO  (CloudSolrClient ThreadPool-104-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5381 INFO  (CloudSolrClient ThreadPool-104-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 5382 INFO  (CloudSolrClient ThreadPool-104-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 5382 WARN  (TEST-ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 5387 INFO  (qtp36010353-52-null-128) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-128] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-1 (1885627279784017920), two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-2 (1885627279784017921)]} 0 1
+  2> 5389 INFO  (qtp36010353-53-null-129) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-129] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5390 INFO  (qtp36010353-50-null-130) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-130] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5392 INFO  (qtp36010353-48-null-131) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-131] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-1, two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-2] encoded=[two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-1, two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-2] status=0 adds={two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-1=1885627279784017920, two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-2=1885627279784017921} leader1=SolrDocument{id=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-1, _version_=1885627279784017920} leader2=SolrDocument{id=two-CLOUD_ROUTING-JavaBinRequestWriter-fresh-2, _version_=1885627279784017921} discarded=null
+  2> 5393 INFO  (qtp36010353-49-null-132) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-132] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5394 INFO  (qtp36010353-51-null-133) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-133] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5395 INFO  (qtp36010353-52-null-134) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-134] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 5396 WARN  (TEST-ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 5397 INFO  (qtp36010353-53-null-135) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-135] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{} 0 0
+  2> 5398 INFO  (qtp36010353-50-null-136) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-136] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-JavaBinRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5399 INFO  (qtp36010353-48-null-137) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-137] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-JavaBinRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5400 INFO  (qtp36010353-49-null-138) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-138] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-JavaBinRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_ROUTING-JavaBinRequestWriter-reuse routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[] encoded=[] status=0 adds=null leader1=null leader2=null discarded=null
+  2> 5401 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5507 INFO  (qtp36010353-52-null-139) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-139] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5509 INFO  (qtp36010353-53-null-140) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-140] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5510 INFO  (qtp36010353-50-null-141) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-141] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  2> 5511 WARN  (CloudSolrClient ThreadPool-110-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkCredentialsInjector. ZkCredentialsInjector is not secure, it creates an empty list of credentials which leads to 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5511 WARN  (CloudSolrClient ThreadPool-110-thread-1) [] o.a.s.c.c.SolrZkClient Using default ZkACLProvider. DefaultZkACLProvider is not secure, it creates 'OPEN_ACL_UNSAFE' ACLs to Zookeeper nodes
+  2> 5512 INFO  (CloudSolrClient ThreadPool-110-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Starting
+  2> 5513 INFO  (CloudSolrClient ThreadPool-110-thread-1) [] o.a.c.f.i.CuratorFrameworkImpl Default schema
+  2> 5514 INFO  (CloudSolrClient ThreadPool-110-thread-1-EventThread) [] o.a.c.f.s.ConnectionStateManager State change: CONNECTED
+  2> 5514 INFO  (CloudSolrClient ThreadPool-110-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5514 INFO  (CloudSolrClient ThreadPool-110-thread-1-EventThread) [] o.a.c.f.i.EnsembleTracker New config event received: {}
+  2> 5515 INFO  (CloudSolrClient ThreadPool-110-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (0) -> (1)
+  2> 5516 INFO  (CloudSolrClient ThreadPool-110-thread-1) [] o.a.s.c.s.i.ZkClientClusterStateProvider Cluster at 127.0.0.1:36507/solr ready
+  2> 5516 WARN  (TEST-ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 5520 INFO  (qtp36010353-51-null-142) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-142] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[two-CLOUD_ROUTING-XMLRequestWriter-fresh-1 (1885627279923478528), two-CLOUD_ROUTING-XMLRequestWriter-fresh-2 (1885627279924527104)]} 0 1
+  2> 5522 INFO  (qtp36010353-52-null-143) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-143] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-XMLRequestWriter-fresh-1&wt=javabin} status=0 QTime=0
+  2> 5523 INFO  (qtp36010353-53-null-144) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-144] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-XMLRequestWriter-fresh-2&wt=javabin} status=0 QTime=0
+  2> 5524 INFO  (qtp36010353-50-null-145) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-145] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-fresh-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_ROUTING-XMLRequestWriter-fresh routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[two-CLOUD_ROUTING-XMLRequestWriter-fresh-1, two-CLOUD_ROUTING-XMLRequestWriter-fresh-2] encoded=[two-CLOUD_ROUTING-XMLRequestWriter-fresh-1, two-CLOUD_ROUTING-XMLRequestWriter-fresh-2] status=0 adds={two-CLOUD_ROUTING-XMLRequestWriter-fresh-1=1885627279923478528, two-CLOUD_ROUTING-XMLRequestWriter-fresh-2=1885627279924527104} leader1=SolrDocument{id=two-CLOUD_ROUTING-XMLRequestWriter-fresh-1, _version_=1885627279923478528} leader2=SolrDocument{id=two-CLOUD_ROUTING-XMLRequestWriter-fresh-2, _version_=1885627279924527104} discarded=null
+  2> 5526 INFO  (qtp36010353-48-null-146) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-146] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5527 INFO  (qtp36010353-49-null-147) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-147] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5528 INFO  (qtp36010353-51-null-148) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-148] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  2> 5529 WARN  (TEST-ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear-seed#[DEC25C02]) [] o.a.s.c.s.i.CloudSolrClient No routing info found for update to collection 'request_reuse', broadcasting to all shards.
+  2> 5531 INFO  (qtp36010353-52-null-149) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-149] o.a.s.u.p.LogUpdateProcessorFactory path=/update params={_stateVer_=request_reuse:4&versions=true&wt=javabin}{add=[two-CLOUD_ROUTING-XMLRequestWriter-reuse-1 (1885627279935012864), two-CLOUD_ROUTING-XMLRequestWriter-reuse-2 (1885627279935012865)]} 0 1
+  2> 5532 INFO  (qtp36010353-53-null-150) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-150] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-XMLRequestWriter-reuse-1&wt=javabin} status=0 QTime=0
+  2> 5533 INFO  (qtp36010353-50-null-151) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-151] o.a.s.c.S.Request path=/get params={fl=id,_version_&ids=two-CLOUD_ROUTING-XMLRequestWriter-reuse-2&wt=javabin} status=0 QTime=0
+  2> 5534 INFO  (qtp36010353-48-null-152) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1 t:null-152] o.a.s.c.S.Request path=/get params={ids=two-CLOUD_ROUTING-XMLRequestWriter-reuse-discarded&wt=javabin} status=0 QTime=0
+  1> TWO id=two-CLOUD_ROUTING-XMLRequestWriter-reuse routes=[fallback] queued=[/solr/request_reuse_shard1_replica_n1/update] reads=[two-CLOUD_ROUTING-XMLRequestWriter-reuse-1, two-CLOUD_ROUTING-XMLRequestWriter-reuse-2] encoded=[two-CLOUD_ROUTING-XMLRequestWriter-reuse-1, two-CLOUD_ROUTING-XMLRequestWriter-reuse-2] status=0 adds={two-CLOUD_ROUTING-XMLRequestWriter-reuse-1=1885627279935012864, two-CLOUD_ROUTING-XMLRequestWriter-reuse-2=1885627279935012865} leader1=SolrDocument{id=two-CLOUD_ROUTING-XMLRequestWriter-reuse-1, _version_=1885627279935012864} leader2=SolrDocument{id=two-CLOUD_ROUTING-XMLRequestWriter-reuse-2, _version_=1885627279935012865} discarded=null
+  2> 5535 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5638 INFO  (TEST-ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear-seed#[DEC25C02]) [] o.a.s.SolrTestCaseJ4 ###Ending testTwoIteratorDocumentsAfterClear
+   >     java.lang.AssertionError: Successful update omitted two iterator IDs after clear(): [two-HTTP-JavaBinRequestWriter-reuse, two-CLOUD_GENERAL-JavaBinRequestWriter-reuse, two-CLOUD_ROUTING-JavaBinRequestWriter-reuse]
+   >         at __randomizedtesting.SeedInfo.seed([DEC25C02:6ED2AB95897FEFEA]:0)
+   >         at org.junit.Assert.fail(Assert.java:89)
+   >         at org.junit.Assert.assertTrue(Assert.java:42)
+   >         at org.apache.solr.cloud.ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear(ClearedUpdateRequestTest.java:316)
+   >         at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+   >         at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.invoke(RandomizedRunner.java:1780)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$8.evaluate(RandomizedRunner.java:959)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$9.evaluate(RandomizedRunner.java:995)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$10.evaluate(RandomizedRunner.java:1009)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.TestRuleSetupTeardownChained$1.evaluate(TestRuleSetupTeardownChained.java:48)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleThreadAndTestName$1.evaluate(TestRuleThreadAndTestName.java:45)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.forkTimeoutingTask(ThreadLeakControl.java:853)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$3.evaluate(ThreadLeakControl.java:500)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner.runSingleTest(RandomizedRunner.java:968)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$5.evaluate(RandomizedRunner.java:853)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$6.evaluate(RandomizedRunner.java:904)
+   >         at com.carrotsearch.randomizedtesting.RandomizedRunner$7.evaluate(RandomizedRunner.java:915)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.SystemPropertiesRestoreRule$1.evaluate(SystemPropertiesRestoreRule.java:80)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleStoreClassName$1.evaluate(TestRuleStoreClassName.java:38)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.NoShadowingOrOverridesOnMethodsRule$1.evaluate(NoShadowingOrOverridesOnMethodsRule.java:40)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at org.apache.lucene.tests.util.TestRuleAssertionsRequired$1.evaluate(TestRuleAssertionsRequired.java:53)
+   >         at org.apache.lucene.tests.util.AbstractBeforeAfterRule$1.evaluate(AbstractBeforeAfterRule.java:43)
+   >         at org.apache.lucene.tests.util.TestRuleMarkFailure$1.evaluate(TestRuleMarkFailure.java:44)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreAfterMaxFailures$1.evaluate(TestRuleIgnoreAfterMaxFailures.java:60)
+   >         at org.apache.lucene.tests.util.TestRuleIgnoreTestSuites$1.evaluate(TestRuleIgnoreTestSuites.java:47)
+   >         at org.junit.rules.RunRules.evaluate(RunRules.java:20)
+   >         at com.carrotsearch.randomizedtesting.rules.StatementAdapter.evaluate(StatementAdapter.java:36)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl$StatementRunner.run(ThreadLeakControl.java:400)
+   >         at com.carrotsearch.randomizedtesting.ThreadLeakControl.lambda$forkTimeoutingTask$0(ThreadLeakControl.java:860)
+   >         at java.base/java.lang.Thread.run(Thread.java:1583)
+  2> NOTE: reproduce with: gradlew test --tests ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear -Dtests.seed=DEC25C02 -Dtests.locale=en-IL -Dtests.timezone=Pacific/Enderbury -Dtests.asserts=true -Dtests.file.encoding=UTF-8
+  2> 5639 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5742 INFO  (jetty-closer-116-thread-1) [] o.e.j.s.Server Stopped oejs.Server@3e58ade{STOPPING}[12.1.14,sto=0]
+  2> 5743 INFO  (jetty-closer-116-thread-1) [] o.e.j.s.AbstractConnector Stopped oejs.ServerConnector@7136e7{HTTP/1.1, (http/1.1, h2c)}{127.0.0.1:0}
+  2> 5744 INFO  (jetty-closer-116-thread-1) [] o.a.s.c.CoreContainer Shutting down CoreContainer instance=663345676
+  2> 5745 INFO  (jetty-closer-116-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.ZkController Remove node as live in ZooKeeper:/live_nodes/127.0.0.1:37465_solr
+  2> 5746 INFO  (zkCallback-24-thread-1) [] o.a.s.c.c.ZkStateReader Updated live nodes from ZooKeeper... (1) -> (0)
+  2> 5747 INFO  (jetty-closer-116-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.ZkController Publish this node as DOWN...
+  2> 5747 INFO  (jetty-closer-116-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.ZkController Publish node=127.0.0.1:37465_solr as DOWN
+  2> 5749 INFO  (zkCallback-24-thread-1) [] o.a.s.c.c.ZkStateReader A cluster state change: [WatchedEvent state:SyncConnected type:NodeDataChanged path:/collections/request_reuse/state.json zxid: -1] for collection [request_reuse] has occurred - updating... (live nodes size: [0])
+  2> 5752 INFO  (coreCloseExecutor-119-thread-1-processing-127.0.0.1:37465_solr) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1] o.a.s.c.SolrCore CLOSING SolrCore org.apache.solr.core.SolrCore@5ca5fd9d request_reuse_shard1_replica_n1
+  2> 5753 INFO  (coreCloseExecutor-119-thread-1-processing-127.0.0.1:37465_solr) [n:127.0.0.1:37465_solr c:request_reuse s:shard1 r:core_node2 x:request_reuse_shard1_replica_n1] o.a.s.u.DirectUpdateHandler2 Committing on IndexWriter.close() .
+  2> 5805 INFO  (closeThreadPool-120-thread-1-processing-127.0.0.1:37465_solr) [n:127.0.0.1:37465_solr] o.a.s.c.Overseer Overseer (id=72186699209310213-127.0.0.1:37465_solr-n_0000000000) closing
+  2> 5805 INFO  (OverseerStateUpdate-72186699209310213-127.0.0.1:37465_solr-n_0000000000) [n:127.0.0.1:37465_solr] o.a.s.c.Overseer Overseer Loop exiting : 127.0.0.1:37465_solr
+  2> 5806 INFO  (closeThreadPool-120-thread-2-processing-127.0.0.1:37465_solr) [n:127.0.0.1:37465_solr] o.a.s.c.Overseer Overseer (id=72186699209310213-127.0.0.1:37465_solr-n_0000000000) closing
+  2> 5806 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 5907 INFO  (jetty-closer-116-thread-1) [n:127.0.0.1:37465_solr] o.a.s.c.Overseer Overseer (id=72186699209310213-127.0.0.1:37465_solr-n_0000000000) closing
+  2> 5909 INFO  (jetty-closer-116-thread-1) [n:127.0.0.1:37465_solr] o.e.j.e.s.ServletContextHandler Stopped oeje10s.ServletContextHandler@6f774fe{/solr,/solr,b=file://<scratch>/source/solr/core/build/tmp/tests-cwd/./,a=AVAILABLE,h=oeje10s.ServletHandler@35294065{STOPPED}}
+  2> 5910 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.c.ZkTestServer Shutting down ZkTestServer.
+  2> 5910 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 6011 INFO  (Curator-Framework-0) [] o.a.c.f.i.CuratorFrameworkImpl backgroundOperationsLoop exiting
+  2> 6114 WARN  (ZkTestServer Run Thread) [] o.a.s.c.ZkTestServer Watch limit violations: 
+  2> Maximum concurrent create/delete watches above limit:
+  2> 
+  2> 	12	/solr/aliases.json
+  2> 	12	/solr/clusterprops.json
+  2> 	3	/solr/collections/request_reuse/terms/shard1
+  2> 
+  2> Maximum concurrent data watches above limit:
+  2> 
+  2> 	34	/zookeeper/config
+  2> 	2	/solr/collections/request_reuse/state.json
+  2> 
+  2> Maximum concurrent children watches above limit:
+  2> 
+  2> 	14	/solr/live_nodes
+  2> 	14	/solr/collections
+  2> 
+  2> 6117 INFO  (SUITE-ClearedUpdateRequestTest-seed#[DEC25C02]-worker) [] o.a.s.u.ErrorLogMuter Closing ErrorLogMuter-regex-1 after muting 0 log messages
+  2> NOTE: leaving temporary files on disk at: <scratch>/source/solr/core/build/tmp/tests-tmp/org.apache.solr.cloud.ClearedUpdateRequestTest_DEC25C02-001
+  2> NOTE: test params are: codec=Asserting(Lucene104): {}, docValues:{}, maxPointsInLeafNode=402, maxMBSortInHeap=5.030422411160526, sim=Asserting(RandomSimilarity(queryNorm=false): {}), locale=en-IL, timezone=Pacific/Enderbury
+  2> NOTE: Linux 4.18.0-553.191.1.el8_10.x86_64 amd64/Red Hat, Inc. 21.0.13 (64-bit)/cpus=1,threads=2,free=192161808,total=341311488
+  2> NOTE: All tests run in this JVM: [ClearedUpdateRequestTest]
+
+:solr:core:test (FAILURE): 5 test(s), 3 failure(s)
+
+5 tests completed, 3 failed
+
+> Task :solr:core:test FAILED
+> Task :solr:core:wipeTaskTemp
+ERROR: The following test(s) have failed:
+  - org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorReinstallationAfterClear (:solr:core)
+    Test history: https://develocity.apache.org/scans/tests?search.rootProjectNames=solr-root&tests.container=org.apache.solr.cloud.ClearedUpdateRequestTest&tests.test=testIteratorReinstallationAfterClear http://fucit.org/solr-jenkins-reports/history-trend-of-recent-failures.html#series/org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorReinstallationAfterClear
+    Test output: <scratch>/source/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.cloud.ClearedUpdateRequestTest.txt
+    Reproduce with: ./gradlew :solr:core:test --tests "org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorReinstallationAfterClear" "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m" -Ptests.seed=DEC25C02 -Ptests.useSecurityManager=true -Ptests.file.encoding=UTF-8 -Ptests.ssl=false -Ptests.docker=null
+
+  - org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear (:solr:core)
+    Test history: https://develocity.apache.org/scans/tests?search.rootProjectNames=solr-root&tests.container=org.apache.solr.cloud.ClearedUpdateRequestTest&tests.test=testIteratorAfterClear http://fucit.org/solr-jenkins-reports/history-trend-of-recent-failures.html#series/org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear
+    Test output: <scratch>/source/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.cloud.ClearedUpdateRequestTest.txt
+    Reproduce with: ./gradlew :solr:core:test --tests "org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear" "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m" -Ptests.seed=DEC25C02 -Ptests.useSecurityManager=true -Ptests.file.encoding=UTF-8 -Ptests.ssl=false -Ptests.docker=null
+
+  - org.apache.solr.cloud.ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear (:solr:core)
+    Test history: https://develocity.apache.org/scans/tests?search.rootProjectNames=solr-root&tests.container=org.apache.solr.cloud.ClearedUpdateRequestTest&tests.test=testTwoIteratorDocumentsAfterClear http://fucit.org/solr-jenkins-reports/history-trend-of-recent-failures.html#series/org.apache.solr.cloud.ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear
+    Test output: <scratch>/source/solr/core/build/test-results/test/outputs/OUTPUT-org.apache.solr.cloud.ClearedUpdateRequestTest.txt
+    Reproduce with: ./gradlew :solr:core:test --tests "org.apache.solr.cloud.ClearedUpdateRequestTest.testTwoIteratorDocumentsAfterClear" "-Ptests.jvmargs=-XX:TieredStopAtLevel=1 -XX:+UseParallelGC -XX:ActiveProcessorCount=1 -XX:ReservedCodeCacheSize=120m" -Ptests.seed=DEC25C02 -Ptests.useSecurityManager=true -Ptests.file.encoding=UTF-8 -Ptests.ssl=false -Ptests.docker=null
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Execution failed for task ':solr:core:test'.
+> There were failing tests. See the results at: file://<scratch>/source/solr/core/build/test-results/test/
+
+BUILD FAILED in 31s
+34 actionable tasks: 7 executed, 27 up-to-date

@@ -1,0 +1,75 @@
+{
+  "created_utc": "2026-12-26T08:40:48.022955+00:00",
+  "source_head": "ed505983b0630e7c551676cfb6db1c01e74594ba",
+  "base": "ad49b89e6ef1f1c19c3685001ec44c966935eb06",
+  "test_blob": "572730912c00763082b6e383146a81fcfbe9df34",
+  "jdk": "OpenJDK 21.0.13",
+  "gradle": "9.7.0",
+  "seeds": [
+    "DEC25C01",
+    "DEC25C02"
+  ],
+  "legs": [
+    {
+      "leg": 1,
+      "command_executed": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "started_utc": "2026-12-26T08:31:55Z",
+      "ended_utc": "2026-12-26T08:33:52Z",
+      "exit_code": 0
+    },
+    {
+      "leg": 2,
+      "command_executed": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest",
+      "started_utc": "2026-12-26T08:34:42Z",
+      "ended_utc": "2026-12-26T08:36:16Z",
+      "exit_code": 1
+    },
+    {
+      "leg": 3,
+      "command_executed": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest",
+      "started_utc": "2026-12-26T08:37:56Z",
+      "ended_utc": "2026-12-26T08:38:28Z",
+      "exit_code": 1
+    }
+  ],
+  "raw_xml_sha256": {
+    "leg2": "d6c3035381b6a501de997c0db5dbeb547b14386a0bdd6e30dfb873db8f243622",
+    "leg3": "eb811508d392ecc2a54c2031c8fa362ef5e7ede6b7489145f652e5d4fdc62870"
+  },
+  "validation": [
+    {
+      "valid_expected_negative": true,
+      "counts": {
+        "DELIVERY id=": 12,
+        "TWO id=": 12,
+        "ROUTED id=": 2,
+        "PRIOR writer=": 4
+      },
+      "tests": [
+        "testClearControls",
+        "testDirectRoutingMapControl",
+        "testIteratorAfterClear",
+        "testIteratorReinstallationAfterClear",
+        "testTwoIteratorDocumentsAfterClear"
+      ]
+    },
+    {
+      "valid_expected_negative": true,
+      "counts": {
+        "DELIVERY id=": 12,
+        "TWO id=": 12,
+        "ROUTED id=": 2,
+        "PRIOR writer=": 4
+      },
+      "tests": [
+        "testClearControls",
+        "testDirectRoutingMapControl",
+        "testIteratorAfterClear",
+        "testIteratorReinstallationAfterClear",
+        "testTwoIteratorDocumentsAfterClear"
+      ]
+    }
+  ],
+  "sanitization": "Host and scratch identifiers redacted in console logs. XML keeps all test cases, failures and delivery/control rows but replaces nonessential stdout/stderr. Original XML remains in private executor scratch; its SHA-256 is recorded here.",
+  "postflight": "Source head and fork branch matched; tracked and untracked status clean. Root check and tidy were outside this baseline gate."
+}
