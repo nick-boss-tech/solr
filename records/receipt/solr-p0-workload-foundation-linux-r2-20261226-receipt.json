@@ -1,0 +1,123 @@
+{
+  "author_host": "phone-agent",
+  "created_utc": "2026-12-26T07:07:11Z",
+  "exclusions": "gate-inconclusive: leg1 lock failure only, no test/format/generation leg result; legs2-11 unrun; evidence not published to a branch in this run due to execution-risk hold on checkout content; local evidence path in notes.",
+  "head": "0dc9ee894fbbc69acd5e2b4376357e160b69de32",
+  "id": "solr-p0-workload-foundation-linux-r2-20261226-receipt",
+  "job": "solr-p0-workload-foundation-linux-r2-20261226",
+  "legs": [
+    {
+      "command": "./gradlew --no-daemon :solr:benchmark:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26C01 --tests org.apache.solr.bench.SharedWorkloadTest",
+      "ended_utc": "2026-12-26T07:04:18Z",
+      "executed": "~/workspace/tools/solr-gradle.sh --no-daemon :solr:benchmark:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.seed=DEC26C01 --tests org.apache.solr.bench.SharedWorkloadTest",
+      "exit": 1,
+      "leg": 1,
+      "note": "ran, Gradle journal lock timeout owner PID 20146, no tests executed, no XML",
+      "started_utc": "2026-12-26T07:03:10Z",
+      "xml": []
+    },
+    {
+      "command": "./gradlew :solr:benchmark:spotlessJavaCheck --console=plain",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 2,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload tiny \"$P0_OUTPUT/tiny-a\" 42 0dc9ee894fbbc69acd5e2b4376357e160b69de32",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 3,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload tiny \"$P0_OUTPUT/tiny-b\" 42 0dc9ee894fbbc69acd5e2b4376357e160b69de32",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 4,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload large \"$P0_OUTPUT/large-a\" 42 0dc9ee894fbbc69acd5e2b4376357e160b69de32",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 5,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload large \"$P0_OUTPUT/large-b\" 42 0dc9ee894fbbc69acd5e2b4376357e160b69de32",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 6,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "java -cp solr/benchmark/build/classes/java/main org.apache.solr.bench.SharedWorkload tiny \"$P0_OUTPUT/tiny-changed\" 43 0dc9ee894fbbc69acd5e2b4376357e160b69de32",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 7,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "cmp \"$P0_OUTPUT/tiny-a/records.tsv\" \"$P0_OUTPUT/tiny-b/records.tsv\" && cmp \"$P0_OUTPUT/tiny-a/facet-reference.tsv\" \"$P0_OUTPUT/tiny-b/facet-reference.tsv\" && cmp \"$P0_OUTPUT/tiny-a/range-reference.txt\" \"$P0_OUTPUT/tiny-b/range-reference.txt\" && cmp \"$P0_OUTPUT/tiny-a/manifest.txt\" \"$P0_OUTPUT/tiny-b/manifest.txt\"",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 8,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "cmp \"$P0_OUTPUT/large-a/records.tsv\" \"$P0_OUTPUT/large-b/records.tsv\" && cmp \"$P0_OUTPUT/large-a/facet-reference.tsv\" \"$P0_OUTPUT/large-b/facet-reference.tsv\" && cmp \"$P0_OUTPUT/large-a/range-reference.txt\" \"$P0_OUTPUT/large-b/range-reference.txt\" && cmp \"$P0_OUTPUT/large-a/manifest.txt\" \"$P0_OUTPUT/large-b/manifest.txt\"",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 9,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "test -s \"$P0_OUTPUT/tiny-a/records.tsv\" && test -s \"$P0_OUTPUT/tiny-changed/records.tsv\" && (cmp -s \"$P0_OUTPUT/tiny-a/records.tsv\" \"$P0_OUTPUT/tiny-changed/records.tsv\"; test $? -eq 1)",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 10,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    },
+    {
+      "command": "sha256sum \"$P0_OUTPUT/tiny-a/records.tsv\" \"$P0_OUTPUT/tiny-a/facet-reference.tsv\" \"$P0_OUTPUT/tiny-a/range-reference.txt\" \"$P0_OUTPUT/large-a/records.tsv\" \"$P0_OUTPUT/large-a/facet-reference.tsv\" \"$P0_OUTPUT/large-a/range-reference.txt\"",
+      "ended_utc": null,
+      "executed": null,
+      "exit": null,
+      "leg": 11,
+      "note": "not run: leg1 setup/lock failure stops subsequent legs per requirements",
+      "started_utc": null,
+      "xml": []
+    }
+  ],
+  "notes": "Head before 0dc9ee894fbbc69acd5e2b4376357e160b69de32, after 0dc9ee894fbbc69acd5e2b4376357e160b69de32, base 004522363321349776d0082f0573027d718d536b, branch solr-p0-benchmark-foundation, fork ref before/after 0dc9ee894fbbc69acd5e2b4376357e160b69de32\trefs/heads/solr-p0-benchmark-foundation / 0dc9ee894fbbc69acd5e2b4376357e160b69de32\trefs/heads/solr-p0-benchmark-foundation. Delta base..head: solr/benchmark/docs/shared-workload.md\nsolr/benchmark/src/java/org/apache/solr/bench/SharedWorkload.java\nsolr/benchmark/src/test/org/apache/solr/bench/SharedWorkloadTest.java\n stat:  solr/benchmark/docs/shared-workload.md             |  41 ++\n .../java/org/apache/solr/bench/SharedWorkload.java | 424 +++++++++++++++++++++\n .../org/apache/solr/bench/SharedWorkloadTest.java  | 153 ++++++++\n 3 files changed, 618 insertions(+)\n Environment: Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1; P0_OUTPUT set to new empty private dir persisting across legs; JDK21 bin prepended to PATH for java legs (deviation named); stop after leg1 failure per requirements Java openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing) OS Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux Disk Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   81G   59G  58% /home/hatch P0_OUTPUT gate-solr-p0-workload-foundation-linux-r2-20261226/p0-output (new empty private 0700, absolute path in leg logs). Leg1 exit1 2026-12-26T07:03:10Z..07:04:18Z: Timeout waiting to lock journal cache (/home/hatch/.gradle/caches/journal-1), owner PID 20146 idle GradleDaemon, --no-daemon leg could not start; zero tests, no XML. Legs2-11 not run per stop rule. Self-heal rerun and evidence-branch publish were not done in this run due to an execution-risk hold placed on the gate checkout content after leg1; local evidence retained at ~/workspace/tools/gate-solr-p0-workload-foundation-linux-r2-20261226/evidence/ (preflight.json, summary.json, postflight.json, leg1/console.log) and runner output ~/workspace/tools/run-p0-r2.out. Successor should stop idle daemon or otherwise clear journal lock when no build live, then rerun all legs fresh. Deviations: ./gradlew replaced by ~/workspace/tools/solr-gradle.sh same args; gradle.properties copied; own runner run-p0-r2.py; queue flock held; heartbeat before leg1.",
+  "type": "receipt",
+  "verdict": "gate-inconclusive"
+}
