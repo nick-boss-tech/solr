@@ -87,6 +87,9 @@ public final class SharedWorkload {
 
   public record Bucket(String key, int count, double variance, double stddev) {}
 
+  /** The values returned by a terms facet sorted on standard deviation. */
+  public record StddevBucket(String key, long count, double stddev) {}
+
   /** Independent data generation. Key cardinality is guaranteed before deletions. */
   public static List<Row> generate(Spec spec) {
     boolean[] selected = choose(spec.documents(), spec.selected(), spec.seed() ^ 0x145L);
@@ -149,7 +152,7 @@ public final class SharedWorkload {
       case 0 -> new DateInput("offset", "2020-01-02T05:04:05+02:00", "2020-01-02T03:04:05Z");
       case 1 ->
           new DateInput(
-              "first",
+              "slash-us",
               "01/02/2020",
               LocalDate.of(2020, 1, 2).atStartOfDay(zone).toInstant().toString());
       case 2 ->
@@ -242,6 +245,44 @@ public final class SharedWorkload {
             "first different bucket at " + i + ": " + e + " != " + a);
       }
     }
+  }
+
+  /**
+   * Match independent values by key, then validate order using the returned statistics. This avoids
+   * treating rounding differences between independent variance formulas as an ordering failure.
+   */
+  public static void compareStddevBuckets(
+      List<Bucket> expected, List<StddevBucket> actual, double tolerance) {
+    if (tolerance < 0 || !Double.isFinite(tolerance) || expected.size() != actual.size()) {
+      throw new IllegalArgumentException("bucket size or tolerance mismatch");
+    }
+    Map<String, Bucket> remaining = new HashMap<>();
+    for (Bucket bucket : expected) {
+      if (remaining.put(bucket.key(), bucket) != null || !Double.isFinite(bucket.stddev())) {
+        throw new IllegalArgumentException("invalid reference bucket: " + bucket);
+      }
+    }
+    StddevBucket previous = null;
+    for (StddevBucket bucket : actual) {
+      Bucket reference = remaining.remove(bucket.key());
+      if (reference == null
+          || reference.count() != bucket.count()
+          || !Double.isFinite(bucket.stddev())
+          || Math.abs(reference.stddev() - bucket.stddev()) > tolerance) {
+        throw new IllegalArgumentException(
+            "different bucket: " + bucket + " expected=" + reference);
+      }
+      if (previous != null) {
+        int cmp = Double.compare(previous.stddev(), bucket.stddev());
+        if (cmp < 0 || (cmp == 0 && previous.key().compareTo(bucket.key()) > 0)) {
+          throw new IllegalArgumentException(
+              "incorrect bucket order: " + previous + " then " + bucket);
+        }
+      }
+      previous = bucket;
+    }
+    if (!remaining.isEmpty())
+      throw new IllegalArgumentException("missing buckets: " + remaining.keySet());
   }
 
   public static String recordsTsv(List<Row> rows) {
