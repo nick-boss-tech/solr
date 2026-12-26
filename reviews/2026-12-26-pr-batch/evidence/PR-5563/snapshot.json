@@ -1,0 +1,344 @@
+{
+  "captured_utc": "2026-12-26T05:23:58.0485279Z",
+  "pr": "https://github.com/apache/solr/pull/5563",
+  "author": "nick-boss-tech",
+  "title": "SOLR-16398: Replace v2 core recovery commands with JAX-RS endpoints",
+  "state": "open",
+  "draft": true,
+  "human_review_checked": false,
+  "updated_at": "2026-12-26T05:21:22Z",
+  "base": {
+    "branch": "main",
+    "sha": "004522363321349776d0082f0573027d718d536b",
+    "merge_base": "004522363321349776d0082f0573027d718d536b"
+  },
+  "source": {
+    "branch": "solr-16398-core-recovery-readiness",
+    "head": "8a56f592a017786de3efc813d5baf1ac809fb345",
+    "repository": "nick-boss-tech/solr"
+  },
+  "patch": {
+    "additions": 1462,
+    "deletions": 440,
+    "changed_files": 22,
+    "git_diff_check": "passed",
+    "github_and_git_hunks_match_ignoring_section_labels": true,
+    "files": [
+      {
+        "path": "changelog/unreleased/SOLR-16398-recovery-core.yml",
+        "additions": 9,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/api/src/java/org/apache/solr/client/api/endpoint/PrepareCoreRecoveryApi.java",
+        "additions": 49,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/api/src/java/org/apache/solr/client/api/endpoint/RequestCoreRecoveryApi.java",
+        "additions": 42,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/api/src/java/org/apache/solr/client/api/model/PrepareCoreRecoveryRequestBody.java",
+        "additions": 54,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/java/org/apache/solr/handler/admin/CoreAdminHandler.java",
+        "additions": 4,
+        "deletions": 4,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java",
+        "additions": 7,
+        "deletions": 18,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "solr/core/src/java/org/apache/solr/handler/admin/PrepRecoveryOp.java",
+        "additions": 4,
+        "deletions": 188,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecovery.java",
+        "additions": 335,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/java/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPI.java",
+        "additions": 0,
+        "deletions": 67,
+        "changeType": "DELETED"
+      },
+      {
+        "path": "solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecovery.java",
+        "additions": 100,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/java/org/apache/solr/handler/admin/api/RequestCoreRecoveryAPI.java",
+        "additions": 0,
+        "deletions": 67,
+        "changeType": "DELETED"
+      },
+      {
+        "path": "solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryApiTestBase.java",
+        "additions": 65,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryV2PermissionTest.java",
+        "additions": 84,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/test/org/apache/solr/handler/admin/api/CoreRecoveryV2StandaloneTest.java",
+        "additions": 74,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryAPITest.java",
+        "additions": 273,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/test/org/apache/solr/handler/admin/api/PrepareCoreRecoveryWatcherTest.java",
+        "additions": 188,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/test/org/apache/solr/handler/admin/api/RequestCoreRecoveryAPITest.java",
+        "additions": 101,
+        "deletions": 0,
+        "changeType": "ADDED"
+      },
+      {
+        "path": "solr/core/src/test/org/apache/solr/handler/admin/api/V2CoreAPIMappingTest.java",
+        "additions": 0,
+        "deletions": 38,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc",
+        "additions": 54,
+        "deletions": 1,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc",
+        "additions": 19,
+        "deletions": 0,
+        "changeType": "MODIFIED"
+      },
+      {
+        "path": "solr/solrj/src/java/org/apache/solr/client/solrj/request/beans/PrepareCoreRecoveryPayload.java",
+        "additions": 0,
+        "deletions": 35,
+        "changeType": "DELETED"
+      },
+      {
+        "path": "solr/solrj/src/java/org/apache/solr/client/solrj/request/beans/RequestCoreRecoveryPayload.java",
+        "additions": 0,
+        "deletions": 22,
+        "changeType": "DELETED"
+      }
+    ]
+  },
+  "discussion": {
+    "conversation": [
+      {
+        "author": "sonarqubecloud[bot]",
+        "url": "https://github.com/apache/solr/pull/5563#issuecomment-8085428109"
+      }
+    ],
+    "reviews": 0,
+    "inline_comments": 0
+  },
+  "checks": [
+    {
+      "name": "SonarCloud",
+      "conclusion": "SUCCESS",
+      "url": "https://github.com/apache/solr/runs/160468329575"
+    },
+    {
+      "name": "SonarCloud Code Analysis",
+      "conclusion": "SUCCESS",
+      "url": "https://sonarcloud.io/dashboard?id=apache_solr&pullRequest=5563"
+    }
+  ],
+  "workflows": [
+    {
+      "name": "Solr Core Tests",
+      "head_sha": "8a56f592a017786de3efc813d5baf1ac809fb345",
+      "conclusion": "action_required",
+      "url": "https://github.com/apache/solr/actions/runs/51902142015"
+    },
+    {
+      "name": "SolrJ Tests",
+      "head_sha": "8a56f592a017786de3efc813d5baf1ac809fb345",
+      "conclusion": "action_required",
+      "url": "https://github.com/apache/solr/actions/runs/51902141984"
+    },
+    {
+      "name": "Admin UI Tests",
+      "head_sha": "8a56f592a017786de3efc813d5baf1ac809fb345",
+      "conclusion": "action_required",
+      "url": "https://github.com/apache/solr/actions/runs/51902142006"
+    },
+    {
+      "name": "Gradle Precommit",
+      "head_sha": "8a56f592a017786de3efc813d5baf1ac809fb345",
+      "conclusion": "action_required",
+      "url": "https://github.com/apache/solr/actions/runs/51902142028"
+    },
+    {
+      "name": "Solr UI Tests",
+      "head_sha": "8a56f592a017786de3efc813d5baf1ac809fb345",
+      "conclusion": "action_required",
+      "url": "https://github.com/apache/solr/actions/runs/51902141985"
+    },
+    {
+      "name": "Validate Changelog",
+      "head_sha": "8a56f592a017786de3efc813d5baf1ac809fb345",
+      "conclusion": "action_required",
+      "url": "https://github.com/apache/solr/actions/runs/51902142044"
+    },
+    {
+      "name": "PR Signal",
+      "head_sha": "8a56f592a017786de3efc813d5baf1ac809fb345",
+      "conclusion": "action_required",
+      "url": "https://github.com/apache/solr/actions/runs/51902142065"
+    }
+  ],
+  "gate": {
+    "board_snapshot": "b7554faed872e5871d93af3e59c32095c415be78",
+    "receipt": "https://github.com/nick-boss-tech/solr/blob/b7554faed872e5871d93af3e59c32095c415be78/records/receipt/solr-16398-core-recovery-linux-r12-phone-agent-2-20261225-receipt.json",
+    "head": "8a56f592a017786de3efc813d5baf1ac809fb345",
+    "verdict": "gate-green",
+    "commands_match": true,
+    "legs": [
+      {
+        "name": "source-head-clean-base-ancestry",
+        "exit_code": 0
+      },
+      {
+        "name": "tidy",
+        "exit_code": 0
+      },
+      {
+        "name": "tidy-diff-clean",
+        "exit_code": 0
+      },
+      {
+        "name": "openapi-and-errorprone-compilation",
+        "exit_code": 0
+      },
+      {
+        "name": "nine-class-candidate-tests",
+        "exit_code": 0
+      },
+      {
+        "name": "solr-module-checks",
+        "exit_code": 0
+      },
+      {
+        "name": "root-check-excluding-tests-and-refguide",
+        "exit_code": 0
+      },
+      {
+        "name": "create-control-worktree",
+        "exit_code": 0
+      },
+      {
+        "name": "restore-previous-implementation-file",
+        "exit_code": 0
+      },
+      {
+        "name": "verify-control-single-file-diff",
+        "exit_code": 0
+      },
+      {
+        "name": "control-negative-test",
+        "exit_code": 1
+      }
+    ],
+    "test_summary": "https://github.com/nick-boss-tech/solr/blob/33d33236734f883d42d3316458bb96baffe8eb42/evidence/tests/summary.json",
+    "totals": {
+      "errors": 0,
+      "failures": 0,
+      "skipped": 0,
+      "tests": 68
+    },
+    "classes": [
+      {
+        "class": "org.apache.solr.cloud.TestPrepRecovery",
+        "tests": 2
+      },
+      {
+        "class": "org.apache.solr.handler.admin.CoreAdminHandlerActionTest",
+        "tests": 2
+      },
+      {
+        "class": "org.apache.solr.handler.admin.CoreAdminOperationTest",
+        "tests": 44
+      },
+      {
+        "class": "org.apache.solr.handler.admin.api.CoreRecoveryV2PermissionTest",
+        "tests": 1
+      },
+      {
+        "class": "org.apache.solr.handler.admin.api.CoreRecoveryV2StandaloneTest",
+        "tests": 2
+      },
+      {
+        "class": "org.apache.solr.handler.admin.api.PrepareCoreRecoveryAPITest",
+        "tests": 7
+      },
+      {
+        "class": "org.apache.solr.handler.admin.api.PrepareCoreRecoveryWatcherTest",
+        "tests": 7
+      },
+      {
+        "class": "org.apache.solr.handler.admin.api.RequestCoreRecoveryAPITest",
+        "tests": 2
+      },
+      {
+        "class": "org.apache.solr.handler.admin.api.V2CoreAPIMappingTest",
+        "tests": 1
+      }
+    ],
+    "control": "junit.framework.AssertionFailedError: Expected exception SolrException but no exception was thrown",
+    "control_type": "Expected failure of the unmatched wait assertion after replacing only PrepareCoreRecovery.java with its prior version."
+  },
+  "overlap": {
+    "sync_and_rejoin_head": "970bee8098417f842122914f03721061afab0e68",
+    "files": [
+      "solr/core/src/java/org/apache/solr/handler/admin/CoreAdminHandler.java",
+      "solr/core/src/java/org/apache/solr/handler/admin/CoreAdminOperation.java",
+      "solr/core/src/test/org/apache/solr/handler/admin/api/V2CoreAPIMappingTest.java",
+      "solr/solr-ref-guide/modules/configuration-guide/pages/v2-api.adoc",
+      "solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc"
+    ],
+    "caller_pr": "https://github.com/apache/solr/pull/5476",
+    "caller_head": "24c756f97d7970b11eacc6b7b6a7fd197964c877",
+    "caller_files": [
+      "changelog/unreleased/SOLR-18734-prep-recovery-propagate-errors.yml",
+      "solr/core/src/java/org/apache/solr/cloud/RecoveryStrategy.java",
+      "solr/core/src/test/org/apache/solr/cloud/PrepRecoveryFailureTest.java"
+    ]
+  }
+}
