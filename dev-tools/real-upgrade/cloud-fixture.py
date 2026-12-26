@@ -405,10 +405,29 @@ def wait_empty_cluster(port, expected):
         time.sleep(1)
 
 
+def preservation_inputs():
+    for key, values in (("both", ["z", "a", "z"]), ("order", ["z", "a"]),
+                        ("repeat", ["a", "a", "z"]), ("sorted", ["a", "z"])):
+        yield {"id": key, "dv": values, "twin": values}
+
+
+def check_ingest(port, core, root):
+    response = request(port, f"/solr/{core}/select",
+                       {"q": "*:*", "rows": 4, "sort": "id asc", "distrib": "false",
+                        "fl": "id,dv,twin,dv_copy,twin_copy", "wt": "json"})["response"]
+    expected = [{**doc, "dv": sorted(set(doc["dv"])), "dv_copy": doc["dv"],
+                 "twin_copy": doc["twin"]} for doc in preservation_inputs()]
+    save(root / "ingest.json", {"input": list(preservation_inputs()), "observed": response["docs"]})
+    require(response["numFound"] == len(expected) and response["docs"] == expected,
+            "source or stored copy differs at ingest, see ingest.json")
+
+
 def build(args):
+    preservation = args.command == "preservation"
     root = Path(args.root)
     require(os.geteuid() != 0, "launch must run as an unprivileged user")
-    require(20 <= args.old_docs <= 150000, "old-docs must be between 20 and 150000")
+    if not preservation:
+        require(20 <= args.old_docs <= 150000, "old-docs must be between 20 and 150000")
     check_root(root, empty=True)
     for tool in ("lsof", "git"):
         require(shutil.which(tool), f"missing tool: {tool}")
@@ -419,21 +438,23 @@ def build(args):
     java_env = {"HOME": str(root), "PATH": os.environ["PATH"], "JAVA_HOME": str(java_home)}
     require(re.search(r'"21(?:[.\"]|$)', run([str(java_home / "bin/java"), "-Xmx128m", "-version"], env=java_env)),
             "JAVA_HOME must provide Java 21")
-    ports = (args.producer_port, args.node1_port, args.node2_port)
+    ports = (args.producer_port,) if preservation else (args.producer_port, args.node1_port, args.node2_port)
     check_ports(ports)
-    require(re.fullmatch(r"[0-9a-f]{64}", args.candidate_sha256), "candidate SHA-256 required")
-    require(re.fullmatch(r"[0-9a-f]{40}", args.runtime_head), "full runtime source SHA required")
     require(digest(args.solr9, "sha512") == OLD_SHA512, "Solr 9 archive checksum mismatch")
-    require(digest(args.solr10, "sha256") == args.candidate_sha256, "Solr 10 archive checksum mismatch")
+    if not preservation:
+        require(re.fullmatch(r"[0-9a-f]{64}", args.candidate_sha256), "candidate SHA-256 required")
+        require(re.fullmatch(r"[0-9a-f]{40}", args.runtime_head), "full runtime source SHA required")
+        require(digest(args.solr10, "sha256") == args.candidate_sha256, "Solr 10 archive checksum mismatch")
     fixture_checkout = HERE.parent.parent
     fixture_head = run(["git", "-C", str(fixture_checkout), "rev-parse", "HEAD"])
     require(re.fullmatch(r"[0-9a-f]{40}", fixture_head), "fixture checkout lacks full source identity")
     require(not run(["git", "-C", str(fixture_checkout), "status", "--porcelain"]),
             "fixture checkout must be clean")
-    require(run(["git", "-C", args.candidate_checkout, "rev-parse", "HEAD"]) == args.runtime_head,
-            "candidate checkout must be the exact runtime head")
-    require(not run(["git", "-C", args.candidate_checkout, "status", "--porcelain"]),
-            "candidate checkout must be clean")
+    if not preservation:
+        require(run(["git", "-C", args.candidate_checkout, "rev-parse", "HEAD"]) == args.runtime_head,
+                "candidate checkout must be the exact runtime head")
+        require(not run(["git", "-C", args.candidate_checkout, "status", "--porcelain"]),
+                "candidate checkout must be clean")
     cpus = set_affinity()
     # This is a per-file limit, not an aggregate filesystem quota.
     resource.setrlimit(resource.RLIMIT_FSIZE, (GIB, GIB))
@@ -467,28 +488,34 @@ def build(args):
                 f"unverified watchdog PID {child.pid}; inspect manually")
         GUARD["watchdog"] = watchdog
         olddist = extract(args.solr9, root / "solr9")
-        newdist = extract(args.solr10, root / "solr10")
         require(olddist.name == "solr-9.11.0-slim", "unexpected Solr 9 archive root")
-        lib = newdist / "server/solr-webapp/webapp/WEB-INF/lib"
-        require(len(list(lib.glob("lucene-core-*.jar"))) == 1
-                and len(list(lib.glob("lucene-backward-codecs-*.jar"))) == 1,
-                "candidate distribution lacks required Lucene jars")
-        classes = root / "inspector-classes"
-        classes.mkdir(mode=0o700)
-        run([str(java_home / "bin/javac"), "-J-Xmx128m", "--release", "21", "-cp", str(lib / "*"), "-d", str(classes),
-             str(HERE / "OldSegmentInspector.java")], env=java_env, timeout=60, log=root / "inspector-build.log")
-        inspector = root / "old-segment-inspector.jar"
-        run([str(java_home / "bin/jar"), "-J-Xmx128m", "--create", "--file", str(inspector), "-C", str(classes), "."],
-            env=java_env, timeout=30, log=root / "inspector-build.log")
-        inspector_sha256 = digest(inspector, "sha256")
-        state["solr10_dist"] = str(newdist)
-        save(statefile, state)
+        if not preservation:
+            newdist = extract(args.solr10, root / "solr10")
+            lib = newdist / "server/solr-webapp/webapp/WEB-INF/lib"
+            require(len(list(lib.glob("lucene-core-*.jar"))) == 1
+                    and len(list(lib.glob("lucene-backward-codecs-*.jar"))) == 1,
+                    "candidate distribution lacks required Lucene jars")
+            classes = root / "inspector-classes"
+            classes.mkdir(mode=0o700)
+            run([str(java_home / "bin/javac"), "-J-Xmx128m", "--release", "21", "-cp", str(lib / "*"), "-d", str(classes),
+                 str(HERE / "OldSegmentInspector.java")], env=java_env, timeout=60, log=root / "inspector-build.log")
+            inspector = root / "old-segment-inspector.jar"
+            run([str(java_home / "bin/jar"), "-J-Xmx128m", "--create", "--file", str(inspector), "-C", str(classes), "."],
+                env=java_env, timeout=30, log=root / "inspector-build.log")
+            inspector_sha256 = digest(inspector, "sha256")
+            state["solr10_dist"] = str(newdist)
+            save(statefile, state)
         backup = root / "backup"
         backup.mkdir(mode=0o700)
         old, system9, env9 = start_node(olddist, "old", ports[0], None, state, statefile, root, cpus, netns)
         require_listener(old["pid"], ports[0] + 1000)
         require("9.11.0" in system9["lucene"]["solr-impl-version"], "producer is not Solr 9.11.0")
         config = HERE / "cloud-conf"
+        if preservation:
+            config = root / "preservation-conf"
+            config.mkdir(mode=0o700)
+            shutil.copyfile(HERE / "preservation-schema.xml", config / "schema.xml")
+            shutil.copyfile(HERE / "cloud-conf/solrconfig.xml", config / "solrconfig.xml")
         run([str(olddist / "bin/solr"), "zk", "upconfig", "-z", f"127.0.0.1:{ports[0]+1000}",
              "-n", "fixtureconf", "-d", str(config)], env=env9, timeout=90, log=root / "producer.log")
         collection = "fixture_" + nonce
@@ -508,16 +535,19 @@ def build(args):
         core_status = request(ports[0], "/solr/admin/cores", {"action": "STATUS", "core": oldcore, "wt": "json"})
         require(Path(core_status["status"][oldcore]["instanceDir"]).resolve().is_relative_to(root),
                 "producer core is outside private root")
-        witnesses = []
-        for n in range(20):
-            doc = {"id": f"old_{n:04d}", "load_marker_s": "old", "load_payload_s": f"old-{n}", "load_count_l": n}
-            witnesses.append({"id": doc["id"], "fields": doc})
+        if preservation:
+            witnesses = [{"id": doc["id"], "fields": doc} for doc in preservation_inputs()]
+        else:
+            witnesses = []
+            for n in range(20):
+                doc = {"id": f"old_{n:04d}", "load_marker_s": "old", "load_payload_s": f"old-{n}", "load_count_l": n}
+                witnesses.append({"id": doc["id"], "fields": doc})
         corpus_hash = hashlib.sha256()
         for start in range(0, args.old_docs, 500):
             batch = []
             end = min(start + 500, args.old_docs)
             for n in range(start, end):
-                doc = (witnesses[n]["fields"] if n < 20 else
+                doc = (witnesses[n]["fields"] if n < len(witnesses) else
                        {"id": f"filler_{n:08d}", "load_marker_s": "filler",
                         "load_payload_s": f"filler-{n}", "load_count_l": n})
                 corpus_hash.update(canonical(doc) + b"\n")
@@ -531,6 +561,8 @@ def build(args):
         require(producer_count["response"]["numFound"] == args.old_docs,
                 "producer committed count differs from requested corpus")
         old_corpus_sha256 = corpus_hash.hexdigest()
+        if preservation:
+            check_ingest(ports[0], oldcore, root)
         oldstatus = request(ports[0], "/solr/admin/collections", {"action": "CLUSTERSTATUS",
                             "collection": collection, "wt": "json"})
         oldshards = oldstatus["cluster"]["collections"][collection]["shards"]
@@ -553,6 +585,23 @@ def build(args):
         state["processes"].remove(old)
         GUARD.pop(ports[0], None)
         save(statefile, state)
+
+        if preservation:
+            check_root(root, empty=False)
+            check_tree_links(root)
+            require(identity(child.pid, ticks, root, nonce, cpus, netns), "disk watchdog stopped")
+            stop_owned([watchdog], root, nonce, cpus, netns)
+            state.pop("watchdog")
+            save(statefile, state)
+            provenance = {"fixture_source": fixture_head, "solr9_sha512": OLD_SHA512,
+                          "old_doc_count": args.old_docs, "old_corpus_sha256": old_corpus_sha256,
+                          "schema_sha256": digest(config / "schema.xml", "sha256"),
+                          "solrconfig_sha256": digest(config / "solrconfig.xml", "sha256"),
+                          "ingest_sha256": digest(root / "ingest.json", "sha256"),
+                          "backup_manifest_sha256": digest(root / "backup-manifest.json", "sha256")}
+            save(root / "provenance.json", provenance)
+            print("Solr 9 producer stopped", canonical(provenance).decode())
+            return
 
         first, system1, _ = start_node(newdist, "node1", ports[1], None, state, statefile, root, cpus, netns, args.jfr)
         require_listener(first["pid"], ports[1] + 1000)
@@ -758,6 +807,11 @@ def main():
                         help="deterministic old documents, 20 through 150000")
     for name, default in (("producer-port", 18083), ("node1-port", 18183), ("node2-port", 18283)):
         launch.add_argument("--" + name, type=int, default=default)
+    preservation = subs.add_parser("preservation", help="produce a stopped four-document Solr 9 backup")
+    preservation.add_argument("--root", required=True)
+    preservation.add_argument("--solr9", required=True)
+    preservation.add_argument("--producer-port", type=int, default=18083)
+    preservation.set_defaults(old_docs=4, runtime_head=None)
     finish = subs.add_parser("cleanup")
     finish.add_argument("--root", required=True)
     witness = subs.add_parser("proof")
@@ -767,7 +821,8 @@ def main():
     monitor.add_argument("--root", required=True)
     args = parser.parse_args()
     try:
-        {"launch": build, "cleanup": cleanup, "proof": proof, "watch": watch}[args.command](args)
+        {"launch": build, "preservation": build, "cleanup": cleanup,
+         "proof": proof, "watch": watch}[args.command](args)
     except (OSError, ValueError, KeyError, RuntimeError, subprocess.SubprocessError) as error:
         print(f"fixture stopped: {error}", file=sys.stderr)
         return 1

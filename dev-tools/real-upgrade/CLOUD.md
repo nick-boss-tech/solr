@@ -1,5 +1,29 @@
 # Disposable Solr 9 to 10 Cloud fixture
 
+## Four-document preservation input
+
+For the independent copy-field comparison, run the following from this clean
+fixture checkout under the Linux prerequisites and limits below. Set `ROOT`
+to a new private direct child of `/tmp` and `SOLR9_ARCHIVE` to the local slim
+archive. Only the producer port and its derived ports are used.
+
+```bash
+umask 077
+python3 -B dev-tools/real-upgrade/cloud-fixture.py preservation \
+  --root "$ROOT" --solr9 "$SOLR9_ARCHIVE"
+```
+
+This command supplies both original lists and omits both copy destinations.
+It verifies the four stored sequences and the sorted distinct DocValues
+readback at ingest, takes a backup and stops the producer and watchdog.
+Keep the printed hashes and the private `ingest.json`, `producer-segments.json`,
+`provenance.json` and `backup-manifest.json`. Use the separate preservation
+test checkout to stage and restore this input. On failure check the process
+state before using the cleanup command below. The Solr 10 archive, workload
+client and live descriptor steps below apply only to `launch`.
+
+## Original workload fixture
+
 This is an **unexecuted development handoff**, not a passing test. It makes a
 synthetic Solr 9.11.0 Cloud collection, backs it up, stops that producer, then
 restores the same backup into one shard with two NRT replicas on the exact
