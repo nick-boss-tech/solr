@@ -1,0 +1,65 @@
+{
+  "author_host": "0609f7968656",
+  "created_utc": "2026-12-26T04:47:08Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/README.md; archive https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/evidence.tar.gz; SHA256SUMS at https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/SHA256SUMS; branch evidence-solrj-cleared-request-linux-r2-20261226 commit 2d6210674edf9ac6b7202c5ed800a38e276dc950",
+  "exclusions": "Antora site-build and dependent link-check tasks excluded; root check and tidy are outside this J1 gate.",
+  "head": "1c4092429d24508ab0048121505c45a3999ccc6a",
+  "id": "solrj-cleared-request-linux-r2-20261226-receipt",
+  "job": "solrj-cleared-request-linux-r2-20261226",
+  "legs": [
+    {
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "ended_utc": "2026-12-26T04:42:57Z",
+      "evidence": [
+        "https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/logs/leg-01-spotless-java-check.log",
+        "https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/run-state.json"
+      ],
+      "exit": 0,
+      "leg": 1,
+      "name": "spotless-java-check",
+      "notes": "Formatting check passed.",
+      "started_utc": "2026-12-26T04:41:17Z"
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "ended_utc": "2026-12-26T04:44:29Z",
+      "evidence": [
+        "https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/logs/leg-02-test-clear-controls-DEC25C01.log",
+        "https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/xml/leg-02-test-clear-controls-DEC25C01.xml",
+        "https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/diagnosis.json",
+        "https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/run-state.json"
+      ],
+      "exit": 1,
+      "leg": 2,
+      "name": "test-clear-controls-DEC25C01",
+      "notes": "Test JVM failed in class initialization because Codec could not load SPI Lucene104 (only NoStoredFieldsLucene104 was listed); the Gradle test reporter then emitted an internal structure/ClassCastException. No four PRIOR rows; stop rule applied.",
+      "started_utc": "2026-12-26T04:42:59Z",
+      "test_method_completed": false,
+      "xml": {
+        "errors": 0,
+        "failures": 2,
+        "skipped": 0,
+        "testcases": 2
+      }
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "evidence": "No command log or XML; recorded in run-state.json.",
+      "exit": null,
+      "leg": 3,
+      "name": "iterator-after-clear-DEC25C01",
+      "status": "unrun after leg 2 failed the controls gate; no retry"
+    },
+    {
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "evidence": "No command log or XML; recorded in run-state.json.",
+      "exit": null,
+      "leg": 4,
+      "name": "iterator-after-clear-DEC25C02",
+      "status": "unrun after leg 2 failed the controls gate; no retry"
+    }
+  ],
+  "notes": "Source branch solrj-cleared-request-regression remained at 1c4092429d24508ab0048121505c45a3999ccc6a before and after; parent 004522363321349776d0082f0573027d718d536b. Formatting passed. The controls leg exited 1 before testClearControls completed; the runner stopped, leaving both iterator-delivery seeds unrun. No PRIOR or DELIVERY observations, no regression conclusion and no fix claim. JDK 21.0.12.1, Gradle 9.7.0, host 0609f7968656. The run used a per-job Gradle home and temp root, shared caches serialized under both host locks; Docker was not used. Subsequent cleanup verification found no Gradle process or host-lock owner, source checkout clean, and 20.7% free inodes (15% stop floor). Full logs, XML, preflight/postflight, claim/heartbeats, runner and checksums are in the evidence branch.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
