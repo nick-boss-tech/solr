@@ -1,0 +1,31 @@
+{
+  "author_host": "0609f7968656",
+  "base": "cd7dd7608925088642bedb7d1c8979a00ee67d41",
+  "commands": [
+    "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear"
+  ],
+  "created_utc": "2026-12-26T05:53:22Z",
+  "environment": "Authorized Linux gate worker, JDK 21, Gradle 9.7.0, clean isolated r5 source worktree at the exact published head, per-job GRADLE_USER_HOME and temp root, shared Gradle cache serialized under both required host flock locks. Never install/use Docker. No shared TEST or deployment and no upstream writes.",
+  "id": "solrj-cleared-request-linux-r5-log4j-cache-policy-fix-20261226",
+  "job": "solrj-cleared-request-linux-r5-log4j-cache-policy-fix-20261226",
+  "origin": "solrj-cleared-request-linux-r4-log4j-cache-policy-fix-20261226",
+  "phase": "Fresh SolrJ J1 exact-head attempt with a corrected PRIOR content-type parser after r4 runner-validation stop.",
+  "requirements": [
+    "This is a distinct fresh owner-authorized attempt after r4 stopped on a runner-parser validation issue; use the exact same published source head 54a4b61532db66936f30349cf62fdb6fe985c31a, whose parent is cd7dd7608925088642bedb7d1c8979a00ee67d41. Preserve r2, r3, and r4 as released/inconclusive; do not rewrite or infer a pass from any prior attempt. Verify the fork branch remote head, sole parent, clean r5 worktree, and only source delta before execution.",
+    "Use a per-job GRADLE_USER_HOME and temp root with its caches path resolving to the verified shared cache. Acquire both host locks (/workspace/tools/.gradle-cue-gate-sandbox.lock and /workspace/tools/.gradle-phone-agent-2.lock), check actual Gradle cache lock owners and competing Gradle processes, heartbeat every five minutes, monitor free inodes with the 15% stop floor, and stop as inconclusive on a busy lock, unresolved owner, heartbeat failure, setup issue, timeout, or inode stop. No Docker.",
+    "The r5 runner corrects only PRIOR writer parsing by capturing non-greedily through the withMap= delimiter; offline replay against the preserved r4 XML validated all four rows, including application/xml; charset=UTF-8. Do not alter r4 runner or run-state; start this distinct attempt at leg 1. Confirm test-task property gradle.cache.dir resolves to the real per-job caches path and the SecurityManager policy grants only that subtree. The controls leg must execute exactly testClearControls with zero skips and all four PRIOR rows; required controls remain intact and the prior SimpleLoggerContext-to-Core LoggerContext failure must be absent.",
+    "For each delivery seed, require exactly one executed testIteratorAfterClear with no skips and all 12 DELIVERY rows. Direct HTTP and general Cloud bypass routing; Cloud with routing enabled records fallback. Each row has one queued update and completed encoding, status 0, and no discarded ID. Fresh and reused writers/XML evidence show one iterator read, one encoded new ID, and an acknowledged version matching direct leader RTG.",
+    "The only expected negative per seed is the final assertion Successful update omitted the new iterator ID after clear() naming HTTP, CLOUD_GENERAL, and CLOUD_ROUTING JavaBinRequestWriter reuse; require zero reads, empty encoded IDs, no adds, and no new ID on the leader despite success. Continue only for that exact negative or a clean pass. Both seeds must agree for a conclusion; do not claim the Codec SPI or Log4j policy fixes prove the delivery regression fixed.",
+    "Stop at any other failure, setup error, skip, stale XML, wrong testcase name, or missing observation. Preserve first cause as inconclusive, with fresh XML and console log per test leg. Publish a sanitized evidence archive and checksums to a separate fork evidence branch and verify remote paths/bytes. Post a receipt listing every executed command and every unrun leg, then a report and release.",
+    "Exclude Antora site-build and dependent link-check tasks. Root check and tidy are outside this J1 gate."
+  ],
+  "source": {
+    "branch": "solrj-cleared-request-regression-log4j-cache-policy-fix",
+    "head": "54a4b61532db66936f30349cf62fdb6fe985c31a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
