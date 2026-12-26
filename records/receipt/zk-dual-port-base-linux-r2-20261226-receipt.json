@@ -1,0 +1,46 @@
+{
+  "author_host": "iebdev22",
+  "created_utc": "2026-12-26T07:02:52Z",
+  "evidence_archive": "https://github.com/nick-boss-tech/solr/tree/870edd18f6996e3166cf2016d80480015c89f9c1/evidence/dual-port-r2",
+  "exclusions": "Sanitized XML and extracts omit properties, stderr, internal paths, test working/data directories and disposable stores and credentials. Full logs remain in private scratch.",
+  "head": "004522363321349776d0082f0573027d718d536b",
+  "id": "zk-dual-port-base-linux-r2-20261226-receipt",
+  "job": "zk-dual-port-base-linux-r2-20261226",
+  "legs": [
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 004522363321349776d0082f0573027d718d536b && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-zk-dual-port-base-r1 | cut -f1)\" = 004522363321349776d0082f0573027d718d536b && test \"$(uname -s)\" = Linux && test -x \"$JAVA_HOME/bin/java\" && grep -E '^JAVA_VERSION=\"21([.]|\")' \"$JAVA_HOME/release\" && \"$JAVA_HOME/bin/java\" -version && python3 --version && git fetch --no-tags https://github.com/nick-boss-tech/solr.git refs/heads/code-review && test \"$(git rev-parse 211a51b2a9c46bc9f5d68ed45e0ec83b5a7b2e39:reviews/2026-12-26-pr-batch/linux-probes/DualPortStatusProbeTest-r2.java)\" = c64949f7cf466f486c62d1014665519f7ee87bb1 && test \"$(git rev-parse 211a51b2a9c46bc9f5d68ed45e0ec83b5a7b2e39:reviews/2026-12-26-pr-batch/linux-probes/fixture.sh)\" = 16537816e8a1a4bd0ea805dd5b9a3670481a0845",
+      "end_utc": "2026-12-26T06:52:26+00:00",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/870edd18f6996e3166cf2016d80480015c89f9c1/evidence/dual-port-r2/base/leg0.json",
+      "exit_code": 0,
+      "name": "preflight",
+      "start_utc": "2026-12-26T06:52:24+00:00"
+    },
+    {
+      "command": "set -euo pipefail; test ! -e solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java && (set -C && git show 211a51b2a9c46bc9f5d68ed45e0ec83b5a7b2e39:reviews/2026-12-26-pr-batch/linux-probes/DualPortStatusProbeTest-r2.java > solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java) && test \"$(git rev-parse HEAD)\" = 004522363321349776d0082f0573027d718d536b && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java)\" = c64949f7cf466f486c62d1014665519f7ee87bb1 && git show 211a51b2a9c46bc9f5d68ed45e0ec83b5a7b2e39:reviews/2026-12-26-pr-batch/linux-probes/fixture.sh | bash -s -- create",
+      "end_utc": "2026-12-26T06:53:07+00:00",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/870edd18f6996e3166cf2016d80480015c89f9c1/evidence/dual-port-r2/base/leg1.json",
+      "exit_code": 0,
+      "name": "overlay-and-fixture",
+      "start_utc": "2026-12-26T06:53:06+00:00"
+    },
+    {
+      "command": "set -euo pipefail; test \"$(git rev-parse HEAD)\" = 004522363321349776d0082f0573027d718d536b && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java)\" = c64949f7cf466f486c62d1014665519f7ee87bb1 && timeout --kill-after=60s 35m ./gradlew :solr:core:test --rerun --no-build-cache --no-daemon --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=6A3E5A0126122601 --tests org.apache.solr.handler.admin.api.DualPortStatusProbeTest.testDualPortStatus",
+      "end_utc": "2026-12-26T06:55:27+00:00",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/870edd18f6996e3166cf2016d80480015c89f9c1/evidence/dual-port-r2/base/leg2.json",
+      "exit_code": 0,
+      "name": "dual-port-test",
+      "start_utc": "2026-12-26T06:53:35+00:00"
+    },
+    {
+      "command": "set -euo pipefail; git show 211a51b2a9c46bc9f5d68ed45e0ec83b5a7b2e39:reviews/2026-12-26-pr-batch/linux-probes/fixture.sh | bash -s -- clean && test \"$(git rev-parse HEAD)\" = 004522363321349776d0082f0573027d718d536b && test \"$(git status --porcelain --untracked-files=all)\" = \"?? solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java\" && test \"$(git hash-object solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java)\" = c64949f7cf466f486c62d1014665519f7ee87bb1 && rm -- solr/core/src/test/org/apache/solr/handler/admin/api/DualPortStatusProbeTest.java && test -z \"$(git status --porcelain --untracked-files=all)\" && test \"$(git rev-parse HEAD)\" = 004522363321349776d0082f0573027d718d536b",
+      "end_utc": "2026-12-26T06:56:03+00:00",
+      "evidence": "https://github.com/nick-boss-tech/solr/blob/870edd18f6996e3166cf2016d80480015c89f9c1/evidence/dual-port-r2/base/leg3.json",
+      "exit_code": 0,
+      "name": "cleanup",
+      "start_utc": "2026-12-26T06:56:03+00:00"
+    }
+  ],
+  "notes": "One executed test, no skips; plaintext leader healthy and independent TLS control worked. Base cache populated, plaintext handler ok/yellow; forced-reset fresh session/root read not observed within 18 seconds. Matched status difference reproduced in a controlled loopback fixture. No HTTP/browser or natural session-expiry coverage; no frequency or permanent-failure claim.",
+  "type": "receipt",
+  "verdict": "diagnostic-complete"
+}
