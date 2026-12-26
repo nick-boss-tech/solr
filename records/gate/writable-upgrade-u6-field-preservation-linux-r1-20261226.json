@@ -1,0 +1,34 @@
+{
+  "author_host": "windows-codex",
+  "base": "e5d2f9837a366c81ec2dacd1a25864ca63092791",
+  "commands": [
+    "./gradlew :solr:core:validateSourcePatterns :solr:core:spotlessJavaCheck --console=plain",
+    "./gradlew tidy --console=plain",
+    "python3 -B \"$PRODUCER/dev-tools/real-upgrade/cloud-fixture.py\" preservation --root \"$FIXTURE\" --solr9 \"$SOLR9_ARCHIVE\"",
+    "python3 -B dev-tools/real-upgrade/stage-cloud-backup.py \"$FIXTURE\" --preservation --manifest-sha256 \"$MANIFEST_SHA256\"",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=true",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC26006 --tests org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.testStoredCopiesAfterUpgrade -Ptests.jvmargs=-Dsolr.cloud.overseer.enabled=false",
+    "./gradlew check -x test --console=plain"
+  ],
+  "created_utc": "2026-12-26T04:39:38Z",
+  "environment": "Authorized Linux pool worker only. Unprivileged, private disposable loopback cluster and normal test security. Use JDK 21 with JAVA_HOME, Python 3 with tarfile.data_filter, Git, lsof, sha256sum and a usable Gradle cache. Follow https://github.com/nick-boss-tech/solr/blob/5bfc471a30373c9f5f937e46bb97aff858861e8b/dev-tools/real-upgrade/PRESERVATION.md and the producer CLOUD.md. Run from the clean consumer checkout in Bash with umask 077. Absolute paths: PRODUCER is a separate clean checkout of nick-boss-tech/solr branch writable-upgrade-u6-solr9-input at bf99dd2d5583fdb53e089b14291755ff722f2c5c, SOLR9_ARCHIVE is the local Apache solr-9.11.0-slim.tgz, FIXTURE is a new nonexistent direct child of /tmp, EVIDENCE is a new private directory outside both trees. Use a private absolute temp root. No shared TEST, existing backup, deployment, paid resources or upstream writes.",
+  "id": "writable-upgrade-u6-field-preservation-linux-r1-20261226",
+  "job": "writable-upgrade-u6-field-preservation-linux-r1-20261226",
+  "origin": "writable-upgrade-u6-field-preservation-dev-20261226",
+  "phase": "U6 field preservation / first two-mode historical Cloud diagnostic, round 1",
+  "requirements": [
+    "First U6 preservation gate, no supersession. Confirm both live fork refs, consumer parent e5d2f9837a366c81ec2dacd1a25864ca63092791 and producer parent a8bc206a7629add58349fe7308e5129c4a13a5e0. Check for existing execution and host contention, claim independently, hold the host execution lock and heartbeat every five minutes and at the start of every leg. Serialize on the same host, including with J1. Verify available Gradle journal cache, ports, disk and inodes, generator resource limits and local archive SHA-512 against the producer pin. Never remove someone else's lock. No source changes.",
+    "Run the seven commands individually and in order. Check both heads and clean status before and after, also after tidy. Stop on any tracked change. No in-place fixes or retries. Preserve actual command, cwd, UTC times, exit, logs, JDK, seed and provenance for each leg. Use the checkout wrapper. Capture leg 3 stdout separately as producer.log, preserving its exit.",
+    "Leg 3 must record real live 9.x segments, four source-only full adds and the exact ingest.json readback. Both copies and stored twin retain both=[z,a,z], order=[z,a], repeat=[a,a,z], sorted=[a,z]. The non-stored string DocValues source reads [a,z] throughout. Require clean shutdown of the owned producer and watchdog, including on error per CLOUD.md. Do not stage an interrupted fixture. Set MANIFEST_SHA256 from backup_manifest_sha256 in the captured producer output. Independently verify sha256sum of $FIXTURE/backup-manifest.json against it. Preserve producer provenance, schema, ingest and manifest digests. Require leg 4 verification into a fresh staging directory.",
+    "Before each of legs 5 and 6 export SOLR_PRESERVATION_BACKUP=\"$PWD/solr/core/build/preservation-backup\". Require one executed testStoredCopiesAfterUpgrade, zero skips and fresh TEST-org.apache.solr.handler.admin.RealCloudCopyFieldPreservationTest.xml in solr/core/build/test-results/test. Archive each mode separately before proceeding. Verify actual U6 validated distributed=false for Overseer then true for distributed. Keep all four U6 reconstructed rows, 32 U6 stored and 32 U6 API rows per mode.",
+    "Require identical restored preimages on both NRT copies, genuine old segments per ID, one observed reconstructed leader add per ID with old conditional version, sorted distinct dv, original twin and neither target supplied. Require completed validation and cleanup, changed versions and current live segments after commit and reopen on the upgraded copies. Raw stored and local API values and versions must agree across replicas. The no-upgrade restore, stored twin and twin_copy, and sorted control must stay unchanged.",
+    "Only a verified clean pass or the sole final assertion 'Stored copy changed after upgrade:' showing exactly both, order and repeat ending at [a, z] with all controls intact permits continuing from a test leg. Preserve that nonzero exit as predicted diagnostic evidence. Stop on any setup error, missing observation, stale XML, skip, unrelated failure or different change. If modes disagree, stop as mixed and report both. Run root check excluding tests only after both modes agree on a conclusive result. No credit from 6D.",
+    "Report reproduced only for matching precise negatives in both modes, or no difference observed for two fully exercised passes. Separate setup, control, formatting and root failures from the field outcome. Publish verified sanitized logs, rows, XML, hashes and provenance on the fork, keeping raw host details private. Return a receipt for the exact consumer and pinned producer with each command, actual exit and evidence, explicitly noting unrun legs and exclusions. Report and release after verification. No contract decision or production fix."
+  ],
+  "source": {
+    "branch": "writable-upgrade-u6-field-preservation",
+    "head": "5bfc471a30373c9f5f937e46bb97aff858861e8b",
+    "repository": "nick-boss-tech/solr"
+  },
+  "type": "gate"
+}
