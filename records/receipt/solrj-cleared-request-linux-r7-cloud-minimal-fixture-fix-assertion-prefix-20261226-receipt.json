@@ -1,0 +1,106 @@
+{
+  "author_host": "0609f7968656",
+  "created_utc": "2026-12-26T06:35:07Z",
+  "evidence_archive": {
+    "archive_sha256_url": "https://github.com/nick-boss-tech/solr/blob/0f1edef0f1065b97dbe319e733a702a7119200d4/gate-evidence/solrj-cleared-request-linux-r7-cloud-minimal-fixture-fix-assertion-prefix-20261226/evidence.tar.gz.sha256",
+    "archive_url": "https://github.com/nick-boss-tech/solr/blob/0f1edef0f1065b97dbe319e733a702a7119200d4/gate-evidence/solrj-cleared-request-linux-r7-cloud-minimal-fixture-fix-assertion-prefix-20261226/evidence.tar.gz",
+    "branch": "solrj-cleared-request-linux-r7-cloud-minimal-fixture-fix-assertion-prefix-evidence-20261226",
+    "checksums_url": "https://github.com/nick-boss-tech/solr/blob/0f1edef0f1065b97dbe319e733a702a7119200d4/gate-evidence/solrj-cleared-request-linux-r7-cloud-minimal-fixture-fix-assertion-prefix-20261226/SHA256SUMS",
+    "commit": "0f1edef0f1065b97dbe319e733a702a7119200d4",
+    "parent": "84f5d2326a9901ebbacc1e3c691f76dcdd79e378",
+    "remote_paths_and_bytes_verified": true,
+    "sha256": "c59de78be0b390c0497d6cdc188ac4e5fc0c72455fd6c09f8c96d03732aab756",
+    "size_bytes": 67855
+  },
+  "exclusions": [
+    "Antora site-build",
+    "Dependent link-check tasks",
+    "Root check and tidy are outside this J1 gate"
+  ],
+  "head": "84f5d2326a9901ebbacc1e3c691f76dcdd79e378",
+  "id": "solrj-cleared-request-linux-r7-cloud-minimal-fixture-fix-assertion-prefix-20261226",
+  "job": "solrj-cleared-request-linux-r7-cloud-minimal-fixture-fix-assertion-prefix-20261226",
+  "legs": [
+    {
+      "classification": "passed",
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": [
+        "logs/leg-01-spotless-java-check.log"
+      ],
+      "exit_code": 0,
+      "leg": 1,
+      "name": "spotless-java-check"
+    },
+    {
+      "classification": "passed",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "errors": 0,
+      "evidence": [
+        "xml/leg-02-test-clear-controls-DEC25C01.xml",
+        "logs/leg-02-test-clear-controls-DEC25C01.log",
+        "rows/leg-02-prior.json"
+      ],
+      "exit_code": 0,
+      "failures": 0,
+      "leg": 2,
+      "name": "test-clear-controls-DEC25C01",
+      "prior_rows_validated": 4,
+      "skipped": 0,
+      "test_method_executed": true,
+      "tests": 1
+    },
+    {
+      "classification": "expected-negative-reproduced",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "delivery_rows_validated": 12,
+      "errors": 0,
+      "evidence": [
+        "xml/leg-03-iterator-after-clear-DEC25C01.xml",
+        "logs/leg-03-iterator-after-clear-DEC25C01.log",
+        "rows/leg-03-delivery.json",
+        "meta/independent-delivery-validation.json"
+      ],
+      "exit_code": 1,
+      "expected_negative_ids": [
+        "HTTP-JavaBinRequestWriter-reuse",
+        "CLOUD_GENERAL-JavaBinRequestWriter-reuse",
+        "CLOUD_ROUTING-JavaBinRequestWriter-reuse"
+      ],
+      "failures": 1,
+      "leg": 3,
+      "name": "iterator-after-clear-DEC25C01",
+      "observation": "The expected final AssertionError reproduced the successful JavaBin reuse update omitting the new iterator ID after clear() for HTTP, CLOUD_GENERAL, and CLOUD_ROUTING. Only one leading literal java.lang.AssertionError: prefix was stripped before exact message comparison; all other verifier checks remained strict.",
+      "skipped": 0,
+      "test_method_executed": true,
+      "tests": 1
+    },
+    {
+      "classification": "expected-negative-reproduced",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "delivery_rows_validated": 12,
+      "errors": 0,
+      "evidence": [
+        "xml/leg-04-iterator-after-clear-DEC25C02.xml",
+        "logs/leg-04-iterator-after-clear-DEC25C02.log",
+        "rows/leg-04-delivery.json",
+        "meta/independent-delivery-validation.json"
+      ],
+      "exit_code": 1,
+      "expected_negative_ids": [
+        "HTTP-JavaBinRequestWriter-reuse",
+        "CLOUD_GENERAL-JavaBinRequestWriter-reuse",
+        "CLOUD_ROUTING-JavaBinRequestWriter-reuse"
+      ],
+      "failures": 1,
+      "leg": 4,
+      "name": "iterator-after-clear-DEC25C02",
+      "observation": "The same expected final omission assertion reproduced on the second seed. All 12 DELIVERY rows and exact negative IDs validated.",
+      "skipped": 0,
+      "test_method_executed": true,
+      "tests": 1
+    }
+  ],
+  "notes": "All four recorded commands completed; no command was unrun or retried. R7 changed no source-branch or test-source files; the only change from R6 was the runner's handling of one standard leading java.lang.AssertionError: prefix. The delivery omission is reproduced on both seeds, so the gate verdict is failed and the regression is not fixed. The 10% inode floor was honored; postflight free inodes were 13.29%. Both required host locks were held and released; postflight found no Gradle process or actual shared-cache lock owner. Docker was not used. R5 and R6 remain unchanged and inconclusive.",
+  "type": "receipt",
+  "verdict": "failed"
+}
