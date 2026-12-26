@@ -1,0 +1,1290 @@
+diff --git a/changelog/unreleased/SOLR-18779-schema-api-unknown-properties.yml b/changelog/unreleased/SOLR-18779-schema-api-unknown-properties.yml
+new file mode 100644
+index 000000000000..3dff320566b3
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18779-schema-api-unknown-properties.yml
+@@ -0,0 +1,10 @@
++title: >
++  Schema API commands with a fixed set of properties, such as add-copy-field, reject unknown properties again
++  instead of ignoring them. So do the v2 APIs that scale a collection or set a cluster, collection or alias property,
++  where a misspelled property could delete data or settings. The Schema Designer keeps maxChars of a new copy field.
++type: fixed
++authors:
++  - name: Andrzej Białecki
++links:
++  - name: SOLR-18779
++    url: https://issues.apache.org/jira/browse/SOLR-18779
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/AdditionalPropertiesHolder.java b/solr/api/src/java/org/apache/solr/client/api/model/AdditionalPropertiesHolder.java
+new file mode 100644
+index 000000000000..94760d711d4d
+--- /dev/null
++++ b/solr/api/src/java/org/apache/solr/client/api/model/AdditionalPropertiesHolder.java
+@@ -0,0 +1,44 @@
++/*
++ * Licensed to the Apache Software Foundation (ASF) under one or more
++ * contributor license agreements.  See the NOTICE file distributed with
++ * this work for additional information regarding copyright ownership.
++ * The ASF licenses this file to You under the Apache License, Version 2.0
++ * (the "License"); you may not use this file except in compliance with
++ * the License.  You may obtain a copy of the License at
++ *
++ *     http://www.apache.org/licenses/LICENSE-2.0
++ *
++ * Unless required by applicable law or agreed to in writing, software
++ * distributed under the License is distributed on an "AS IS" BASIS,
++ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
++ * See the License for the specific language governing permissions and
++ * limitations under the License.
++ */
++package org.apache.solr.client.api.model;
++
++import com.fasterxml.jackson.annotation.JsonAnyGetter;
++import com.fasterxml.jackson.annotation.JsonAnySetter;
++import io.swagger.v3.oas.annotations.media.Schema;
++import java.util.Map;
++import java.util.TreeMap;
++
++/**
++ * Base for request bodies that keep the properties they do not declare. Depending on the request,
++ * these are processed or rejected.
++ */
++public abstract class AdditionalPropertiesHolder {
++
++  private final Map<String, Object> additionalProperties = new TreeMap<>();
++
++  /** Undeclared properties, kept so that the request can be validated, and rejected if needed. */
++  @Schema(hidden = true)
++  @JsonAnyGetter
++  public Map<String, Object> getAdditionalProperties() {
++    return additionalProperties;
++  }
++
++  @JsonAnySetter
++  public void setAdditionalProperty(String field, Object value) {
++    additionalProperties.put(field, value);
++  }
++}
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/CopyFieldDestination.java b/solr/api/src/java/org/apache/solr/client/api/model/CopyFieldDestination.java
+index 5e25d268a2f2..d41d6d512773 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/CopyFieldDestination.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/CopyFieldDestination.java
+@@ -19,7 +19,7 @@
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ 
+ /** A destination and its optional character limit for a v2 copy-field rule. */
+-public class CopyFieldDestination {
++public class CopyFieldDestination extends AdditionalPropertiesHolder {
+   @JsonProperty(required = true)
+   public String dest;
+ 
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/ScaleCollectionRequestBody.java b/solr/api/src/java/org/apache/solr/client/api/model/ScaleCollectionRequestBody.java
+index c1c84ca22e10..6760abddd044 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/ScaleCollectionRequestBody.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/ScaleCollectionRequestBody.java
+@@ -29,7 +29,7 @@
+ import io.swagger.v3.oas.annotations.media.Schema;
+ 
+ /** Request body used by {@link org.apache.solr.client.api.endpoint.DeleteReplicaApi} */
+-public class ScaleCollectionRequestBody {
++public class ScaleCollectionRequestBody extends AdditionalPropertiesHolder {
+   public @JsonProperty(value = COUNT_PROP, required = true) @Schema(name = "numToDelete") Integer
+       numToDelete;
+   public @JsonProperty(FOLLOW_ALIASES) Boolean followAliases;
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/SchemaChange.java b/solr/api/src/java/org/apache/solr/client/api/model/SchemaChange.java
+index 853815bc4414..a19a617bd036 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/SchemaChange.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/SchemaChange.java
+@@ -21,7 +21,12 @@
+ import com.fasterxml.jackson.annotation.JsonTypeInfo;
+ import com.fasterxml.jackson.annotation.OptBoolean;
+ 
+-/** Modifications that can be made to elements of a schema, either individually or in bulk. */
++/**
++ * Modifications that can be made to elements of a schema, either individually or in bulk.
++ *
++ * <p>Currently only {@code Upsert*} commands accept additional properties, such as the {@code
++ * stored} setting of a field.
++ */
+ @JsonTypeInfo(
+     use = JsonTypeInfo.Id.NAME,
+     property = SchemaChange.OPERATION_TYPE_PROP,
+@@ -44,7 +49,7 @@
+   @JsonSubTypes.Type(value = DeleteCopyFieldOperation.class, name = "delete-copy-field"),
+   @JsonSubTypes.Type(value = SetSchemaMetaOperation.class, name = "set-schema-meta"),
+ })
+-public class SchemaChange {
++public class SchemaChange extends AdditionalPropertiesHolder {
+ 
+   public static final String OPERATION_TYPE_PROP = "operationType";
+ 
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/SetClusterPropertyRequestBody.java b/solr/api/src/java/org/apache/solr/client/api/model/SetClusterPropertyRequestBody.java
+index 057f4bcb1d52..bf4f83f0b88a 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/SetClusterPropertyRequestBody.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/SetClusterPropertyRequestBody.java
+@@ -20,7 +20,7 @@
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ import io.swagger.v3.oas.annotations.media.Schema;
+ 
+-public class SetClusterPropertyRequestBody {
++public class SetClusterPropertyRequestBody extends AdditionalPropertiesHolder {
+   @Schema(description = "The value to assign to the property.")
+   @JsonProperty("value")
+   public String value;
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/UpdateAliasPropertyRequestBody.java b/solr/api/src/java/org/apache/solr/client/api/model/UpdateAliasPropertyRequestBody.java
+index a7a82536b71a..fb11ecad4ad0 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/UpdateAliasPropertyRequestBody.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/UpdateAliasPropertyRequestBody.java
+@@ -18,7 +18,7 @@
+ 
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ 
+-public class UpdateAliasPropertyRequestBody {
++public class UpdateAliasPropertyRequestBody extends AdditionalPropertiesHolder {
+   @JsonProperty(required = true)
+   public Object value;
+ }
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/UpdateCollectionPropertyRequestBody.java b/solr/api/src/java/org/apache/solr/client/api/model/UpdateCollectionPropertyRequestBody.java
+index 73e6bd200dde..c4d18e7697f4 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/UpdateCollectionPropertyRequestBody.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/UpdateCollectionPropertyRequestBody.java
+@@ -18,7 +18,7 @@
+ 
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ 
+-public class UpdateCollectionPropertyRequestBody {
++public class UpdateCollectionPropertyRequestBody extends AdditionalPropertiesHolder {
+   public UpdateCollectionPropertyRequestBody() {}
+ 
+   public UpdateCollectionPropertyRequestBody(String value) {
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/UpsertDynamicFieldOperation.java b/solr/api/src/java/org/apache/solr/client/api/model/UpsertDynamicFieldOperation.java
+index 2a0376fafc39..1b55e030e143 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/UpsertDynamicFieldOperation.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/UpsertDynamicFieldOperation.java
+@@ -16,29 +16,11 @@
+  */
+ package org.apache.solr.client.api.model;
+ 
+-import com.fasterxml.jackson.annotation.JsonAnyGetter;
+-import com.fasterxml.jackson.annotation.JsonAnySetter;
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ import io.swagger.v3.oas.annotations.media.Schema;
+-import java.util.HashMap;
+-import java.util.Map;
+ 
+ @Schema(additionalProperties = Schema.AdditionalPropertiesValue.TRUE)
+ public class UpsertDynamicFieldOperation extends SchemaChange {
+   @JsonProperty public String name;
+   @JsonProperty public String type;
+-
+-  // Used for setting index and stored settings, etc.
+-  private Map<String, Object> additionalProperties = new HashMap<>();
+-
+-  @Schema(hidden = true)
+-  @JsonAnyGetter
+-  public Map<String, Object> getAdditionalProperties() {
+-    return additionalProperties;
+-  }
+-
+-  @JsonAnySetter
+-  public void setAdditionalProperty(String field, Object value) {
+-    additionalProperties.put(field, value);
+-  }
+ }
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldOperation.java b/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldOperation.java
+index 6946f3536c8a..95f5d0a1c1d2 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldOperation.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldOperation.java
+@@ -16,30 +16,12 @@
+  */
+ package org.apache.solr.client.api.model;
+ 
+-import com.fasterxml.jackson.annotation.JsonAnyGetter;
+-import com.fasterxml.jackson.annotation.JsonAnySetter;
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ import io.swagger.v3.oas.annotations.media.Schema;
+-import java.util.HashMap;
+-import java.util.Map;
+ 
+ @Schema(additionalProperties = Schema.AdditionalPropertiesValue.TRUE)
+ public class UpsertFieldOperation extends SchemaChange {
+   @JsonProperty public String name;
+ 
+   @JsonProperty public String type;
+-
+-  // Used for setting index and stored settings, etc.
+-  private Map<String, Object> additionalProperties = new HashMap<>();
+-
+-  @Schema(hidden = true)
+-  @JsonAnyGetter
+-  public Map<String, Object> getAdditionalProperties() {
+-    return additionalProperties;
+-  }
+-
+-  @JsonAnySetter
+-  public void setAdditionalProperty(String field, Object value) {
+-    additionalProperties.put(field, value);
+-  }
+ }
+diff --git a/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldTypeOperation.java b/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldTypeOperation.java
+index 60ee25122c81..764b1d87fcfb 100644
+--- a/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldTypeOperation.java
++++ b/solr/api/src/java/org/apache/solr/client/api/model/UpsertFieldTypeOperation.java
+@@ -16,12 +16,8 @@
+  */
+ package org.apache.solr.client.api.model;
+ 
+-import com.fasterxml.jackson.annotation.JsonAnyGetter;
+-import com.fasterxml.jackson.annotation.JsonAnySetter;
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ import io.swagger.v3.oas.annotations.media.Schema;
+-import java.util.HashMap;
+-import java.util.Map;
+ 
+ @Schema(additionalProperties = Schema.AdditionalPropertiesValue.TRUE)
+ public class UpsertFieldTypeOperation extends SchemaChange {
+@@ -34,18 +30,4 @@ public class UpsertFieldTypeOperation extends SchemaChange {
+   // being shielded from per-field setter generation (see SchemaChange's oneOf discriminator).
+   @JsonProperty("class")
+   public String propertyClass;
+-
+-  // Used for setting analyzers, index and stored settings, etc.
+-  private Map<String, Object> additionalProperties = new HashMap<>();
+-
+-  @Schema(hidden = true)
+-  @JsonAnyGetter
+-  public Map<String, Object> getAdditionalProperties() {
+-    return additionalProperties;
+-  }
+-
+-  @JsonAnySetter
+-  public void setAdditionalProperty(String field, Object value) {
+-    additionalProperties.put(field, value);
+-  }
+ }
+diff --git a/solr/api/src/test/org/apache/solr/client/api/model/SchemaChangeOperationSerializationTest.java b/solr/api/src/test/org/apache/solr/client/api/model/SchemaChangeOperationSerializationTest.java
+index a4d5ea25aba1..0dc0feb43491 100644
+--- a/solr/api/src/test/org/apache/solr/client/api/model/SchemaChangeOperationSerializationTest.java
++++ b/solr/api/src/test/org/apache/solr/client/api/model/SchemaChangeOperationSerializationTest.java
+@@ -20,6 +20,8 @@
+ import static org.hamcrest.Matchers.instanceOf;
+ 
+ import com.fasterxml.jackson.databind.ObjectMapper;
++import java.util.HashMap;
++import java.util.List;
+ import java.util.Map;
+ import org.apache.solr.SolrTestCase;
+ import org.junit.Test;
+@@ -362,4 +364,32 @@ public void testSetSchemaMetaWithoutMetaOrWithAnEmptyOne() throws Exception {
+                 "{\"operationType\": \"set-schema-meta\", \"meta\": {}}", SchemaChange.class);
+     assertEquals(Map.of(), empty.meta);
+   }
++
++  @Test
++  public void testFixedPropertyCommandsKeepUnknownProperties() {
++    final var commands =
++        Map.of(
++            "add-copy-field", Map.of("source", "s", "dest", "d", "maxChars", 1),
++            "delete-copy-field", Map.of("source", "s", "dest", "d"),
++            "delete-field", Map.of("name", "n"),
++            "delete-dynamic-field", Map.of("name", "*_n"),
++            "delete-field-type", Map.of("name", "n"),
++            "set-schema-meta", Map.of("meta", Map.of("dc:title", "t")));
++    commands.forEach(
++        (name, properties) -> {
++          final var input = new HashMap<String, Object>(properties);
++          input.put("operationType", name);
++          input.put("bogus", "x");
++
++          final var parsed = OBJECT_MAPPER.convertValue(input, SchemaChange.class);
++          final var written = OBJECT_MAPPER.convertValue(parsed, Map.class);
++
++          // "dest" is an alias, so it must not come back as an unknown property of its own
++          final var expected = new HashMap<String, Object>(input);
++          if (expected.remove("dest") != null) {
++            expected.put("destinations", List.of("d"));
++          }
++          assertEquals(name, expected, written);
++        });
++  }
+ }
+diff --git a/solr/core/src/java/org/apache/solr/api/JerseyResource.java b/solr/core/src/java/org/apache/solr/api/JerseyResource.java
+index 5061adee53dd..a8a431b04a8e 100644
+--- a/solr/core/src/java/org/apache/solr/api/JerseyResource.java
++++ b/solr/core/src/java/org/apache/solr/api/JerseyResource.java
+@@ -22,8 +22,10 @@
+ import jakarta.ws.rs.container.ContainerRequestContext;
+ import jakarta.ws.rs.core.Context;
+ import java.util.function.Supplier;
++import org.apache.solr.client.api.model.AdditionalPropertiesHolder;
+ import org.apache.solr.client.api.model.SolrJerseyResponse;
+ import org.apache.solr.common.SolrException;
++import org.apache.solr.handler.api.V2ApiUtils;
+ import org.apache.solr.jersey.CatchAllExceptionMapper;
+ import org.apache.solr.servlet.HttpSolrCall;
+ 
+@@ -104,6 +106,16 @@ protected void ensureRequiredParameterProvided(String parameterName, Object para
+     }
+   }
+ 
++  /** Rejects a request body that has properties other than the allowed ones. */
++  protected void ensureNoUnknownProperties(
++      String where, AdditionalPropertiesHolder requestBody, String... allowed) {
++    final String error =
++        V2ApiUtils.describeUnknownProperties(where, requestBody.getAdditionalProperties(), allowed);
++    if (error != null) {
++      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, error);
++    }
++  }
++
+   protected void ensureRequiredRequestBodyProvided(Object requestBody) {
+     if (requestBody == null) {
+       throw new SolrException(
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/AliasProperty.java b/solr/core/src/java/org/apache/solr/handler/admin/api/AliasProperty.java
+index 923df2196c7b..e1d48e0f3611 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/AliasProperty.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/AliasProperty.java
+@@ -121,6 +121,7 @@ public SolrJerseyResponse createOrUpdateAliasProperty(
+     if (requestBody == null) {
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Missing required request body");
+     }
++    ensureNoUnknownProperties("alias property", requestBody, "value");
+ 
+     recordCollectionForLogAndTracing(null, solrQueryRequest);
+ 
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/ClusterProperty.java b/solr/core/src/java/org/apache/solr/handler/admin/api/ClusterProperty.java
+index efce79f7e84b..f6e942c75e30 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/ClusterProperty.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/ClusterProperty.java
+@@ -111,6 +111,7 @@ public SolrJerseyResponse getClusterProperty(String propertyName) {
+   public SolrJerseyResponse createOrUpdateClusterProperty(
+       String propertyName, SetClusterPropertyRequestBody requestBody) throws IOException {
+     SolrJerseyResponse response = instantiateJerseyResponse(SolrJerseyResponse.class);
++    ensureNoUnknownProperties("cluster property", requestBody, "value");
+     clusterProperties.setClusterProperty(propertyName, requestBody.value);
+     return response;
+   }
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/CollectionProperty.java b/solr/core/src/java/org/apache/solr/handler/admin/api/CollectionProperty.java
+index c68e6ce21f22..fc2c88028adb 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/CollectionProperty.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/CollectionProperty.java
+@@ -104,6 +104,7 @@ public SolrJerseyResponse createOrUpdateCollectionProperty(
+     if (requestBody == null) {
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Missing required request body");
+     }
++    ensureNoUnknownProperties("collection property", requestBody, "value");
+     final SolrJerseyResponse response = instantiateJerseyResponse(SolrJerseyResponse.class);
+     recordCollectionForLogAndTracing(collName, solrQueryRequest);
+     modifyCollectionProperty(collName, propName, requestBody.value);
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/DeleteReplica.java b/solr/core/src/java/org/apache/solr/handler/admin/api/DeleteReplica.java
+index 2e6a2d648a92..980000b73dd3 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/DeleteReplica.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/DeleteReplica.java
+@@ -154,6 +154,16 @@ public SubResponseAccumulatingJerseyResponse deleteReplicasByCountAllShards(
+     if (requestBody == null) {
+       throw new SolrException(BAD_REQUEST, "Request body is required but missing");
+     }
++    ensureNoUnknownProperties(
++        "scale",
++        requestBody,
++        COUNT_PROP,
++        FOLLOW_ALIASES,
++        DELETE_INSTANCE_DIR,
++        DELETE_DATA_DIR,
++        DELETE_INDEX,
++        ONLY_IF_DOWN,
++        ASYNC);
+     ensureRequiredParameterProvided(COLLECTION_PROP, collectionName);
+     ensureRequiredParameterProvided(COUNT_PROP, requestBody.numToDelete);
+     fetchAndValidateZooKeeperAwareCoreContainer();
+diff --git a/solr/core/src/java/org/apache/solr/handler/admin/api/UpdateSchema.java b/solr/core/src/java/org/apache/solr/handler/admin/api/UpdateSchema.java
+index 1a86f5308c26..ae334a32f61b 100644
+--- a/solr/core/src/java/org/apache/solr/handler/admin/api/UpdateSchema.java
++++ b/solr/core/src/java/org/apache/solr/handler/admin/api/UpdateSchema.java
+@@ -49,6 +49,7 @@
+ import org.apache.solr.request.SolrQueryRequest;
+ import org.apache.solr.schema.IndexSchema;
+ import org.apache.solr.schema.SchemaManager;
++import org.apache.solr.schema.SchemaManagerUtils;
+ import org.apache.solr.security.PermissionNameProvider;
+ 
+ public class UpdateSchema extends JerseyResource implements UpdateSchemaApi {
+@@ -198,6 +199,9 @@ private SolrJerseyResponse runCopyFieldOperation(
+     }
+     final var destinations = new HashSet<String>();
+     for (CopyFieldDestination rule : requestBody) {
++      if (rule != null) {
++        ensureNoUnknownCopyFieldProperties(rule);
++      }
+       ensureRequiredParameterProvided("dest", rule == null ? null : rule.dest);
+       if (!destinations.add(rule.dest)) {
+         throw new SolrException(
+@@ -213,6 +217,18 @@ private SolrJerseyResponse runCopyFieldOperation(
+     return response;
+   }
+ 
++  private static void ensureNoUnknownCopyFieldProperties(CopyFieldDestination rule) {
++    final String error =
++        SchemaManagerUtils.describeUnknownCopyFieldProperties(
++            "copy-field destination",
++            rule.getAdditionalProperties(),
++            IndexSchema.DESTINATION,
++            IndexSchema.MAX_CHARS);
++    if (error != null) {
++      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, error);
++    }
++  }
++
+   @Override
+   @PermissionName(PermissionNameProvider.Name.SCHEMA_EDIT_PERM)
+   public SolrJerseyResponse deleteCopyFields(String sourceField) throws Exception {
+diff --git a/solr/core/src/java/org/apache/solr/handler/api/V2ApiUtils.java b/solr/core/src/java/org/apache/solr/handler/api/V2ApiUtils.java
+index 25fd8e7440f5..18db78063a83 100644
+--- a/solr/core/src/java/org/apache/solr/handler/api/V2ApiUtils.java
++++ b/solr/core/src/java/org/apache/solr/handler/api/V2ApiUtils.java
+@@ -24,9 +24,11 @@
+ import com.fasterxml.jackson.annotation.JsonAnyGetter;
+ import com.fasterxml.jackson.annotation.JsonProperty;
+ import java.util.ArrayList;
++import java.util.Collection;
+ import java.util.Date;
+ import java.util.List;
+ import java.util.Map;
++import java.util.stream.Collectors;
+ import org.apache.solr.client.api.model.SolrJerseyResponse;
+ import org.apache.solr.client.api.util.ReflectWritable;
+ import org.apache.solr.common.MapWriter.EntryWriter;
+@@ -46,6 +48,43 @@ private V2ApiUtils() {
+     /* Private ctor prevents instantiation */
+   }
+ 
++  /**
++   * Describes the properties of a request that it should not have. Those with a null value are
++   * ignored.
++   *
++   * @param where what the properties belong to, e.g. the name of a command
++   * @param additional the properties that the request does not declare
++   * @return the error message, or null if there are no unknown properties
++   */
++  public static String describeUnknownProperties(
++      String where, Map<String, Object> additional, String... allowed) {
++    // SolrJ sends unset fields as null, so a newer client may send properties unknown here
++    final List<String> unknown =
++        additional.entrySet().stream()
++            .filter(e -> e.getValue() != null)
++            .map(Map.Entry::getKey)
++            .toList();
++    if (unknown.isEmpty()) {
++      return null;
++    }
++    final int last = allowed.length - 1;
++    final String allowedNames =
++        last == 0
++            ? quoteAndJoin(List.of(allowed)) + " is"
++            : quoteAndJoin(List.of(allowed).subList(0, last)) + " and '" + allowed[last] + "' are";
++    return (unknown.size() == 1 ? "Unknown property " : "Unknown properties ")
++        + quoteAndJoin(unknown)
++        + " in '"
++        + where
++        + "': only "
++        + allowedNames
++        + " allowed";
++  }
++
++  private static String quoteAndJoin(Collection<String> names) {
++    return names.stream().collect(Collectors.joining("', '", "'", "'"));
++  }
++
+   public static void flattenMapWithPrefix(
+       Map<String, Object> toFlatten, Map<String, Object> destination, String additionalPrefix) {
+     if (toFlatten == null || toFlatten.isEmpty() || destination == null) {
+diff --git a/solr/core/src/java/org/apache/solr/handler/designer/SchemaDesignerConfigSetHelper.java b/solr/core/src/java/org/apache/solr/handler/designer/SchemaDesignerConfigSetHelper.java
+index b46a508b5274..f15be8e743db 100644
+--- a/solr/core/src/java/org/apache/solr/handler/designer/SchemaDesignerConfigSetHelper.java
++++ b/solr/core/src/java/org/apache/solr/handler/designer/SchemaDesignerConfigSetHelper.java
+@@ -36,7 +36,6 @@
+ import java.nio.file.Path;
+ import java.util.ArrayList;
+ import java.util.Arrays;
+-import java.util.Collection;
+ import java.util.Comparator;
+ import java.util.HashMap;
+ import java.util.HashSet;
+@@ -51,6 +50,7 @@
+ import java.util.concurrent.atomic.AtomicReference;
+ import java.util.stream.Collectors;
+ import org.apache.lucene.util.IOSupplier;
++import org.apache.solr.client.api.model.AddCopyFieldOperation;
+ import org.apache.solr.client.api.model.SchemaDesignerConfigsResponse.Language;
+ import org.apache.solr.client.solrj.SolrRequest;
+ import org.apache.solr.client.solrj.SolrResponse;
+@@ -72,6 +72,7 @@
+ import org.apache.solr.common.cloud.ZkMaintenanceUtils;
+ import org.apache.solr.common.cloud.ZkStateReader;
+ import org.apache.solr.common.params.ModifiableSolrParams;
++import org.apache.solr.common.util.CommandOperation;
+ import org.apache.solr.common.util.EnvUtils;
+ import org.apache.solr.common.util.SimpleOrderedMap;
+ import org.apache.solr.common.util.Utils;
+@@ -88,6 +89,7 @@
+ import org.apache.solr.schema.ManagedIndexSchema;
+ import org.apache.solr.schema.ManagedIndexSchemaFactory;
+ import org.apache.solr.schema.SchemaField;
++import org.apache.solr.schema.SchemaManagerUtils;
+ import org.apache.solr.schema.SchemaMetadata;
+ import org.apache.solr.schema.TextField;
+ import org.apache.solr.servlet.CoreContainerProvider;
+@@ -176,18 +178,17 @@ public String addSchemaObject(String configSet, Map<String, Object> addJson)
+       addAction = new SchemaRequest.AddDynamicField(fieldAttrs);
+     } else if (addJson.containsKey("add-copy-field")) {
+       action = "add-copy-field";
+-      Map<String, Object> map = (Map<String, Object>) addJson.get(action);
+-      Object dest = map.get("dest");
+-      List<String> destFields = null;
+-      if (dest instanceof String) {
+-        destFields = List.of((String) dest);
+-      } else if (dest instanceof List) {
+-        destFields = (List<String>) dest;
+-      } else if (dest instanceof Collection) {
+-        Collection<String> destColl = (Collection<String>) dest;
+-        destFields = new ArrayList<>(destColl);
++      AddCopyFieldOperation copyField =
++          (AddCopyFieldOperation)
++              SchemaManagerUtils.convertToSchemaChangeOperations(
++                  new CommandOperation(action, addJson.get(action)));
++      String unknownProperties = SchemaManagerUtils.describeUnknownProperties(copyField);
++      if (unknownProperties != null) {
++        throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, unknownProperties);
+       }
+-      addAction = new SchemaRequest.AddCopyField((String) map.get("source"), destFields);
++      addAction =
++          new SchemaRequest.AddCopyField(
++              copyField.source, copyField.destinations, copyField.maxChars);
+     } else if (addJson.containsKey("add-field-type")) {
+       action = "add-field-type";
+       Map<String, Object> fieldAttrs = (Map<String, Object>) addJson.get(action);
+diff --git a/solr/core/src/java/org/apache/solr/schema/SchemaManager.java b/solr/core/src/java/org/apache/solr/schema/SchemaManager.java
+index 7656275aa801..b6c3fce98500 100644
+--- a/solr/core/src/java/org/apache/solr/schema/SchemaManager.java
++++ b/solr/core/src/java/org/apache/solr/schema/SchemaManager.java
+@@ -155,6 +155,10 @@ private List<Map<String, Object>> doOperations(List<SchemaChange> operations)
+         for (SchemaChange op : operations) {
+           OpType opType = OpType.get(op.operationType);
+           try {
++            String unknownProperties = SchemaManagerUtils.describeUnknownProperties(op);
++            if (unknownProperties != null) {
++              throw new SchemaOperationException(unknownProperties);
++            }
+             opType.perform(op, this);
+           } catch (SchemaOperationException soe) {
+             errors.add(
+diff --git a/solr/core/src/java/org/apache/solr/schema/SchemaManagerUtils.java b/solr/core/src/java/org/apache/solr/schema/SchemaManagerUtils.java
+index 627b46caccec..680ff6ef03e7 100644
+--- a/solr/core/src/java/org/apache/solr/schema/SchemaManagerUtils.java
++++ b/solr/core/src/java/org/apache/solr/schema/SchemaManagerUtils.java
+@@ -19,10 +19,19 @@
+ import static org.apache.solr.client.api.model.SchemaChange.OPERATION_TYPE_PROP;
+ 
+ import com.fasterxml.jackson.core.type.TypeReference;
++import com.fasterxml.jackson.databind.JsonMappingException;
++import java.util.HashMap;
+ import java.util.Map;
++import org.apache.solr.client.api.model.AddCopyFieldOperation;
++import org.apache.solr.client.api.model.DeleteCopyFieldOperation;
++import org.apache.solr.client.api.model.DeleteDynamicFieldOperation;
++import org.apache.solr.client.api.model.DeleteFieldOperation;
++import org.apache.solr.client.api.model.DeleteFieldTypeOperation;
+ import org.apache.solr.client.api.model.SchemaChange;
++import org.apache.solr.client.api.model.SetSchemaMetaOperation;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.util.CommandOperation;
++import org.apache.solr.handler.api.V2ApiUtils;
+ import org.apache.solr.jersey.SolrJacksonMapper;
+ 
+ public class SchemaManagerUtils {
+@@ -32,10 +41,67 @@ public static SchemaChange convertToSchemaChangeOperations(CommandOperation toCo
+       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "No such operation: " + opName);
+     }
+ 
+-    final var operationData = toConvert.getDataMap();
++    final var operationData = new HashMap<>(toConvert.getDataMap());
+     operationData.put(OPERATION_TYPE_PROP, opName);
+ 
+-    return SolrJacksonMapper.getObjectMapper().convertValue(operationData, SchemaChange.class);
++    try {
++      return SolrJacksonMapper.getObjectMapper().convertValue(operationData, SchemaChange.class);
++    } catch (IllegalArgumentException e) {
++      throw new SolrException(
++          SolrException.ErrorCode.BAD_REQUEST, describeConversionError(opName, e), e);
++    }
++  }
++
++  private static String describeConversionError(String opName, IllegalArgumentException e) {
++    if (e.getCause() instanceof JsonMappingException cause && !cause.getPath().isEmpty()) {
++      return "Invalid value of '"
++          + cause.getPath().getFirst().getFieldName()
++          + "' in '"
++          + opName
++          + "': "
++          + cause.getOriginalMessage();
++    }
++    return "Invalid '" + opName + "' command: " + e.getMessage();
++  }
++
++  /**
++   * Describes the properties of a command that has a fixed set of them, but was given others.
++   *
++   * @return the error message, or null if the command is valid in this respect
++   */
++  public static String describeUnknownProperties(SchemaChange op) {
++    final var additional = op.getAdditionalProperties();
++    if (op instanceof AddCopyFieldOperation) {
++      return describeUnknownCopyFieldProperties(
++          op.operationType,
++          additional,
++          IndexSchema.SOURCE,
++          IndexSchema.DESTINATION,
++          IndexSchema.MAX_CHARS);
++    } else if (op instanceof DeleteCopyFieldOperation) {
++      return describeUnknownCopyFieldProperties(
++          op.operationType, additional, IndexSchema.SOURCE, IndexSchema.DESTINATION);
++    } else if (op instanceof DeleteFieldOperation
++        || op instanceof DeleteDynamicFieldOperation
++        || op instanceof DeleteFieldTypeOperation) {
++      return V2ApiUtils.describeUnknownProperties(op.operationType, additional, IndexSchema.NAME);
++    } else if (op instanceof SetSchemaMetaOperation) {
++      return V2ApiUtils.describeUnknownProperties(
++          op.operationType, additional, SchemaMetadata.META);
++    }
++    return null; // the other commands accept any property, and validate it later
++  }
++
++  /**
++   * Like {@link V2ApiUtils#describeUnknownProperties}, and explains that copyField rules have no
++   * metadata if that is one of the unknown properties.
++   */
++  public static String describeUnknownCopyFieldProperties(
++      String where, Map<String, Object> additional, String... allowed) {
++    final String error = V2ApiUtils.describeUnknownProperties(where, additional, allowed);
++    return additional.get(SchemaMetadata.META) != null
++        ? error + "; copyField rules have no metadata"
++        : error;
+   }
+ 
+   // TODO This utility exists because ManagedIndexSchema currently consumes op data in "Map" form.
+diff --git a/solr/core/src/test/org/apache/solr/cloud/AliasIntegrationTest.java b/solr/core/src/test/org/apache/solr/cloud/AliasIntegrationTest.java
+index ceb0bdb71842..c17fe757f210 100644
+--- a/solr/core/src/test/org/apache/solr/cloud/AliasIntegrationTest.java
++++ b/solr/core/src/test/org/apache/solr/cloud/AliasIntegrationTest.java
+@@ -265,10 +265,44 @@ public void testModifyPropertiesV2() throws Exception {
+             .send());
+     checkFooAndBarMeta(aliasName, zkStateReader, "zab", "bam");
+ 
++    // a misspelled property is an error, not a removal
++    ContentResponse misspelled =
++        httpClient
++            .newRequest(baseUrl + aliasPropertyApi)
++            .method(HttpMethod.PUT)
++            .body(
++                new StringRequestContent(
++                    "application/json", "{ \"val\": \"new\" }", StandardCharsets.UTF_8))
++            .send();
++    assertEquals(400, misspelled.getStatus());
++    assertTrue(
++        misspelled.getContentAsString(),
++        misspelled.getContentAsString().contains("Unknown property 'val'"));
++    checkFooAndBarMeta(aliasName, zkStateReader, "zab", "bam");
++
+     assertSuccess(
+         httpClient.newRequest(baseUrl + aliasPropertyApi).method(HttpMethod.DELETE).send());
+     checkFooAndBarMeta(aliasName, zkStateReader, null, "bam");
+ 
++    // an explicit null removes the property too
++    body = "{ \"properties\": { \"foo\": \"again\" } }";
++    assertSuccess(
++        httpClient
++            .newRequest(baseUrl + aliasApi)
++            .method(HttpMethod.PUT)
++            .body(new StringRequestContent("application/json", body, StandardCharsets.UTF_8))
++            .send());
++    checkFooAndBarMeta(aliasName, zkStateReader, "again", "bam");
++    assertSuccess(
++        httpClient
++            .newRequest(baseUrl + aliasPropertyApi)
++            .method(HttpMethod.PUT)
++            .body(
++                new StringRequestContent(
++                    "application/json", "{ \"value\": null }", StandardCharsets.UTF_8))
++            .send());
++    checkFooAndBarMeta(aliasName, zkStateReader, null, "bam");
++
+     body = "{ \"properties\": { \"bar\": \"\" } }";
+     assertSuccess(
+         httpClient
+diff --git a/solr/core/src/test/org/apache/solr/cloud/CollectionPropsTest.java b/solr/core/src/test/org/apache/solr/cloud/CollectionPropsTest.java
+index 88e35bb3ef4e..4a8460bc109f 100644
+--- a/solr/core/src/test/org/apache/solr/cloud/CollectionPropsTest.java
++++ b/solr/core/src/test/org/apache/solr/cloud/CollectionPropsTest.java
+@@ -28,7 +28,9 @@
+ import java.util.concurrent.atomic.AtomicInteger;
+ import java.util.concurrent.atomic.AtomicReference;
+ import org.apache.solr.SolrTestCaseJ4;
++import org.apache.solr.client.solrj.RemoteSolrException;
+ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
++import org.apache.solr.client.solrj.request.V2Request;
+ import org.apache.solr.client.solrj.response.CollectionAdminResponse;
+ import org.apache.solr.common.cloud.CollectionProperties;
+ import org.apache.solr.common.cloud.CollectionPropsWatcher;
+@@ -145,6 +147,31 @@ public boolean onStateChanged(Map<String, String> collectionProperties) {
+     checkValue("property1", "value1");
+   }
+ 
++  @Test
++  public void testV2UpdateRejectsUnknownProperties() throws Exception {
++    new CollectionProperties(zkClient()).setCollectionProperty(collectionName, "property1", "old");
++
++    RemoteSolrException e =
++        expectThrows(RemoteSolrException.class, () -> v2Put("property1", Map.of("val", "new")));
++    assertEquals(400, e.code());
++    assertTrue(e.getMessage(), e.getMessage().contains("Unknown property 'val'"));
++    checkValue("property1", "old");
++
++    // an explicit null still removes the property
++    Map<String, Object> nullValue = new HashMap<>();
++    nullValue.put("value", null);
++    v2Put("property1", nullValue);
++    checkValue("property1", null);
++  }
++
++  private void v2Put(String propertyName, Map<String, Object> body) throws Exception {
++    new V2Request.Builder("/collections/" + collectionName + "/properties/" + propertyName)
++        .PUT()
++        .withPayload(body)
++        .build()
++        .process(cluster.getSolrClient());
++  }
++
+   private void checkValue(String propertyName, String expectedValue) {
+     final Object value =
+         cluster.getZkStateReader().getCollectionProperties(collectionName).get(propertyName);
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/ClusterPropsAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/ClusterPropsAPITest.java
+index 2484b67bfe32..5276028bed7c 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/ClusterPropsAPITest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/ClusterPropsAPITest.java
+@@ -18,6 +18,7 @@
+ package org.apache.solr.handler.admin.api;
+ 
+ import static org.apache.solr.common.util.Utils.getObjectByPath;
++import static org.hamcrest.Matchers.containsString;
+ import static org.hamcrest.Matchers.hasItem;
+ import static org.hamcrest.Matchers.not;
+ 
+@@ -26,6 +27,7 @@
+ import java.util.Map;
+ import org.apache.solr.cloud.SolrCloudTestCase;
+ import org.apache.solr.common.util.Utils;
++import org.eclipse.jetty.client.ContentResponse;
+ import org.eclipse.jetty.client.StringRequestContent;
+ import org.junit.After;
+ import org.junit.Before;
+@@ -198,4 +200,37 @@ public void testClusterPropertyFetchNonExistentProperty() throws Exception {
+     var response = httpClient.GET(path);
+     assertEquals(404, response.getStatus());
+   }
++
++  @Test
++  public void testClusterPropertyRejectsUnknownProperties() throws Exception {
++    String path = baseUrlV2ClusterProps + "/" + testClusterProperty;
++    assertEquals(200, put(path, "{\"value\": \"old\"}").getStatus());
++
++    var response = put(path, "{\"val\": \"new\"}");
++    assertEquals(400, response.getStatus());
++    assertThat(response.getContentAsString(), containsString("Unknown property 'val'"));
++    var o = (Map<?, ?>) Utils.fromJSONString(get(path).getContentAsString());
++    assertEquals("old", getObjectByPath(o, true, "clusterProperty/value"));
++
++    assertEquals(200, put(path, "{\"value\": \"newer\", \"bogus\": null}").getStatus());
++
++    // an explicit null is the documented way to unset the property with this endpoint
++    assertEquals(200, put(path, "{\"value\": null}").getStatus());
++    assertEquals(404, get(path).getStatus());
++  }
++
++  private static ContentResponse get(String path) throws Exception {
++    return cluster.getJettySolrRunner(0).getSolrClient().getHttpClient().GET(path);
++  }
++
++  private static ContentResponse put(String path, String json) throws Exception {
++    return cluster
++        .getJettySolrRunner(0)
++        .getSolrClient()
++        .getHttpClient()
++        .newRequest(path)
++        .method("PUT")
++        .body(new StringRequestContent("application/json", json, StandardCharsets.UTF_8))
++        .send();
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/DeleteReplicaAPITest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/DeleteReplicaAPITest.java
+index 5ad1cfdbcad8..068e94716e12 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/DeleteReplicaAPITest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/DeleteReplicaAPITest.java
+@@ -26,11 +26,15 @@
+ import static org.apache.solr.common.params.CoreAdminParams.DELETE_DATA_DIR;
+ import static org.apache.solr.common.params.CoreAdminParams.DELETE_INDEX;
+ import static org.apache.solr.common.params.CoreAdminParams.DELETE_INSTANCE_DIR;
++import static org.hamcrest.Matchers.containsString;
++import static org.mockito.Mockito.verifyNoInteractions;
+ import static org.mockito.Mockito.when;
+ 
++import java.util.List;
+ import org.apache.solr.client.api.model.ScaleCollectionRequestBody;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.params.CollectionParams;
++import org.apache.solr.jersey.SolrJacksonMapper;
+ import org.junit.Before;
+ import org.junit.Test;
+ 
+@@ -175,4 +179,24 @@ public void testMissingValuesExcludedFromRemoteMessage() throws Exception {
+           assertEquals("someReplicaName", message.get(REPLICA));
+         });
+   }
++
++  @Test
++  public void testScaleRejectsUnknownProperties() throws Exception {
++    for (String misspelled : List.of("deleteDatadir", "onlyifDown")) {
++      final var body =
++          SolrJacksonMapper.getObjectMapper()
++              .readValue(
++                  "{\"count\": 1, \"" + misspelled + "\": false, \"bogus\": null}",
++                  ScaleCollectionRequestBody.class);
++
++      final SolrException thrown =
++          expectThrows(
++              SolrException.class, () -> api.deleteReplicasByCountAllShards("someCollName", body));
++
++      assertEquals(400, thrown.code());
++      assertThat(
++          thrown.getMessage(), containsString("Unknown property '" + misspelled + "' in 'scale'"));
++    }
++    verifyNoInteractions(mockCommandRunner);
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/handler/admin/api/V2CopyFieldApiTest.java b/solr/core/src/test/org/apache/solr/handler/admin/api/V2CopyFieldApiTest.java
+index 0f40d15316c8..2a3de42c8a61 100644
+--- a/solr/core/src/test/org/apache/solr/handler/admin/api/V2CopyFieldApiTest.java
++++ b/solr/core/src/test/org/apache/solr/handler/admin/api/V2CopyFieldApiTest.java
+@@ -19,6 +19,7 @@
+ import java.nio.charset.StandardCharsets;
+ import java.util.ArrayList;
+ import java.util.Arrays;
++import java.util.HashMap;
+ import java.util.List;
+ import java.util.Map;
+ import java.util.stream.Collectors;
+@@ -572,4 +573,33 @@ public void testAddRequiresDestinations() throws Exception {
+     assertEquals(400, thrown.code());
+     assertTrue("unexpected message: " + thrown.getMessage(), thrown.getMessage().contains("dest"));
+   }
++
++  @Test
++  public void testUnknownPropertiesAreRejected() throws Exception {
++    putCopyFields(SOURCE, rules(DEST_ONE));
++    var payload =
++        List.of(
++            Map.of("dest", DEST_ONE),
++            Map.of("dest", DEST_TWO, "maxchars", 20, "meta", Map.of("dc:description", "x")));
++
++    for (var thrown :
++        List.of(
++            expectThrows(RemoteSolrException.class, () -> putCopyFields(SOURCE, payload)),
++            expectThrows(RemoteSolrException.class, () -> postCopyFields(SOURCE, payload)))) {
++      assertEquals(400, thrown.code());
++      assertTrue(
++          thrown.getMessage(),
++          thrown.getMessage().contains("Unknown properties 'maxchars', 'meta'"));
++      assertTrue(
++          thrown.getMessage(), thrown.getMessage().contains("copyField rules have no metadata"));
++    }
++    assertEquals(List.of(DEST_ONE), destinationsOf(SOURCE));
++
++    // a newer SolrJ sends properties that this version doesn't know as null, if they are unset
++    var nullProperty = new HashMap<String, Object>();
++    nullProperty.put("dest", DEST_TWO);
++    nullProperty.put("bogus", null);
++    putCopyFields(SOURCE, List.of(nullProperty));
++    assertEquals(List.of(DEST_TWO), destinationsOf(SOURCE));
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/handler/designer/TestSchemaDesigner.java b/solr/core/src/test/org/apache/solr/handler/designer/TestSchemaDesigner.java
+index 122282dc14fc..7c94a753630f 100644
+--- a/solr/core/src/test/org/apache/solr/handler/designer/TestSchemaDesigner.java
++++ b/solr/core/src/test/org/apache/solr/handler/designer/TestSchemaDesigner.java
+@@ -1470,6 +1470,45 @@ public void testFailedUpdateOfDynamicFieldMatchKeepsDynamicBase() throws Excepti
+     assertEquals(List.of("genre_s"), names(updateResponse.dynamicFieldMatches));
+   }
+ 
++  @Test
++  public void testAddCopyFieldKeepsMaxCharsAndRejectsUnknownProperties() throws Exception {
++    String configSet = "addCopyFieldProps";
++    int schemaVersion = schemaDesigner.prepNewSchema(configSet, null).schemaVersion;
++    schemaVersion =
++        schemaDesigner.addSchemaObject(
++                configSet, schemaVersion, loadAddBody("schema-designer/add-new-field.json"))
++            .schemaVersion;
++
++    SchemaDesignerAddRequestBody addCopy = new SchemaDesignerAddRequestBody();
++    addCopy.addCopyField = Map.of("source", "keywords", "dest", "_text_", "maxChars", 20);
++    schemaVersion = schemaDesigner.addSchemaObject(configSet, schemaVersion, addCopy).schemaVersion;
++    assertEquals(Map.of("_text_", 20), copyFieldLimits(configSet, "keywords"));
++
++    addCopy.addCopyField = Map.of("source", "id", "dest", List.of("_text_", "keywords"));
++    schemaVersion = schemaDesigner.addSchemaObject(configSet, schemaVersion, addCopy).schemaVersion;
++    assertEquals(Set.of("_text_", "keywords"), copyFieldLimits(configSet, "id").keySet());
++
++    addCopy.addCopyField = Map.of("source", "keywords", "dest", "id", "maxchars", 20);
++    final int finalVersion = schemaVersion;
++    SolrException exc =
++        expectThrows(
++            SolrException.class,
++            () -> schemaDesigner.addSchemaObject(configSet, finalVersion, addCopy));
++    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, exc.code());
++    assertTrue(
++        exc.getMessage(),
++        exc.getMessage().contains("Unknown property 'maxchars' in 'add-copy-field'"));
++    assertEquals(Set.of("_text_"), copyFieldLimits(configSet, "keywords").keySet());
++  }
++
++  private Map<String, Integer> copyFieldLimits(String configSet, String source) {
++    return schemaDesigner
++        .loadLatestSchema(getMutableId(configSet))
++        .getCopyFieldsList(source)
++        .stream()
++        .collect(Collectors.toMap(cf -> cf.getDestination().getName(), cf -> cf.getMaxChars()));
++  }
++
+   @Test
+   public void testUpdateDynamicFieldMatchKeepsPatternCopyFields() throws Exception {
+     String configSet = "dynamicFieldCopyFields";
+diff --git a/solr/core/src/test/org/apache/solr/rest/schema/TestBulkSchemaAPI.java b/solr/core/src/test/org/apache/solr/rest/schema/TestBulkSchemaAPI.java
+index 33a1af0ce1aa..a885e272b1d2 100644
+--- a/solr/core/src/test/org/apache/solr/rest/schema/TestBulkSchemaAPI.java
++++ b/solr/core/src/test/org/apache/solr/rest/schema/TestBulkSchemaAPI.java
+@@ -590,6 +590,88 @@ public void testInvalidMetadataErrorsNameTheElementAndTheKey() throws Exception
+     assertNull(getAsMap("/schema/fields/err_new", restTestHarness).get("field"));
+   }
+ 
++  @SuppressWarnings({"rawtypes"})
++  public void testUnknownPropertiesOfFixedPropertyCommandsAreRejected() throws Exception {
++    String setup =
++        """
++        {'add-field-type': {'name': 'unkType', 'class': 'solr.StrField'},
++         'add-field': [{'name': 'unk_src', 'type': 'string'},
++                       {'name': 'unk_dest', 'type': 'string'},
++                       {'name': 'unk_dest2', 'type': 'string'}],
++         'add-dynamic-field': {'name': '*_unkdyn', 'type': 'string'},
++         'add-copy-field': {'source': 'unk_src', 'dest': 'unk_dest'},
++         'set-schema-meta': {'meta': {'dc:description': 'before'}}}
++        """;
++    Map map = (Map) fromJSONString(restTestHarness.post("/schema", json(setup)));
++    assertNull(map.toString(), map.get("error"));
++    Object before = getAsMap("/schema?includeMetadata=true", restTestHarness).get("schema");
++
++    String[][] commands = {
++      {"add-copy-field", "'source': 'unk_src', 'dest': 'unk_dest2'"},
++      {"delete-copy-field", "'source': 'unk_src', 'dest': 'unk_dest'"},
++      {"delete-field", "'name': 'unk_dest2'"},
++      {"delete-dynamic-field", "'name': '*_unkdyn'"},
++      {"delete-field-type", "'name': 'unkType'"},
++      {"set-schema-meta", "'meta': {'dc:description': 'after'}"},
++    };
++    for (String[] c : commands) {
++      String errors = schemaErrors("{'" + c[0] + "': {" + c[1] + ", 'bogus': 'x'}}");
++      assertThat(errors, containsString("Unknown property 'bogus' in '" + c[0] + "'"));
++    }
++
++    // a misspelled required property is named, rather than reported as missing
++    assertThat(
++        schemaErrors("{'add-copy-field': {'src': 'unk_src', 'dest': 'unk_dest2'}}"),
++        containsString("Unknown property 'src' in 'add-copy-field'"));
++
++    String copyFieldErrors =
++        schemaErrors(
++            "{'add-copy-field': {'source': 'title', 'dest': 'text', 'maxchars': 10,"
++                + " 'meta': {'dc:description': 'x'}}}");
++    assertThat(
++        copyFieldErrors,
++        containsString(
++            "Unknown properties 'maxchars', 'meta' in 'add-copy-field':"
++                + " only 'source', 'dest' and 'maxChars' are allowed"));
++    assertThat(copyFieldErrors, containsString("copyField rules have no metadata"));
++
++    // a bad command makes the whole batch fail
++    assertThat(
++        schemaErrors(
++            "{'add-field': {'name': 'unk_new', 'type': 'string'},"
++                + " 'delete-field': {'name': 'unk_dest2', 'bogus': 'x'}}"),
++        containsString("Unknown property 'bogus' in 'delete-field'"));
++
++    assertEquals(before, getAsMap("/schema?includeMetadata=true", restTestHarness).get("schema"));
++  }
++
++  public void testInvalidCopyFieldMaxCharsIsABadRequest() throws Exception {
++    Map<?, ?> map =
++        (Map<?, ?>)
++            fromJSONString(
++                restTestHarness.post(
++                    "/schema",
++                    json(
++                        "{'add-copy-field': {'source': 'title', 'dest': 'text', 'maxChars': 'abc'}}")));
++    Map<?, ?> error = (Map<?, ?>) map.get("error");
++    assertNotNull(map.toString(), error);
++    assertEquals(map.toString(), 400L, ((Number) error.get("code")).longValue());
++    assertThat(error.get("msg").toString(), containsString("maxChars"));
++  }
++
++  /** Posts a request that must fail with 400, and returns the messages without the commands. */
++  private static String schemaErrors(String payload) throws Exception {
++    Map<?, ?> map = (Map<?, ?>) fromJSONString(restTestHarness.post("/schema", json(payload)));
++    Map<?, ?> error = (Map<?, ?>) map.get("error");
++    assertNotNull(payload + " -> " + map, error);
++    assertEquals(payload, 400L, ((Number) error.get("code")).longValue());
++    return ((List<?>) error.get("details"))
++        .stream()
++            .map(d -> String.valueOf(((Map<?, ?>) d).get("errorMessages")))
++            .toList()
++            .toString();
++  }
++
+   @SuppressWarnings({"rawtypes"})
+   public void testUnknownCommandIsABadRequest() throws Exception {
+     Map map =
+diff --git a/solr/core/src/test/org/apache/solr/schema/SchemaManagerUtilsTest.java b/solr/core/src/test/org/apache/solr/schema/SchemaManagerUtilsTest.java
+index 6449175e0734..eafbe6e8ed05 100644
+--- a/solr/core/src/test/org/apache/solr/schema/SchemaManagerUtilsTest.java
++++ b/solr/core/src/test/org/apache/solr/schema/SchemaManagerUtilsTest.java
+@@ -21,10 +21,13 @@
+ 
+ import java.util.HashMap;
+ import java.util.Map;
++import java.util.Set;
+ import org.apache.solr.SolrTestCase;
++import org.apache.solr.client.api.model.SchemaChange;
+ import org.apache.solr.client.api.model.UpsertFieldOperation;
+ import org.apache.solr.common.SolrException;
+ import org.apache.solr.common.util.CommandOperation;
++import org.apache.solr.jersey.SolrJacksonMapper;
+ import org.junit.Test;
+ 
+ /** Unit tests for {@link SchemaManagerUtils} */
+@@ -63,4 +66,53 @@ public void testConvertsCommandOperationToSchemaOperation() {
+     assertEquals("my.FieldType", replaceFieldSchemaOpCast.type);
+     assertEquals(Boolean.TRUE, replaceFieldSchemaOpCast.getAdditionalProperties().get("stored"));
+   }
++
++  @Test
++  public void testUnknownPropertiesWithNullValueAreNotReported() throws Exception {
++    assertNull(
++        SchemaManagerUtils.describeUnknownProperties(
++            parseV2(
++                """
++                {"operationType": "add-copy-field", "source": "s", "dest": "d",
++                 "bogus": null, "meta": null}""")));
++    assertEquals(
++        "Unknown property 'maxchars' in 'add-copy-field':"
++            + " only 'source', 'dest' and 'maxChars' are allowed",
++        SchemaManagerUtils.describeUnknownProperties(
++            parseV2(
++                """
++                {"operationType": "add-copy-field", "source": "s", "dest": "d",
++                 "maxchars": 10, "bogus": null, "meta": null}""")));
++  }
++
++  @Test
++  public void testUpsertCommandsKeepPropertiesWithNullValue() throws Exception {
++    final var op =
++        parseV2(
++            """
++            {"operationType": "add-field", "name": "n", "type": "t", "meta": null}""");
++    assertNull(SchemaManagerUtils.describeUnknownProperties(op));
++    assertEquals(Set.of("meta"), op.getAdditionalProperties().keySet());
++  }
++
++  /** Parses a command as the v2 API does. The v1 conversion drops properties that are null. */
++  private static SchemaChange parseV2(String json) throws Exception {
++    return SolrJacksonMapper.getObjectMapper().readValue(json, SchemaChange.class);
++  }
++
++  @Test
++  public void testReportsErrorWhenPropertyValueHasTheWrongType() {
++    // an immutable map: the Schema Designer passes these
++    final var badMaxChars =
++        new CommandOperation(
++            "add-copy-field", Map.of("source", "s", "dest", "d", "maxChars", "abc"));
++
++    final var thrown =
++        expectThrows(
++            SolrException.class,
++            () -> SchemaManagerUtils.convertToSchemaChangeOperations(badMaxChars));
++    assertEquals(400, thrown.code());
++    assertThat(thrown.getMessage(), containsStringIgnoringCase("'maxChars' in 'add-copy-field'"));
++    assertThat(thrown.getMessage(), containsStringIgnoringCase("abc"));
++  }
+ }
+diff --git a/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java b/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java
+index 228e4481c7ee..e7b9cc8f09b7 100644
+--- a/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java
++++ b/solr/core/src/test/org/apache/solr/schema/TestManagedSchemaAPI.java
+@@ -468,6 +468,50 @@ public void testV2MissingOperationTypeIsABadRequest() throws Exception {
+     assertTrue(e.getMessage(), e.getMessage().contains("operationType"));
+   }
+ 
++  @Test
++  public void testV2BulkRejectsUnknownProperties() throws Exception {
++    String collection = "v2_unknown_props";
++    CloudSolrClient client = cluster.getSolrClient();
++    CollectionAdminRequest.createCollection(collection, "conf1", 1, 2).process(client);
++    cluster.waitForActiveCollection(collection, 1, 2);
++    addStringField("kept_field", collection, client);
++
++    List<Map<String, Object>> commands =
++        List.of(
++            Map.of(
++                "operationType",
++                "set-schema-meta",
++                "meta",
++                Map.of("dc:description", "rejected"),
++                "bogus",
++                1),
++            Map.of("operationType", "delete-field", "name", "kept_field", "bogus", 1),
++            Map.of(
++                "operationType",
++                "add-copy-field",
++                "source",
++                "kept_field",
++                "dest",
++                "_root_",
++                "bogus",
++                1));
++    for (Map<String, Object> command : commands) {
++      RemoteSolrException e =
++          expectThrows(RemoteSolrException.class, () -> v2Bulk(collection, List.of(command)));
++      assertEquals(400, e.code());
++      assertTrue(
++          e.getMessage(),
++          e.getMessage()
++              .contains("Unknown property 'bogus' in '" + command.get("operationType") + "'"));
++    }
++    assertEveryReplicaLatestSchema(
++        collection,
++        s ->
++            s.getFieldOrNull("kept_field") != null
++                && s.getCopyFieldsList("kept_field").isEmpty()
++                && !"rejected".equals(metaOf(s)));
++  }
++
+   private V2Response v2Bulk(String collection, List<Map<String, Object>> commands)
+       throws IOException, SolrServerException {
+     return new V2Request.Builder("/collections/" + collection + "/schema/bulk")
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/alias-management.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/alias-management.adoc
+index 1c9465946609..01a85b3e2923 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/alias-management.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/alias-management.adoc
+@@ -784,6 +784,16 @@ Set property _name_ to _value_.
+ +
+ A dictionary of name/value pairs of properties to be set.
+ 
++`value` (v2, single property)::
+++
++[%autowidth,frame=none]
++|===
++|Optional |Default: none
++|===
+++
++The value of the property named in the path.
++A request with any other property in its body is rejected.
++
+ `async`::
+ +
+ [%autowidth,frame=none]
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/cluster-node-management.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/cluster-node-management.adoc
+index 4925165bedd4..55b534b43b2a 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/cluster-node-management.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/cluster-node-management.adoc
+@@ -289,6 +289,7 @@ Unknown properties that don't begin with `ext.` will be rejected.
+ +
+ The value of the property.
+ If the value is empty or null, the property is unset.
++A v2 request with any other property in its body is rejected.
+ 
+ === CLUSTERPROP Response
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/collection-management.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/collection-management.adoc
+index cea2bf19ccc2..8838431e3552 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/collection-management.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/collection-management.adoc
+@@ -967,6 +967,7 @@ Appears in the path of v2 requests.
+ +
+ The value of the property.
+ When not provided in v1 requests, the property is deleted.
++A v2 request with any other property in its body is rejected.
+ 
+ === COLLECTIONPROP Response
+ 
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
+index fb1c2ca802be..8e6848b654da 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/replica-management.adoc
+@@ -512,6 +512,8 @@ curl -X PUT -H "Content-type: application/json" 'http://localhost:8983/api/colle
+ 
+ === DELETEREPLICA Parameters
+ 
++The v2 `scale` request rejects properties that are not listed here, so a misspelled option can't cause data to be deleted.
++
+ `collection`::
+ +
+ [%autowidth,frame=none]
+diff --git a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+index bc5703dff69d..4c65f55ec56e 100644
+--- a/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
++++ b/solr/solr-ref-guide/modules/indexing-guide/pages/schema-api.adoc
+@@ -91,6 +91,9 @@ The following commands are supported:
+ These commands can be issued in separate POST requests or in the same POST request.
+ Commands are executed in the order in which they are specified.
+ 
++The `add-copy-field`, `set-schema-meta` and all `delete-` commands reject properties they don't know, such as a misspelled `maxChars`.
++The request then fails with status 400, and none of its commands take effect.
++
+ In each case, the response will include the status and the time to process the request, but will not include the entire schema.
+ 
+ Requests containing only `add-field`, `add-dynamic-field`, and `add-copy-field` commands do not reload the core; other schema commands do.
+@@ -552,6 +555,7 @@ is the final path segment, and the body carries the destinations.
+ The body is an array of objects, each with a required `dest` and an optional `maxChars`.
+ Each destination can have a different limit; omitting `maxChars` or setting it to `0` copies all characters.
+ Each destination must appear only once in the array.
++Any other property is an error, including the `source` that `GET` returns with each rule.
+ +
+ [IMPORTANT]
+ ====
+diff --git a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
+index 262681ad3543..290d79278973 100644
+--- a/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
++++ b/solr/solr-ref-guide/modules/upgrade-notes/pages/major-changes-in-solr-10.adoc
+@@ -102,6 +102,18 @@ If a request no longer matches any wildcard permission, Solr falls back to permi
+ 
+ Review any permissions that use a `path` of `+*+` or ending in `+/*+` before upgrading.
+ 
++=== Unknown properties are rejected by more APIs
++
++The following requests now fail with status 400 if they contain a property that Solr doesn't know, such as a misspelled one.
++Before, Solr ignored the property and returned success.
++
++* Schema API: the `add-copy-field`, `delete-copy-field`, `delete-field`, `delete-dynamic-field`, `delete-field-type` and `set-schema-meta` commands.
++Solr 9 rejected these too; 10.0 and 10.1 did not.
++* `PUT /api/collections/_collection_/scale`.
++A misspelled `deleteDataDir`, `deleteIndex`, `deleteInstanceDir` or `onlyIfDown` could delete data that was meant to be kept.
++* `PUT /api/cluster/properties/_name_`, `PUT /api/collections/_collection_/properties/_name_` and `PUT /api/aliases/_alias_/properties/_name_`.
++A misspelled `value` deleted the property.
++
+ === Javadoc URLs Have Changed
+ 
+ The Javadocs for every Solr module are now published as one combined set, rather than one tree per module.

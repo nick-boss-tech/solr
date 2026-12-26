@@ -1,0 +1,99 @@
+diff --git a/changelog/unreleased/SOLR-18781-zk-tls-ensemble-tracking.yml b/changelog/unreleased/SOLR-18781-zk-tls-ensemble-tracking.yml
+new file mode 100644
+index 000000000000..45dc544403f9
+--- /dev/null
++++ b/changelog/unreleased/SOLR-18781-zk-tls-ensemble-tracking.yml
+@@ -0,0 +1,9 @@
++title: >
++  Disable Curator ensemble tracking for ZooKeeper TLS connections, as it could break reconnects with
++  some ZooKeeper configurations
++type: fixed
++authors:
++  - name: Adam Quigley
++links:
++  - name: SOLR-18781
++    url: https://issues.apache.org/jira/browse/SOLR-18781
+diff --git a/solr/solr-ref-guide/modules/deployment-guide/pages/zookeeper-ensemble.adoc b/solr/solr-ref-guide/modules/deployment-guide/pages/zookeeper-ensemble.adoc
+index 1399db7f0771..2b2afb5a91f1 100644
+--- a/solr/solr-ref-guide/modules/deployment-guide/pages/zookeeper-ensemble.adoc
++++ b/solr/solr-ref-guide/modules/deployment-guide/pages/zookeeper-ensemble.adoc
+@@ -371,7 +371,7 @@ When referring to the location of ZooKeeper within Solr, it's best to use the ad
+ If one happens to be down, Solr will automatically be able to send its request to another server in the list.
+ 
+ ZooKeeper version 3.5 and later supports dynamic reconfiguration of server addresses and roles.
+-But note that Solr will only be able to talk to the servers listed in the static ZooKeeper connect string.
++Solr follows these changes, except when connecting to ZooKeeper over TLS (`zookeeper.client.secure=true`), where it only talks to the servers listed in the static ZooKeeper connect string.
+ 
+ === Using a chroot
+ 
+diff --git a/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/SolrZkClient.java b/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/SolrZkClient.java
+index 729beb65471d..037fc581d01c 100644
+--- a/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/SolrZkClient.java
++++ b/solr/solrj-zookeeper/src/java/org/apache/solr/common/cloud/SolrZkClient.java
+@@ -59,6 +59,7 @@
+ import org.apache.zookeeper.KeeperException.NoNodeException;
+ import org.apache.zookeeper.WatchedEvent;
+ import org.apache.zookeeper.Watcher;
++import org.apache.zookeeper.client.ZKClientConfig;
+ import org.apache.zookeeper.data.ACL;
+ import org.apache.zookeeper.data.Stat;
+ import org.apache.zookeeper.server.quorum.flexible.QuorumVerifier;
+@@ -181,6 +182,7 @@ private SolrZkClient(
+     client =
+         CuratorFrameworkFactory.builder()
+             .ensembleProvider(new FixedEnsembleProvider(zkHost))
++            .ensembleTracker(isEnsembleTrackingSupported())
+             .namespace(chroot)
+             .sessionTimeoutMs(zkClientTimeout)
+             .connectionTimeoutMs(clientConnectTimeout)
+@@ -220,6 +222,20 @@ public CuratorFramework getCuratorFramework() {
+     return client;
+   }
+ 
++  /**
++   * Curator's EnsembleTracker only uses ZooKeeper's plaintext client ports, which a TLS client
++   * can't connect to.
++   */
++  static boolean isEnsembleTrackingSupported() {
++    if (new ZKClientConfig().getBoolean(ZKClientConfig.SECURE_CLIENT)) {
++      log.info(
++          "Disabling ZooKeeper ensemble tracking since {} is enabled",
++          ZKClientConfig.SECURE_CLIENT);
++      return false;
++    }
++    return true;
++  }
++
+   public static final String ZK_CRED_PROVIDER_CLASS_NAME_VM_PARAM_NAME = "zkCredentialsProvider";
+ 
+   protected ZkCredentialsProvider createZkCredentialsToAddAutomatically() {
+diff --git a/solr/solrj-zookeeper/src/test/org/apache/solr/common/cloud/SolrZkClientTest.java b/solr/solrj-zookeeper/src/test/org/apache/solr/common/cloud/SolrZkClientTest.java
+index de5a38e00ec3..f0acec711d70 100644
+--- a/solr/solrj-zookeeper/src/test/org/apache/solr/common/cloud/SolrZkClientTest.java
++++ b/solr/solrj-zookeeper/src/test/org/apache/solr/common/cloud/SolrZkClientTest.java
+@@ -40,6 +40,7 @@
+ import org.apache.zookeeper.WatchedEvent;
+ import org.apache.zookeeper.Watcher;
+ import org.apache.zookeeper.ZooDefs;
++import org.apache.zookeeper.client.ZKClientConfig;
+ import org.apache.zookeeper.data.ACL;
+ import org.apache.zookeeper.data.Id;
+ import org.apache.zookeeper.data.Stat;
+@@ -273,6 +274,17 @@ public void testCheckInterrupted() {
+     assertTrue(Thread.currentThread().isInterrupted());
+   }
+ 
++  @Test
++  public void testEnsembleTrackingEnabledByDefault() {
++    assertTrue(SolrZkClient.isEnsembleTrackingSupported());
++  }
++
++  @Test
++  public void testEnsembleTrackingDisabledForSecureClient() {
++    System.setProperty(ZKClientConfig.SECURE_CLIENT, "true");
++    assertFalse(SolrZkClient.isEnsembleTrackingSupported());
++  }
++
+   @Test
+   public void testInstantiationWithSolrResourceLoader() {
+     enableCustomCredentialsProvider();

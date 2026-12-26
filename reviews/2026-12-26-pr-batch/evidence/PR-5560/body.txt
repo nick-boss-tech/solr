@@ -1,0 +1,25 @@
+https://issues.apache.org/jira/browse/SOLR-18781
+
+🤖 AI Assisted (Claude)
+
+# Description
+
+Solr 10 moved to using Apache Curator for ZooKeeper in [SOLR-16116](https://issues.apache.org/jira/browse/SOLR-16116) which had the effect of enabling Curator’s ensemble tracking feature for dynamic reconfiguration by default (previously mentioned in [SOLR-14389](https://issues.apache.org/jira/browse/SOLR-14389)). Solr 9 and earlier did not utilize ensemble tracking and only used the configured connection string, unchanged.
+
+Ensemble tracking can cause issues with SolrCloud deployments configured to connect to ZooKeeper via TLS with certain configurations of ZooKeeper. This can cause Solr to replace its ZK_HOST with the addresses in /zookeeper/config on a reconnect (e.g. session expiry) and attempt to connect with plain ports. The Solr node then can't reconnect until it's restarted.
+
+Additionally, when running ZooKeeper in secure-only mode (secureClientPort only), the dynamic reconfiguration feature does not work as Curator ignores servers without a plaintext client port in /zookeeper/config.
+
+Note: with this change, Solr no longer follows dynamic reconfiguration when connecting over TLS to ZooKeeper running with `client.portUnification` (TLS accepted on the plain client port). I've opted to not add an override setting here as I think the better long-term approach is to wait until this is fixed in Curator and then re-enable this feature.
+
+# Solution
+
+- Disable Curator ensemble tracker feature when SolrZkClient is configured as a secure client (`zookeeper.client.secure=true`)
+
+# Tests
+
+- Two unit tests for ZooKeeper configuration
+
+# Checklist
+
+- [X] A human has reviewed and understands all changes in this PR.

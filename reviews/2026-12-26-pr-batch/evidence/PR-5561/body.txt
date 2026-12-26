@@ -1,0 +1,38 @@
+https://issues.apache.org/jira/browse/SOLR-18779
+
+# Description
+
+Since 10.0, Schema API commands with a fixed set of properties, such as `add-copy-field`, silently drop properties they don't know. A misspelled `maxChars` is ignored and the request still succeeds. 9.x rejected such requests.
+
+Four other v2 APIs have the same problem, and there a misspelled property can lose data or settings:
+
+- `PUT /collections/{c}/scale` can delete the files of a removed replica, or remove a healthy replica.
+- `PUT` of a single cluster, collection or alias property deletes the property.
+
+# Solution
+
+- These commands and APIs now return 400 and name the unknown properties. For the Schema API this covers v1, v2 and `add-copy-field` in the Schema Designer.
+- The request classes collect unknown properties in a new base class, `AdditionalPropertiesHolder`, and Solr rejects them before it changes anything. The shared JSON mapper and the OpenAPI spec don't change.
+- Commands that add or replace fields, dynamic fields and field types still accept additional properties, because the schema code validates those later.
+- Unknown properties with a null value are ignored. SolrJ sends unset fields as null, so a newer client may send properties that this server doesn't know.
+
+**Behaviour change:** requests with unknown properties that 10.0 and 10.1 accepted now fail. The upgrade notes say so.
+
+Also fixed:
+
+- The Schema Designer keeps `maxChars` in `add-copy-field`.
+- In v1 Schema API commands, a value of the wrong type returns 400, not 500.
+
+Other v2 APIs also ignore unknown properties. They are not part of this PR.
+
+# Tests
+
+- New cases in the existing schema, Schema Designer, replica and property tests cover rejected properties, the unchanged schema or property after a rejected request, and ignored nulls.
+- All 250 tests in the 17 affected classes pass, and so does `gradlew check -x test`.
+- The generated OpenAPI spec is identical before and after.
+
+# Checklist
+
+- [x] A human has reviewed and understands all changes in this PR.
+
+🤖 Generated with assistance from [Claude Code](https://claude.com/claude-code)
