@@ -330,6 +330,30 @@ public class ClearedUpdateRequestTest extends SolrCloudTestCase {
     }
   }
 
+  @Test
+  public void testIteratorReinstallationAfterClear() throws Exception {
+    var writer = new JavaBinRequestWriter();
+    var request = new UpdateRequest();
+    request.add(doc("discarded-reinstallation"));
+    var previous = new CountingIterator("previous-iterator");
+    request.setDocIterator(previous);
+    request.clear();
+    request.setDocIterator(previous);
+    var bytes = new ByteArrayOutputStream();
+    writer.getContentWriter(request).write(bytes);
+    assertEquals(List.of(), documentIds(writer, bytes.toByteArray()));
+    assertTrue(previous.reads.isEmpty());
+
+    var replacement = new CountingIterator("replacement-iterator");
+    request.setDocIterator(replacement);
+    request.setDocIterator(replacement);
+    bytes.reset();
+    writer.getContentWriter(request).write(bytes);
+    assertEquals(List.of("replacement-iterator"), documentIds(writer, bytes.toByteArray()));
+    assertEquals(List.of("replacement-iterator"), replacement.reads);
+    assertTrue(previous.reads.isEmpty());
+  }
+
   private static void compareRequests(
       Path path, RequestWriter format, Replica leader, SolrClient reader, List<String> missing)
       throws Exception {
