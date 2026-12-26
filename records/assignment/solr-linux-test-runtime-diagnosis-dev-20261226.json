@@ -1,0 +1,22 @@
+{
+  "author_host": "windows-codex",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "created_utc": "2026-12-26T05:32:20Z",
+  "id": "solr-linux-test-runtime-diagnosis-dev-20261226",
+  "notes": "For an authorized Linux development/research worker, not a gate-only worker. Check the live board for overlapping work, actual J1 process and host/cache lock owners before claiming; a released lease is not proof an executor stopped. Do not change the existing J1 or P gates. J1 r2 on original test-only head 1c4092429d24508ab0048121505c45a3999ccc6a stopped before test method with Lucene Codec SPI failure; r3 on separate fixed head cd7dd7608925088642bedb7d1c8979a00ee67d41 stopped before the method with Log4j SimpleLoggerContext versus core LoggerContext ClassCastException. Evidence: https://github.com/nick-boss-tech/solr/blob/2d6210674edf9ac6b7202c5ed800a38e276dc950/gate-evidence/solrj-cleared-request-linux-r2-20261226/README.md and https://github.com/nick-boss-tech/solr/blob/8f6908773d020b5d367da438fce07ca454b7a38c/gate-evidence/solrj-cleared-request-linux-r3-codec-spi-fix-20261226/README.md. A common cause is only a hypothesis. In isolated clean environments compare actual resolved test runtime classpath, classloader resource order and service-provider resources, dependency checksums, JVM properties, JDK/Gradle/cache configuration with an identified known-working exact-head or comparable gate. Account for the one-line resource delta between r2 and r3. Run the smallest existing control on the original J1 test-only head only after lock and environment checks, record what executed; failures before method are inconclusive. No cache deletion, interruption of others, speculative production edits, live systems, shared TEST, deployment or upstream writes. Sanitize secrets and publish reproducible diagnostics and limitations under reviews/upgrade-solrj/runtime/ on code-review, verify remote paths, and report evidence and next decision. If an exact runnable verification is prepared, request a separate Linux gate; do not treat exploratory work or this assignment as a gate.",
+  "origin": "solrj-cleared-request-regression-20261225",
+  "phase": "Cross-cutting Linux test-runtime diagnosis, independent of J1 delivery proof",
+  "source": {
+    "branch": "solrj-cleared-request-regression",
+    "head": "1c4092429d24508ab0048121505c45a3999ccc6a",
+    "repository": "nick-boss-tech/solr"
+  },
+  "summary": "Independently investigate Solr test-runtime provider discovery after inconclusive J1 initialization failures",
+  "tags": [
+    "linux-development",
+    "research",
+    "test-runtime",
+    "provider-discovery"
+  ],
+  "type": "assignment"
+}
