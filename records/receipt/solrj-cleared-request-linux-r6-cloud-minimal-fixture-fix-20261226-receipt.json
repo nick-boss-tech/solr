@@ -1,0 +1,57 @@
+{
+  "author_host": "0609f7968656",
+  "created_utc": "2026-12-26T06:11:33Z",
+  "exclusions": [
+    "Antora site-build",
+    "Dependent link-check tasks",
+    "Root check and tidy are outside this J1 gate"
+  ],
+  "head": "84f5d2326a9901ebbacc1e3c691f76dcdd79e378",
+  "id": "solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-20261226",
+  "job": "solrj-cleared-request-linux-r6-cloud-minimal-fixture-fix-20261226",
+  "legs": [
+    {
+      "classification": "unrun-superseded-before-execution",
+      "command": "./gradlew :solr:core:spotlessJavaCheck --console=plain",
+      "evidence": [
+        "Not executed: owner changed R6's inode stop floor to 10% before any gate command started."
+      ],
+      "exit_code": null,
+      "leg": 1,
+      "name": "spotless-java-check"
+    },
+    {
+      "classification": "unrun-superseded-before-execution",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testClearControls",
+      "evidence": [
+        "Not executed: owner changed R6's inode stop floor to 10% before any gate command started."
+      ],
+      "exit_code": null,
+      "leg": 2,
+      "name": "test-clear-controls-DEC25C01"
+    },
+    {
+      "classification": "unrun-superseded-before-execution",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C01 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "evidence": [
+        "Not executed: owner changed R6's inode stop floor to 10% before any gate command started."
+      ],
+      "exit_code": null,
+      "leg": 3,
+      "name": "iterator-after-clear-DEC25C01"
+    },
+    {
+      "classification": "unrun-superseded-before-execution",
+      "command": "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC25C02 --tests org.apache.solr.cloud.ClearedUpdateRequestTest.testIteratorAfterClear",
+      "evidence": [
+        "Not executed: owner changed R6's inode stop floor to 10% before any gate command started."
+      ],
+      "exit_code": null,
+      "leg": 4,
+      "name": "iterator-after-clear-DEC25C02"
+    }
+  ],
+  "notes": "Setup-only supersession. The R6 assignment, gate and claim were posted and read back, and a preflight heartbeat was posted, but no Gradle gate command was started. The gate record's 15% floor was replaced by the owner's explicit 10% instruction before testing. This record supports no test or delivery conclusion. R5 and all earlier attempts remain unchanged.",
+  "type": "receipt",
+  "verdict": "inconclusive"
+}
