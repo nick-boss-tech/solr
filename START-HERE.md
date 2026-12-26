@@ -45,3 +45,7 @@ Follow [AGENTS.md](AGENTS.md) to publish work artifacts before handoff.
 ## PR description guidance
 
 Apply the [human-review checkbox supplement](https://github.com/nick-boss-tech/solr/blob/code-review/reviews/pr-formula-human-review.md) alongside the historical PR formula and current workspace instructions. It supersedes the historical no-checklist rule and any assumption that a human has reviewed AI-assisted work.
+
+## Shared skills and board assessment
+
+See the [shared Solr skills](skills/README.md) and the [v4 assessment](docs/coordination-v4-assessment-2026-12-26.md). The live board remains v3.
