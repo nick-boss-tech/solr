@@ -459,8 +459,19 @@ public class RangeProfileBenchmark {
       }
       if (requireFacets) {
         if (response.getJsonFacetingResponse() == null
-            || response.getJsonFacetingResponse().getBucketBasedFacets("r") == null)
+            || response.getJsonFacetingResponse().getBucketBasedFacets("r") == null) {
+          Object raw = response.getResponse().get("facets");
+          System.out.println(
+              "P5 missing range buckets: raw_facets="
+                  + raw
+                  + " raw_type="
+                  + (raw == null ? "null" : raw.getClass().getName())
+                  + " bucket_names="
+                  + (response.getJsonFacetingResponse() == null
+                      ? "null"
+                      : response.getJsonFacetingResponse().getBucketBasedFacetNames()));
           throw new IllegalStateException("missing range buckets");
+        }
         List<BucketJsonFacet> buckets =
             response.getJsonFacetingResponse().getBucketBasedFacets("r").getBuckets();
         if (buckets.size() != 10)
