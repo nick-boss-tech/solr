@@ -100,5 +100,4 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
     response.nodeRoles = Map.of(role, Map.of(mode, nodes));
     return response;
   }
-
 }
