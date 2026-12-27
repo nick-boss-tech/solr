@@ -33,7 +33,7 @@ import org.junit.BeforeClass;
 public class TestStringFacetHashBoundary extends SolrTestCaseJ4 {
   @BeforeClass
   public static void setupCore() throws Exception {
-    initCore("solrconfig-tlog.xml", "schema-docValuesFaceting.xml");
+    initCore("solrconfig-basic.xml", "schema-docValuesFaceting.xml");
   }
 
   public void testProductionTableThreshold() throws Exception {
