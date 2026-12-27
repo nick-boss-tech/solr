@@ -26,10 +26,12 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CountDownLatch;
@@ -43,6 +45,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.commons.io.file.PathUtils;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.MergePolicy;
+import org.apache.lucene.index.SegmentInfos;
 import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.tests.util.LuceneTestCase;
 import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
@@ -53,6 +56,7 @@ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.cloud.MiniSolrCloudCluster;
+import org.apache.solr.cloud.RecoveryStrategy;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.params.CoreAdminParams;
@@ -61,17 +65,25 @@ import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.core.DirectoryFactory;
 import org.apache.solr.core.SolrCore;
+import org.apache.solr.handler.IndexFetcher;
 import org.apache.solr.handler.admin.RewriteBatchWitness.Timing;
 import org.apache.solr.handler.admin.RewriteBatchWitness.Write;
 import org.apache.solr.handler.admin.UpgradeReplyProbe.Reply;
 import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
 import org.apache.solr.handler.component.TrackingShardHandlerFactory;
 import org.apache.solr.index.LatestVersionMergePolicy;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.search.SolrIndexSearcher;
+import org.apache.solr.update.AddUpdateCommand;
+import org.apache.solr.update.CommitUpdateCommand;
+import org.apache.solr.util.LogListener;
+import org.apache.solr.util.SolrMetricTestUtils;
 import org.apache.solr.util.TimeOut;
 import org.junit.After;
+import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.slf4j.Logger;
@@ -84,9 +96,13 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private static final int SIZE = 150_000;
   private static final int WRITES = 24;
+  private static final boolean MEASURE_REPLICA_WORK =
+      Boolean.getBoolean("solr.test.measureReplicaWork");
   private static final UpgradeStatusReader STATUS =
       new UpgradeStatusReader(Duration.ofSeconds(210), Duration.ofSeconds(5));
   private static Path backup;
+  private static String previousMetricsEnabled;
+  private static boolean metricsPropertyChanged;
 
   @BeforeClass
   public static void setupCluster() throws Exception {
@@ -94,6 +110,11 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     assumeTrue("Requires staged Solr 9 Cloud backup", source != null && !source.isBlank());
     Path input = Path.of(source);
     assertTrue(input.isAbsolute() && Files.isDirectory(input.resolve("fixture_backup")));
+    if (MEASURE_REPLICA_WORK) {
+      previousMetricsEnabled = System.getProperty("metricsEnabled");
+      System.setProperty("metricsEnabled", "true");
+      metricsPropertyChanged = true;
+    }
     backup = createTempDir("cloud-backup").toAbsolutePath();
     PathUtils.copyDirectory(input, backup);
     configureCluster(2)
@@ -105,6 +126,14 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
                     "${solr.security.allow.paths:}",
                     backup.toString().replace("&", "&amp;").replace("<", "&lt;")))
         .configure();
+  }
+
+  @AfterClass
+  public static void restoreMetricsProperty() {
+    if (metricsPropertyChanged) {
+      if (previousMetricsEnabled == null) System.clearProperty("metricsEnabled");
+      else System.setProperty("metricsEnabled", previousMetricsEnabled);
+    }
   }
 
   @After
@@ -131,6 +160,271 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     run(Arm.UNPAUSED, reference);
     run(Arm.LOST, reference);
     run(Arm.LOST_RESTORE_FAILURE, reference);
+  }
+
+  @Test
+  public void testDivergentHistoricalLayout() throws Exception {
+    runDivergent(false);
+    runDivergent(true);
+  }
+
+  @Test
+  public void testDivergentOrdinaryRecoveryControl() throws Exception {
+    String name = "old_cloud_divergent_recovery";
+    CollectionAdminRequest.restoreCollection(name, "fixture_backup")
+        .setLocation(backup.toUri().toString())
+        .setNrtReplicas(2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(name, 1, 2);
+    var slice = getCollectionState(name).getSlice("shard1");
+    Replica leader = slice.getLeader();
+    assertNotNull(leader);
+    Replica follower =
+        slice.getReplicas().stream()
+            .filter(replica -> !replica.getName().equals(leader.getName()))
+            .findFirst()
+            .orElseThrow();
+    assertEquals(targets(leader), targets(follower));
+    long[] versions = initialVersions(leader);
+    assertArrayEquals(versions, initialVersions(follower));
+    rewriteLeaderLocallyPreservingVersions(leader);
+    assertArrayEquals(versions, initialVersions(leader));
+    assertArrayEquals(versions, initialVersions(follower));
+    assertTrue(upgraded(leader));
+    assertFalse(upgraded(follower));
+    Set<String> leaderSegments = committedSegmentIds(leader);
+    Set<String> followerSegmentsBefore = committedSegmentIds(follower);
+    assertNotEquals(leaderSegments, followerSegmentsBefore);
+
+    // This is the only recovery requested while these listeners are installed. Completion
+    // must be observed before reading ACTIVE; an already-active replica is not a receipt.
+    try (var routes =
+            LogListener.info(RecoveryStrategy.class)
+                .regex(
+                    "PeerSync stage of recovery was successful|Replication Recovery was"
+                        + " successful");
+        var finished =
+            LogListener.info(RecoveryStrategy.class)
+                .substring("Finished recovery process, successful=[true]");
+        var downloads = LogListener.info(IndexFetcher.class).substring("Bytes downloaded:");
+        var client = connect(follower)) {
+      var params = new ModifiableSolrParams();
+      params.set(CoreAdminParams.ACTION, "REQUESTRECOVERY");
+      params.set(CoreAdminParams.CORE, follower.getCoreName());
+      client.request(
+          new GenericSolrRequest(
+              SolrRequest.METHOD.GET, "/admin/cores", SolrRequest.SolrRequestType.ADMIN, params));
+      String route = routes.pollMessage(180, TimeUnit.SECONDS);
+      assertNotNull("Recovery did not report PeerSync or replication", route);
+      assertNotNull(
+          "Recovery did not report completion", finished.pollMessage(180, TimeUnit.SECONDS));
+      cluster.waitForActiveCollection(name, 1, 2);
+      assertEquals(
+          leader.getName(), getCollectionState(name).getSlice("shard1").getLeader().getName());
+      assertArrayEquals(versions, initialVersions(leader));
+      assertArrayEquals(versions, initialVersions(follower));
+      Set<String> followerSegmentsAfter = committedSegmentIds(follower);
+      String download = downloads.pollMessage();
+      long downloadedBytes = -1;
+      if (download != null) {
+        var match =
+            java.util.regex.Pattern.compile("Bytes downloaded: ([0-9]+),").matcher(download);
+        assertTrue("Cannot parse download observation", match.find());
+        downloadedBytes = Long.parseLong(match.group(1));
+      }
+      boolean peerSync = route.contains("PeerSync stage");
+      boolean sameCommittedSegments = leaderSegments.equals(followerSegmentsAfter);
+      boolean installationObserved = !peerSync && downloadedBytes > 0 && sameCommittedSegments;
+      log.info(
+          "NRT_RECOVERY peerSync={} replication={} downloadedBytes={} installationObserved={}"
+              + " sameCommittedSegments={} followerSegmentsChanged={} visibleOldLive={}"
+              + " committedOldLive={}",
+          peerSync,
+          !peerSync,
+          downloadedBytes,
+          installationObserved,
+          sameCommittedSegments,
+          !followerSegmentsBefore.equals(followerSegmentsAfter),
+          oldLiveDocs(follower),
+          committedOldLiveDocs(follower));
+      // A replication route, positive downloaded bytes and matching committed segment IDs are
+      // evidence of file installation. A route or ACTIVE state alone is not.
+      routes.clearQueue();
+      finished.clearQueue();
+      downloads.clearQueue();
+    }
+    CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+  }
+
+  private void runDivergent(boolean upgrade) throws Exception {
+    String name = upgrade ? "old_cloud_divergent_upgrade" : "old_cloud_divergent_control";
+    CollectionAdminRequest.restoreCollection(name, "fixture_backup")
+        .setLocation(backup.toUri().toString())
+        .setNrtReplicas(2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(name, 1, 2);
+    var slice = getCollectionState(name).getSlice("shard1");
+    Replica leader = slice.getLeader();
+    assertNotNull(leader);
+    Replica follower =
+        slice.getReplicas().stream()
+            .filter(replica -> !replica.getName().equals(leader.getName()))
+            .findFirst()
+            .orElseThrow();
+    var originalTargets = targets(leader);
+    assertEquals(originalTargets, targets(follower));
+    long[] versions = initialVersions(leader);
+    assertArrayEquals(versions, initialVersions(follower));
+    assertEquals(SIZE, committedOldLiveDocs(leader));
+    assertEquals(SIZE, committedOldLiveDocs(follower));
+
+    rewriteLeaderLocallyPreservingVersions(leader);
+
+    assertEquals(
+        leader.getName(), getCollectionState(name).getSlice("shard1").getLeader().getName());
+    assertArrayEquals(versions, initialVersions(leader));
+    assertArrayEquals(versions, initialVersions(follower));
+    assertEquals(originalTargets, targets(follower));
+    assertEquals(0, oldLiveDocs(leader));
+    assertEquals(0, committedOldLiveDocs(leader));
+    assertTrue(upgraded(leader));
+    assertEquals(SIZE, oldLiveDocs(follower));
+    assertEquals(SIZE, committedOldLiveDocs(follower));
+    assertFalse(upgraded(follower));
+
+    Map<String, MergePolicy> policies = new HashMap<>();
+    policies.put(leader.getCoreName(), policy(leader));
+    policies.put(follower.getCoreName(), policy(follower));
+    double leaderAddsBefore = MEASURE_REPLICA_WORK ? submittedAdds(leader, false) : 0;
+    double followerAddsBefore = MEASURE_REPLICA_WORK ? submittedAdds(follower, false) : 0;
+    var entered = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var held = new AtomicBoolean();
+    var followerPasses = new AtomicInteger();
+    var followerFirstPassOldLive = new AtomicInteger(-1);
+    var followerAttempts = new AtomicInteger();
+    if (upgrade) {
+      UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+          (container, tracker, req, rsp) ->
+              new UpgradeCoreIndex(container, tracker, req, rsp) {
+                @Override
+                protected void beforeReindexPass(
+                    SolrCore core, int pass, SolrIndexSearcher passReader) {
+                  if (!core.getName().equals(follower.getCoreName())) return;
+                  followerPasses.incrementAndGet();
+                  if (pass == 1) followerFirstPassOldLive.set(oldLiveDocs(passReader));
+                }
+
+                @Override
+                protected void afterReindexAttempt(SolrCore core, int docId, int inBatch) {
+                  if (core.getName().equals(follower.getCoreName()))
+                    followerAttempts.incrementAndGet();
+                }
+
+                @Override
+                protected void duringReindexBatch(SolrCore core) {
+                  if (!core.getName().equals(follower.getCoreName())
+                      || !held.compareAndSet(false, true)) return;
+                  entered.countDown();
+                  try {
+                    if (!release.await(120, TimeUnit.SECONDS))
+                      throw new IllegalStateException("No writer");
+                  } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(e);
+                  }
+                }
+              };
+    }
+    String runId = UUID.randomUUID().toString();
+    ExecutorService submitter =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(
+            new SolrNamedThreadFactory("divergent-submit"));
+    List<Mutation> writes = new ArrayList<>();
+    try (var probe = upgrade ? new UpgradeReplyProbe(cluster, name, runId) : null;
+        var writer = connect(leader)) {
+      Future<?> submission = null;
+      if (upgrade) {
+        submission =
+            submitter.submit(
+                () -> {
+                  probe.submit(Reply.DELIVER);
+                  return null;
+                });
+        assertTrue("Follower did not enter its first batch", entered.await(120, TimeUnit.SECONDS));
+        assertEquals(SIZE, followerFirstPassOldLive.get());
+      }
+      for (int i = 0; i < WRITES; i++) {
+        writes.add(mutate(writer, name, runId, originalTargets.get(i), i == WRITES - 1));
+      }
+      release.countDown();
+      if (upgrade) {
+        submission.get(75, TimeUnit.SECONDS);
+        UpgradeStatusReader.Result result;
+        try (var observer = probe.newObserver()) {
+          result = STATUS.await(observer, runId, RequestState.COMPLETED);
+        }
+        probe.assertTraffic(1, result.reads(), 0);
+        var shard = result.onlyShard("shard1");
+        assertEquals("COMPLETE", shard.get("phase"));
+        assertEquals("COMPLETE", shard.get("cleanup"));
+        var replicas = List.of(leader, follower);
+        assertValidatedWriters(
+            replicas,
+            shard,
+            probe.assertDispatches(replicas.stream().map(Replica::getCoreName).toList()),
+            null);
+      }
+    } finally {
+      release.countDown();
+      resetHook();
+      ExecutorUtil.shutdownNowAndAwaitTermination(submitter);
+    }
+    cluster.getSolrClient().commit(name);
+    assertEquals(
+        leader.getName(), getCollectionState(name).getSlice("shard1").getLeader().getName());
+    for (Replica replica : List.of(leader, follower)) {
+      assertSame(policies.get(replica.getCoreName()), policy(replica));
+    }
+    long[] leaderVersions = verifyEffects(leader, writes, upgrade ? Arm.UNPAUSED : Arm.CONTROL);
+    assertArrayEquals(
+        leaderVersions, verifyEffects(follower, writes, upgrade ? Arm.UNPAUSED : Arm.CONTROL));
+    for (Replica replica : List.of(leader, follower)) {
+      try (var reader = connect(replica)) {
+        var params = new ModifiableSolrParams().set("rows", 0).set("distrib", false);
+        params.set("q", "*:*");
+        assertEquals(
+            SIZE - 1, reader.query(replica.getCoreName(), params).getResults().getNumFound());
+        params.set("q", "load_marker_s:frozen");
+        assertEquals(
+            WRITES - 1, reader.query(replica.getCoreName(), params).getResults().getNumFound());
+        params.set("q", "id:" + writes.getLast().target().id());
+        assertEquals(0, reader.query(replica.getCoreName(), params).getResults().getNumFound());
+      }
+    }
+    if (upgrade) {
+      assertTrue(upgraded(leader));
+      assertTrue(upgraded(follower));
+      assertTrue(followerPasses.get() > 0);
+      assertTrue(followerAttempts.get() > 0);
+      assertEquals(0, committedOldLiveDocs(follower));
+    } else {
+      assertTrue(upgraded(leader));
+      assertFalse(upgraded(follower));
+      assertTrue(committedOldLiveDocs(follower) > 0);
+    }
+    if (MEASURE_REPLICA_WORK) {
+      log.info(
+          "NRT_DIVERGENT upgrade={} leaderHandlerAdds={} followerHandlerAdds={} "
+              + "followerReturnedAttempts={} followerPasses={} followerFirstPassOldLive={}",
+          upgrade,
+          submittedAdds(leader, true) - leaderAddsBefore,
+          submittedAdds(follower, true) - followerAddsBefore,
+          followerAttempts.get(),
+          followerPasses.get(),
+          followerFirstPassOldLive.get());
+    }
+    CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
   }
 
   @Test
@@ -276,6 +570,10 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
             .orElseThrow();
     assertNotEquals(leader.getNodeName(), follower.getNodeName());
     var replicas = List.of(leader, follower);
+    double leaderAddsBefore = MEASURE_REPLICA_WORK ? submittedAdds(leader, false) : 0;
+    double followerAddsBefore = MEASURE_REPLICA_WORK ? submittedAdds(follower, false) : 0;
+    long[] initialVersions = MEASURE_REPLICA_WORK ? initialVersions(leader) : null;
+    if (MEASURE_REPLICA_WORK) assertArrayEquals(initialVersions, initialVersions(follower));
     Map<String, MergePolicy> policies = new HashMap<>();
     List<Target> targets = targets(leader);
     if (reference != null) assertEquals(reference, targets);
@@ -283,6 +581,10 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     for (Replica replica : replicas) {
       assertEquals(Replica.Type.NRT, replica.getType());
       assertFalse(upgraded(replica));
+      if (MEASURE_REPLICA_WORK) {
+        assertEquals(SIZE, oldLiveDocs(replica));
+        assertEquals(SIZE, committedOldLiveDocs(replica));
+      }
       MergePolicy policy = policy(replica);
       assertFalse(policy instanceof LatestVersionMergePolicy);
       policies.put(replica.getCoreName(), policy);
@@ -297,6 +599,10 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     // Count completed leader batches, or acknowledged writes in the no-upgrade control.
     var progress = new AtomicInteger();
     var restoreFailures = new AtomicInteger();
+    var leaderAttempts = new AtomicInteger();
+    var followerAttempts = new AtomicInteger();
+    var followerPasses = new AtomicInteger();
+    var followerFirstPassOldLive = new AtomicInteger(-1);
     List<Mutation> writes;
     if (arm != Arm.CONTROL) {
       UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
@@ -321,6 +627,12 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
                 @Override
                 protected void beforeReindexPass(
                     SolrCore core, int pass, SolrIndexSearcher passReader) {
+                  if (core.getName().equals(follower.getCoreName())) {
+                    followerPasses.incrementAndGet();
+                    if (pass == 1) {
+                      followerFirstPassOldLive.set(oldLiveDocs(passReader));
+                    }
+                  }
                   if (!monitored(core)) return;
                   if (pass != 1)
                     throw new IllegalStateException("Expected exactly one leader pass");
@@ -335,7 +647,12 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
 
                 @Override
                 protected void afterReindexAttempt(SolrCore core, int docId, int inBatch) {
-                  if (monitored(core)) trace.returned(docId, inBatch, System.nanoTime());
+                  if (monitored(core)) {
+                    leaderAttempts.incrementAndGet();
+                    trace.returned(docId, inBatch, System.nanoTime());
+                  } else if (core.getName().equals(follower.getCoreName())) {
+                    followerAttempts.incrementAndGet();
+                  }
                 }
 
                 @Override
@@ -433,13 +750,60 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     cluster.getSolrClient().commit(name);
     assertEquals(
         leader.getName(), getCollectionState(name).getSlice("shard1").getLeader().getName());
-    verifyReplicas(replicas, policies, writes, arm);
+    long[] finalVersions = verifyReplicas(replicas, policies, writes, arm);
     verifyObservations(arm, trace, targets, writes);
+    if (MEASURE_REPLICA_WORK) {
+      double leaderAdds = submittedAdds(leader, true) - leaderAddsBefore;
+      double followerAdds = submittedAdds(follower, true) - followerAddsBefore;
+      assertTrue("Leader add counter moved backwards", leaderAdds >= 0);
+      assertTrue("Follower add counter moved backwards", followerAdds >= 0);
+      if (arm == Arm.CONTROL) {
+        assertEquals(WRITES - 1, leaderAdds, 0.0);
+        assertEquals(WRITES - 1, followerAdds, 0.0);
+      }
+      int changedVersions = 0;
+      int deleted = 0;
+      for (int i = 0; i < SIZE; i++) {
+        if (finalVersions[i] == 0) deleted++;
+        else if (initialVersions[i] != finalVersions[i]) changedVersions++;
+      }
+      assertEquals(1, deleted);
+      log.info(
+          "NRT_BASELINE arm={} changedLiveVersions={} deleted={}", arm, changedVersions, deleted);
+      for (Replica replica : replicas) {
+        int visibleOld = oldLiveDocs(replica);
+        int committedOld = committedOldLiveDocs(replica);
+        if (arm == Arm.CONTROL) {
+          assertTrue(visibleOld > 0);
+          assertTrue(committedOld > 0);
+        } else {
+          assertEquals(0, visibleOld);
+          assertEquals(0, committedOld);
+        }
+        log.info(
+            "NRT_BASELINE arm={} replica={} visibleOldLive={} committedOldLive={}",
+            arm,
+            replica.getName(),
+            visibleOld,
+            committedOld);
+      }
+      log.info(
+          "NRT_BASELINE arm={} leaderHandlerAdds={} followerHandlerAdds={} "
+              + "leaderReturnedAttempts={} followerReturnedAttempts={} "
+              + "followerPasses={} followerFirstPassOldLive={}",
+          arm,
+          leaderAdds,
+          followerAdds,
+          leaderAttempts.get(),
+          followerAttempts.get(),
+          followerPasses.get(),
+          followerFirstPassOldLive.get());
+    }
     CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
     return targets;
   }
 
-  private static void verifyReplicas(
+  private static long[] verifyReplicas(
       List<Replica> replicas, Map<String, MergePolicy> policies, List<Mutation> writes, Arm arm)
       throws Exception {
     long[] versions = null;
@@ -454,6 +818,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       if (versions != null) assertArrayEquals(versions, current);
       versions = current;
     }
+    return versions;
   }
 
   private static HttpJettySolrClient connect(Replica replica) {
@@ -663,6 +1028,168 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
 
   private static SolrCore openCore(Replica replica) {
     return cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName());
+  }
+
+  // This counter is incremented on entry to the local update handler, after distributed
+  // version filtering. It is not by itself proof that every indexing operation succeeded.
+  private static double submittedAdds(Replica replica, boolean requirePoint) {
+    try (var core = openCore(replica)) {
+      var point =
+          SolrMetricTestUtils.getCounterDatapoint(
+              core,
+              "solr_core_update_submitted_ops",
+              SolrMetricTestUtils.newCloudLabelsBuilder(core)
+                  .label("category", "UPDATE")
+                  .label("ops", "adds")
+                  .build());
+      if (requirePoint) assertNotNull("Missing submitted-add counter", point);
+      return point == null ? 0 : point.getValue();
+    }
+  }
+
+  private static int oldLiveDocs(Replica replica) throws Exception {
+    try (var core = openCore(replica)) {
+      return core.withSearcher(RealCloudRewriteOverlapTest::oldLiveDocs);
+    }
+  }
+
+  private static long[] initialVersions(Replica replica) throws Exception {
+    try (var core = openCore(replica)) {
+      return core.withSearcher(
+          searcher -> {
+            long[] result = new long[SIZE];
+            assertEquals(SIZE, searcher.getIndexReader().numDocs());
+            for (var leaf : searcher.getIndexReader().leaves()) {
+              var live = leaf.reader().getLiveDocs();
+              var versions = leaf.reader().getNumericDocValues("_version_");
+              var fields = leaf.reader().storedFields();
+              for (int i = 0; i < leaf.reader().maxDoc(); i++) {
+                if (live != null && !live.get(i)) continue;
+                var doc = fields.document(i);
+                int n = Math.toIntExact(doc.getField("load_count_l").numericValue().longValue());
+                assertTrue(n >= 0 && n < SIZE);
+                assertEquals(0L, result[n]);
+                String label = n < 20 ? "old" : "filler";
+                assertEquals(
+                    String.format(Locale.ROOT, n < 20 ? "old_%04d" : "filler_%08d", n),
+                    doc.get("id"));
+                assertEquals(label, doc.get("load_marker_s"));
+                assertEquals(label + "-" + n, doc.get("load_payload_s"));
+                assertTrue(versions.advanceExact(i));
+                result[n] = versions.longValue();
+                assertTrue(result[n] > 1);
+              }
+            }
+            return result;
+          });
+    }
+  }
+
+  // Fixture construction only: bypass distributed forwarding while retaining every original
+  // version. The resulting layout is artificial; the follower segments are genuine Solr 9.
+  private static void rewriteLeaderLocallyPreservingVersions(Replica leader) throws Exception {
+    try (var core = openCore(leader);
+        var req = new SolrQueryRequestBase(core, new ModifiableSolrParams())) {
+      var writer = core.getSolrCoreState().getIndexWriter(core);
+      MergePolicy original = writer.get().getConfig().getMergePolicy();
+      assertFalse(original instanceof LatestVersionMergePolicy);
+      try {
+        writer.get().getConfig().setMergePolicy(new LatestVersionMergePolicy(original));
+        int rewritten =
+            core.withSearcher(
+                searcher -> {
+                  int count = 0;
+                  for (var leaf : searcher.getIndexReader().leaves()) {
+                    var live = leaf.reader().getLiveDocs();
+                    var versions = leaf.reader().getNumericDocValues("_version_");
+                    var fields = leaf.reader().storedFields();
+                    for (int i = 0; i < leaf.reader().maxDoc(); i++) {
+                      if (live != null && !live.get(i)) continue;
+                      var doc = fields.document(i);
+                      assertTrue(versions.advanceExact(i));
+                      long version = versions.longValue();
+                      var add = new AddUpdateCommand(req);
+                      add.solrDoc =
+                          sdoc(
+                              "id", doc.get("id"),
+                              "load_marker_s", doc.get("load_marker_s"),
+                              "load_payload_s", doc.get("load_payload_s"),
+                              "load_count_l",
+                                  doc.getField("load_count_l").numericValue().longValue(),
+                              "_version_", version);
+                      add.setVersion(version);
+                      core.getUpdateHandler().addDoc(add);
+                      count++;
+                    }
+                  }
+                  return count;
+                });
+        assertEquals(SIZE, rewritten);
+        var commit = new CommitUpdateCommand(req, false);
+        commit.waitSearcher = true;
+        core.getUpdateHandler().commit(commit);
+      } finally {
+        writer.get().getConfig().setMergePolicy(original);
+        writer.decref();
+      }
+    }
+  }
+
+  // The synthetic fixture has ordinary hard deletions and no Lucene soft-delete field.
+  private static int committedOldLiveDocs(Replica replica) throws IOException {
+    try (var core = openCore(replica)) {
+      var factory = core.getDirectoryFactory();
+      var directory =
+          factory.get(
+              core.getIndexDir(),
+              DirectoryFactory.DirContext.DEFAULT,
+              core.getSolrConfig().indexConfig.lockType);
+      try {
+        int result = 0;
+        for (var segment : SegmentInfos.readLatestCommit(directory)) {
+          var version = segment.info.getMinVersion();
+          if (version == null || version.major < org.apache.lucene.util.Version.LATEST.major) {
+            result += segment.info.maxDoc() - segment.getDelCount();
+          }
+        }
+        return result;
+      } finally {
+        factory.release(directory);
+      }
+    }
+  }
+
+  private static Set<String> committedSegmentIds(Replica replica) throws IOException {
+    try (var core = openCore(replica)) {
+      var factory = core.getDirectoryFactory();
+      var directory =
+          factory.get(
+              core.getIndexDir(),
+              DirectoryFactory.DirContext.DEFAULT,
+              core.getSolrConfig().indexConfig.lockType);
+      try {
+        Set<String> result = new HashSet<>();
+        for (var segment : SegmentInfos.readLatestCommit(directory)) {
+          assertTrue(result.add(HexFormat.of().formatHex(segment.info.getId())));
+        }
+        assertFalse(result.isEmpty());
+        return result;
+      } finally {
+        factory.release(directory);
+      }
+    }
+  }
+
+  private static int oldLiveDocs(SolrIndexSearcher searcher) {
+    int result = 0;
+    for (var leaf : searcher.getIndexReader().leaves()) {
+      var segment = (SegmentReader) FilterLeafReader.unwrap(leaf.reader());
+      var version = segment.getSegmentInfo().info.getMinVersion();
+      if (version == null || version.major < org.apache.lucene.util.Version.LATEST.major) {
+        result += leaf.reader().numDocs();
+      }
+    }
+    return result;
   }
 
   private static MergePolicy policy(Replica replica) throws Exception {

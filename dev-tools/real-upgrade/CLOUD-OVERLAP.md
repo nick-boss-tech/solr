@@ -50,14 +50,14 @@ TEST_PACKAGE=org.apache.solr.handler.admin
 COMMON=(:solr:core:test --rerun --no-build-cache --console=plain --max-workers=2
         -Ptests.jvms=1 -Ptests.ssl=false -Ptests.seed=DEC24061)
 ./gradlew "${COMMON[@]}" --tests "$TEST_PACKAGE.RewriteBatchWitnessTest" \
-  --tests "$TEST_PACKAGE.RealCloudRewriteOverlapTest" --dry-run
+  --tests "$TEST_PACKAGE.RealCloudRewriteOverlapTest.testRealCloudOverlap" --dry-run
 ```
 
 ```bash
 ./gradlew "${COMMON[@]}" --tests "$TEST_PACKAGE.RewriteBatchWitnessTest" 2>&1 | tee "$EVIDENCE/classifier.log"
 cp "solr/core/build/test-results/test/TEST-$TEST_PACKAGE.RewriteBatchWitnessTest.xml" "$EVIDENCE/"
 SOLR_REAL_CLOUD_BACKUP="$PWD/solr/core/build/real-cloud-backup" \
-  ./gradlew --no-daemon "${COMMON[@]}" --tests "$TEST_PACKAGE.RealCloudRewriteOverlapTest" \
+  ./gradlew --no-daemon "${COMMON[@]}" --tests "$TEST_PACKAGE.RealCloudRewriteOverlapTest.testRealCloudOverlap" \
   2>&1 | tee "$EVIDENCE/real.log"
 cp "solr/core/build/test-results/test/TEST-$TEST_PACKAGE.RealCloudRewriteOverlapTest.xml" "$EVIDENCE/"
 python3 - "$EVIDENCE" <<'PY'
@@ -76,6 +76,48 @@ test -z "$(git status --porcelain)"
 ```
 
 The Cloud test is opt-in and skips if the environment variable is absent.
+The command above deliberately selects the single overlap method so the
+one-test XML assertion matches the selected test. The class also contains
+`testDeferredCleanupWhileChildIsRunning`, `testDivergentHistoricalLayout` and
+`testDivergentOrdinaryRecoveryControl`; select those methods separately when
+their coverage is required.
+
+## NRT measurement development
+
+Set the JVM property `solr.test.measureReplicaWork=true` when running either
+the matching overlap method or the divergent method to enable the test's
+metrics collection and `NRT_BASELINE` / `NRT_DIVERGENT` observations. Preserve
+the raw counts for the no-upgrade and upgrade arms, together with the exact
+test method and command mode. Handler-add counters count calls that reached the
+local update handler after distributed version filtering. They include the
+concurrent client writes and are not independent proof that each indexing call
+finished successfully. Returned re-add attempts can include version conflicts.
+A follower first-pass value of `-1` means no first-pass reader was observed; it
+must not be presented as a measured residual count of zero.
+
+The divergent method makes two fresh restores from the same verified backup.
+For fixture construction it locally re-adds the leader's known synthetic
+fields with their original versions, bypassing distributed forwarding. It
+checks each copy's values and versions, the unchanged genuine old follower
+segments and live and committed segment counts. This is an artificial layout,
+not an observation of a naturally occurring upgrade or a recovery procedure.
+The upgrade arm holds the follower's first batch while the 23 conditional
+updates and conditional delete are acknowledged. This witnesses containment,
+not continuous rewrite movement. The no-upgrade arm uses the same mutations on
+a fresh divergent restore. The matching method remains the movement witness.
+
+The ordinary-recovery method builds another disposable divergent restore and
+requests ordinary follower recovery. It observes the PeerSync or replication
+route and recovery completion before checking ACTIVE, then compares committed
+segment IDs and records visible and committed old-live counts. A replication
+route, positive downloaded bytes and matching leader/follower committed segment
+IDs together are its file-installation witness; the route alone is not. Its
+log observations require INFO logging and a single recovery during that test.
+
+The controls, instrumentation and metric semantics require an exact-head Linux
+gate before they can support a result. They do not yet directly attribute each
+accepted rewrite to its originating client or supply the full C/D handoff. Do
+not treat this development note as a passing result.
 For this proof, require both classifier cases and one Cloud test with zero
 skips. Preserve fresh XML and full logs even on failure. Repeat in each
 command mode when both are claimed, setting
