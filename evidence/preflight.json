@@ -1,0 +1,106 @@
+{
+  "job": "configset-parent-base-linux-r2-20261227",
+  "assignment": {
+    "author_host": "phone-agent",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "created_utc": "2026-12-27T19:47:17Z",
+    "id": "configset-parent-base-linux-r2-20261227",
+    "notes": "Gate ID and job configset-parent-base-linux-r1-20261227. Gate records/gate/configset-parent-base-linux-r1-20261227.json. Claim records/claim/configset-parent-base-linux-r1-20261227.json. Receipt records/receipt/configset-parent-base-linux-r1-20261227-receipt.json. Source nick-boss-tech/solr branch observe-configset-parent-base-r1 at 004522363321349776d0082f0573027d718d536b. Round 1, no superseded gate. Peer configset-parent-head-linux-r1-20261227 at eb2aa1b47121e7c58848c8533e25fa36ef4a953c, separate executor claim and receipt. Confirm both pairs exist and sources match before claiming this job. Eligible Linux gate worker with authorized private probe access, JDK 21, isolated loopback Jetty and ZooKeeper, normal Solr test environment. Reconcile execution, claims, capacity and locks first. Compare both ZIP variants on v1 and v2, preserve the first outcome before any retry. No product edits, public feedback or drafts. Use the gate's exact observations and controls.",
+    "origin": "Owner-requested diagnostic comparison for https://github.com/apache/solr/pull/5565 (SOLR-18786). Merge base 004522363321349776d0082f0573027d718d536b, PR head eb2aa1b47121e7c58848c8533e25fa36ef4a953c, target main at capture aea172b5d1653e7a1baaeba7550719db5245a8de. Prior review https://github.com/nick-boss-tech/solr-coordination/blob/d418b0f3b034a87a2fbf672c7e941403f0a31943/reviews/2026-12-27-configset-cleanup-second-pass.md . Shared probe https://github.com/nick-boss-tech/solr-coordination/blob/b8cc0515a25a7722521b0e19ef8cfc3029d71757/reviews/configset-parent-20261227/TestConfigSetParentProbe.java blob a49c605ced7af732d285fc240ae78410f13f2aef.",
+    "phase": "Matched ZooKeeper configset cleanup observation R1, merge base",
+    "source": {
+      "branch": "observe-configset-parent-base-r1",
+      "head": "004522363321349776d0082f0573027d718d536b",
+      "repository": "nick-boss-tech/solr"
+    },
+    "summary": "Measure first-upload survival under childless ZooKeeper parents with and without an explicit ZIP directory on the merge base",
+    "tags": [
+      "linux-gate",
+      "review-probe",
+      "matched-pair",
+      "configsets",
+      "zookeeper"
+    ],
+    "type": "assignment"
+  },
+  "gate": {
+    "author_host": "phone-agent",
+    "base": "004522363321349776d0082f0573027d718d536b",
+    "commands": [
+      "git rev-parse HEAD",
+      "git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-configset-parent-base-r1",
+      "git status --porcelain=v1 --untracked-files=all",
+      "java -version",
+      "git hash-object --no-filters ../TestConfigSetParentProbe.java",
+      "cp --no-clobber -- ../TestConfigSetParentProbe.java solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+      "git hash-object --no-filters solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+      "git status --porcelain=v1 --untracked-files=all",
+      "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.verbose=true -Ptests.seed=5A17C0DE20261227 --tests org.apache.solr.cloud.TestConfigSetParentProbe.testCleanupMatrix",
+      "git hash-object --no-filters solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+      "git status --porcelain=v1 --untracked-files=all",
+      "git rev-parse HEAD",
+      "git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-configset-parent-base-r1"
+    ],
+    "created_utc": "2026-12-27T19:47:17Z",
+    "environment": "Linux gate pool, unprivileged JDK 21, Git, Bash, isolated temporary directory, writable isolated Gradle home and repository wrapper. Fresh clean disposable checkout at 004522363321349776d0082f0573027d718d536b inside a new job-only parent. Use synthetic loopback Jetty/ZooKeeper only. Normal test security, TLS off for this HTTP probe. Seed 5A17C0DE20261227, one test JVM. Match the peer's flags and JDK. Before execution obtain the reviewed private probe via authorized private Git or API access at b8cc0515a25a7722521b0e19ef8cfc3029d71757:reviews/configset-parent-20261227/TestConfigSetParentProbe.java into the new parent as ../TestConfigSetParentProbe.java with exact LF bytes. No credentials in URLs, output or records. No production or shared cluster access.",
+    "id": "configset-parent-base-linux-r2-20261227",
+    "job": "configset-parent-base-linux-r2-20261227",
+    "origin": "Owner-requested diagnostic comparison for https://github.com/apache/solr/pull/5565 (SOLR-18786). Merge base 004522363321349776d0082f0573027d718d536b, PR head eb2aa1b47121e7c58848c8533e25fa36ef4a953c, target main at capture aea172b5d1653e7a1baaeba7550719db5245a8de. Prior review https://github.com/nick-boss-tech/solr-coordination/blob/d418b0f3b034a87a2fbf672c7e941403f0a31943/reviews/2026-12-27-configset-cleanup-second-pass.md . Shared probe https://github.com/nick-boss-tech/solr-coordination/blob/b8cc0515a25a7722521b0e19ef8cfc3029d71757/reviews/configset-parent-20261227/TestConfigSetParentProbe.java blob a49c605ced7af732d285fc240ae78410f13f2aef.",
+    "phase": "Matched ZooKeeper configset cleanup observation R1, merge base",
+    "requirements": [
+      "R1 merge base. No superseded job. Verify this assignment, gate and peer configset-parent-head-linux-r1-20261227 before starting. Reconcile existing claims, heartbeats, actual execution, host capacity and shared resources. Claim only this job on active private main, read it back, heartbeat at each leg start and at least every five minutes. Follow docs/gate-host-isolation.md. Hold the applicable execution locks throughout and serialize on each host. Development hosts require the shared compatibility lock on the existing inode then exclusive host lock. Workstation-driven launches require the reviewed gate-worker.sh. Never start or restart a legacy exclusive runner. Stop on unknown isolation or conflict. No live services.",
+      "Run commands separately in order from the disposable checkout root. Log UTC start/end, cwd, literal command, exit and output per leg. Require both local and remote SHA 004522363321349776d0082f0573027d718d536b before and after. Initial status empty. Before copying verify the destination is absent (including symlinks), the staged file is a regular file and each printed probe hash equals a49c605ced7af732d285fc240ae78410f13f2aef. After copy and at finish the sole status line must be ?? solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java. No other changes. Preserve the overlay through final checks. Retire only this private scratch after evidence is secured.",
+      "Diagnostic only. No tidy, root check, formatter, production changes, local fixes, alternate seed or rerun. Preserve first failure, partial logs and XML. Stop if a command fails, evidence is stale, identity changes or setup is wrong. Record remaining commands as unrun with reasons. Keep first observations even on a failed run. Build, startup, timeout, assumption skip or control failure cannot prove file loss. A modified probe needs a new pair.",
+      "Require fresh solr/core/build/test-results/test/TEST-org.apache.solr.cloud.TestConfigSetParentProbe.xml or equivalent fresh per-class XML for one executed testCleanupMatrix with no failures/errors/skips. Capture stdout, stderr and test output files. Require 20 distinct PARENT_PROBE rows, one per api v1/v2 x marker false/true x state emptied/directory/off/absent/populated. Verify actual entries include lang/new.txt and lang/ only when marker=true. Use independent configsets and first readback only. No retries. An exit code alone says nothing about file survival.",
+      "Primary rows: emptied uses API uploads to retire the last child while explicitly retaining lang/. Directory uses the zk upconfig traversal and dotfile filter on a local lang/.gitkeep (utility path, no CLI process). Require pre=true, bare lang and childrenBefore=0 for both, cleanup=true, HTTP 200, Solr status 0, created=true from the NodeCreated watch and all controls valid. Record marker, before/after listings, parentAfter, oldAfter, staleAfter and bytes for each row. Missing bytes with deleted parent after witnessed creation supports silent loss. Exact bytes with parent present counters it. A missing creation event, wrong bytes or incomplete evidence is inconclusive for deletion.",
+      "Controls: off repeats the API-emptied parent with final cleanup disabled and must retain new bytes and stale.txt. Absent starts without lang and must keep new bytes. Populated starts with lang/old.txt and must preserve new bytes with an explicit marker. For populated without a marker the prediction is loss on base and survival on head. Classify deviations separately. All cleanup=true cases must remove stale.txt and old.txt. Require all rows valid=true for a complete comparison. Report observed outcomes regardless of prediction.",
+      "Archive sanitized command evidence, observations, fresh XML, environment and SHA-256 manifest in private nick-boss-tech/solr-coordination under evidence/configset-parent-base-linux-r1-20261227/ with verified links and commit. Keep credentials, restricted logs and internal host details out. Post and read back records/receipt/configset-parent-base-linux-r1-20261227-receipt.json with exact head, all commands in order and actual results, then report and release after execution and locks stop. Pair with records/receipt/configset-parent-head-linux-r1-20261227-receipt.json at eb2aa1b47121e7c58848c8533e25fa36ef4a953c. If pending, say so. Last finisher compare both matrices by state/API/marker, verifying same probe, seed and environment, and classify reproduced, not observed, mixed or inconclusive. No public action or comment drafting."
+    ],
+    "source": {
+      "branch": "observe-configset-parent-base-r1",
+      "head": "004522363321349776d0082f0573027d718d536b",
+      "repository": "nick-boss-tech/solr"
+    },
+    "type": "gate"
+  },
+  "head_before": "004522363321349776d0082f0573027d718d536b",
+  "base": "004522363321349776d0082f0573027d718d536b",
+  "branch": "observe-configset-parent-base-r1",
+  "status_porcelain": "",
+  "fork_ref": "004522363321349776d0082f0573027d718d536b\trefs/heads/observe-configset-parent-base-r1",
+  "java_version": "openjdk version \"21.0.12.1\" 2026-08-18 LTS\nOpenJDK Runtime Environment Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.12.1+1 (build 21.0.12.1+1-LTS, mixed mode, sharing)",
+  "os": "Linux htch-runtime 7.0.0-58-generic #1 SMP PREEMPT_DYNAMIC Thu Dec 17 13:49:52 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/mapper/rv  150G   52G   83G  39% /home/hatch",
+  "environment": "Linux VM, vendored JDK 21.0.12.1+1 and Gradle 9.7.0 via ~/workspace/tools/solr-gradle.sh (deviation: replaces ./gradlew only, exact args otherwise; sets JAVA_HOME, IPv4 stack, proxy relay 127.0.0.1:3129); gitignored gradle.properties copied into disposable detached worktree checkout; queue flock held for whole run; own runner run-gate-generic.py; full log per leg; fresh XML copied per leg by mtime; all legs run regardless of earlier failure except setup failure stops before leg1",
+  "commands": [
+    "git rev-parse HEAD",
+    "git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-configset-parent-base-r1",
+    "git status --porcelain=v1 --untracked-files=all",
+    "java -version",
+    "git hash-object --no-filters ../TestConfigSetParentProbe.java",
+    "cp --no-clobber -- ../TestConfigSetParentProbe.java solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+    "git hash-object --no-filters solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+    "git status --porcelain=v1 --untracked-files=all",
+    "./gradlew --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.verbose=true -Ptests.seed=5A17C0DE20261227 --tests org.apache.solr.cloud.TestConfigSetParentProbe.testCleanupMatrix",
+    "git hash-object --no-filters solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+    "git status --porcelain=v1 --untracked-files=all",
+    "git rev-parse HEAD",
+    "git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-configset-parent-base-r1"
+  ],
+  "executed": [
+    "git rev-parse HEAD",
+    "git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-configset-parent-base-r1",
+    "git status --porcelain=v1 --untracked-files=all",
+    "java -version",
+    "git hash-object --no-filters ../TestConfigSetParentProbe.java",
+    "cp --no-clobber -- ../TestConfigSetParentProbe.java solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+    "git hash-object --no-filters solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+    "git status --porcelain=v1 --untracked-files=all",
+    "~/workspace/tools/solr-gradle.sh --no-daemon :solr:core:test --rerun --no-build-cache --console=plain --max-workers=2 -Ptests.jvms=1 -Ptests.ssl=false -Ptests.verbose=true -Ptests.seed=5A17C0DE20261227 --tests org.apache.solr.cloud.TestConfigSetParentProbe.testCleanupMatrix",
+    "git hash-object --no-filters solr/core/src/test/org/apache/solr/cloud/TestConfigSetParentProbe.java",
+    "git status --porcelain=v1 --untracked-files=all",
+    "git rev-parse HEAD",
+    "git ls-remote --exit-code https://github.com/nick-boss-tech/solr.git refs/heads/observe-configset-parent-base-r1"
+  ],
+  "started_utc": "2026-12-27T19:48:13Z"
+}
