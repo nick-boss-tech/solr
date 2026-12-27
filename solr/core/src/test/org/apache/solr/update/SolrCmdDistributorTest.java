@@ -96,6 +96,48 @@ public class SolrCmdDistributorTest extends BaseDistributedSearchTestCase {
     return "solrconfig-tlog.xml";
   }
 
+  private Node synchronousTestNode() {
+    ZkNodeProps properties =
+        new ZkNodeProps(
+            ZkStateReader.BASE_URL_PROP,
+            controlClient.getBaseURL(),
+            ZkStateReader.CORE_NAME_PROP,
+            controlClient.getDefaultCollection());
+    return new StdNode(new ZkCoreNodeProps(properties));
+  }
+
+  @Test
+  @ShardsFixed(num = 1)
+  public void testSynchronousReplicaSuccessCountsOnce() throws Exception {
+    try (SolrCmdDistributor distrib = new SolrCmdDistributor(updateShardHandler)) {
+      LeaderRequestReplicationTracker tracker = new LeaderRequestReplicationTracker("shard1");
+      AddUpdateCommand add = new AddUpdateCommand(null);
+      add.solrDoc = sdoc("id", uniqueId.incrementAndGet());
+      distrib.distribAdd(
+          add, List.of(synchronousTestNode()), new ModifiableSolrParams(), true, null, tracker);
+      distrib.finish();
+      assertTrue(distrib.getErrors().isEmpty());
+      assertEquals(2, tracker.getAchievedRf());
+    }
+  }
+
+  @Test
+  @ShardsFixed(num = 1)
+  @SuppressWarnings("try")
+  public void testSynchronousReplicaRejectionDoesNotCount() throws Exception {
+    try (ErrorLogMuter ignored = ErrorLogMuter.regex("Exception making request");
+        SolrCmdDistributor distrib = new SolrCmdDistributor(updateShardHandler)) {
+      LeaderRequestReplicationTracker tracker = new LeaderRequestReplicationTracker("shard1");
+      AddUpdateCommand invalid = new AddUpdateCommand(null);
+      invalid.solrDoc = sdoc("unknown_field_for_replication_test", "value");
+      distrib.distribAdd(
+          invalid, List.of(synchronousTestNode()), new ModifiableSolrParams(), true, null, tracker);
+      distrib.finish();
+      assertEquals(1, distrib.getErrors().size());
+      assertEquals(1, tracker.getAchievedRf());
+    }
+  }
+
   // TODO: for now we redefine this method so that it pulls from the above
   // we don't get helpful override behavior due to the method being static
   @Override
