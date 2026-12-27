@@ -50,6 +50,25 @@ def require(condition, message):
         raise RuntimeError(message)
 
 
+def expected_runtime_snapshot(candidate_checkout):
+    """Read the default snapshot version from the already verified clean checkout."""
+    build_file = Path(candidate_checkout) / "build.gradle"
+    build_text = build_file.read_text(encoding="utf-8")
+    versions = re.findall(r"(?m)^\s*String baseVersion = '(\d+\.\d+\.\d+)'\s*$", build_text)
+    require(len(versions) == 1, "candidate source version is missing or ambiguous")
+    require(versions[0].split(".")[0] in ("10", "11"), "unsupported candidate major version")
+    return versions[0] + "-SNAPSHOT"
+
+
+def require_runtime_versions(versions, expected_version, runtime_head):
+    """Require the same default snapshot and full source identity on both nodes."""
+    require(re.fullmatch(r"[0-9a-f]{40}", runtime_head), "full runtime source SHA required")
+    require(len(versions) == 2 and all(isinstance(v, str) for v in versions)
+            and versions[0] == versions[1]
+            and versions[0].startswith(expected_version + " ")
+            and runtime_head in versions[0].split(), "runtime version/source mismatch")
+
+
 def digest(path, algorithm):
     h = hashlib.new(algorithm)
     with open(path, "rb") as stream:
@@ -443,6 +462,7 @@ def build(args):
             "candidate checkout must be the exact runtime head")
     require(not run(["git", "-C", args.candidate_checkout, "status", "--porcelain"]),
             "candidate checkout must be clean")
+    expected_version = expected_runtime_snapshot(args.candidate_checkout)
     cpus = set_affinity()
     # This is a per-file limit, not an aggregate filesystem quota.
     resource.setrlimit(resource.RLIMIT_FSIZE, (GIB, GIB))
@@ -568,8 +588,7 @@ def build(args):
         second, system2, _ = start_node(newdist, "node2", ports[2], f"127.0.0.1:{ports[1]+1000}",
                                        state, statefile, root, cpus, netns, args.jfr)
         versions = [x["lucene"]["solr-impl-version"] for x in (system1, system2)]
-        require(versions[0] == versions[1] and versions[0].startswith("10.")
-                and args.runtime_head in versions[0], "runtime version/source mismatch")
+        require_runtime_versions(versions, expected_version, args.runtime_head)
         expected_nodes = {f"127.0.0.1:{ports[1]}_solr", f"127.0.0.1:{ports[2]}_solr"}
         wait_empty_cluster(ports[1], expected_nodes)
         request(ports[1], "/solr/admin/collections", {"action": "RESTORE", "name": "fixture_backup",
@@ -632,6 +651,7 @@ def build(args):
                       "nodes": nodes, "services": [watchdog], "inspector_sha256": inspector_sha256}
         descriptor_path = root / "fixture.json"
         save(root / "provenance.json", {"source": args.runtime_head, "fixture_source": fixture_head,
+             "expected_runtime_version": expected_version,
              "solr9_sha512": OLD_SHA512,
              "solr10_sha256": args.candidate_sha256, "inspector_sha256": inspector_sha256,
              "old_doc_count": args.old_docs, "old_corpus_sha256": old_corpus_sha256,

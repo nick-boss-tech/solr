@@ -1,9 +1,9 @@
-# Disposable Solr 9 to 10 Cloud fixture
+# Disposable Solr 9 to candidate Cloud fixture
 
 This is an **unexecuted development handoff**, not a passing test. It makes a
 synthetic Solr 9.11.0 Cloud collection, backs it up, stops that producer, then
 restores the same backup into one shard with two NRT replicas on the exact
-Solr 10 candidate. It publishes a private descriptor only if process identity,
+candidate. It publishes a private descriptor only if process identity,
 loopback listeners, active replicas, genuine live 9.x segments, positive
 check-only counts and the old document values are all observed. It never
 targets an existing Solr service or uses production data. Stop on any failure;
@@ -31,12 +31,19 @@ at least 512 MiB free in `/tmp`. Prefetch the Apache Solr 9.11.0 slim archive
 outside the fixture; the script verifies the published SHA-512
 `a8b51207c898a2c59fbcde70ad5ba5cf48582d4c7bf44a0e3dbfc4cbfe70483a29b9246b1842ad0253484f663e27eef11757abd6f8fd264517bd7cbed70b3621`
 from [Apache's checksum](https://archive.apache.org/dist/solr/solr/9.11.0/solr-9.11.0-slim.tgz.sha512).
-The launcher does not download anything. Use only a 10 slim archive built from
-the clean, explicitly selected candidate checkout. Pass its full 40-character
-commit as `--runtime-head`; the launcher verifies that checkout and the archive
-SHA-256, then requires both nodes' reported implementation version to contain
-that same full head. The archive digest is an operator-provided build output,
-not an independent cryptographic attestation of the build.
+The launcher does not download anything. Use a slim archive built from the
+clean, explicitly selected candidate checkout. The historical `--solr10` flag
+names that candidate archive for 10.x and 11.x snapshot candidates. Pass
+its full 40-character commit as `--runtime-head`; the launcher verifies the
+checkout and archive SHA-256, derives the expected default snapshot version
+from that checkout's single `baseVersion`, and requires identical reported
+versions with the full head on both nodes. It records the expected version in
+the private provenance. Ambiguous or unsupported source versions, release
+versions and custom version suffixes fail closed; this fixture does not infer
+the effect of `version.release` or `version.suffix` build overrides. The archive
+digest is an operator-provided build output, not an independent attestation of
+the build. Solr 11 support remains a hypothesis until its own Linux gate and
+historical restore pass.
 
 Build the candidate using the user's authorized shell lane. For example, from
 the clean candidate checkout, inspect the graph before executing:
