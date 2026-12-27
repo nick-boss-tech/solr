@@ -887,6 +887,16 @@ Note:
 
 * Only stored fields and fields with docValues enabled can be preserved during upgrade.
 Fields that are neither stored nor docValues-backed will lose their data, unless they are `copyField` targets. 
+Copy-field targets are regenerated from the source values available to the upgrade, rather than copied from the old index.
+For example, a non-stored multivalued string field with DocValues retains sorted, distinct values, so regeneration can change the order or remove repeated values in a stored copy target.
+An indexed copy target can also change: a query that depends on term frequency may return different documents after the upgrade.
+This risk depends on the schema, the original values, and how the application uses the fields; it does not mean every copy-field rule changes its results.
+Check dynamic and wildcard rules, multiple sources, and values supplied directly to copy targets as well as explicit source fields.
+Multivalued numeric DocValues have different duplicate-value behavior, though their order can still differ from the original input.
+`checkOnly` and successful replica format validation do not check field or query fidelity.
+If your application needs the original values, order, repetitions, or dependent search behavior, retain the old index and rebuild a separate core or collection from complete authoritative input using a compatible schema and update processing.
+Coordinate a snapshot and catch-up if writes continue, and validate the relevant application queries before switching.
+A backup provides a recovery point but cannot recover input values the index did not retain; if the authoritative input is unavailable or incomplete, assess the possible loss before proceeding.
 * In SolrCloud mode, the action can only run on an NRT replica or on the shard leader.
 Documents are re-added through the normal distributed update path, so the shard leader assigns new `\_version_` values and forwards them to the other replicas.
 PULL replicas and TLOG replicas other than the leader are rejected; they receive the upgraded index by replication from the leader.
