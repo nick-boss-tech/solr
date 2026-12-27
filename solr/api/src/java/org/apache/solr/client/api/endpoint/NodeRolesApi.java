@@ -20,6 +20,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import jakarta.ws.rs.GET;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
+import org.apache.solr.client.api.model.FlexibleSolrJerseyResponse;
 import org.apache.solr.client.api.model.NodeRolesResponse;
 import org.apache.solr.client.api.model.SupportedNodeRolesResponse;
 
@@ -53,4 +54,11 @@ public interface NodeRolesApi {
       tags = {"node-roles"})
   NodeRolesResponse listNodesForRoleMode(
       @PathParam("role") String role, @PathParam("mode") String mode) throws Exception;
+
+  @GET
+  @Path("/node/{node}")
+  @Operation(
+      summary = "List roles for a node.",
+      tags = {"node-roles"})
+  FlexibleSolrJerseyResponse listRolesForNode(@PathParam("node") String node);
 }

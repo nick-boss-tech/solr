@@ -24,6 +24,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.solr.client.api.endpoint.NodeRolesApi;
+import org.apache.solr.client.api.model.FlexibleSolrJerseyResponse;
 import org.apache.solr.client.api.model.NodeRolesResponse;
 import org.apache.solr.client.api.model.SupportedNodeRolesResponse;
 import org.apache.solr.client.solrj.cloud.DistribStateManager;
@@ -82,6 +83,23 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
     List<String> nodes =
         stateManager().listData(ZkStateReader.NODE_ROLES + "/" + role + "/" + mode);
     response.nodeRoles = Map.of(role, Map.of(mode, nodes));
+    return response;
+  }
+
+  @Override
+  @PermissionName(COLL_READ_PERM)
+  @SuppressWarnings("unchecked")
+  public FlexibleSolrJerseyResponse listRolesForNode(String node) {
+    final var response = instantiateJerseyResponse(FlexibleSolrJerseyResponse.class);
+    Map<String, Map<String, Set<String>>> roles =
+        (Map<String, Map<String, Set<String>>>)
+            readRecursive(ZkStateReader.NODE_ROLES, stateManager(), 3);
+    for (String role : roles.keySet()) {
+      for (String mode : roles.get(role).keySet()) {
+        Set<String> nodes = roles.get(role).get(mode);
+        if (nodes.contains(node)) response.setUnknownProperty(role, mode);
+      }
+    }
     return response;
   }
 
