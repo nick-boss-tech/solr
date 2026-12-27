@@ -16,6 +16,7 @@
  */
 package org.apache.solr.handler.admin.api;
 
+import static org.apache.solr.common.SolrException.ErrorCode.BAD_REQUEST;
 import static org.apache.solr.common.cloud.ZkStateReader.COLLECTION_PROP;
 import static org.apache.solr.common.cloud.ZkStateReader.READ_ONLY;
 import static org.apache.solr.common.cloud.ZkStateReader.REPLICATION_FACTOR;
@@ -34,6 +35,7 @@ import java.util.Map;
 import org.apache.solr.client.api.endpoint.ModifyCollectionApi;
 import org.apache.solr.client.api.model.ModifyCollectionRequestBody;
 import org.apache.solr.client.api.model.SubResponseAccumulatingJerseyResponse;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.CollectionParams;
 import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.core.CoreContainer;
@@ -88,6 +90,12 @@ public class ModifyCollection extends AdminAPIBase implements ModifyCollectionAp
       v1Params.put(ASYNC, requestBody.async);
     }
     if (requestBody.properties != null && !requestBody.properties.isEmpty()) {
+      for (var entry : requestBody.properties.entrySet()) {
+        if (entry.getValue() == null) {
+          throw new SolrException(
+              BAD_REQUEST, "Null value is not supported for property: " + entry.getKey());
+        }
+      }
       flattenMapWithPrefix(requestBody.properties, v1Params, "property.");
     }
 

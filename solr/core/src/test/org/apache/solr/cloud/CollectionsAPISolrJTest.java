@@ -1429,6 +1429,73 @@ public class CollectionsAPISolrJTest extends SolrCloudTestCase {
     waitForState(
         "legacy command still updates the collection", collection, c -> c.getReplicationFactor() == 23);
 
+    new V2Request.Builder("/collections/" + collection)
+        .PUT()
+        .withPayload(Map.of("config", "conf2", "properties", Map.of("custom", "value")))
+        .build()
+        .process(cluster.getSolrClient());
+    waitForState(
+        "PUT updates config and custom property",
+        collection,
+        c ->
+            "conf2".equals(c.getConfigName())
+                && "value".equals(c.getProperties().get("property.custom")));
+
+    final var nullProperty =
+        new V2Request.Builder("/collections/" + collection)
+            .PUT()
+            .withPayload("{\"replicationFactor\":25,\"properties\":{\"custom\":null}}")
+            .build();
+    final var nullPropertyError =
+        expectThrows(RemoteSolrException.class, () -> nullProperty.process(cluster.getSolrClient()));
+    assertEquals(400, nullPropertyError.code());
+    assertTrue(nullPropertyError.getMessage(), nullPropertyError.getMessage().contains("custom"));
+    final var unchanged = cluster.getSolrClient().getClusterState().getCollection(collection);
+    assertEquals(Integer.valueOf(23), unchanged.getReplicationFactor());
+    assertEquals("value", unchanged.getProperties().get("property.custom"));
+
+    new V2Request.Builder("/collections/" + collection)
+        .PUT()
+        .withPayload(Map.of("properties", Map.of("custom", "")))
+        .build()
+        .process(cluster.getSolrClient());
+    waitForState(
+        "empty property value removes the property",
+        collection,
+        c -> !c.getProperties().containsKey("property.custom"));
+
+    new V2Request.Builder("/collections/" + collection)
+        .PUT()
+        .withPayload(Map.of("readOnly", true))
+        .build()
+        .process(cluster.getSolrClient());
+    waitForState(
+        "PUT enables read-only mode",
+        collection,
+        c -> "true".equals(String.valueOf(c.getProperties().get(ZkStateReader.READ_ONLY))));
+
+    new V2Request.Builder("/collections/" + collection)
+        .PUT()
+        .withPayload(Map.of("readOnly", false))
+        .build()
+        .process(cluster.getSolrClient());
+    waitForState(
+        "PUT disables read-only mode",
+        collection,
+        c -> "false".equals(String.valueOf(c.getProperties().get(ZkStateReader.READ_ONLY))));
+
+    final boolean perReplicaState =
+        !cluster.getSolrClient().getClusterState().getCollection(collection).isPerReplicaState();
+    new V2Request.Builder("/collections/" + collection)
+        .PUT()
+        .withPayload(Map.of("perReplicaState", perReplicaState))
+        .build()
+        .process(cluster.getSolrClient());
+    waitForState(
+        "PUT updates per-replica state",
+        collection,
+        c -> c.isPerReplicaState() == perReplicaState);
+
     final String asyncId = "modify-v2-async";
     final var asyncResponse =
         new V2Request.Builder("/collections/" + collection)

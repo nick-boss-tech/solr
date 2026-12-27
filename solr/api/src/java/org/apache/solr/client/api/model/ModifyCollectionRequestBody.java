@@ -18,6 +18,7 @@ package org.apache.solr.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.Map;
 
 /** Attributes to modify on an existing collection. */
@@ -31,7 +32,11 @@ public class ModifyCollectionRequestBody {
 
   @JsonProperty public Boolean perReplicaState;
 
-  @JsonProperty public Map<String, Object> properties;
+  @JsonProperty
+  @Schema(
+      description =
+          "Collection properties to update. An empty string removes a property; null values are not supported.")
+  public Map<String, Object> properties;
 
   @JsonProperty public String async;
 }
