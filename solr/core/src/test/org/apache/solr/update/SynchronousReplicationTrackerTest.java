@@ -24,7 +24,6 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import java.io.IOException;
-import java.util.Collections;
 import java.util.List;
 import java.util.concurrent.ExecutorService;
 import org.apache.solr.SolrTestCaseJ4;
@@ -60,7 +59,7 @@ public class SynchronousReplicationTrackerTest extends SolrTestCaseJ4 {
     Fixture() {
       when(clients.getUpdateExecutor()).thenReturn(mock(ExecutorService.class));
       when(clients.getHttpClient()).thenReturn(http);
-      when(clients.getErrors()).thenReturn(Collections.emptyList());
+      when(clients.getErrors()).thenReturn(List.of());
       when(node.getBaseUrl()).thenReturn(BASE_URL);
       when(node.getCoreName()).thenReturn(CORE);
       distributor = new SolrCmdDistributor(clients, 0);
