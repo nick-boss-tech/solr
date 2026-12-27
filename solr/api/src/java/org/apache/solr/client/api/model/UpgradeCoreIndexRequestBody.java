@@ -49,6 +49,10 @@ public class UpgradeCoreIndexRequestBody {
   @JsonProperty
   public Boolean checkOnly;
 
+  @Schema(description = "Include copy-field risk and loaded-schema observation with checkOnly.")
+  @JsonProperty
+  public Boolean checkCopyFieldRisk;
+
   @Schema(description = "Acknowledge possible copy-field changes during index reconstruction.")
   @JsonProperty
   public Boolean acknowledgeCopyFieldRisk;

@@ -65,6 +65,7 @@ public class UpgradeCollectionIndex extends AdminAPIBase implements UpgradeColle
     message.put(NAME, collectionName);
     insertIfNotNull(message, REPLICA_CONVERGENCE_TIMEOUT_SECS_PARAM, timeout);
     insertIfNotNull(message, "acknowledgeCopyFieldRisk", requestBody.acknowledgeCopyFieldRisk);
+    insertIfNotNull(message, "checkOnly", requestBody.checkOnly);
     var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
     submitRemoteMessageAndHandleAsync(
         response, UPGRADEINDEX, new ZkNodeProps(message), requestBody.async);

@@ -101,6 +101,24 @@ class UpgradeShardExecutor {
     }
   }
 
+  NamedList<Object> inspectSchemaIdentity(AdminCmdContext context, Target replica) {
+    var params = upgradeParams(replica);
+    params.set("checkOnly", true);
+    params.set("checkCopyFieldRisk", true);
+    var response = send(context, replica, params, null);
+    if (!Boolean.TRUE.equals(response.get("copyFieldRiskChecked"))
+        || !(response.get("copyFieldRisks") instanceof List<?>)
+        || !(response.get("schemaIdentity") instanceof String)
+        || !(response.get("schemaResource") instanceof String)
+        || !(response.get("schemaIdentityComplete") instanceof Boolean)
+        || !(response.get("indexUpgraded") instanceof Boolean)) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST,
+          "Cannot inspect schema identity on " + replica.coreName());
+    }
+    return response;
+  }
+
   void execute(
       AdminCmdContext context,
       UpgradePlan plan,

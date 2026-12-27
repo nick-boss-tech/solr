@@ -35,6 +35,10 @@ public class UpgradeCollectionIndexRequestBody {
   public Integer replicaConvergenceTimeoutSecs;
 
   @JsonProperty
+  @Schema(description = "Inspect planned writers without changing merge policies or indexes.")
+  public Boolean checkOnly;
+
+  @JsonProperty
   @Schema(description = "Acknowledge possible copy-field changes during index reconstruction.")
   public Boolean acknowledgeCopyFieldRisk;
 }

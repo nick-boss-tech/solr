@@ -24,6 +24,7 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -84,6 +85,7 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
   private String missingRiskReply;
   private String unknownFieldCore;
   private boolean acknowledgeRisk;
+  private boolean inspectOnly;
   private final List<String> riskChecks = new ArrayList<>();
 
   @BeforeClass
@@ -214,6 +216,9 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
                             ? List.of("Unknown current schema field: old_field")
                             : List.of());
                 result.add("indexUpgraded", false);
+                result.add("schemaIdentity", "loaded-schema-v1:" + core);
+                result.add("schemaResource", "schema.xml");
+                result.add("schemaIdentityComplete", false);
               }
               return result;
             }
@@ -257,15 +262,44 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
             return result;
           }
         };
+    var message = new HashMap<String, Object>();
+    message.put("name", COLLECTION);
+    message.put("replicaConvergenceTimeoutSecs", "1");
+    message.put("acknowledgeCopyFieldRisk", acknowledgeRisk);
+    message.put("checkOnly", inspectOnly);
     new UpgradeCollectionIndexCmd(executor)
         .call(
             new AdminCmdContext(CollectionAction.UPGRADEINDEX, REQUEST),
-            new ZkNodeProps(
-                Map.of(
-                    "name", COLLECTION,
-                    "replicaConvergenceTimeoutSecs", "1",
-                    "acknowledgeCopyFieldRisk", acknowledgeRisk)),
+            new ZkNodeProps(message),
             results);
+  }
+
+  @Test
+  public void testReadOnlyReportsEveryWriterAndIncompleteIdentity() throws Exception {
+    inspectOnly = true;
+    riskyCore = "d";
+    execute();
+    assertEquals(List.of("a", "b", "c", "d"), riskChecks);
+    assertTrue(enables.isEmpty());
+    assertTrue(writes.isEmpty());
+    assertEquals(Boolean.FALSE, results.get("planAcknowledgmentAvailable"));
+    @SuppressWarnings("unchecked")
+    List<Map<String, Object>> inspections =
+        (List<Map<String, Object>>) results.get("writerInspections");
+    assertEquals(4, inspections.size());
+    assertEquals("loaded-schema-v1:d", inspections.getLast().get("schemaIdentity"));
+    assertEquals(Boolean.FALSE, inspections.getLast().get("schemaIdentityComplete"));
+    assertEquals(List.of("dv -> dest"), inspections.getLast().get("copyFieldRisks"));
+  }
+
+  @Test
+  public void testReadOnlyRefusesMissingWriterIdentity() {
+    inspectOnly = true;
+    missingRiskReply = "d";
+    var failure = expectThrows(SolrException.class, this::execute);
+    assertTrue(failure.getMessage().contains("Cannot inspect schema identity"));
+    assertTrue(enables.isEmpty());
+    assertTrue(writes.isEmpty());
   }
 
   @Test

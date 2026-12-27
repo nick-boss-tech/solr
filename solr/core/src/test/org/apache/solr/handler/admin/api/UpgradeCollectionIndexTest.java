@@ -61,6 +61,18 @@ public class UpgradeCollectionIndexTest extends MockV2APITest {
   }
 
   @Test
+  public void testReadOnlyObservationReachesCollectionCommand() throws Exception {
+    var body = new UpgradeCollectionIndexRequestBody();
+    body.async = "inspect-schema";
+    body.checkOnly = true;
+    api.upgradeCollectionIndex("books", body);
+    validateRunCommand(
+        UPGRADEINDEX,
+        body.async,
+        message -> assertEquals(Map.of("name", "books", "checkOnly", true), message));
+  }
+
+  @Test
   public void testAcknowledgmentReachesCollectionCommand() throws Exception {
     var body = new UpgradeCollectionIndexRequestBody();
     body.async = "upgrade-acknowledged";

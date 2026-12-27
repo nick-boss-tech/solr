@@ -18,6 +18,7 @@ package org.apache.solr.cloud.api.collections;
 
 import static org.apache.solr.common.params.CommonParams.NAME;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -67,6 +68,31 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
     }
 
     UpgradePlan plan = new UpgradePlan(executor.clusterState(), collectionName);
+    if (message.getBool("checkOnly", false)) {
+      var writerInspections = new ArrayList<Map<String, Object>>();
+      for (var shard : plan.shards()) {
+        for (Target writer : shard.writers()) {
+          plan.requireUnchangedTopology(executor.clusterState());
+          var inspection = executor.inspectSchemaIdentity(context, writer);
+          Map<String, Object> item = new LinkedHashMap<>();
+          item.put("shard", shard.shardName());
+          item.put("replica", writer.name());
+          item.put("core", writer.coreName());
+          item.put("node", writer.nodeName());
+          item.put("schemaIdentity", inspection.get("schemaIdentity"));
+          item.put("schemaResource", inspection.get("schemaResource"));
+          item.put("schemaIdentityComplete", inspection.get("schemaIdentityComplete"));
+          item.put("copyFieldRisks", inspection.get("copyFieldRisks"));
+          item.put("indexUpgraded", inspection.get("indexUpgraded"));
+          writerInspections.add(item);
+        }
+      }
+      plan.requireUnchangedTopology(executor.clusterState());
+      results.add("writerInspections", writerInspections);
+      // Loaded-schema observations do not cover the full reconstruction dependency inventory.
+      results.add("planAcknowledgmentAvailable", false);
+      return;
+    }
     String owner = UUID.randomUUID().toString();
     boolean acknowledgeCopyFieldRisk = message.getBool(ACKNOWLEDGE_COPY_FIELD_RISK, false);
     List<UpgradeShardState> shards =

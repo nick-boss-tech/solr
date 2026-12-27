@@ -18,6 +18,7 @@ package org.apache.solr.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
+import java.util.List;
 
 public class UpgradeCoreIndexResponse extends SolrJerseyResponse {
   @Schema(description = "The name of the core.")
@@ -41,6 +42,26 @@ public class UpgradeCoreIndexResponse extends SolrJerseyResponse {
           "Whether the index is fully at the current Lucene format. Set when checkOnly=true.")
   @JsonProperty
   public Boolean indexUpgraded;
+
+  @Schema(description = "Whether copy-field risk inspection was performed.")
+  @JsonProperty
+  public Boolean copyFieldRiskChecked;
+
+  @Schema(description = "Observed copy-field risks for the inspected schema.")
+  @JsonProperty
+  public List<String> copyFieldRisks;
+
+  @Schema(description = "Process-local identity of the loaded schema observation.")
+  @JsonProperty
+  public String schemaIdentity;
+
+  @Schema(description = "Schema resource name for the observation.")
+  @JsonProperty
+  public String schemaResource;
+
+  @Schema(description = "Whether all reconstruction dependencies were identified.")
+  @JsonProperty
+  public Boolean schemaIdentityComplete;
 
   @Schema(description = "The number of reindexing passes performed.")
   @JsonProperty

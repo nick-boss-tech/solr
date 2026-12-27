@@ -170,7 +170,17 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
       throws IOException {
 
     if (Boolean.TRUE.equals(requestBody.checkOnly)) {
-      return performCheckOnly(core, response);
+      performCheckOnly(core, response);
+      if (Boolean.TRUE.equals(requestBody.checkCopyFieldRisk)) {
+        var inspection = CopyFieldUpgradeRisk.inspectWithIdentity(core);
+        response.copyFieldRiskChecked = true;
+        response.copyFieldRisks = inspection.risks();
+        response.schemaIdentity = inspection.schemaIdentity();
+        response.schemaResource = inspection.schemaResource();
+        // Loaded schema observation does not cover all configset, plugin and external resources.
+        response.schemaIdentityComplete = false;
+      }
+      return response;
     }
 
     ensureReplicaCanReindex(core);

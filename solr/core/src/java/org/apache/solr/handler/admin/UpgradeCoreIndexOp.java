@@ -91,15 +91,12 @@ class UpgradeCoreIndexOp implements CoreAdminHandler.CoreAdminOp {
     final var requestBody = new UpgradeCoreIndexRequestBody();
     requestBody.updateChain = params.get(UpdateParams.UPDATE_CHAIN);
     requestBody.checkOnly = params.getBool("checkOnly", false);
+    requestBody.checkCopyFieldRisk = params.getBool("checkCopyFieldRisk", false);
     requestBody.acknowledgeCopyFieldRisk = params.getBool("acknowledgeCopyFieldRisk", false);
     requestBody.maxPasses = params.getInt("maxPasses");
     final UpgradeCoreIndexResponse response =
         upgradeCoreIndexApi.upgradeCoreIndex(cname, requestBody);
     V2ApiUtils.squashIntoSolrResponseWithoutHeader(it.rsp, response);
-    if (Boolean.TRUE.equals(requestBody.checkOnly) && params.getBool("checkCopyFieldRisk", false)) {
-      it.rsp.add("copyFieldRiskChecked", true);
-      it.rsp.add("copyFieldRisks", upgradeCoreIndexApi.inspectCopyFieldRisk(cname));
-    }
     if (Boolean.TRUE.equals(requestBody.checkOnly)
         && params.getBool("checkPolicyOwnership", false)) {
       it.rsp.add("latestVersionMergePolicyOwnerSupported", true);

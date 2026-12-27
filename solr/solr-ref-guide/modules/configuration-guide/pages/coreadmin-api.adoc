@@ -903,6 +903,12 @@ If the inspection reports a risk, the upgrade stops unless `acknowledgeCopyField
 An incomplete inspection, including a writer that does not support the check, stops the collection upgrade even when the risk is acknowledged.
 For an asynchronous request, inspect the command status for the reason the operation stopped.
 The inspection is bounded: it cannot recover historical schema rules or discover values that were never retained, and it does not prove that a rewrite preserves all fields or queries.
+When `checkOnly=true` and `checkCopyFieldRisk=true`, the core response includes a `schemaIdentity` observation and `schemaResource` for the loaded schema used by that inspection.
+The identity is process-local and changes when that core or schema instance is replaced; it is not a durable configset version.
+`schemaIdentityComplete` is currently `false`: the observation does not identify every configset, update-chain, plugin, or external resource that can affect reconstruction.
+It is not a plan identifier or a fence, and the current boolean acknowledgment is not bound to this observation.
+For a collection, `checkOnly=true` reports the observation and risk findings from each planned writer without changing merge policies or indexes.
+The collection result sets `planAcknowledgmentAvailable` to `false`; the observations cannot yet be used as an accepted upgrade plan.
 The rule warnings do not establish which source values are present or how an uncommitted update will interact with an older segment.
 Do not change the schema or topology during the upgrade; the writer checks are not an atomic snapshot across the cluster, and a later check may fail after an earlier shard has already changed.
 If your application needs the original values, order, repetitions, or dependent search behavior, retain the old index and rebuild a separate core or collection from complete authoritative input using a compatible schema and update processing.

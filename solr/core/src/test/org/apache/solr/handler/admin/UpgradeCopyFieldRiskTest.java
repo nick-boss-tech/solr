@@ -31,6 +31,7 @@ import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
 import org.apache.solr.response.SolrQueryResponse;
+import org.apache.solr.schema.IndexSchemaFactory;
 import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -75,6 +76,52 @@ public class UpgradeCopyFieldRiskTest extends SolrTestCaseJ4 {
       admin.shutdown();
       admin.close();
     }
+  }
+
+  @Test
+  public void testLoadedSchemaIdentityIsStableAndChangesOnReplacement() throws Exception {
+    var core = h.getCore();
+    var original = core.getLatestSchema();
+    CoreAdminHandler admin = new CoreAdminHandler(h.getCoreContainer());
+    try {
+      var first = inspectRisk(admin);
+      var second = inspectRisk(admin);
+      String firstIdentity = (String) first.getValues().get("schemaIdentity");
+      assertNotNull(firstIdentity);
+      assertTrue(firstIdentity.startsWith("loaded-schema-v1:"));
+      assertEquals(firstIdentity, second.getValues().get("schemaIdentity"));
+      assertEquals(original.getResourceName(), first.getValues().get("schemaResource"));
+      assertEquals(Boolean.FALSE, first.getValues().get("schemaIdentityComplete"));
+
+      var replacement =
+          IndexSchemaFactory.buildIndexSchema(core.getSchemaResource(), core.getSolrConfig());
+      assertNotSame(original, replacement);
+      core.setLatestSchema(replacement);
+      var afterReplacement = inspectRisk(admin);
+      assertNotEquals(firstIdentity, afterReplacement.getValues().get("schemaIdentity"));
+      assertEquals(Boolean.FALSE, afterReplacement.getValues().get("schemaIdentityComplete"));
+    } finally {
+      core.setLatestSchema(original);
+      admin.shutdown();
+      admin.close();
+    }
+  }
+
+  private SolrQueryResponse inspectRisk(CoreAdminHandler admin) throws Exception {
+    var response = new SolrQueryResponse();
+    admin.handleRequestBody(
+        req(
+            CoreAdminParams.ACTION,
+            "UPGRADEINDEX",
+            CoreAdminParams.CORE,
+            h.getCore().getName(),
+            "checkOnly",
+            "true",
+            "checkCopyFieldRisk",
+            "true"),
+        response);
+    assertNull(response.getException());
+    return response;
   }
 
   @Test
