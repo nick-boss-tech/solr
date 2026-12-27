@@ -314,9 +314,11 @@ public class SolrCmdDistributor implements Closeable {
       blockAndDoRetries();
 
       try {
-        clients
-            .getHttpClient()
-            .requestWithBaseUrl(req.node.getBaseUrl(), req.uReq, req.node.getCoreName());
+        NamedList<Object> response =
+            clients
+                .getHttpClient()
+                .requestWithBaseUrl(req.node.getBaseUrl(), req.uReq, req.node.getCoreName());
+        req.trackRequestResult(response, true);
       } catch (Exception e) {
         log.error("Exception making request", e);
         SolrError error = new SolrError();
@@ -435,7 +437,14 @@ public class SolrCmdDistributor implements Closeable {
       // Returning Integer.MAX_VALUE here means there was no "rf" on the response, therefore we just
       // need to increment our achieved rf if we are a leader, i.e. have a leaderTracker.
       int rfFromResp = getRfFromResponse(respBody);
+      trackRequestResult(rfFromResp, success);
+    }
 
+    private void trackRequestResult(NamedList<Object> response, boolean success) {
+      trackRequestResult(getRfFromResponse(response), success);
+    }
+
+    private void trackRequestResult(int rfFromResp, boolean success) {
       if (leaderTracker != null && rfFromResp == Integer.MAX_VALUE) {
         leaderTracker.trackRequestResult(node, success);
       }
@@ -450,19 +459,19 @@ public class SolrCmdDistributor implements Closeable {
         try {
           JavaBinResponseParser brp = new JavaBinResponseParser();
           NamedList<Object> nl = brp.processResponse(inputStream, null);
-          Object hdr = nl.get("responseHeader");
-          if (hdr != null && hdr instanceof NamedList) {
-            @SuppressWarnings({"unchecked"})
-            NamedList<Object> hdrList = (NamedList<Object>) hdr;
-            Object rfObj = hdrList.get(UpdateRequest.REPFACT);
-            if (rfObj != null && rfObj instanceof Integer) {
-              return (Integer) rfObj;
-            }
-          }
+          return getRfFromResponse(nl);
         } catch (Exception e) {
           log.warn(
               "Failed to parse response from {} during replication factor accounting", node, e);
         }
+      }
+      return Integer.MAX_VALUE;
+    }
+
+    private int getRfFromResponse(NamedList<Object> response) {
+      if (response != null && response.get("responseHeader") instanceof NamedList<?> header) {
+        Object rf = header.get(UpdateRequest.REPFACT);
+        if (rf instanceof Integer) return (Integer) rf;
       }
       return Integer.MAX_VALUE;
     }
