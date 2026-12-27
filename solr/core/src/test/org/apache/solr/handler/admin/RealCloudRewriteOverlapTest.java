@@ -235,18 +235,20 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       boolean peerSync = route.contains("PeerSync stage");
       boolean sameCommittedSegments = leaderSegments.equals(followerSegmentsAfter);
       boolean installationObserved = !peerSync && downloadedBytes > 0 && sameCommittedSegments;
-      log.info(
-          "NRT_RECOVERY peerSync={} replication={} downloadedBytes={} installationObserved={}"
-              + " sameCommittedSegments={} followerSegmentsChanged={} visibleOldLive={}"
-              + " committedOldLive={}",
-          peerSync,
-          !peerSync,
-          downloadedBytes,
-          installationObserved,
-          sameCommittedSegments,
-          !followerSegmentsBefore.equals(followerSegmentsAfter),
-          oldLiveDocs(follower),
-          committedOldLiveDocs(follower));
+      if (log.isInfoEnabled()) {
+        log.info(
+            "NRT_RECOVERY peerSync={} replication={} downloadedBytes={} installationObserved={}"
+                + " sameCommittedSegments={} followerSegmentsChanged={} visibleOldLive={}"
+                + " committedOldLive={}",
+            peerSync,
+            !peerSync,
+            downloadedBytes,
+            installationObserved,
+            sameCommittedSegments,
+            !followerSegmentsBefore.equals(followerSegmentsAfter),
+            oldLiveDocs(follower),
+            committedOldLiveDocs(follower));
+      }
       // A replication route, positive downloaded bytes and matching committed segment IDs are
       // evidence of file installation. A route or ACTIVE state alone is not.
       routes.clearQueue();
@@ -413,7 +415,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       assertFalse(upgraded(follower));
       assertTrue(committedOldLiveDocs(follower) > 0);
     }
-    if (MEASURE_REPLICA_WORK) {
+    if (log.isInfoEnabled() && MEASURE_REPLICA_WORK) {
       log.info(
           "NRT_DIVERGENT upgrade={} leaderHandlerAdds={} followerHandlerAdds={} "
               + "followerReturnedAttempts={} followerPasses={} followerFirstPassOldLive={}",
@@ -780,24 +782,28 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
           assertEquals(0, visibleOld);
           assertEquals(0, committedOld);
         }
-        log.info(
-            "NRT_BASELINE arm={} replica={} visibleOldLive={} committedOldLive={}",
-            arm,
-            replica.getName(),
-            visibleOld,
-            committedOld);
+        if (log.isInfoEnabled()) {
+          log.info(
+              "NRT_BASELINE arm={} replica={} visibleOldLive={} committedOldLive={}",
+              arm,
+              replica.getName(),
+              visibleOld,
+              committedOld);
+        }
       }
-      log.info(
-          "NRT_BASELINE arm={} leaderHandlerAdds={} followerHandlerAdds={} "
-              + "leaderReturnedAttempts={} followerReturnedAttempts={} "
-              + "followerPasses={} followerFirstPassOldLive={}",
-          arm,
-          leaderAdds,
-          followerAdds,
-          leaderAttempts.get(),
-          followerAttempts.get(),
-          followerPasses.get(),
-          followerFirstPassOldLive.get());
+      if (log.isInfoEnabled()) {
+        log.info(
+            "NRT_BASELINE arm={} leaderHandlerAdds={} followerHandlerAdds={} "
+                + "leaderReturnedAttempts={} followerReturnedAttempts={} "
+                + "followerPasses={} followerFirstPassOldLive={}",
+            arm,
+            leaderAdds,
+            followerAdds,
+            leaderAttempts.get(),
+            followerAttempts.get(),
+            followerPasses.get(),
+            followerFirstPassOldLive.get());
+      }
     }
     CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
     return targets;
