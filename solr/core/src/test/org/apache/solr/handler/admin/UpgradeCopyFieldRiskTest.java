@@ -117,7 +117,12 @@ public class UpgradeCopyFieldRiskTest extends SolrTestCaseJ4 {
       assertEquals(Boolean.TRUE, response.getValues().get("copyFieldRiskChecked"));
       assertEquals(
           List.of(
+              "Wildcard copy rule may lose values: *_hidden -> *_copy",
+              "Wildcard copy rule may lose values: *_source -> *_copy",
+              "Wildcard copy rule may lose values: safe_* -> safe_result",
+              "absent_fixed -> fixed_copy",
               "dynamic_source -> dynamic_copy",
+              "mapped_fixed -> mapped_sink",
               "source -> source_copy",
               "unrecorded -> unrecorded_copy"),
           response.getValues().get("copyFieldRisks"));
@@ -126,6 +131,51 @@ public class UpgradeCopyFieldRiskTest extends SolrTestCaseJ4 {
       admin.shutdown();
       admin.close();
     }
+  }
+
+  @Test
+  public void testUnseenWildcardAndConcreteDynamicRulesAreReported() throws Exception {
+    assertU(delQ("*:*"));
+    assertU(commit());
+    // The input is not visible to the current searcher and its source is never indexed.
+    assertU(adoc("id", "wildcard", "never_hidden", "z"));
+    var searcher = h.getCore().getSearcher();
+    try {
+      assertNull(
+          FieldInfos.getMergedFieldInfos(searcher.get().getIndexReader())
+              .fieldInfo("never_hidden"));
+    } finally {
+      searcher.decref();
+    }
+    CoreAdminHandler admin = new CoreAdminHandler(h.getCoreContainer());
+    try {
+      var response = new SolrQueryResponse();
+      admin.handleRequestBody(
+          req(
+              CoreAdminParams.ACTION,
+              "UPGRADEINDEX",
+              CoreAdminParams.CORE,
+              h.getCore().getName(),
+              "checkOnly",
+              "true",
+              "checkCopyFieldRisk",
+              "true"),
+          response);
+      assertNull(response.getException());
+      @SuppressWarnings("unchecked")
+      List<String> risks = (List<String>) response.getValues().get("copyFieldRisks");
+      assertTrue(risks.contains("Wildcard copy rule may lose values: *_hidden -> *_copy"));
+      assertTrue(risks.contains("absent_fixed -> fixed_copy"));
+      assertTrue(risks.contains("mapped_fixed -> mapped_sink"));
+      // This stored-source wildcard is intentionally reported as a conservative potential risk.
+      assertTrue(risks.contains("Wildcard copy rule may lose values: safe_* -> safe_result"));
+      assertFalse(risks.contains("twin -> twin_copy"));
+    } finally {
+      admin.shutdown();
+      admin.close();
+    }
+    assertU(commit());
+    assertQ(req("q", "never_copy:z"), "//result[@numFound='1']");
   }
 
   @Test
@@ -198,6 +248,7 @@ public class UpgradeCopyFieldRiskTest extends SolrTestCaseJ4 {
                             core.getName()),
                         response));
         assertTrue(failure.getMessage().contains("unrecorded -> unrecorded_copy"));
+        assertTrue(failure.getMessage().contains("Wildcard copy rule may lose values: *_hidden"));
         assertSame(policy, writer.get().getConfig().getMergePolicy());
       } finally {
         minVersion.set(info, original);

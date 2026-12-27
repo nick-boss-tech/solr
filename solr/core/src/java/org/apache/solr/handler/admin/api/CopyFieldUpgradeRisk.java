@@ -28,6 +28,7 @@ import org.apache.solr.schema.SchemaField;
 /** Finds copy-field sources whose original values may not survive reconstruction. */
 final class CopyFieldUpgradeRisk {
   static final String UNKNOWN_FIELD_PREFIX = "Unknown current schema field: ";
+  static final String WILDCARD_RISK_PREFIX = "Wildcard copy rule may lose values: ";
 
   private CopyFieldUpgradeRisk() {}
 
@@ -42,6 +43,22 @@ final class CopyFieldUpgradeRisk {
           for (SchemaField source : schema.getFields().values()) {
             addRisks(schema, source, risks);
           }
+          // A concrete name resolved from a dynamic field can be registered outside the explicit
+          // field map. Inspect these names even when no index field exists for them.
+          for (String sourceName : schema.getCopyFieldsMap().keySet()) {
+            addNamedSourceRisks(schema, sourceName, risks);
+          }
+          for (var copy : schema.getDynamicCopyFields()) {
+            String sourceName = copy.getRegex();
+            if (sourceName.contains("*")) {
+              // The pattern can overlap explicit fields and multiple dynamic prototypes. Treat
+              // it as a possible risk without assuming the source prototype or visible names
+              // describe every field it can match.
+              risks.add(WILDCARD_RISK_PREFIX + sourceName + " -> " + copy.getDestFieldName());
+            } else {
+              addNamedSourceRisks(schema, sourceName, risks);
+            }
+          }
           for (var info : FieldInfos.getMergedFieldInfos(searcher.getIndexReader())) {
             SchemaField source = schema.getFieldOrNull(info.name);
             if (source == null) {
@@ -53,6 +70,16 @@ final class CopyFieldUpgradeRisk {
           }
           return new ArrayList<>(risks);
         });
+  }
+
+  private static void addNamedSourceRisks(
+      IndexSchema schema, String sourceName, TreeSet<String> risks) {
+    SchemaField source = schema.getFieldOrNull(sourceName);
+    if (source == null) {
+      risks.add(UNKNOWN_FIELD_PREFIX + sourceName);
+    } else {
+      addRisks(schema, source, risks);
+    }
   }
 
   private static void addRisks(IndexSchema schema, SchemaField source, TreeSet<String> risks) {
