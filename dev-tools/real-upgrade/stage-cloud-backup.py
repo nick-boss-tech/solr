@@ -66,7 +66,7 @@ def stage(args, target):
     require(re.fullmatch("[0-9a-f]{40}", args.producer_check_head), "invalid smoke check head")
     require(re.fullmatch("[0-9a-f]{64}", args.producer_check_archive), "invalid smoke check digest")
     expected = {
-        "fixture_source": "b9bf34acdfabebca998b2ce2aaae719fe1ec7ed5",
+        "fixture_source": "e7fcf66345dd6327ee849c57fa151da9fe058c72",
         "source": args.producer_check_head,
         "solr10_sha256": args.producer_check_archive,
         "solr9_sha512": "a8b51207c898a2c59fbcde70ad5ba5cf48582d4c7bf44a0e3dbfc4cbfe70483a29b9246b1842ad0253484f663e27eef11757abd6f8fd264517bd7cbed70b3621",
