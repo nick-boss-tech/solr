@@ -393,7 +393,7 @@ public class RangeProfileBenchmark {
       if (queryMode.equals("facet") || queryMode.equals("verify")) {
         p.set(
             "json.facet",
-            "{r:{type:range,field:"
+            "{processEmpty:true,r:{type:range,field:"
                 + field
                 + ",start:"
                 + BASE
@@ -406,19 +406,6 @@ public class RangeProfileBenchmark {
       if (debug) p.set("debug", "query");
       QueryResponse result = solr.cluster.getSolrClient().query(collection, p);
       requests++;
-      if (debug
-          && queryMode.equals("verify")
-          && (result.getJsonFacetingResponse() == null
-              || result.getJsonFacetingResponse().getBucketBasedFacets("r") == null)) {
-        ModifiableSolrParams local = new ModifiableSolrParams(p);
-        local.set("distrib", false);
-        QueryResponse localResult = solr.cluster.getSolrClient().query(collection, local);
-        System.out.println(
-            "P5 missing bucket comparison distributed="
-                + result.getResponse().get("facets")
-                + " single_shard="
-                + localResult.getResponse().get("facets"));
-      }
       if (debug)
         System.out.println(
             "P5 debug collection="
@@ -472,19 +459,8 @@ public class RangeProfileBenchmark {
       }
       if (requireFacets) {
         if (response.getJsonFacetingResponse() == null
-            || response.getJsonFacetingResponse().getBucketBasedFacets("r") == null) {
-          Object raw = response.getResponse().get("facets");
-          System.out.println(
-              "P5 missing range buckets: raw_facets="
-                  + raw
-                  + " raw_type="
-                  + (raw == null ? "null" : raw.getClass().getName())
-                  + " bucket_names="
-                  + (response.getJsonFacetingResponse() == null
-                      ? "null"
-                      : response.getJsonFacetingResponse().getBucketBasedFacetNames()));
+            || response.getJsonFacetingResponse().getBucketBasedFacets("r") == null)
           throw new IllegalStateException("missing range buckets");
-        }
         List<BucketJsonFacet> buckets =
             response.getJsonFacetingResponse().getBucketBasedFacets("r").getBuckets();
         if (buckets.size() != 10)

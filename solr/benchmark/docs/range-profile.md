@@ -38,8 +38,10 @@ Only pursue a second mechanism if a repeatable hotspot remains after these contr
 ## Required response sections
 
 Full verification checks exact sorted IDs and all ten range buckets, including
-zero-hit cases. Document requests require IDs, facet requests require buckets,
-and count-only requests require the exact count. Setup also issues three real
+zero-hit cases. Facet requests set `processEmpty:true` so empty domains also
+produce the requested zero-count range buckets. Document requests require IDs,
+facet requests require buckets, and count-only requests require the exact count.
+Setup also issues three real
 partial responses for a nonempty range. Each must pass in its own mode and
 fail as a full response for the expected missing section. Preserve all three
 rejection messages. The query class probe uses the trial width. Confirm actual
