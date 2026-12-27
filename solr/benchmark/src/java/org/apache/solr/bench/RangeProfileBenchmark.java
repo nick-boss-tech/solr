@@ -406,6 +406,19 @@ public class RangeProfileBenchmark {
       if (debug) p.set("debug", "query");
       QueryResponse result = solr.cluster.getSolrClient().query(collection, p);
       requests++;
+      if (debug
+          && queryMode.equals("verify")
+          && (result.getJsonFacetingResponse() == null
+              || result.getJsonFacetingResponse().getBucketBasedFacets("r") == null)) {
+        ModifiableSolrParams local = new ModifiableSolrParams(p);
+        local.set("distrib", false);
+        QueryResponse localResult = solr.cluster.getSolrClient().query(collection, local);
+        System.out.println(
+            "P5 missing bucket comparison distributed="
+                + result.getResponse().get("facets")
+                + " single_shard="
+                + localResult.getResponse().get("facets"));
+      }
       if (debug)
         System.out.println(
             "P5 debug collection="
