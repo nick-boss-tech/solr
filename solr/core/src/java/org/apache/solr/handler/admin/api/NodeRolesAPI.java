@@ -73,6 +73,7 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
     }
     return response;
   }
+
   @Override
   @PermissionName(COLL_READ_PERM)
   public NodeRolesResponse listNodesForRole(String role) throws Exception {
@@ -95,8 +96,7 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
     final var response = instantiateJerseyResponse(NodeRolesResponse.class);
     validateZooKeeperAwareCoreContainer(coreContainer);
     final var zk = coreContainer.getZkController().getSolrCloudManager().getDistribStateManager();
-    List<String> nodes =
-        zk.listData(ZkStateReader.NODE_ROLES + "/" + role + "/" + mode);
+    List<String> nodes = zk.listData(ZkStateReader.NODE_ROLES + "/" + role + "/" + mode);
     response.nodeRoles = Map.of(role, Map.of(mode, nodes));
     return response;
   }
