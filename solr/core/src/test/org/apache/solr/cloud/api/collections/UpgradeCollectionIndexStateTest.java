@@ -261,9 +261,10 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
         .call(
             new AdminCmdContext(CollectionAction.UPGRADEINDEX, REQUEST),
             new ZkNodeProps(
-                "name", COLLECTION,
-                "replicaConvergenceTimeoutSecs", "1",
-                "acknowledgeCopyFieldRisk", acknowledgeRisk),
+                Map.of(
+                    "name", COLLECTION,
+                    "replicaConvergenceTimeoutSecs", "1",
+                    "acknowledgeCopyFieldRisk", acknowledgeRisk)),
             results);
   }
 
