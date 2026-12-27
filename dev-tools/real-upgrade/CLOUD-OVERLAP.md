@@ -9,10 +9,10 @@ thread. All timing uses one JVM's monotonic clock.
 ## Prepare a trusted input
 
 Use a retained, stopped synthetic fixture from
-[the pinned producer](https://github.com/nick-boss-tech/solr/blob/a8bc206a7629add58349fe7308e5129c4a13a5e0/dev-tools/real-upgrade/CLOUD.md)
+[the pinned producer](https://github.com/nick-boss-tech/solr/blob/b9bf34acdfabebca998b2ce2aaae719fe1ec7ed5/dev-tools/real-upgrade/CLOUD.md)
 with 150,000 records and its independently recorded backup manifest SHA-256.
 If unavailable, follow that protocol in a separate clean checkout at
-`a8bc206a7629add58349fe7308e5129c4a13a5e0` with `--old-docs 150000`.
+`b9bf34acdfabebca998b2ce2aaae719fe1ec7ed5` with `--old-docs 150000`.
 Wait for the successful restore check, record the digest of
 `backup-manifest.json`, then run the fixture's cleanup and verify shutdown.
 The producer uses the checksum-verified Solr 9.11.0 slim distribution.
