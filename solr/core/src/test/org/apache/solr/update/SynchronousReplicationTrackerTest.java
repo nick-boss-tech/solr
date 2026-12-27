@@ -63,8 +63,7 @@ public class SynchronousReplicationTrackerTest extends SolrTestCaseJ4 {
     void send() throws Exception {
       AddUpdateCommand add = new AddUpdateCommand(null);
       add.solrDoc = sdoc("id", "test");
-      distributor.distribAdd(
-          add, List.of(node), new ModifiableSolrParams(), true, rollup, leader);
+      distributor.distribAdd(add, List.of(node), new ModifiableSolrParams(), true, rollup, leader);
       distributor.finish();
       verify(http, times(1)).requestWithBaseUrl(eq(BASE_URL), any(UpdateRequest.class), eq(CORE));
     }
