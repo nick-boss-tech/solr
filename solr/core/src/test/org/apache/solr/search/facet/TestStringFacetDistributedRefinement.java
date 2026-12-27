@@ -29,7 +29,9 @@ import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.handler.component.ResponseBuilder;
 import org.apache.solr.handler.component.SearchComponent;
+import org.apache.solr.handler.component.SearchHandler;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.security.AllowListUrlChecker;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -40,12 +42,23 @@ public class TestStringFacetDistributedRefinement extends SolrTestCaseHS {
   private static String previousAllowListSetting;
   private static final ConcurrentLinkedQueue<String> TRACE = new ConcurrentLinkedQueue<>();
 
+  /** Enable shard debug before SearchHandler selects its debug timer. */
+  public static class TraceSearchHandler extends SearchHandler {
+    @Override
+    public void handleRequestBody(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
+      if (req.getParams().get("_facet_") != null) {
+        ModifiableSolrParams params = new ModifiableSolrParams(req.getParams());
+        params.set("debugQuery", true);
+        req.setParams(params);
+      }
+      super.handleRequestBody(req, rsp);
+    }
+  }
+
   /** Diagnostic only: record actual shard requests and their facet processor tree. */
   public static class TraceComponent extends SearchComponent {
     @Override
-    public void prepare(ResponseBuilder rb) {
-      if (rb.req.getParams().get("_facet_") != null) rb.setDebug(true);
-    }
+    public void prepare(ResponseBuilder rb) {}
 
     @Override
     public void process(ResponseBuilder rb) {
