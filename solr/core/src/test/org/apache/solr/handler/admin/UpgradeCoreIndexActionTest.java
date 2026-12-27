@@ -110,7 +110,9 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
               CoreAdminParams.ACTION,
               CoreAdminParams.CoreAdminAction.UPGRADEINDEX.toString(),
               CoreAdminParams.CORE,
-              coreName),
+              coreName,
+              "acknowledgeCopyFieldRisk",
+              "true"),
           resp);
 
       assertNull("Unexpected exception: " + resp.getException(), resp.getException());
@@ -163,6 +165,8 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
               CoreAdminParams.CoreAdminAction.UPGRADEINDEX.toString(),
               CoreAdminParams.CORE,
               coreName,
+              "acknowledgeCopyFieldRisk",
+              "true",
               CommonAdminParams.ASYNC,
               requestId),
           submitResp);
@@ -572,6 +576,9 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
     requestParams.set(
         CoreAdminParams.ACTION, CoreAdminParams.CoreAdminAction.UPGRADEINDEX.toString());
     requestParams.set(CoreAdminParams.CORE, coreName);
+    // This class tests later upgrade behavior with schema.xml's known wildcard copy rules.
+    // The separate default-refusal test exercises the unacknowledged request.
+    requestParams.set("acknowledgeCopyFieldRisk", "true");
     for (int i = 0; i < params.length; i += 2) {
       requestParams.set(params[i], params[i + 1]);
     }
@@ -581,6 +588,34 @@ public class UpgradeCoreIndexActionTest extends SolrTestCaseJ4 {
       admin.handleRequestBody(req(requestParams), resp);
       assertNull("Unexpected exception: " + resp.getException(), resp.getException());
       return resp.getValues();
+    } finally {
+      admin.shutdown();
+      admin.close();
+    }
+  }
+
+  @Test
+  public void testDefaultSchemaWildcardRequiresAcknowledgmentBeforePolicyChange() throws Exception {
+    SolrCore core = h.getCore();
+    SegmentLayout layout = buildThreeSegments(core.getName());
+    setMinVersionForSegments(
+        core, Set.of(layout.seg1), Version.fromBits(Version.LATEST.major - 1, 0, 0));
+    MergePolicy before = currentMergePolicy(core);
+    CoreAdminHandler admin = new CoreAdminHandler(h.getCoreContainer());
+    try {
+      SolrException failure =
+          expectThrows(
+              SolrException.class,
+              () ->
+                  admin.handleRequestBody(
+                      req(
+                          CoreAdminParams.ACTION,
+                          CoreAdminParams.CoreAdminAction.UPGRADEINDEX.toString(),
+                          CoreAdminParams.CORE,
+                          core.getName()),
+                      new SolrQueryResponse()));
+      assertThat(failure.getMessage(), containsString("Wildcard copy rule may lose values:"));
+      assertSame(before, currentMergePolicy(core));
     } finally {
       admin.shutdown();
       admin.close();
