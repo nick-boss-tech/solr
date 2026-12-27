@@ -26,8 +26,8 @@ import org.apache.lucene.codecs.KnnVectorsFormat;
 import org.apache.lucene.codecs.KnnVectorsReader;
 import org.apache.lucene.codecs.KnnVectorsWriter;
 import org.apache.lucene.codecs.PostingsFormat;
-import org.apache.lucene.codecs.lucene912.Lucene912Codec;
-import org.apache.lucene.codecs.lucene912.Lucene912Codec.Mode;
+import org.apache.lucene.codecs.lucene104.Lucene104Codec;
+import org.apache.lucene.codecs.lucene104.Lucene104Codec.Mode;
 import org.apache.lucene.codecs.lucene99.Lucene99HnswVectorsFormat;
 import org.apache.lucene.index.SegmentReadState;
 import org.apache.lucene.index.SegmentWriteState;
@@ -97,7 +97,7 @@ public class SchemaCodecFactory extends CodecFactory implements SolrCoreAware {
       log.debug("Using default compressionMode: {}", compressionMode);
     }
     codec =
-        new Lucene912Codec(compressionMode) {
+        new Lucene104Codec(compressionMode) {
           @Override
           public PostingsFormat getPostingsFormatForField(String field) {
             final SchemaField schemaField = core.getLatestSchema().getFieldOrNull(field);
@@ -123,22 +123,24 @@ public class SchemaCodecFactory extends CodecFactory implements SolrCoreAware {
           }
 
           @Override
-          public KnnVectorsFormat getKnnVectorsFormatForField(String field) {
-            final SchemaField schemaField = core.getLatestSchema().getFieldOrNull(field);
-            FieldType fieldType = (schemaField == null ? null : schemaField.getType());
-            if (fieldType instanceof DenseVectorField vectorType) {
-              String knnAlgorithm = vectorType.getKnnAlgorithm();
-              if (DenseVectorField.HNSW_ALGORITHM.equals(knnAlgorithm)) {
-                int maxConn = vectorType.getHnswMaxConn();
-                int beamWidth = vectorType.getHnswBeamWidth();
-                var delegate = new Lucene99HnswVectorsFormat(maxConn, beamWidth);
-                return new SolrDelegatingKnnVectorsFormat(delegate, vectorType.getDimension());
-              } else {
+          public KnnVectorsFormat getKnnVectorsFormatForField(String fieldName) {
+            final SchemaField field = core.getLatestSchema().getFieldOrNull(fieldName);
+            FieldType fieldType = (field == null ? null : field.getType());
+            if (fieldType instanceof DenseVectorField vectorFieldType) {
+              final String knnAlgorithm = vectorFieldType.getKnnAlgorithm();
+              boolean retrievalOnlyCagra =
+                  DenseVectorField.CAGRA_HNSW_ALGORITHM.equals(knnAlgorithm)
+                      && (!field.indexed() && field.useRawVectorsAsStored());
+              if (!DenseVectorField.HNSW_ALGORITHM.equals(knnAlgorithm)
+                  && !DenseVectorField.FLAT_ALGORITHM.equals(knnAlgorithm)
+                  && !retrievalOnlyCagra) {
                 throw new SolrException(
                     ErrorCode.SERVER_ERROR, knnAlgorithm + " KNN algorithm is not supported");
               }
+              return new SolrDelegatingKnnVectorsFormat(
+                  vectorFieldType.buildKnnVectorsFormatFor(field), vectorFieldType.getDimension());
             }
-            return super.getKnnVectorsFormatForField(field);
+            return super.getKnnVectorsFormatForField(fieldName);
           }
         };
   }

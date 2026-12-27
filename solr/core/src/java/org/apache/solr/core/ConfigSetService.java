@@ -23,21 +23,22 @@ import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Constructor;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Pattern;
 import org.apache.solr.cloud.ZkConfigSetService;
 import org.apache.solr.cloud.ZkController;
 import org.apache.solr.common.ConfigNode;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.StrUtils;
 import org.apache.solr.handler.admin.ConfigSetsHandler;
 import org.apache.solr.schema.IndexSchema;
 import org.apache.solr.schema.IndexSchemaFactory;
-import org.apache.solr.servlet.SolrDispatchFilter;
+import org.apache.solr.servlet.CoreContainerProvider;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -47,13 +48,41 @@ public abstract class ConfigSetService {
   public static final String UPLOAD_FILENAME_EXCLUDE_REGEX = "^\\..*$";
   public static final Pattern UPLOAD_FILENAME_EXCLUDE_PATTERN =
       Pattern.compile(UPLOAD_FILENAME_EXCLUDE_REGEX);
+  public static final String SOLR_CONFIGSET_DEFAULT_CONFDIR = "solr.configset.default.confdir";
+
+  public static final String FORBIDDEN_FILE_TYPES_PROP = "solr.configset.forbidden.file.types";
+  public static final Set<String> DEFAULT_FORBIDDEN_FILE_TYPES =
+      Set.of("class", "java", "jar", "tgz", "zip", "tar", "gz");
+
+  private static final Set<String> USE_FORBIDDEN_FILE_TYPES;
+
+  static {
+    String userForbiddenFileTypes = EnvUtils.getProperty(FORBIDDEN_FILE_TYPES_PROP);
+    USE_FORBIDDEN_FILE_TYPES =
+        StrUtils.isNullOrEmpty(userForbiddenFileTypes)
+            ? DEFAULT_FORBIDDEN_FILE_TYPES
+            : Set.of(userForbiddenFileTypes.split(","));
+  }
+
+  /**
+   * Determine if a file path is forbidden for use in configsets based on its file extension.
+   *
+   * @param filePath the file path or name to check
+   * @return true if the file extension is among the forbidden types
+   */
+  public static boolean isFileForbiddenInConfigSets(String filePath) {
+    int lastDot = filePath.lastIndexOf('.');
+    return lastDot >= 0 && USE_FORBIDDEN_FILE_TYPES.contains(filePath.substring(lastDot + 1));
+  }
+
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   public static ConfigSetService createConfigSetService(CoreContainer coreContainer) {
     ConfigSetService configSetService = instantiate(coreContainer);
+    configSetService.zkController = coreContainer.getZkController();
     // bootstrap conf in SolrCloud mode
     if (coreContainer.getZkController() != null) {
-      configSetService.bootstrapConfigSet(coreContainer);
+      configSetService.bootstrapDefaultConfigSets();
     }
     return configSetService;
   }
@@ -85,22 +114,19 @@ public abstract class ConfigSetService {
     }
   }
 
-  private void bootstrapConfigSet(CoreContainer coreContainer) {
-    // bootstrap _default conf, bootstrap_confdir and bootstrap_conf if provided via system property
+  /**
+   * Uploads the {@code _default} ConfigSet if absent, and the one at {@code
+   * solr.configset.bootstrap.confdir} if that system property is set.
+   */
+  private void bootstrapDefaultConfigSets() {
     try {
       // _default conf
       bootstrapDefaultConf();
 
       // bootstrap_confdir
-      String confDir = System.getProperty("bootstrap_confdir");
+      String confDir = EnvUtils.getProperty("solr.configset.bootstrap.confdir");
       if (confDir != null) {
         bootstrapConfDir(confDir);
-      }
-
-      // bootstrap_conf
-      boolean boostrapConf = Boolean.getBoolean("bootstrap_conf");
-      if (boostrapConf == true) {
-        bootstrapConf(coreContainer);
       }
     } catch (IOException e) {
       throw new SolrException(
@@ -109,15 +135,19 @@ public abstract class ConfigSetService {
   }
 
   private void bootstrapDefaultConf() throws IOException {
+    String confDir = EnvUtils.getProperty(SOLR_CONFIGSET_DEFAULT_CONFDIR);
+    if (confDir != null && confDir.isBlank()) {
+      return; // explicitly disabled
+    }
     if (this.checkConfigExists("_default") == false) {
       Path configDirPath = getDefaultConfigDirPath();
       if (configDirPath == null) {
         log.warn(
-            "The _default configset could not be uploaded. Please provide 'solr.default.confdir' parameter that points to a configset {} {}",
-            "intended to be the default. Current 'solr.default.confdir' value:",
-            System.getProperty(SolrDispatchFilter.SOLR_DEFAULT_CONFDIR_ATTRIBUTE));
+            "The _default configset could not be uploaded. Please provide 'solr.configset.default.confdir' parameter that points to a configset {} {}",
+            "intended to be the default. Current 'solr.configset.default.confdir' value:",
+            EnvUtils.getProperty(SOLR_CONFIGSET_DEFAULT_CONFDIR));
       } else {
-        this.uploadConfig(ConfigSetsHandler.DEFAULT_CONFIGSET_NAME, configDirPath, true);
+        this.uploadConfig(ConfigSetsHandler.DEFAULT_CONFIGSET_NAME, configDirPath);
       }
     }
   }
@@ -130,21 +160,20 @@ public abstract class ConfigSetService {
               + configPath);
     }
     String confName =
-        System.getProperty(
-            ZkController.COLLECTION_PARAM_PREFIX + ZkController.CONFIGNAME_PROP, "configuration1");
-    this.uploadConfig(confName, configPath, true);
+        EnvUtils.getProperty("solr.configset.bootstrap.config.name", "configuration1");
+    this.uploadConfig(confName, configPath);
   }
 
   /**
    * Gets the absolute filesystem path of the _default configset to bootstrap from. First tries the
-   * sysprop "solr.default.confdir". If not found, tries to find the _default dir relative to the
-   * sysprop "solr.install.dir". Returns null if not found anywhere.
+   * sysprop "solr.configset.default.confdir". If not found, tries to find the _default dir relative
+   * to the sysprop "solr.install.dir". Returns null if not found anywhere.
    *
    * @lucene.internal
-   * @see SolrDispatchFilter#SOLR_DEFAULT_CONFDIR_ATTRIBUTE
+   * @see ConfigSetService#SOLR_CONFIGSET_DEFAULT_CONFDIR
    */
   public static Path getDefaultConfigDirPath() {
-    String confDir = System.getProperty(SolrDispatchFilter.SOLR_DEFAULT_CONFDIR_ATTRIBUTE);
+    String confDir = EnvUtils.getProperty(SOLR_CONFIGSET_DEFAULT_CONFDIR);
     if (confDir != null) {
       Path path = Path.of(confDir);
       if (Files.exists(path)) {
@@ -152,7 +181,7 @@ public abstract class ConfigSetService {
       }
     }
 
-    String installDir = System.getProperty(SolrDispatchFilter.SOLR_INSTALL_DIR_ATTRIBUTE);
+    String installDir = EnvUtils.getProperty(CoreContainerProvider.SOLR_INSTALL_DIR);
     if (installDir != null) {
       Path subPath = Path.of("server", "solr", "configsets", "_default", "conf");
       Path path = Path.of(installDir).resolve(subPath);
@@ -198,65 +227,6 @@ public abstract class ConfigSetService {
             Path.of(configSetDir, confDir, "conf", "solrconfig.xml").normalize().toAbsolutePath()));
   }
 
-  /** If in SolrCloud mode, upload configSets for each SolrCore in solr.xml. */
-  public static void bootstrapConf(CoreContainer cc) throws IOException {
-    // List<String> allCoreNames = cfg.getAllCoreNames();
-    List<CoreDescriptor> cds = cc.getCoresLocator().discover(cc);
-
-    if (log.isInfoEnabled()) {
-      log.info(
-          "bootstrapping config for {} cores into ZooKeeper using solr.xml from {}",
-          cds.size(),
-          cc.getSolrHome());
-    }
-
-    for (CoreDescriptor cd : cds) {
-      String coreName = cd.getName();
-      String confName = cd.getCollectionName();
-      if (StrUtils.isNullOrEmpty(confName)) confName = coreName;
-      Path udir = cd.getInstanceDir().resolve("conf");
-      log.info("Uploading directory {} with name {} for solrCore {}", udir, confName, coreName);
-      cc.getConfigSetService().uploadConfig(confName, udir, true);
-    }
-  }
-
-  /**
-   * Return whether the given configSet is trusted.
-   *
-   * @param name name of the configSet
-   */
-  public boolean isConfigSetTrusted(String name) throws IOException {
-    Map<String, Object> contentMap = getConfigMetadata(name);
-    return (boolean) contentMap.getOrDefault("trusted", true);
-  }
-
-  /**
-   * Return whether the configSet used for the given resourceLoader is trusted.
-   *
-   * @param coreLoader resourceLoader for a core
-   */
-  public boolean isConfigSetTrusted(SolrResourceLoader coreLoader) throws IOException {
-    // ConfigSet flags are loaded from the metadata of the ZK node of the configset. (For the
-    // ZKConfigSetService)
-    NamedList<?> flags = loadConfigSetFlags(coreLoader);
-
-    // Trust if there is no trusted flag (i.e. the ConfigSetApi was not used for this configSet)
-    // or if the trusted flag is set to "true".
-    return (flags == null || flags.get("trusted") == null || flags.getBooleanArg("trusted"));
-  }
-
-  /**
-   * Change the trust of the given configSet.
-   *
-   * @param name name of the configSet
-   * @param isTrusted whether the given configSet should be trusted or not
-   */
-  public void setConfigSetTrust(String name, boolean isTrusted) throws IOException {
-    Map<String, Object> contentMap = new HashMap<>(getConfigMetadata(name));
-    contentMap.put("trusted", isTrusted);
-    setConfigMetadata(name, contentMap);
-  }
-
   /**
    * Load the ConfigSet for a core
    *
@@ -264,13 +234,13 @@ public abstract class ConfigSetService {
    * @return a ConfigSet
    */
   public final ConfigSet loadConfigSet(CoreDescriptor dcore) {
+    resolveCloudConfigSetName(dcore);
 
     SolrResourceLoader coreLoader = createCoreResourceLoader(dcore);
 
     try {
       // ConfigSet properties are loaded from ConfigSetProperties.DEFAULT_FILENAME file.
       NamedList<?> properties = loadConfigSetProperties(dcore, coreLoader);
-      boolean trusted = isConfigSetTrusted(coreLoader);
 
       SolrConfig solrConfig = createSolrConfig(dcore, coreLoader);
       return new ConfigSet(
@@ -283,8 +253,7 @@ public abstract class ConfigSetService {
               throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e.getMessage(), e);
             }
           },
-          properties,
-          trusted);
+          properties);
     } catch (Exception e) {
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
@@ -293,7 +262,21 @@ public abstract class ConfigSetService {
     }
   }
 
+  /**
+   * For a SolrCloud core lacking a configSet name, sets it to its collection's configName. Not
+   * persisted; re-resolved on each load (e.g. reload).
+   */
+  private void resolveCloudConfigSetName(CoreDescriptor cd) {
+    if (cd.getConfigSet() == null && cd.getCloudDescriptor() != null && zkController != null) {
+      cd.setConfigSet(
+          zkController.getClusterState().getCollection(cd.getCollectionName()).getConfigName());
+    }
+  }
+
   protected final SolrResourceLoader parentLoader;
+
+  /** Set by {@link #createConfigSetService(CoreContainer)}; null when not in SolrCloud mode. */
+  private ZkController zkController;
 
   /** Optional cache of schemas, key'ed by a bunch of concatenated things */
   private final Cache<String, IndexSchema> schemaCache;
@@ -418,24 +401,11 @@ public abstract class ConfigSetService {
    * @param dir {@link Path} to the files
    * @throws IOException if an I/O error occurs or the path does not exist
    */
-  protected abstract void uploadConfig(String configName, Path dir) throws IOException;
+  public abstract void uploadConfig(String configName, Path dir) throws IOException;
 
   /**
-   * Upload files from a given path to config, which will explicitly be trusted or not.
-   *
-   * @param configName the config name
-   * @param dir {@link Path} to the files
-   * @param isTrusted whether the config being uploaded is trusted
-   * @throws IOException if an I/O error occurs or the path does not exist
-   */
-  public void uploadConfig(String configName, Path dir, boolean isTrusted) throws IOException {
-    setConfigSetTrust(configName, isTrusted);
-    uploadConfig(configName, dir);
-  }
-
-  /**
-   * Upload a file to config If file does not exist, it will be uploaded If overwriteOnExists is set
-   * to true then file will be overwritten
+   * Upload a file to config. If file does not exist, it will be uploaded. If overwriteOnExists is
+   * set to true then the file will be overwritten.
    *
    * @param configName the name to give the config
    * @param fileName the name of the file with '/' used as the file path separator
@@ -448,7 +418,7 @@ public abstract class ConfigSetService {
       throws IOException;
 
   /**
-   * Download all files from this config to the filesystem at dir
+   * Download all files from this config to the filesystem at dir.
    *
    * @param configName the config to download
    * @param dir the {@link Path} to write files under
@@ -456,7 +426,7 @@ public abstract class ConfigSetService {
   public abstract void downloadConfig(String configName, Path dir) throws IOException;
 
   /**
-   * Download a file from config If the file does not exist, it returns null
+   * Download a file from config. If the file does not exist, it returns null.
    *
    * @param configName the name of the config
    * @param filePath the file to download with '/' as the separator
@@ -466,7 +436,7 @@ public abstract class ConfigSetService {
       throws IOException;
 
   /**
-   * Copy a config
+   * Copy a config.
    *
    * @param fromConfig the config to copy from
    * @param toConfig the config to copy to
@@ -474,7 +444,7 @@ public abstract class ConfigSetService {
   public abstract void copyConfig(String fromConfig, String toConfig) throws IOException;
 
   /**
-   * Check whether a config exists
+   * Check whether a config exists.
    *
    * @param configName the config to check if it exists
    * @return whether the config exists or not
@@ -482,14 +452,14 @@ public abstract class ConfigSetService {
   public abstract boolean checkConfigExists(String configName) throws IOException;
 
   /**
-   * Delete a config (recursively deletes its files if not empty)
+   * Delete a config (recursively deletes its files if not empty).
    *
    * @param configName the config to delete
    */
   public abstract void deleteConfig(String configName) throws IOException;
 
   /**
-   * Delete files in config
+   * Delete files in config.
    *
    * @param configName the name of the config
    * @param filesToDelete a list of file paths to delete using '/' as file path separator
@@ -498,8 +468,8 @@ public abstract class ConfigSetService {
       throws IOException;
 
   /**
-   * Set the config metadata If config does not exist, it will be created and set metadata on it
-   * Else metadata will be replaced with the provided metadata
+   * Set the config metadata. If config does not exist, it will be created and set metadata on it.
+   * Else metadata will be replaced with the provided metadata.
    *
    * @param configName the config name
    * @param data the metadata to be set on config
@@ -508,23 +478,7 @@ public abstract class ConfigSetService {
       throws IOException;
 
   /**
-   * Set the config metadata If config does not exist, it will be created and set metadata on it
-   * Else metadata will be replaced with the provided metadata. This will preserve the trust that
-   * the configSet already has if trust is not included in the metadata.
-   *
-   * @param configName the config name
-   * @param data the metadata to be set on config
-   */
-  public void setConfigMetadataWithTrust(String configName, Map<String, Object> data)
-      throws IOException {
-    if (!data.containsKey("trusted")) {
-      data.put("trusted", isConfigSetTrusted(configName));
-    }
-    setConfigMetadata(configName, data);
-  }
-
-  /**
-   * Get the config metadata (mutable, non-null)
+   * Get the config metadata (mutable, non-null).
    *
    * @param configName the config name
    * @return the config metadata
@@ -532,7 +486,7 @@ public abstract class ConfigSetService {
   public abstract Map<String, Object> getConfigMetadata(String configName) throws IOException;
 
   /**
-   * List the names of configs (non-null)
+   * List the names of configs (non-null).
    *
    * @return list of config names
    */
@@ -540,7 +494,7 @@ public abstract class ConfigSetService {
 
   /**
    * Get the names of the files in config including dirs (mutable, non-null) sorted
-   * lexicographically e.g. solrconfig.xml, lang/, lang/stopwords_en.txt
+   * lexicographically e.g. solrconfig.xml, lang/, lang/stopwords_en.txt.
    *
    * @param configName the config name
    * @return list of file name paths in the config with '/' uses as file path separators

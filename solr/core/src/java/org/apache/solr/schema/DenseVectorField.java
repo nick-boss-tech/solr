@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import org.apache.lucene.codecs.KnnVectorsFormat;
+import org.apache.lucene.codecs.lucene99.Lucene99HnswVectorsFormat;
 import org.apache.lucene.document.FieldType;
 import org.apache.lucene.document.KnnByteVectorField;
 import org.apache.lucene.document.KnnFloatVectorField;
@@ -36,14 +37,22 @@ import org.apache.lucene.index.VectorSimilarityFunction;
 import org.apache.lucene.queries.function.ValueSource;
 import org.apache.lucene.queries.function.valuesource.ByteKnnVectorFieldSource;
 import org.apache.lucene.queries.function.valuesource.FloatKnnVectorFieldSource;
-import org.apache.lucene.search.KnnByteVectorQuery;
-import org.apache.lucene.search.KnnFloatVectorQuery;
+import org.apache.lucene.search.FieldExistsQuery;
+import org.apache.lucene.search.FullPrecisionFloatVectorSimilarityValuesSource;
+import org.apache.lucene.search.PatienceKnnVectorQuery;
 import org.apache.lucene.search.Query;
+import org.apache.lucene.search.SeededKnnVectorQuery;
 import org.apache.lucene.search.SortField;
+import org.apache.lucene.search.knn.KnnSearchStrategy;
 import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.hnsw.HnswGraph;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.core.Solr101FlatVectorFormat;
 import org.apache.solr.search.QParser;
+import org.apache.solr.search.vector.KnnQParser.EarlyTerminationParams;
+import org.apache.solr.search.vector.SolrKnnByteVectorQuery;
+import org.apache.solr.search.vector.SolrKnnFloatVectorQuery;
+import org.apache.solr.search.vector.SolrRescoreTopNQuery;
 import org.apache.solr.uninverting.UninvertingReader;
 import org.apache.solr.util.vector.ByteDenseVectorParser;
 import org.apache.solr.util.vector.DenseVectorParser;
@@ -64,15 +73,33 @@ import org.slf4j.LoggerFactory;
 public class DenseVectorField extends FloatPointField {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   public static final String HNSW_ALGORITHM = "hnsw";
+  public static final String FLAT_ALGORITHM = "flat";
+  public static final String CAGRA_HNSW_ALGORITHM = "cagra_hnsw";
   public static final String DEFAULT_KNN_ALGORITHM = HNSW_ALGORITHM;
   static final String KNN_VECTOR_DIMENSION = "vectorDimension";
   static final String KNN_ALGORITHM = "knnAlgorithm";
   static final String HNSW_MAX_CONNECTIONS = "hnswMaxConnections";
   static final String HNSW_BEAM_WIDTH = "hnswBeamWidth";
+  static final String HNSW_M = "hnswM";
+  static final String HNSW_EF_CONSTRUCTION = "hnswEfConstruction";
   static final String VECTOR_ENCODING = "vectorEncoding";
   static final VectorEncoding DEFAULT_VECTOR_ENCODING = VectorEncoding.FLOAT32;
   static final String KNN_SIMILARITY_FUNCTION = "similarityFunction";
   static final VectorSimilarityFunction DEFAULT_SIMILARITY = VectorSimilarityFunction.EUCLIDEAN;
+
+  static final String CUVS_WRITER_THREADS = "cuvsWriterThreads";
+  static final String CUVS_INT_GRAPH_DEGREE = "cuvsIntGraphDegree";
+  static final String CUVS_GRAPH_DEGREE = "cuvsGraphDegree";
+  static final String CUVS_HNSW_LAYERS = "cuvsHnswLayers";
+  static final String CUVS_HNSW_MAX_CONNECTIONS = "cuvsHnswM";
+  static final String CUVS_HNSW_EF_CONSTRUCTION = "cuvsHnswEfConstruction";
+  static final int DEFAULT_CUVS_WRITER_THREADS = 32;
+  static final int DEFAULT_CUVS_INT_GRAPH_DEGREE = 128;
+  static final int DEFAULT_CUVS_GRAPH_DEGREE = 64;
+  static final int DEFAULT_CUVS_HNSW_LAYERS = 1;
+  static final int DEFAULT_CUVS_HNSW_MAX_CONNECTIONS = 16;
+  static final int DEFAULT_CUVS_HNSW_EF_CONSTRUCTION = 100;
+
   private int dimension;
   private VectorSimilarityFunction similarityFunction;
   private String knnAlgorithm;
@@ -81,19 +108,26 @@ public class DenseVectorField extends FloatPointField {
    * This parameter is coupled with the hnsw algorithm. Controls how many of the nearest neighbor
    * candidates are connected to the new node. See {@link HnswGraph} for more details.
    */
-  private int hnswMaxConn;
+  private int hnswM;
 
   /**
    * This parameter is coupled with the hnsw algorithm. The number of candidate neighbors to track
    * while searching the graph for each newly inserted node. See {@link HnswGraph} for details.
    */
-  private int hnswBeamWidth;
+  private int hnswEfConstruction;
 
   /**
    * Encoding for vector value representation. The possible values are FLOAT32 or BYTE. The default
    * encoding is FLOAT32
    */
   private VectorEncoding vectorEncoding;
+
+  private int cuvsWriterThreads;
+  private int cuvsIntGraphDegree;
+  private int cuvsGraphDegree;
+  private int cuvsHnswLayers;
+  private int cuvsHnswM;
+  private int cuvsHnswEfConstruction;
 
   public DenseVectorField() {
     super();
@@ -115,8 +149,24 @@ public class DenseVectorField extends FloatPointField {
     this.vectorEncoding = vectorEncoding;
   }
 
+  private String getFieldTypeName(IndexSchema schema) {
+    return schema != null ? schema.getSchemaName() : "unknown";
+  }
+
   @Override
   public void init(IndexSchema schema, Map<String, String> args) {
+
+    if (args.containsKey("hnswMaxConnections")) {
+      log.warn(
+          "Deprecated parameter 'hnswMaxConnections' detected in fieldType '{}'. Use 'hnswM' instead.",
+          getFieldTypeName(schema));
+    }
+    if (args.containsKey("hnswBeamWidth")) {
+      log.warn(
+          "Deprecated parameter 'hnswBeamWidth' detected in fieldType '{}'. Use 'hnswEfConstruction' instead.",
+          getFieldTypeName(schema));
+    }
+
     this.dimension =
         ofNullable(args.get(KNN_VECTOR_DIMENSION))
             .map(Integer::parseInt)
@@ -142,13 +192,63 @@ public class DenseVectorField extends FloatPointField {
             .orElse(DEFAULT_VECTOR_ENCODING);
     args.remove(VECTOR_ENCODING);
 
-    this.hnswMaxConn =
-        ofNullable(args.get(HNSW_MAX_CONNECTIONS)).map(Integer::parseInt).orElse(DEFAULT_MAX_CONN);
+    this.hnswM =
+        ofNullable(args.get(HNSW_M))
+            .map(Integer::parseInt)
+            .orElseGet(
+                () ->
+                    ofNullable(args.get(HNSW_MAX_CONNECTIONS))
+                        .map(Integer::parseInt)
+                        .orElse(DEFAULT_MAX_CONN));
+    args.remove(HNSW_M);
     args.remove(HNSW_MAX_CONNECTIONS);
 
-    this.hnswBeamWidth =
-        ofNullable(args.get(HNSW_BEAM_WIDTH)).map(Integer::parseInt).orElse(DEFAULT_BEAM_WIDTH);
+    this.hnswEfConstruction =
+        ofNullable(args.get(HNSW_EF_CONSTRUCTION))
+            .map(Integer::parseInt)
+            .orElseGet(
+                () ->
+                    ofNullable(args.get(HNSW_BEAM_WIDTH))
+                        .map(Integer::parseInt)
+                        .orElse(DEFAULT_BEAM_WIDTH));
+    args.remove(HNSW_EF_CONSTRUCTION);
     args.remove(HNSW_BEAM_WIDTH);
+
+    this.cuvsWriterThreads =
+        ofNullable(args.get(CUVS_WRITER_THREADS))
+            .map(Integer::parseInt)
+            .orElse(DEFAULT_CUVS_WRITER_THREADS);
+    args.remove(CUVS_WRITER_THREADS);
+
+    this.cuvsIntGraphDegree =
+        ofNullable(args.get(CUVS_INT_GRAPH_DEGREE))
+            .map(Integer::parseInt)
+            .orElse(DEFAULT_CUVS_INT_GRAPH_DEGREE);
+    args.remove(CUVS_INT_GRAPH_DEGREE);
+
+    this.cuvsGraphDegree =
+        ofNullable(args.get(CUVS_GRAPH_DEGREE))
+            .map(Integer::parseInt)
+            .orElse(DEFAULT_CUVS_GRAPH_DEGREE);
+    args.remove(CUVS_GRAPH_DEGREE);
+
+    this.cuvsHnswLayers =
+        ofNullable(args.get(CUVS_HNSW_LAYERS))
+            .map(Integer::parseInt)
+            .orElse(DEFAULT_CUVS_HNSW_LAYERS);
+    args.remove(CUVS_HNSW_LAYERS);
+
+    this.cuvsHnswM =
+        ofNullable(args.get(CUVS_HNSW_MAX_CONNECTIONS))
+            .map(Integer::parseInt)
+            .orElse(DEFAULT_CUVS_HNSW_MAX_CONNECTIONS);
+    args.remove(CUVS_HNSW_MAX_CONNECTIONS);
+
+    this.cuvsHnswEfConstruction =
+        ofNullable(args.get(CUVS_HNSW_EF_CONSTRUCTION))
+            .map(Integer::parseInt)
+            .orElse(DEFAULT_CUVS_HNSW_EF_CONSTRUCTION);
+    args.remove(CUVS_HNSW_EF_CONSTRUCTION);
 
     this.properties &= ~MULTIVALUED;
     this.properties &= ~UNINVERTIBLE;
@@ -168,16 +268,40 @@ public class DenseVectorField extends FloatPointField {
     return knnAlgorithm;
   }
 
-  public Integer getHnswMaxConn() {
-    return hnswMaxConn;
+  public Integer getHnswM() {
+    return hnswM;
   }
 
-  public Integer getHnswBeamWidth() {
-    return hnswBeamWidth;
+  public Integer getHnswEfConstruction() {
+    return hnswEfConstruction;
   }
 
   public VectorEncoding getVectorEncoding() {
     return vectorEncoding;
+  }
+
+  public int getCuvsWriterThreads() {
+    return cuvsWriterThreads;
+  }
+
+  public int getCuvsIntGraphDegree() {
+    return cuvsIntGraphDegree;
+  }
+
+  public int getCuvsGraphDegree() {
+    return cuvsGraphDegree;
+  }
+
+  public int getCuvsHnswLayers() {
+    return cuvsHnswLayers;
+  }
+
+  public int getCuvsHnswMaxConn() {
+    return cuvsHnswM;
+  }
+
+  public int getCuvsHnswEfConstruction() {
+    return cuvsHnswEfConstruction;
   }
 
   @Override
@@ -186,13 +310,13 @@ public class DenseVectorField extends FloatPointField {
   }
 
   @Override
+  public boolean isRetrievable(SchemaField field) {
+    return super.isRetrievable(field) || field.useRawVectorsAsStored();
+  }
+
+  @Override
   public void checkSchemaField(final SchemaField field) throws SolrException {
     super.checkSchemaField(field);
-    if (field.multiValued()) {
-      throw new SolrException(
-          SolrException.ErrorCode.SERVER_ERROR,
-          getClass().getSimpleName() + " fields can not be multiValued: " + field.getName());
-    }
 
     if (field.hasDocValues()) {
       throw new SolrException(
@@ -200,29 +324,20 @@ public class DenseVectorField extends FloatPointField {
           getClass().getSimpleName() + " fields can not have docValues: " + field.getName());
     }
 
-    switch (vectorEncoding) {
-      case FLOAT32:
-        if (dimension > KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS) {
-          if (log.isWarnEnabled()) {
-            log.warn(
-                "The vector dimension {} specified for field {} exceeds the current Lucene default max dimension of {}. It's un-tested territory, extra caution and benchmarks are recommended for production systems.",
-                dimension,
-                field.getName(),
-                KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS);
-          }
-        }
-        break;
-      case BYTE:
-        if (dimension > KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS) {
-          if (log.isWarnEnabled()) {
-            log.warn(
-                "The vector dimension {} specified for field {} exceeds the current Lucene default max dimension of {}. It's un-tested territory, extra caution and benchmarks are recommended for production systems.",
-                dimension,
-                field.getName(),
-                KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS);
-          }
-        }
-        break;
+    if (field.stored() && field.useRawVectorsAsStored()) {
+      log.warn(
+          "You set both \"stored\"=\"true\" and \"useRawVectorsAsStored\"=\"true\" on field '{}', there is no benefit in this. "
+              + "Stored values are not used for retrieval because \"useRawVectorsAsStored\"=true; consider stored=false to save space. ",
+          field.getName());
+    }
+
+    if (dimension > KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS && log.isWarnEnabled()) {
+      log.warn(
+          "The vector dimension {} specified for field {} exceeds the current Lucene default max dimension of {}."
+              + " It's un-tested territory, extra caution and benchmarks are recommended for production systems.",
+          dimension,
+          field.getName(),
+          KnnVectorsFormat.DEFAULT_MAX_DIMENSIONS);
     }
   }
 
@@ -233,9 +348,10 @@ public class DenseVectorField extends FloatPointField {
       DenseVectorParser vectorBuilder =
           getVectorBuilder(value, DenseVectorParser.BuilderPhase.INDEX);
 
-      if (field.indexed()) {
+      if (field.indexed() || field.useRawVectorsAsStored()) {
         fields.add(createField(field, vectorBuilder));
       }
+
       if (field.stored()) {
         switch (vectorEncoding) {
           case FLOAT32:
@@ -346,6 +462,20 @@ public class DenseVectorField extends FloatPointField {
     }
   }
 
+  public final KnnVectorsFormat buildKnnVectorsFormatFor(SchemaField field) {
+    if (!field.indexed() && field.useRawVectorsAsStored()) {
+      return new Solr101FlatVectorFormat();
+    } else {
+      return buildIndexedKnnVectorsFormat();
+    }
+  }
+
+  protected KnnVectorsFormat buildIndexedKnnVectorsFormat() {
+    return FLAT_ALGORITHM.equals(knnAlgorithm)
+        ? new Solr101FlatVectorFormat()
+        : new Lucene99HnswVectorsFormat(hnswM, hnswEfConstruction);
+  }
+
   @Override
   public UninvertingReader.Type getUninversionType(SchemaField sf) {
     return null;
@@ -365,23 +495,151 @@ public class DenseVectorField extends FloatPointField {
         SolrException.ErrorCode.BAD_REQUEST, "Vector encoding not supported for function queries.");
   }
 
+  public boolean isQuantized() {
+    return false;
+  }
+
+  public int resolveRerankOversample(Integer rerankOversample) {
+    if (rerankOversample == null) {
+      return 1;
+    }
+    if (rerankOversample < 1) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST,
+          "rerankOversample (" + rerankOversample + ") must be >= 1");
+    }
+    if (!isQuantized()) {
+      log.warn(
+          "Ignoring rerankOversample={} for fieldType '{}': re-ranking only improves recall on quantized dense vector fields",
+          rerankOversample,
+          getTypeName());
+      return 1;
+    }
+    return rerankOversample;
+  }
+
+  public void checkKnnQueryParsersSupported() throws SolrException {
+    if (FLAT_ALGORITHM.equals(knnAlgorithm)) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST,
+          "KNN vector queries are not supported for fields using knnAlgorithm=\"flat\". "
+              + "Use vectorSimilarity() function queries instead.");
+    }
+  }
+
   public Query getKnnVectorQuery(
-      String fieldName, String vectorToSearch, int topK, Query filterQuery) {
+      String fieldName,
+      String vectorToSearch,
+      int topK,
+      int efSearch,
+      Query filterQuery,
+      Query seedQuery,
+      EarlyTerminationParams earlyTermination,
+      Integer filteredSearchThreshold) {
+    return getKnnVectorQuery(
+        fieldName,
+        vectorToSearch,
+        topK,
+        efSearch,
+        filterQuery,
+        seedQuery,
+        earlyTermination,
+        filteredSearchThreshold,
+        1);
+  }
+
+  public Query getKnnVectorQuery(
+      String fieldName,
+      String vectorToSearch,
+      int topK,
+      int efSearch,
+      Query filterQuery,
+      Query seedQuery,
+      EarlyTerminationParams earlyTermination,
+      Integer filteredSearchThreshold,
+      int rerankOversample) {
+
+    checkKnnQueryParsersSupported();
 
     DenseVectorParser vectorBuilder =
         getVectorBuilder(vectorToSearch, DenseVectorParser.BuilderPhase.QUERY);
 
+    final int candidateTopK = topK * rerankOversample;
+
+    // Create KnnSearchStrategy if filteredSearchThreshold is provided
+    KnnSearchStrategy searchStrategy = null;
+    if (filteredSearchThreshold != null) {
+      searchStrategy = new KnnSearchStrategy.Hnsw(filteredSearchThreshold);
+    }
+
+    Query baseQuery;
     switch (vectorEncoding) {
       case FLOAT32:
-        return new KnnFloatVectorQuery(
-            fieldName, vectorBuilder.getFloatVector(), topK, filterQuery);
+        baseQuery =
+            searchStrategy != null
+                ? new SolrKnnFloatVectorQuery(
+                    fieldName,
+                    vectorBuilder.getFloatVector(),
+                    candidateTopK,
+                    efSearch,
+                    filterQuery,
+                    searchStrategy)
+                : new SolrKnnFloatVectorQuery(
+                    fieldName,
+                    vectorBuilder.getFloatVector(),
+                    candidateTopK,
+                    efSearch,
+                    filterQuery);
+        break;
       case BYTE:
-        return new KnnByteVectorQuery(fieldName, vectorBuilder.getByteVector(), topK, filterQuery);
+        baseQuery =
+            searchStrategy != null
+                ? new SolrKnnByteVectorQuery(
+                    fieldName,
+                    vectorBuilder.getByteVector(),
+                    topK,
+                    efSearch,
+                    filterQuery,
+                    searchStrategy)
+                : new SolrKnnByteVectorQuery(
+                    fieldName, vectorBuilder.getByteVector(), topK, efSearch, filterQuery);
+        break;
       default:
         throw new SolrException(
             SolrException.ErrorCode.SERVER_ERROR,
             "Unexpected state. Vector Encoding: " + vectorEncoding);
     }
+
+    // Apply seeding if seedQuery is provided
+    if (seedQuery != null) {
+      baseQuery = getSeededQuery(baseQuery, seedQuery);
+    }
+
+    // Apply early termination if enabled
+    if (earlyTermination != null && earlyTermination.isEnabled()) {
+      baseQuery = getEarlyTerminationQuery(baseQuery, earlyTermination);
+    }
+
+    // Re-rank the oversampled candidates against the raw full precision vectors and keep topK.
+    if (rerankOversample > 1) {
+      // The similarity function is passed explicitly instead of using
+      // RescoreTopNQuery#createFullPrecisionRescorerQuery, which leaves it null until the search
+      // resolves it lazily. That would make the query un-printable in the meantime, and
+      // debugQuery relies on Query#toString.
+      baseQuery =
+          new SolrRescoreTopNQuery(
+              baseQuery,
+              new FullPrecisionFloatVectorSimilarityValuesSource(
+                  vectorBuilder.getFloatVector(), fieldName, similarityFunction),
+              topK);
+    }
+
+    return baseQuery;
+  }
+
+  @Override
+  public Query getExistenceQuery(QParser parser, SchemaField field) {
+    return new FieldExistsQuery(field.getName());
   }
 
   /**
@@ -394,7 +652,10 @@ public class DenseVectorField extends FloatPointField {
         "Field Queries are not supported for Dense Vector fields. Please use the {!knn} query parser to run K nearest neighbors search queries.");
   }
 
-  /** Not Supported */
+  /**
+   * Unbounded ranges ({@code [* TO *]}) are treated as existence queries. Bounded range queries are
+   * not supported.
+   */
   @Override
   public Query getRangeQuery(
       QParser parser,
@@ -403,6 +664,9 @@ public class DenseVectorField extends FloatPointField {
       String part2,
       boolean minInclusive,
       boolean maxInclusive) {
+    if (part1 == null && part2 == null) {
+      return getExistenceQuery(parser, field);
+    }
     throw new SolrException(
         SolrException.ErrorCode.BAD_REQUEST,
         "Range Queries are not supported for Dense Vector fields. Please use the {!knn} query parser to run K nearest neighbors search queries.");
@@ -413,5 +677,49 @@ public class DenseVectorField extends FloatPointField {
   public SortField getSortField(SchemaField field, boolean top) {
     throw new SolrException(
         SolrException.ErrorCode.BAD_REQUEST, "Cannot sort on a Dense Vector field");
+  }
+
+  private Query getSeededQuery(Query knnQuery, Query seed) {
+    return switch (knnQuery) {
+      case SolrKnnFloatVectorQuery knnFloatQuery ->
+          SeededKnnVectorQuery.fromFloatQuery(knnFloatQuery, seed);
+      case SolrKnnByteVectorQuery knnByteQuery ->
+          SeededKnnVectorQuery.fromByteQuery(knnByteQuery, seed);
+      default ->
+          throw new SolrException(
+              SolrException.ErrorCode.SERVER_ERROR, "Invalid type of knn query");
+    };
+  }
+
+  private Query getEarlyTerminationQuery(Query knnQuery, EarlyTerminationParams earlyTermination) {
+    final boolean useExplicitParams =
+        (earlyTermination.getSaturationThreshold() != null
+            && earlyTermination.getPatience() != null);
+    return switch (knnQuery) {
+      case SolrKnnFloatVectorQuery knnFloatQuery ->
+          useExplicitParams
+              ? PatienceKnnVectorQuery.fromFloatQuery(
+                  knnFloatQuery,
+                  earlyTermination.getSaturationThreshold(),
+                  earlyTermination.getPatience())
+              : PatienceKnnVectorQuery.fromFloatQuery(knnFloatQuery);
+      case SolrKnnByteVectorQuery knnByteQuery ->
+          useExplicitParams
+              ? PatienceKnnVectorQuery.fromByteQuery(
+                  knnByteQuery,
+                  earlyTermination.getSaturationThreshold(),
+                  earlyTermination.getPatience())
+              : PatienceKnnVectorQuery.fromByteQuery(knnByteQuery);
+      case SeededKnnVectorQuery seedQuery ->
+          useExplicitParams
+              ? PatienceKnnVectorQuery.fromSeededQuery(
+                  seedQuery,
+                  earlyTermination.getSaturationThreshold(),
+                  earlyTermination.getPatience())
+              : PatienceKnnVectorQuery.fromSeededQuery(seedQuery);
+      default ->
+          throw new SolrException(
+              SolrException.ErrorCode.SERVER_ERROR, "Invalid type of knn query");
+    };
   }
 }

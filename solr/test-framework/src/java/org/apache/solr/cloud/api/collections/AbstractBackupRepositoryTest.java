@@ -22,21 +22,23 @@ import static org.apache.lucene.codecs.CodecUtil.writeBEInt;
 import static org.apache.lucene.codecs.CodecUtil.writeBELong;
 import static org.apache.solr.core.backup.repository.DelegatingBackupRepository.PARAM_DELEGATE_REPOSITORY_NAME;
 
-import java.io.File;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.file.PathUtils;
+import org.apache.lucene.codecs.CodecUtil;
 import org.apache.lucene.index.CorruptIndexException;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.FilterDirectory;
+import org.apache.lucene.store.FilterIndexOutput;
 import org.apache.lucene.store.IOContext;
 import org.apache.lucene.store.IndexInput;
 import org.apache.lucene.store.IndexOutput;
@@ -111,7 +113,7 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
       repo.createDirectory(nonEmptyDirUri);
       addFile(repo, nestedFileUri);
 
-      assertTrue(repo.exists(emptyDirUri));
+      assertEquals(repo.supportsEmptyDirectories(), repo.exists(emptyDirUri));
       assertTrue(repo.exists(nonEmptyDirUri));
       assertTrue(repo.exists(nestedFileUri));
       final URI nonexistedDirUri = repo.resolve(getBaseUri(), "nonexistentDir/");
@@ -129,7 +131,9 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
       repo.createDirectory(nonEmptyDirUri);
       addFile(repo, nestedFileUri);
 
-      assertEquals(BackupRepository.PathType.DIRECTORY, repo.getPathType(emptyDirUri));
+      if (repo.supportsEmptyDirectories()) {
+        assertEquals(BackupRepository.PathType.DIRECTORY, repo.getPathType(emptyDirUri));
+      }
       assertEquals(BackupRepository.PathType.DIRECTORY, repo.getPathType(nonEmptyDirUri));
       assertEquals(BackupRepository.PathType.FILE, repo.getPathType(nestedFileUri));
     }
@@ -151,7 +155,8 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
       final int expectedNumBytes = storedBytes.length;
       final byte[] retrievedBytes = new byte[expectedNumBytes];
       try (final IndexInput is =
-          repo.openInput(getBaseUri(), "file.txt", new IOContext(IOContext.Context.READ))) {
+          // TBD
+          repo.openInput(getBaseUri(), "file.txt", IOContext.DEFAULT)) {
         assertEquals(expectedNumBytes, is.length());
         is.readBytes(retrievedBytes, 0, expectedNumBytes);
       }
@@ -185,6 +190,8 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
       repo.createDirectory(level2DeeplyNestedUri);
       repo.createDirectory(level3DeeplyNestedUri);
       repo.createDirectory(level4DeeplyNestedUri);
+      // Keep nest2 (and therefore nest1) non-empty once nest3 is deleted
+      keepNonEmptyIfNeeded(repo, level2DeeplyNestedUri, level4DeeplyNestedUri);
       repo.deleteDirectory(level3DeeplyNestedUri);
       assertTrue(repo.exists(level1DeeplyNestedUri));
       assertTrue(repo.exists(level2DeeplyNestedUri));
@@ -194,7 +201,7 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
   }
 
   @Test
-  public void testDirectoryCreationFailsIfParentDoesntExist() throws Exception {
+  public void testDirectoryCreationFailsIfParentDoesNotExist() throws Exception {
     try (BackupRepository repo = getRepository()) {
       final URI nonExistentParentUri = repo.resolve(getBaseUri(), "nonExistentParent");
       final URI nestedUri = repo.resolve(nonExistentParentUri, "childDirectoryToCreate");
@@ -240,6 +247,8 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
       repo.createDirectory(otherDir1Uri);
       repo.createDirectory(otherDir2Uri);
       repo.createDirectory(otherDir3Uri);
+      // Without empty directories, otherDir1 and otherDir2 only show up once they hold a file
+      keepNonEmptyIfNeeded(repo, otherDir1Uri, otherDir2Uri);
       addFile(repo, file1Uri);
       addFile(repo, file2Uri);
 
@@ -250,7 +259,7 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
       assertTrue(rootChildren.contains("otherDir3"));
 
       final String[] otherDir2Children = repo.listAll(otherDir2Uri);
-      assertEquals(0, otherDir2Children.length);
+      assertEquals(repo.supportsEmptyDirectories() ? 0 : 1, otherDir2Children.length);
 
       final List<String> otherDir3Children = List.of(repo.listAll(otherDir3Uri));
       assertEquals(2, otherDir3Children.size());
@@ -286,29 +295,19 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
     Collections.shuffle(Arrays.asList(plugins), random());
 
     // Given a file on the local disk with an invalid checksum (e.g. could be encrypted).
-    File sourceDir = createTempDir().toFile();
+    Path sourceDir = createTempDir();
     String fileName = "source-file";
-    String content = "content";
-    try (OutputStream os = FileUtils.openOutputStream(new File(sourceDir, fileName));
-        IndexOutput io = new OutputStreamIndexOutput("", "", os, Long.BYTES)) {
-      byte[] bytes = content.getBytes(StandardCharsets.UTF_8);
-      io.writeBytes(bytes, bytes.length);
-      // Instead of writing the checksum with CodecUtil.writeFooter(), write a footer with an
-      // invalid checksum.
-      writeBEInt(io, FOOTER_MAGIC);
-      writeBEInt(io, 0);
-      writeBELong(io, 1);
-    }
+    writeFileWithInvalidFooter(sourceDir, fileName);
 
     BackupRepositoryFactory repoFactory = new BackupRepositoryFactory(plugins);
-    try (SolrResourceLoader resourceLoader = new SolrResourceLoader(sourceDir.toPath())) {
+    try (SolrResourceLoader resourceLoader = new SolrResourceLoader(sourceDir)) {
 
       // When we copy the local file with the standard BackupRepository,
       // then it fails because the checksum is invalid.
       expectThrows(
           CorruptIndexException.class,
           () -> copyFileToRepo(sourceDir, fileName, repoName, repoFactory, resourceLoader));
-      File destinationDir = createTempDir().toFile();
+      Path destinationDir = createTempDir();
       expectThrows(
           CorruptIndexException.class,
           () ->
@@ -328,31 +327,83 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
     }
   }
 
+  private void writeFileWithInvalidFooter(Path dir, String fileName) throws IOException {
+    try (OutputStream os = PathUtils.newOutputStream(dir.resolve(fileName), false);
+        IndexOutput io = new OutputStreamIndexOutput("", "", os, Long.BYTES)) {
+      byte[] bytes = "content".getBytes(StandardCharsets.UTF_8);
+      io.writeBytes(bytes, bytes.length);
+      // Instead of writing the checksum with CodecUtil.writeFooter(), write a footer with an
+      // invalid checksum.
+      writeBEInt(io, FOOTER_MAGIC);
+      writeBEInt(io, 0);
+      writeBELong(io, 1);
+    }
+  }
+
+  @Test
+  public void testFailedCopiesLeaveNoPartialFiles() throws Exception {
+    try (BackupRepository repo = getRepository()) {
+      final URI dir = repo.resolve(getBaseUri(), "failed-copies");
+      repo.createDirectory(dir);
+
+      Path sourcePath = createTempDir();
+      writeFileWithInvalidFooter(sourcePath, "corrupt");
+      try (Directory source = newFSDirectory(sourcePath)) {
+        expectThrows(
+            CorruptIndexException.class,
+            () -> repo.copyIndexFileFrom(source, "corrupt", dir, "corrupt"));
+        assertFalse(repo.exists(repo.resolve(dir, "corrupt")));
+
+        try (IndexOutput out = source.createOutput("valid", IOContext.DEFAULT)) {
+          out.writeString("content");
+          CodecUtil.writeFooter(out);
+        }
+        repo.copyIndexFileFrom(source, "valid", dir, "valid");
+      }
+
+      try (Directory failing =
+          new FilterDirectory(newFSDirectory(createTempDir())) {
+            @Override
+            public IndexOutput createOutput(String name, IOContext context) throws IOException {
+              return new FilterIndexOutput("failing", name, super.createOutput(name, context)) {
+                @Override
+                public void writeBytes(byte[] b, int offset, int length) throws IOException {
+                  throw new IOException("injected failure");
+                }
+              };
+            }
+          }) {
+        expectThrows(IOException.class, () -> repo.copyIndexFileTo(dir, "valid", failing, "valid"));
+        assertEquals(0, failing.listAll().length);
+      }
+    }
+  }
+
   private void copyFileToRepo(
-      File dir,
+      Path dir,
       String fileName,
       String repoName,
       BackupRepositoryFactory repoFactory,
       SolrResourceLoader resourceLoader)
       throws IOException, URISyntaxException {
     try (BackupRepository repo = repoFactory.newInstance(resourceLoader, repoName);
-        Directory directory = newFSDirectory(dir.toPath())) {
+        Directory directory = newFSDirectory(dir)) {
       URI destinationDir = repo.resolve(getBaseUri(), "destination-folder");
       repo.copyIndexFileFrom(directory, fileName, destinationDir, fileName);
     }
   }
 
   private void copyFileToDir(
-      File sourceDir,
+      Path sourceDir,
       String fileName,
-      File destinationDir,
+      Path destinationDir,
       String repoName,
       BackupRepositoryFactory repoFactory,
       SolrResourceLoader resourceLoader)
       throws IOException {
     try (BackupRepository repo = repoFactory.newInstance(resourceLoader, repoName);
-        Directory sourceDirectory = newFSDirectory(sourceDir.toPath());
-        Directory destinationDirectory = newFSDirectory(destinationDir.toPath())) {
+        Directory sourceDirectory = newFSDirectory(sourceDir);
+        Directory destinationDirectory = newFSDirectory(destinationDir)) {
       repo.copyIndexFileFrom(sourceDirectory, fileName, destinationDirectory, fileName);
     }
   }
@@ -387,6 +438,20 @@ public abstract class AbstractBackupRepositoryTest extends SolrTestCaseJ4 {
       os.write(100);
       os.write(101);
       os.write(102);
+    }
+  }
+
+  /**
+   * On a repository that can't hold empty directories, seeds a file under each given directory so
+   * it (and, transitively, its ancestors) stays non-empty for the rest of the test. No-op when the
+   * repository supports real empty directories.
+   */
+  private void keepNonEmptyIfNeeded(BackupRepository repo, URI... dirs) throws IOException {
+    if (repo.supportsEmptyDirectories()) {
+      return;
+    }
+    for (URI dir : dirs) {
+      addFile(repo, repo.resolve(dir, "file.txt"));
     }
   }
 

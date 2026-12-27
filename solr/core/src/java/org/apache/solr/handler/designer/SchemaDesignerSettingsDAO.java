@@ -17,15 +17,17 @@
 
 package org.apache.solr.handler.designer;
 
-import static org.apache.solr.handler.designer.SchemaDesignerAPI.getConfigSetZkPath;
+import static org.apache.solr.handler.designer.SchemaDesigner.getConfigSetZkPath;
+import static org.apache.solr.schema.IndexSchema.NEST_PATH_FIELD_NAME;
+import static org.apache.solr.schema.IndexSchema.ROOT_FIELD_NAME;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
 import org.apache.solr.cloud.ZkController;
 import org.apache.solr.cloud.ZkSolrResourceLoader;
 import org.apache.solr.common.cloud.SolrZkClient;
@@ -33,6 +35,7 @@ import org.apache.solr.core.ConfigOverlay;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.PluginInfo;
 import org.apache.solr.core.SolrConfig;
+import org.apache.solr.schema.ManagedIndexSchema;
 import org.apache.solr.update.processor.UpdateRequestProcessorChain;
 import org.apache.zookeeper.KeeperException;
 import org.apache.zookeeper.data.Stat;
@@ -59,6 +62,26 @@ class SchemaDesignerSettingsDAO implements SchemaDesignerConstants {
   }
 
   SchemaDesignerSettings getSettings(SolrConfig solrConfig) {
+    return getSettings(
+        solrConfig, () -> hasNestedDocsFields(configSetHelper.loadLatestSchema(solrConfig)));
+  }
+
+  /** Same as {@link #getSettings(SolrConfig)} but reuses an already loaded schema. */
+  SchemaDesignerSettings getSettings(SolrConfig solrConfig, ManagedIndexSchema schema) {
+    return getSettings(solrConfig, () -> hasNestedDocsFields(schema));
+  }
+
+  /** Settings for a new design, which starts without nested docs unless a setting is stored. */
+  SchemaDesignerSettings getNewDesignSettings(SolrConfig solrConfig) {
+    return getSettings(solrConfig, () -> false);
+  }
+
+  /**
+   * If the designer never stored a nested docs setting, it reflects whether the schema has the
+   * nested docs fields, so opening an existing schema does not remove them.
+   */
+  private SchemaDesignerSettings getSettings(
+      SolrConfig solrConfig, BooleanSupplier nestedDocsDefault) {
     Map<String, Object> map = new HashMap<>();
 
     boolean isFieldGuessingEnabled = true;
@@ -72,19 +95,25 @@ class SchemaDesignerSettingsDAO implements SchemaDesignerConstants {
     }
 
     map.putIfAbsent(AUTO_CREATE_FIELDS, isFieldGuessingEnabled);
-    map.putIfAbsent(DESIGNER_KEY + LANGUAGES_PARAM, Collections.emptyList());
+    map.putIfAbsent(DESIGNER_KEY + LANGUAGES_PARAM, List.of());
     map.putIfAbsent(DESIGNER_KEY + ENABLE_DYNAMIC_FIELDS_PARAM, true);
-    map.putIfAbsent(DESIGNER_KEY + ENABLE_NESTED_DOCS_PARAM, false);
+    map.computeIfAbsent(
+        DESIGNER_KEY + ENABLE_NESTED_DOCS_PARAM,
+        k -> solrConfig != null && nestedDocsDefault.getAsBoolean());
 
     return new SchemaDesignerSettings(map);
+  }
+
+  private static boolean hasNestedDocsFields(ManagedIndexSchema schema) {
+    return schema.hasExplicitField(ROOT_FIELD_NAME)
+        || schema.hasExplicitField(NEST_PATH_FIELD_NAME);
   }
 
   boolean persistIfChanged(String configSet, SchemaDesignerSettings settings) throws IOException {
     boolean changed = false;
 
     ConfigOverlay overlay = getConfigOverlay(configSet);
-    Map<String, Object> storedUserProps =
-        overlay != null ? overlay.getUserProps() : Collections.emptyMap();
+    Map<String, Object> storedUserProps = overlay != null ? overlay.getUserProps() : Map.of();
     for (Map.Entry<String, Object> e : settings.toMap().entrySet()) {
       String key = e.getKey();
       Object propValue = e.getValue();
@@ -118,19 +147,18 @@ class SchemaDesignerSettingsDAO implements SchemaDesignerConstants {
     } catch (IOException exc) {
       log.error("Failed to get config overlay for {}", configSet, exc);
     }
-    Map<String, Object> userProps =
-        overlay != null ? overlay.getUserProps() : Collections.emptyMap();
+    Map<String, Object> userProps = overlay != null ? overlay.getUserProps() : Map.of();
     return SchemaDesignerSettings.getSettingAsBool(userProps, DESIGNER_KEY + DISABLED, false);
   }
 
   @SuppressWarnings("unchecked")
   private ConfigOverlay getConfigOverlay(String config) throws IOException {
     ConfigOverlay overlay = null;
-    String path = getConfigSetZkPath(config, CONFIGOVERLAY_JSON);
+    String path = getConfigSetZkPath(config, ConfigOverlay.RESOURCE_NAME);
     byte[] data = null;
     Stat stat = new Stat();
     try {
-      data = cc.getZkController().getZkStateReader().getZkClient().getData(path, null, stat, true);
+      data = cc.getZkController().getZkStateReader().getZkClient().getData(path, null, stat);
     } catch (KeeperException.NoNodeException nne) {
       // ignore
     } catch (KeeperException | InterruptedException e) {

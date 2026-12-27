@@ -18,10 +18,11 @@ package org.apache.solr.response.transform;
 
 import java.io.IOException;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.Set;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.response.QueryResponseWriter;
 import org.apache.solr.response.ResultContext;
+import org.apache.solr.search.DocIterationInfo;
 import org.apache.solr.search.SolrIndexSearcher;
 
 /**
@@ -67,12 +68,11 @@ public abstract class DocTransformer {
    *     is acceptable.
    */
   public Collection<String> getRawFields() {
-    return Collections.emptySet();
+    return Set.of();
   }
 
   /**
-   * Indicates if this transformer requires access to the underlying index to perform it's
-   * functions.
+   * Indicates if this transformer requires access to the underlying index to perform its functions.
    *
    * <p>In some situations (notably RealTimeGet) this method <i>may</i> be called before {@link
    * #setContext} to determine if the transformer must be given a "full" ResultContext and accurate
@@ -93,36 +93,34 @@ public abstract class DocTransformer {
    * This is where implementations do the actual work. If implementations require a valid docId and
    * index access, the {@link #needsSolrIndexSearcher} method must return true
    *
-   * <p>Default implementation calls {@link #transform(SolrDocument, int)}.
-   *
    * @param doc The document to alter
    * @param docid The Lucene internal doc id, or -1 in cases where the <code>doc</code> did not come
    *     from the index
-   * @param score the score for this document
+   * @param docInfo the document information for this document, including the score. Do not pass
+   *     <code>null</code>, instead use {@link DocIterationInfo#NONE}.
    * @throws IOException If there is a low-level I/O error.
    * @see #needsSolrIndexSearcher
    */
-  public void transform(SolrDocument doc, int docid, float score) throws IOException {
-    transform(doc, docid);
-  }
+  public abstract void transform(SolrDocument doc, int docid, DocIterationInfo docInfo)
+      throws IOException;
 
   /**
-   * This is where implementations do the actual work. If implementations require a valid docId and
-   * index access, the {@link #needsSolrIndexSearcher} method must return true
-   *
-   * @param doc The document to alter
-   * @param docid The Lucene internal doc id, or -1 in cases where the <code>doc</code> did not come
-   *     from the index
-   * @throws IOException If there is a low-level I/O error.
-   * @see #needsSolrIndexSearcher
+   * The {@link #getExtraRequestFields()} return value for a transformer that reads fields from the
+   * input {@link SolrDocument} which cannot be determined in advance, so it needs the full
+   * document: document loading must not restrict the stored fields such a transformer sees.
+   * Implementors should return this constant rather than spelling out the array themselves.
    */
-  public abstract void transform(SolrDocument doc, int docid) throws IOException;
+  @SuppressWarnings("MutablePublicArray")
+  public static final String[] ALL_FIELDS = new String[] {"*"};
 
   /**
    * When a transformer needs access to fields that are not automatically derived from the input
    * fields names, this option lets us explicitly say the field names that we hope will be in the
    * SolrDocument. These fields will be requested from the {@link SolrIndexSearcher} but may or may
    * not be returned in the final {@link QueryResponseWriter}
+   *
+   * <p>A transformer whose field needs cannot be determined in advance should instead return
+   * exactly {@link #ALL_FIELDS}; document loading then loads every stored field for it.
    *
    * @return a list of extra lucene fields
    */
@@ -161,7 +159,7 @@ public abstract class DocTransformer {
     }
 
     @Override
-    public void transform(SolrDocument doc, int docid) {
+    public void transform(SolrDocument doc, int docid, DocIterationInfo docInfo) {
       // No-Op
     }
   }

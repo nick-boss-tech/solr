@@ -17,7 +17,7 @@
 
 package org.apache.solr.filestore;
 
-import static org.apache.solr.common.util.Utils.JAVABINCONSUMER;
+import static org.apache.solr.client.solrj.response.JavaBinResponseParser.JAVABIN_CONTENT_TYPE_V2;
 import static org.apache.solr.core.TestSolrConfigHandler.getFileContent;
 import static org.hamcrest.CoreMatchers.containsString;
 
@@ -25,7 +25,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.nio.ByteBuffer;
-import java.nio.file.Paths;
 import java.util.Collections;
 import java.util.List;
 import java.util.Map;
@@ -34,28 +33,25 @@ import java.util.Set;
 import java.util.concurrent.Callable;
 import java.util.function.Predicate;
 import org.apache.commons.codec.digest.DigestUtils;
-import org.apache.http.client.methods.HttpDelete;
+import org.apache.solr.client.api.model.UploadToFileStoreResponse;
+import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.BaseHttpSolrClient.RemoteExecutionException;
-import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.request.FileStoreApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.client.solrj.response.SimpleSolrResponse;
-import org.apache.solr.client.solrj.response.V2Response;
 import org.apache.solr.cloud.MiniSolrCloudCluster;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.NavigableObject;
-import org.apache.solr.common.params.CommonParams;
-import org.apache.solr.common.params.ModifiableSolrParams;
+import org.apache.solr.common.util.JavaBinCodec;
 import org.apache.solr.common.util.StrUtils;
+import org.apache.solr.common.util.SuppressForbidden;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.embedded.JettySolrRunner;
-import org.apache.solr.packagemanager.PackageUtils;
 import org.apache.solr.util.LogLevel;
 import org.apache.zookeeper.server.ByteBufferInputStream;
-import org.junit.After;
+import org.eclipse.jetty.http.HttpHeader;
 import org.junit.Before;
 import org.junit.Test;
 import org.slf4j.Logger;
@@ -68,15 +64,11 @@ public class TestDistribFileStore extends SolrCloudTestCase {
 
   @Before
   public void setup() {
-    System.setProperty("enable.packages", "true");
-  }
-
-  @After
-  public void teardown() {
-    System.clearProperty("enable.packages");
+    System.setProperty("solr.packages.enabled", "true");
   }
 
   @Test
+  @SuppressForbidden(reason = "singletonMap with null value is intentional")
   public void testFileStoreManagement() throws Exception {
     MiniSolrCloudCluster cluster =
         configureCluster(4)
@@ -94,7 +86,7 @@ public class TestDistribFileStore extends SolrCloudTestCase {
             "/package/mypkg/v1.0/runtimelibs.jar",
             "j+Rflxi64tXdqosIhbusqi6GTwZq8znunC/dzwcWW0/dHlFGKDurOaE1Nz9FSPJuXbHkVLj638yZ0Lp1ssnoYA==");
         fail("should have failed because of wrong signature ");
-      } catch (RemoteExecutionException e) {
+      } catch (RemoteSolrException e) {
         assertThat(e.getMessage(), containsString("Signature does not match"));
       }
 
@@ -104,14 +96,15 @@ public class TestDistribFileStore extends SolrCloudTestCase {
           "/package/mypkg/v1.0/runtimelibs.jar",
           "L3q/qIGs4NaF6JiO0ZkMUFa88j0OmYc+I6O7BOdNuMct/xoZ4h73aZHZGc0+nmI1f/U3bOlMPINlSOM6LK3JpQ==");
 
-      NavigableObject rsp =
+      UploadToFileStoreResponse rsp =
           postFile(
               cluster.getSolrClient(),
               getFileContent("runtimecode/runtimelibs.jar.bin"),
               "/package/mypkg/v1.0/runtimelibs.jar",
               "L3q/qIGs4NaF6JiO0ZkMUFa88j0OmYc+I6O7BOdNuMct/xoZ4h73aZHZGc0+nmI1f/U3bOlMPINlSOM6LK3JpQ==");
 
-      assertTrue(rsp._getStr("message", "").contains("File with same metadata exists "));
+      assertTrue(
+          Objects.requireNonNullElse(rsp.message, "").contains("File with same metadata exists "));
 
       assertResponseValues(
           10,
@@ -173,18 +166,61 @@ public class TestDistribFileStore extends SolrCloudTestCase {
         String url = baseUrl + "/cluster/filestore/metadata/package/mypkg/v1.0?wt=javabin";
         assertResponseValues(10, new Fetcher(url, jettySolrRunner), expected);
       }
-      // Delete Jars
-      DistribFileStore.deleteZKFileEntry(
-          cluster.getZkClient(), "/package/mypkg/v1.0/runtimelibs.jar");
-      JettySolrRunner j = cluster.getRandomJetty(random());
-      String path =
-          j.getBaseURLV2() + "/cluster/filestore/files" + "/package/mypkg/v1.0/runtimelibs.jar";
-      HttpDelete del = new HttpDelete(path);
-      try (HttpSolrClient cl = (HttpSolrClient) j.newClient()) {
-        Utils.executeHttpMethod(cl.getHttpClient(), path, Utils.JSONCONSUMER, del);
+
+      // Ensure that invalid 'getFrom' parameter causes failures
+      for (JettySolrRunner jettySolrRunner : cluster.getJettySolrRunners()) {
+        final var fetchReq = new FileStoreApi.FetchFile("/package/mypkg/v1.0/runtimelibs.jar2");
+        fetchReq.setGetFrom("someFakeSolrNode:8983_solr");
+        final var solrClient = jettySolrRunner.getSolrClient();
+        final var expectedExc =
+            expectThrows(
+                RemoteSolrException.class,
+                () -> {
+                  fetchReq.process(solrClient);
+                });
+        assertEquals(400, expectedExc.code());
+        assertThat(
+            expectedExc.getMessage(), containsString("File store cannot fetch from source node"));
+        assertThat(expectedExc.getMessage(), containsString("does not appear in live-nodes"));
       }
+
+      // Delete a file whose ZooKeeper entry has already been removed.
+      cluster
+          .getZkClient()
+          .delete(DistribFileStore.ZK_PACKAGESTORE + "/package/mypkg/v1.0/runtimelibs.jar", -1);
+      JettySolrRunner j = cluster.getRandomJetty(random());
+      SolrClient nodeClient = j.getSolrClient();
+      new FileStoreApi.DeleteFile("/package/mypkg/v1.0/runtimelibs.jar").process(nodeClient);
+
       expected = Collections.singletonMap(":files:/package/mypkg/v1.0/runtimelibs.jar", null);
       checkAllNodesForFile(cluster, "/package/mypkg/v1.0/runtimelibs.jar", expected, false);
+
+      final String filePath = "/package/mypkg/v1.0/runtimelibs_v2.jar";
+      assertTrue(cluster.getZkClient().exists(DistribFileStore.ZK_PACKAGESTORE + filePath));
+
+      final var localDelete = new FileStoreApi.DeleteFile(filePath);
+      localDelete.setLocalDelete(Boolean.TRUE);
+      var exc = expectThrows(RemoteSolrException.class, () -> localDelete.process(nodeClient));
+      assertEquals(400, exc.code());
+      assertTrue(cluster.getZkClient().exists(DistribFileStore.ZK_PACKAGESTORE + filePath));
+
+      new FileStoreApi.DeleteFile(filePath).process(nodeClient);
+      assertFalse(cluster.getZkClient().exists(DistribFileStore.ZK_PACKAGESTORE + filePath));
+      expected = Collections.singletonMap(":files:" + filePath, null);
+      checkAllNodesForFile(cluster, filePath, expected, false);
+
+      // A registered file that no live node holds can still be deleted, clearing its registration.
+      final String orphanPath = "/package/mypkg/v1.0/orphan.jar";
+      cluster.getZkClient().makePath(DistribFileStore.ZK_PACKAGESTORE + orphanPath, true);
+      new FileStoreApi.DeleteFile(orphanPath).process(nodeClient);
+      assertFalse(cluster.getZkClient().exists(DistribFileStore.ZK_PACKAGESTORE + orphanPath));
+
+      // With neither a registration nor a copy, the file does not exist.
+      exc =
+          expectThrows(
+              RemoteSolrException.class,
+              () -> new FileStoreApi.DeleteFile(orphanPath).process(nodeClient));
+      assertEquals(400, exc.code());
     } finally {
       cluster.shutdown();
     }
@@ -202,16 +238,17 @@ public class TestDistribFileStore extends SolrCloudTestCase {
       assertResponseValues(10, new Fetcher(url, jettySolrRunner), expected);
 
       if (verifyContent) {
-        try (HttpSolrClient solrClient = (HttpSolrClient) jettySolrRunner.newClient()) {
-          ByteBuffer buf =
-              Utils.executeGET(
-                  solrClient.getHttpClient(),
-                  baseUrl + "/cluster/filestore/files" + path,
-                  Utils.newBytesConsumer(Integer.MAX_VALUE));
-          assertEquals(
-              "d01b51de67ae1680a84a813983b1de3b592fc32f1a22b662fc9057da5953abd1b72476388ba342cad21671cd0b805503c78ab9075ff2f3951fdf75fa16981420",
-              DigestUtils.sha512Hex(new ByteBufferInputStream(buf)));
-        }
+        // No 'Accept' header: the endpoint must still default to the raw file bytes.
+        var resp =
+            jettySolrRunner
+                .getSolrClient()
+                .getHttpClient()
+                .GET(baseUrl + "/cluster/filestore/files" + path);
+        assertEquals(200, resp.getStatus());
+        ByteBuffer buf = ByteBuffer.wrap(resp.getContent());
+        assertEquals(
+            "d01b51de67ae1680a84a813983b1de3b592fc32f1a22b662fc9057da5953abd1b72476388ba342cad21671cd0b805503c78ab9075ff2f3951fdf75fa16981420",
+            DigestUtils.sha512Hex(new ByteBufferInputStream(buf)));
       }
     }
   }
@@ -227,10 +264,17 @@ public class TestDistribFileStore extends SolrCloudTestCase {
 
     @Override
     public NavigableObject call() throws Exception {
-      try (HttpSolrClient solrClient = (HttpSolrClient) jetty.newClient()) {
-        return (NavigableObject)
-            Utils.executeGET(solrClient.getHttpClient(), this.url, JAVABINCONSUMER);
-      }
+      // Legacy (non-Jersey) v2 endpoints select javabin via a '?wt=javabin' in the URL; Jersey
+      // ones via 'Accept'.
+      var resp =
+          jetty
+              .getSolrClient()
+              .getHttpClient()
+              .newRequest(url)
+              .headers(h -> h.add(HttpHeader.ACCEPT, JAVABIN_CONTENT_TYPE_V2))
+              .send();
+      assertEquals(200, resp.getStatus());
+      return NavigableObject.wrap(new JavaBinCodec().unmarshal(resp.getContent()));
     }
 
     @Override
@@ -247,7 +291,7 @@ public class TestDistribFileStore extends SolrCloudTestCase {
   public static NavigableObject assertResponseValues(
       int repeats, SolrClient client, SolrRequest<?> req, Map<String, Object> vals)
       throws Exception {
-    Callable<NavigableObject> callable = () -> req.process(client);
+    Callable<NavigableObject> callable = () -> client.request(req);
 
     return assertResponseValues(repeats, callable, vals);
   }
@@ -319,15 +363,18 @@ public class TestDistribFileStore extends SolrCloudTestCase {
   public static void uploadKey(byte[] bytes, String path, MiniSolrCloudCluster cluster)
       throws Exception {
     JettySolrRunner jetty = cluster.getRandomJetty(random());
-    try (HttpSolrClient client = (HttpSolrClient) jetty.newClient()) {
-      PackageUtils.uploadKey(bytes, path, Paths.get(jetty.getCoreContainer().getSolrHome()));
 
-      final var syncReq = new FileStoreApi.SyncFile(path);
-      final var syncRsp = syncReq.process(client);
-      if (log.isInfoEnabled()) {
-        log.info("sync resp for path {} was {}", path, syncRsp.getParsed().responseHeader.status);
-      }
-    }
+    FileStoreAPI.MetaData metaData = ClusterFileStore._createJsonMetaData(bytes, null);
+    DistribFileStore._persistToFile(
+        jetty.getCoreContainer().getSolrHome(),
+        path,
+        ByteBuffer.wrap(bytes),
+        ByteBuffer.wrap(Utils.toJSON(metaData)));
+
+    final var syncReq = new FileStoreApi.SyncFile(path);
+    final var syncRsp = syncReq.process(jetty.getSolrClient());
+    log.info("sync resp for path {} was {}", path, syncRsp.responseHeader.status);
+
     checkAllNodesForFile(
         cluster,
         path,
@@ -335,23 +382,31 @@ public class TestDistribFileStore extends SolrCloudTestCase {
         false);
   }
 
-  public static NavigableObject postFile(
+  public static UploadToFileStoreResponse postFile(
       SolrClient client, ByteBuffer buffer, String name, String sig)
       throws SolrServerException, IOException {
-    String resource = "/cluster/filestore/files" + name;
-    ModifiableSolrParams params = new ModifiableSolrParams();
-    params.add("sig", sig);
-    V2Response rsp =
-        new V2Request.Builder(resource)
-            .withMethod(SolrRequest.METHOD.PUT)
-            .withPayload(buffer)
-            .forceV2(true)
-            .withMimeType("application/octet-stream")
-            .withParams(params)
-            .build()
-            .process(client);
-    assertEquals(name, rsp.getResponse().get(CommonParams.FILE));
+    final var uploadReq = new FileStoreApi.UploadFile(name, new ByteBufferInputStream(buffer));
+    if (sig != null) {
+      uploadReq.setSig(List.of(sig));
+    }
+    final UploadToFileStoreResponse rsp = uploadReq.process(client);
+    assertEquals(name, rsp.file);
     return rsp;
+  }
+
+  /**
+   * Upload a file from the test classpath to the distributed file store under the given path, then
+   * wait until every node in the cluster reports the expected SHA-512 for that path.
+   */
+  public static void postFileAndWait(
+      MiniSolrCloudCluster cluster, String fname, String path, String sig) throws Exception {
+    ByteBuffer fileContent = getFileContent(fname);
+    @SuppressWarnings("ByteBufferBackingArray") // this is the result of a call to wrap()
+    String sha512 = DigestUtils.sha512Hex(fileContent.array());
+
+    postFile(cluster.getSolrClient(), fileContent, path, sig);
+
+    checkAllNodesForFile(cluster, path, Map.of(":files:" + path + ":sha512", sha512), false);
   }
 
   /**

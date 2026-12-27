@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 import org.apache.lucene.index.LeafReaderContext;
 import org.apache.lucene.search.Explanation;
-import org.apache.solr.client.solrj.SolrQuery;
+import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.core.SolrResourceLoader;
 import org.apache.solr.ltr.TestRerankBase;
 import org.apache.solr.ltr.feature.Feature;
@@ -160,8 +160,7 @@ public class TestAdapterModel extends TestRerankBase {
         int doc,
         float finalScore,
         List<Explanation> featureExplanations) {
-      return Explanation.match(
-          finalScore, toString() + " model, always returns " + Float.toString(answerValue) + ".");
+      return Explanation.match(finalScore, this + " model, always returns " + answerValue + ".");
     }
   }
 }

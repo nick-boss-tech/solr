@@ -20,40 +20,53 @@ package org.apache.solr.cli;
 import static org.apache.solr.common.params.CommonParams.DISTRIB;
 import static org.apache.solr.common.params.CommonParams.NAME;
 
-import java.io.PrintStream;
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
-import org.apache.solr.client.solrj.SolrQuery;
-import org.apache.solr.client.solrj.SolrRequest;
-import org.apache.solr.client.solrj.impl.CloudHttp2SolrClient;
+import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
-import org.apache.solr.client.solrj.request.GenericSolrRequest;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
+import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.request.SystemInfoRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
+import org.apache.solr.client.solrj.response.SystemInfoResponse;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.Slice;
-import org.apache.solr.common.cloud.ZkCoreNodeProps;
-import org.apache.solr.common.cloud.ZkStateReader;
-import org.apache.solr.common.params.CommonParams;
-import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.EnvUtils;
 import org.noggit.CharArr;
 import org.noggit.JSONWriter;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** Supports healthcheck command in the bin/solr script. */
+@SuppressWarnings("UnnecessarilyFullyQualified")
+@picocli.CommandLine.Command(
+    name = "healthcheck",
+    description =
+        "Verifies that a collection is functioning: queries every replica directly, compares"
+            + " document counts and checks that each shard has a leader and every replica is"
+            + " ACTIVE. Requires SolrCloud.",
+    footerHeading = "%nExamples:%n",
+    footer = {"  # Check the health of a collection", "  bin/solr healthcheck -c gettingstarted"})
 public class HealthcheckTool extends ToolBase {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option COLLECTION_NAME_OPTION =
       Option.builder("c")
           .longOpt("name")
@@ -61,7 +74,7 @@ public class HealthcheckTool extends ToolBase {
           .argName("COLLECTION")
           .required()
           .desc("Name of the collection to check.")
-          .build();
+          .get();
 
   @Override
   public Options getOptions() {
@@ -78,26 +91,48 @@ public class HealthcheckTool extends ToolBase {
     no_leader
   }
 
-  /** Requests health information about a specific collection in SolrCloud. */
+  /** Parameters for the healthcheck command, independent of the command line parser. */
+  record HealthcheckParams(String collection, String credentials) {}
+
+  // --- picocli fields ---
+
+  @picocli.CommandLine.ArgGroup(exclusive = true, multiplicity = "0..1")
+  private ConnectionOptions connectionOptions;
+
+  @picocli.CommandLine.Mixin private CredentialsOptions credentialsOptions;
+
+  @picocli.CommandLine.Option(
+      names = {"-c", "--name"},
+      required = true,
+      paramLabel = "COLLECTION",
+      description = "Name of the collection to check.")
+  private String nameOpt;
+
   public HealthcheckTool() {
-    this(CLIO.getOutStream());
+    this(new DefaultToolRuntime());
   }
 
-  public HealthcheckTool(PrintStream stdout) {
-    super(stdout);
+  /** Requests health information about a specific collection in SolrCloud. */
+  public HealthcheckTool(ToolRuntime runtime) {
+    super(runtime);
   }
 
   @Override
   public void runImpl(CommandLine cli) throws Exception {
-    String zkHost = CLIUtils.getZkHost(cli);
-    if (zkHost == null) {
+    var solrConnection = CLIUtils.getSolrConnection(cli);
+    if (solrConnection == null) {
       CLIO.err("Healthcheck tool only works in Solr Cloud mode.");
-      System.exit(1);
+      runtime.exit(1);
     }
-    try (CloudHttp2SolrClient cloudSolrClient = CLIUtils.getCloudHttp2SolrClient(zkHost)) {
-      echoIfVerbose("\nConnecting to ZooKeeper at " + zkHost + " ...");
-      cloudSolrClient.connect();
-      runCloudTool(cloudSolrClient, cli);
+    HealthcheckParams params =
+        new HealthcheckParams(
+            cli.getOptionValue(COLLECTION_NAME_OPTION),
+            cli.getOptionValue(CommonCLIOptions.CREDENTIALS_OPTION));
+    var builder =
+        new HttpJettySolrClient.Builder().withOptionalBasicAuthCredentials(params.credentials());
+    try (var cloudSolrClient = CLIUtils.getCloudSolrClient(solrConnection, builder)) {
+      echoIfVerbose("Connecting to Solr at " + solrConnection.toString());
+      runCloudTool(cloudSolrClient, params);
     }
   }
 
@@ -106,14 +141,13 @@ public class HealthcheckTool extends ToolBase {
     return "healthcheck";
   }
 
-  protected void runCloudTool(CloudSolrClient cloudSolrClient, CommandLine cli) throws Exception {
-    String collection = cli.getOptionValue(COLLECTION_NAME_OPTION);
+  protected void runCloudTool(CloudSolrClient cloudSolrClient, HealthcheckParams params)
+      throws Exception {
+    String collection = params.collection();
 
     log.debug("Running healthcheck for {}", collection);
 
-    ZkStateReader zkStateReader = ZkStateReader.from(cloudSolrClient);
-
-    ClusterState clusterState = zkStateReader.getClusterState();
+    ClusterState clusterState = cloudSolrClient.getClusterStateProvider().getClusterState();
     Set<String> liveNodes = clusterState.getLiveNodes();
     final DocCollection docCollection = clusterState.getCollectionOrNull(collection);
     if (docCollection == null || docCollection.getSlices() == null) {
@@ -139,14 +173,6 @@ public class HealthcheckTool extends ToolBase {
 
     for (Slice slice : slices) {
       String shardName = slice.getName();
-      // since we're reporting health of this shard, there's no guarantee of a leader
-      String leaderUrl = null;
-      try {
-        leaderUrl = zkStateReader.getLeaderUrl(collection, shardName, 1000);
-      } catch (Exception exc) {
-        log.warn("Failed to get leader for shard {} due to: {}", shardName, exc);
-      }
-
       List<ReplicaHealth> replicaList = new ArrayList<>();
       for (Replica r : slice.getReplicas()) {
 
@@ -155,12 +181,11 @@ public class HealthcheckTool extends ToolBase {
         String replicaStatus;
         long numDocs = -1L;
 
-        ZkCoreNodeProps replicaCoreProps = new ZkCoreNodeProps(r);
-        String coreUrl = replicaCoreProps.getCoreUrl();
-        boolean isLeader = coreUrl.equals(leaderUrl);
+        String coreUrl = r.getCoreUrl();
+        boolean isLeader = r.isLeader();
 
         // if replica's node is not live, its status is DOWN
-        String nodeName = replicaCoreProps.getNodeName();
+        String nodeName = r.getNodeName();
         if (nodeName == null || !liveNodes.contains(nodeName)) {
           replicaStatus = Replica.State.DOWN.toString();
         } else {
@@ -169,26 +194,20 @@ public class HealthcheckTool extends ToolBase {
           q.setRows(0);
           q.set(DISTRIB, "false");
           try (var solrClientForCollection =
-              CLIUtils.getSolrClient(
-                  coreUrl, cli.getOptionValue(CommonCLIOptions.CREDENTIALS_OPTION))) {
+              CLIUtils.getSolrClient(coreUrl, params.credentials())) {
             qr = solrClientForCollection.query(q);
             numDocs = qr.getResults().getNumFound();
-            try (var solrClient =
-                CLIUtils.getSolrClient(
-                    replicaCoreProps.getBaseUrl(),
-                    cli.getOptionValue(CommonCLIOptions.CREDENTIALS_OPTION))) {
-              NamedList<Object> systemInfo =
-                  solrClient.request(
-                      new GenericSolrRequest(
-                          SolrRequest.METHOD.GET, CommonParams.SYSTEM_INFO_PATH));
-              uptime = SolrCLI.uptime((Long) systemInfo.findRecursive("jvm", "jmx", "upTimeMS"));
-              String usedMemory = (String) systemInfo.findRecursive("jvm", "memory", "used");
-              String totalMemory = (String) systemInfo.findRecursive("jvm", "memory", "total");
-              memory = usedMemory + " of " + totalMemory;
+            try (var solrClient = CLIUtils.getSolrClient(r.getBaseUrl(), params.credentials())) {
+              SystemInfoResponse sysResponse = (new SystemInfoRequest()).process(solrClient);
+              uptime = SolrCLI.uptime(sysResponse.getJVMUpTimeMillis());
+              memory =
+                  sysResponse.getHumanReadableJVMMemoryUsed()
+                      + " of "
+                      + sysResponse.getHumanReadableJVMMemoryTotal();
             }
 
             // if we get here, we can trust the state
-            replicaStatus = replicaCoreProps.getState();
+            replicaStatus = String.valueOf(r.getState());
           } catch (Exception exc) {
             log.error("ERROR: {} when trying to reach: {}", exc, coreUrl);
 
@@ -207,7 +226,7 @@ public class HealthcheckTool extends ToolBase {
 
       ShardHealth shardHealth = new ShardHealth(shardName, replicaList);
       if (ShardState.healthy != shardHealth.getShardState()) {
-        collectionIsHealthy = false; // at least one shard is un-healthy
+        collectionIsHealthy = false; // at least one shard is unhealthy
       }
 
       shardList.add(shardHealth.asMap());
@@ -226,6 +245,69 @@ public class HealthcheckTool extends ToolBase {
     CharArr arr = new CharArr();
     new JSONWriter(arr, 2).write(report);
     echo(arr.toString());
+  }
+
+  @Override
+  public int callTool() throws Exception {
+    var solrConnection = resolveSolrConnection(credentialsOptions.credentials);
+    if (solrConnection == null) {
+      CLIO.err("Healthcheck tool only works in Solr Cloud mode.");
+      return 1;
+    }
+    HealthcheckParams params = new HealthcheckParams(nameOpt, credentialsOptions.credentials);
+    var builder =
+        new HttpJettySolrClient.Builder().withOptionalBasicAuthCredentials(params.credentials());
+    try (var cloudSolrClient = CLIUtils.getCloudSolrClient(solrConnection, builder)) {
+      echoIfVerbose("Connecting to Solr at " + solrConnection.toString());
+      runCloudTool(cloudSolrClient, params);
+    }
+    return 0;
+  }
+
+  /**
+   * Mirrors {@link CLIUtils#getSolrConnection(CommandLine)}: an explicit {@code --solr-connection}
+   * or {@code --zk-host} (or the matching property) wins, otherwise a running Solr is asked for its
+   * ZooKeeper, and null means it is not in SolrCloud mode.
+   */
+  private CloudSolrClient.CloudSolrClientConnection resolveSolrConnection(String credentials)
+      throws Exception {
+    String solrConnection =
+        (connectionOptions != null && connectionOptions.solrConnection != null)
+            ? connectionOptions.solrConnection
+            : EnvUtils.getProperty("solr.connection");
+    if (solrConnection != null && !solrConnection.isBlank()) {
+      return CloudSolrClient.CloudSolrClientConnection.parse(solrConnection);
+    }
+    String zkHost =
+        (connectionOptions != null && connectionOptions.zkHost != null)
+            ? connectionOptions.zkHost
+            : EnvUtils.getProperty("zkHost");
+    if (zkHost != null && !zkHost.isBlank()) {
+      var zkConnection = CloudSolrClient.CloudSolrClientConnection.parse(zkHost);
+      if (!zkConnection.isZookeeper()) {
+        throw new IOException(
+            String.format(
+                Locale.ROOT, "Expected ZooKeeper connection string, but got: '%s'.", zkHost));
+      }
+      return zkConnection;
+    }
+    String solrUrl =
+        (connectionOptions != null && connectionOptions.solrUrl != null)
+            ? CLIUtils.normalizeSolrUrl(connectionOptions.solrUrl)
+            : CLIUtils.getDefaultSolrUrl();
+    try (SolrClient solrClient = CLIUtils.getSolrClient(solrUrl, credentials)) {
+      Map<String, Object> status = StatusTool.reportStatus(solrClient);
+      @SuppressWarnings("unchecked")
+      Map<String, Object> cloud = (Map<String, Object>) status.get("cloud");
+      if (cloud == null) {
+        return null;
+      }
+      String zookeeper = (String) cloud.get("ZooKeeper");
+      if (zookeeper.endsWith("(embedded)")) {
+        zookeeper = zookeeper.substring(0, zookeeper.length() - "(embedded)".length());
+      }
+      return CloudSolrClient.CloudSolrClientConnection.parse(zookeeper);
+    }
   }
 }
 
@@ -293,10 +375,8 @@ class ReplicaHealth implements Comparable<ReplicaHealth> {
   @Override
   public int compareTo(ReplicaHealth other) {
     if (this == other) return 0;
-    if (other == null) return 1;
 
     int myShardIndex = Integer.parseInt(this.shard.substring("shard".length()));
-
     int otherShardIndex = Integer.parseInt(other.shard.substring("shard".length()));
 
     if (myShardIndex == otherShardIndex) {

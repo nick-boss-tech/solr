@@ -17,6 +17,9 @@
 
 package org.apache.solr.search;
 
+import static java.util.Optional.ofNullable;
+import static java.util.stream.Collectors.toUnmodifiableSet;
+
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
@@ -43,12 +46,15 @@ import org.apache.lucene.document.StoredField;
 import org.apache.lucene.document.StoredValue;
 import org.apache.lucene.document.TextField;
 import org.apache.lucene.index.BinaryDocValues;
+import org.apache.lucene.index.ByteVectorValues;
 import org.apache.lucene.index.DocValuesType;
 import org.apache.lucene.index.FieldInfo;
+import org.apache.lucene.index.FloatVectorValues;
 import org.apache.lucene.index.IndexOptions;
 import org.apache.lucene.index.IndexReader;
 import org.apache.lucene.index.IndexableField;
 import org.apache.lucene.index.IndexableFieldType;
+import org.apache.lucene.index.KnnVectorValues;
 import org.apache.lucene.index.LeafReader;
 import org.apache.lucene.index.LeafReaderContext;
 import org.apache.lucene.index.NumericDocValues;
@@ -67,11 +73,13 @@ import org.apache.solr.common.SolrException;
 import org.apache.solr.core.SolrConfig;
 import org.apache.solr.response.DocsStreamer;
 import org.apache.solr.response.ResultContext;
-import org.apache.solr.schema.AbstractEnumField;
 import org.apache.solr.schema.BoolField;
+import org.apache.solr.schema.DenseVectorField;
+import org.apache.solr.schema.EnumFieldType;
 import org.apache.solr.schema.LatLonPointSpatialField;
 import org.apache.solr.schema.NumberType;
 import org.apache.solr.schema.SchemaField;
+import org.apache.solr.schema.StrField;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -94,6 +102,7 @@ public class SolrDocumentFetcher {
   private final Set<String> allStored;
 
   private final Set<String> dvsCanSubstituteStored;
+  private final Set<String> rawVectorsFields;
 
   /** Contains the names/patterns of all docValues=true,stored=false fields in the schema. */
   private final Set<String> allNonStoredDVs;
@@ -132,6 +141,7 @@ public class SolrDocumentFetcher {
     this.largeFields = template.largeFields;
     this.dvsCanSubstituteStored = template.dvsCanSubstituteStored;
     this.allStored = template.allStored;
+    this.rawVectorsFields = template.rawVectorsFields;
     this.storedHighlightFieldNames = template.indexedFieldNames;
     this.indexedFieldNames = template.indexedFieldNames;
     this.storedFields = storedFields;
@@ -168,6 +178,7 @@ public class SolrDocumentFetcher {
     final Set<String> storedLargeFields = new HashSet<>();
     final Set<String> dvsCanSubstituteStored = new HashSet<>();
     final Set<String> allStoreds = new HashSet<>();
+    final Set<String> vectorFieldsWithRawVectorsAsStored = new HashSet<>();
 
     // can find materialized dynamic fields, unlike using the Solr IndexSchema.
     for (FieldInfo fieldInfo : searcher.getFieldInfos()) {
@@ -181,6 +192,12 @@ public class SolrDocumentFetcher {
       if (schemaField.stored()) {
         allStoreds.add(fieldInfo.name);
       }
+
+      if (schemaField.getType() instanceof DenseVectorField
+          && schemaField.useRawVectorsAsStored()) {
+        vectorFieldsWithRawVectorsAsStored.add(fieldInfo.name);
+      }
+
       if (!schemaField.stored() && schemaField.hasDocValues()) {
         if (schemaField.useDocValuesAsStored()) {
           nonStoredDVsUsedAsStored.add(fieldInfo.name);
@@ -202,6 +219,7 @@ public class SolrDocumentFetcher {
     this.largeFields = Collections.unmodifiableSet(storedLargeFields);
     this.dvsCanSubstituteStored = Collections.unmodifiableSet(dvsCanSubstituteStored);
     this.allStored = Collections.unmodifiableSet(allStoreds);
+    this.rawVectorsFields = Collections.unmodifiableSet(vectorFieldsWithRawVectorsAsStored);
     this.storedFields = null; // template docFetcher should throw NPE if used directly
     this.storedHighlightFieldNames = new Collection[1];
     this.indexedFieldNames = new Collection[1];
@@ -245,7 +263,7 @@ public class SolrDocumentFetcher {
             SchemaField field = searcher.getSchema().getField(fieldName);
             if (field.stored()
                 && ((field.getType() instanceof org.apache.solr.schema.TextField)
-                    || (field.getType() instanceof org.apache.solr.schema.StrField))) {
+                    || (field.getType() instanceof StrField))) {
               storedHighlightFieldNames.add(fieldName);
             }
           } catch (RuntimeException e) {
@@ -275,9 +293,6 @@ public class SolrDocumentFetcher {
     }
   }
 
-  /**
-   * @see SolrIndexSearcher#doc(int)
-   */
   public Document doc(int docId) throws IOException {
     return doc(docId, (Set<String>) null);
   }
@@ -287,8 +302,6 @@ public class SolrDocumentFetcher {
    *
    * <p><b>NOTE</b>: the document will have all fields accessible, but if a field filter is
    * provided, only the provided fields will be loaded (the remainder will be available lazily).
-   *
-   * @see SolrIndexSearcher#doc(int, Set)
    */
   public Document doc(int i, Set<String> fields) throws IOException {
     Document d;
@@ -374,7 +387,7 @@ public class SolrDocumentFetcher {
       Predicate<String> readAsBytes = ResultContext.READASBYTES.get();
       if (readAsBytes != null && readAsBytes.test(fieldInfo.name)) {
         final FieldType ft = new FieldType(TextField.TYPE_STORED);
-        ft.setStoreTermVectors(fieldInfo.hasVectors());
+        ft.setStoreTermVectors(fieldInfo.hasTermVectors());
         ft.setOmitNorms(fieldInfo.omitsNorms());
         ft.setIndexOptions(fieldInfo.getIndexOptions());
         Objects.requireNonNull(value, "String value should not be null");
@@ -594,7 +607,7 @@ public class SolrDocumentFetcher {
    * @param fields The fields with docValues to populate the document with. DocValues fields which
    *     do not exist or not decodable will be ignored.
    */
-  public void decorateDocValueFields(
+  public void decorateWithDocValueFields(
       SolrDocumentBase<?, ?> doc,
       int docid,
       Set<String> fields,
@@ -639,7 +652,7 @@ public class SolrDocumentFetcher {
       case BINARY:
         BinaryDocValues bdv = e.getBinaryDocValues(localId, leafReader, readerOrd);
         if (bdv != null) {
-          return BytesRef.deepCopyOf(bdv.binaryValue()).bytes;
+          return e.schemaField.getType().toObject(e.schemaField, bdv.binaryValue());
         }
         return null;
       case SORTED:
@@ -683,9 +696,8 @@ public class SolrDocumentFetcher {
         final SortedSetDocValues values = e.getSortedSetDocValues(localId, leafReader, readerOrd);
         if (values != null) {
           final List<Object> outValues = new ArrayList<>();
-          for (long ord = values.nextOrd();
-              ord != SortedSetDocValues.NO_MORE_ORDS;
-              ord = values.nextOrd()) {
+          for (int o = 0; o < values.docValueCount(); o++) {
+            long ord = values.nextOrd();
             BytesRef value = values.lookupOrd(ord);
             outValues.add(e.schemaField.getType().toObject(e.schemaField, value));
           }
@@ -716,8 +728,8 @@ public class SolrDocumentFetcher {
     switch (schemaField.getType().getNumberType()) {
       case INTEGER:
         final int raw = (int) value;
-        if (schemaField.getType() instanceof AbstractEnumField) {
-          return ((AbstractEnumField) schemaField.getType())
+        if (schemaField.getType() instanceof EnumFieldType) {
+          return ((EnumFieldType) schemaField.getType())
               .getEnumMapping()
               .intValueToStringValue(raw);
         } else {
@@ -753,15 +765,17 @@ public class SolrDocumentFetcher {
     return allStored;
   }
 
+  /** Returns an unmodifiable set of all non-stored docValues field names. */
+  public Set<String> getNonStoredDVs() {
+    return allNonStoredDVs;
+  }
+
   /**
-   * Returns an unmodifiable set of non-stored docValues field names.
-   *
-   * @param onlyUseDocValuesAsStored If false, returns all non-stored docValues. If true, returns
-   *     only those non-stored docValues which have the {@link SchemaField#useDocValuesAsStored()}
-   *     flag true.
+   * Returns an unmodifiable set of the non-stored docValues field names that have the {@link
+   * SchemaField#useDocValuesAsStored()} flag true.
    */
-  public Set<String> getNonStoredDVs(boolean onlyUseDocValuesAsStored) {
-    return onlyUseDocValuesAsStored ? nonStoredDVsUsedAsStored : allNonStoredDVs;
+  public Set<String> getNonStoredDVsUsedAsStored() {
+    return nonStoredDVsUsedAsStored;
   }
 
   /**
@@ -772,8 +786,68 @@ public class SolrDocumentFetcher {
     return nonStoredDVsWithoutCopyTargets;
   }
 
+  private Set<String> getRawVectorFieldsFrom(ReturnFields returnFields) {
+    if (rawVectorsFields.isEmpty()) {
+      return Set.of();
+    }
+
+    if (returnFields.returnsAllFields()) {
+      return rawVectorsFields.stream().collect(toUnmodifiableSet());
+    }
+
+    if (returnFields.hasPatternMatching()) {
+      return rawVectorsFields.stream()
+          .filter(returnFields::loadsField)
+          .collect(toUnmodifiableSet());
+    } else {
+      return ofNullable(returnFields.getLuceneFieldNames())
+          .map(fields -> fields.stream().filter(rawVectorsFields::contains))
+          .orElseGet(() -> rawVectorsFields.stream().filter(returnFields::loadsField))
+          .collect(toUnmodifiableSet());
+    }
+  }
+
+  /** Adds raw vector values for the fields requested by {@code returnFields}. */
+  public void decorateWithRawVectorFields(
+      SolrDocument toDecorate, int luceneDocId, ReturnFields returnFields) throws IOException {
+    decorateWithRawVectorFields(toDecorate, luceneDocId, getRawVectorFieldsFrom(returnFields));
+  }
+
+  private void decorateWithRawVectorFields(
+      SolrDocument sdoc, int luceneDocId, Set<String> vectorFieldNames) throws IOException {
+    if (vectorFieldNames.isEmpty()) {
+      return;
+    }
+
+    final List<LeafReaderContext> leafContexts = searcher.getLeafContexts();
+    final int subIndex = ReaderUtil.subIndex(luceneDocId, leafContexts);
+    final LeafReaderContext leafReaderContext = leafContexts.get(subIndex);
+    final LeafReader leafReader = leafReaderContext.reader();
+    final int localId = luceneDocId - leafReaderContext.docBase;
+
+    for (String vectorFieldName : vectorFieldNames) {
+      DenseVectorField vectorField =
+          (DenseVectorField) searcher.getSchema().getField(vectorFieldName).getType();
+
+      KnnVectorValues segmentVectorValues =
+          switch (vectorField.getVectorEncoding()) {
+            case FLOAT32 -> leafReader.getFloatVectorValues(vectorFieldName);
+            case BYTE -> leafReader.getByteVectorValues(vectorFieldName);
+          };
+
+      if (segmentVectorValues == null) {
+        continue;
+      }
+
+      KnnVectorValues.DocIndexIterator iterator = segmentVectorValues.iterator();
+      if (iterator.advance(localId) == localId) {
+        sdoc.setField(vectorFieldName, getRawVector(segmentVectorValues, iterator.index()));
+      }
+    }
+  }
+
   /**
-   * Moved as a private class here, we consider it an impelmentation detail. It should not be
+   * Moved as a private class here, we consider it an implementation detail. It should not be
    * exposed outside of this class.
    *
    * <p>This class is in charge of insuring that SolrDocuments can have their fields populated
@@ -785,17 +859,19 @@ public class SolrDocumentFetcher {
     private final Set<String> storedFields;
     // always non null
     private final Set<String> dvFields;
+    private final Set<String> rawVectorFields;
 
     private final SolrReturnFields solrReturnFields;
 
     private final DocValuesIteratorCache reuseDvIters;
 
     RetrieveFieldsOptimizer(SolrReturnFields solrReturnFields) {
-      this.storedFields = calcStoredFieldsForReturn(solrReturnFields);
+      this.storedFields = getStoredFieldsToLoad(solrReturnFields);
       this.dvFields = calcDocValueFieldsForReturn(solrReturnFields);
+      this.rawVectorFields = getRawVectorFieldsFrom(solrReturnFields);
       this.solrReturnFields = solrReturnFields;
 
-      if (storedFields != null && dvsCanSubstituteStored.containsAll(storedFields)) {
+      if (canSubstituteStoredFields(storedFields)) {
         dvFields.addAll(storedFields);
         storedFields.clear();
       }
@@ -829,59 +905,26 @@ public class SolrDocumentFetcher {
       return solrReturnFields;
     }
 
-    private Set<String> calcStoredFieldsForReturn(ReturnFields returnFields) {
-      final Set<String> storedFields = new HashSet<>();
-      Set<String> fnames = returnFields.getLuceneFieldNames();
-      if (returnFields.wantsAllFields()) {
-        return null;
-      } else if (returnFields.hasPatternMatching()) {
-        for (String s : getAllStored()) {
-          if (returnFields.wantsField(s)) {
-            storedFields.add(s);
-          }
-        }
-      } else if (fnames != null) {
-        storedFields.addAll(fnames);
-        storedFields.removeIf(
-            (String name) -> {
-              SchemaField schemaField = searcher.getSchema().getFieldOrNull(name);
-              if (schemaField == null) {
-                // Get it from the stored fields if, for some reason, we can't get the schema.
-                return false;
-              }
-              if (schemaField.stored() && schemaField.multiValued()) {
-                // must return multivalued fields from stored data if possible.
-                return false;
-              }
-              if (schemaField.stored() == false) {
-                // if it's not stored, no choice but to return from DV.
-                return true;
-              }
-              return false;
-            });
-      }
-      storedFields.remove(SolrReturnFields.SCORE);
-      return storedFields;
-    }
-
     private Set<String> calcDocValueFieldsForReturn(ReturnFields returnFields) {
       // always return not null
       final Set<String> result = new HashSet<>();
-      if (returnFields.wantsAllFields()) {
-        result.addAll(getNonStoredDVs(true));
+      if (returnFields.returnsAllFields()) {
+        result.addAll(getNonStoredDVsUsedAsStored());
         // check whether there are no additional fields
         Set<String> fieldNames = returnFields.getLuceneFieldNames(true);
         if (fieldNames != null) {
           // add all requested fields that may be useDocValuesAsStored=false
           for (String fl : fieldNames) {
-            if (getNonStoredDVs(false).contains(fl)) {
+            if (getNonStoredDVs().contains(fl)) {
               result.add(fl);
             }
           }
         }
       } else if (returnFields.hasPatternMatching()) {
-        for (String s : getNonStoredDVs(true)) {
-          if (returnFields.wantsField(s)) {
+        for (String s : getNonStoredDVs()) {
+          // a glob only matches useDocValuesAsStored fields, unlike naming the field explicitly
+          if (returnFields.loadsFieldExplicitly(s)
+              || (getNonStoredDVsUsedAsStored().contains(s) && returnFields.loadsField(s))) {
             result.add(s);
           }
         }
@@ -892,27 +935,27 @@ public class SolrDocumentFetcher {
           // here we get all non-stored dv fields because even if a user has set
           // useDocValuesAsStored=false in schema, he may have requested a field
           // explicitly using the fl parameter
-          result.retainAll(getNonStoredDVs(false));
+          result.retainAll(getNonStoredDVs());
         }
       }
       return result;
     }
 
     private SolrDocument getSolrDoc(int luceneDocId) {
+      boolean returnNonStoredFields = returnDVFields() || !rawVectorFields.isEmpty();
 
-      SolrDocument sdoc = null;
+      SolrDocument sdoc;
       try {
         if (returnStoredFields()) {
           Document doc = doc(luceneDocId, getStoredFields());
           // make sure to use the schema from the searcher and not the request (cross-core)
           sdoc =
               DocsStreamer.convertLuceneDocToSolrDoc(doc, searcher.getSchema(), getReturnFields());
-          if (returnDVFields() == false) {
-            solrReturnFields.setFieldSources(SolrReturnFields.FIELD_SOURCES.ALL_FROM_STORED);
-            return sdoc;
-          } else {
-            solrReturnFields.setFieldSources(SolrReturnFields.FIELD_SOURCES.MIXED_SOURCES);
-          }
+
+          solrReturnFields.setFieldSources(
+              returnNonStoredFields
+                  ? SolrReturnFields.FIELD_SOURCES.MIXED_SOURCES
+                  : SolrReturnFields.FIELD_SOURCES.ALL_FROM_STORED);
         } else {
           // no need to get stored fields of the document, see SOLR-5968
           sdoc = new SolrDocument();
@@ -921,8 +964,9 @@ public class SolrDocumentFetcher {
 
         // decorate the document with non-stored docValues fields
         if (returnDVFields()) {
-          decorateDocValueFields(sdoc, luceneDocId, getDvFields(), reuseDvIters);
+          decorateWithDocValueFields(sdoc, luceneDocId, getDvFields(), reuseDvIters);
         }
+        decorateWithRawVectorFields(sdoc, luceneDocId, rawVectorFields);
       } catch (IOException e) {
         throw new SolrException(
             SolrException.ErrorCode.SERVER_ERROR,
@@ -931,5 +975,82 @@ public class SolrDocumentFetcher {
       }
       return sdoc;
     }
+  }
+
+  private static List<Number> getRawVector(KnnVectorValues segmentVectorValues, int ord)
+      throws IOException {
+    return switch (segmentVectorValues) {
+      case FloatVectorValues floatValues -> {
+        float[] vector = floatValues.vectorValue(ord);
+        List<Number> values = new ArrayList<>(vector.length);
+        for (float value : vector) {
+          values.add(value);
+        }
+        yield values;
+      }
+      case ByteVectorValues byteValues -> {
+        byte[] vector = byteValues.vectorValue(ord);
+        List<Number> values = new ArrayList<>(vector.length);
+        for (byte value : vector) {
+          values.add((int) value);
+        }
+        yield values;
+      }
+      default ->
+          throw new IllegalStateException(
+              "Unsupported vector values: " + segmentVectorValues.getClass().getName());
+    };
+  }
+
+  /**
+   * Returns the stored fields selected by the response and its transformers, before DocValues
+   * substitution. A null result means all stored fields; otherwise the returned set is mutable.
+   */
+  public Set<String> getStoredFieldsToLoad(ReturnFields returnFields) {
+    if (returnFields.loadsAllFields()) {
+      return null;
+    }
+
+    final Set<String> storedFields = new HashSet<>();
+    Set<String> fieldNames = returnFields.getLuceneFieldNames();
+
+    if (returnFields.hasPatternMatching()) {
+      for (String fieldName : getAllStored()) {
+        if (returnFields.loadsField(fieldName)) {
+          storedFields.add(fieldName);
+        }
+      }
+    } else if (fieldNames != null) {
+      storedFields.addAll(fieldNames);
+    }
+
+    storedFields.remove(SolrReturnFields.SCORE);
+    storedFields.removeIf(
+        name -> {
+          SchemaField schemaField = searcher.getSchema().getFieldOrNull(name);
+          if (schemaField == null) {
+            return false;
+          }
+          return schemaField.useRawVectorsAsStored() || !schemaField.stored();
+        });
+
+    return storedFields;
+  }
+
+  /**
+   * Returns a mutable field filter for prefetch, or null to skip prefetch. The filter holds the
+   * stored fields the selection needs loaded, cleared when DocValues can substitute for every one
+   * of them. An empty filter can still gain fields from highlighting.
+   */
+  public Set<String> getStoredFieldsToPrefetch(ReturnFields returnFields) {
+    Set<String> storedFields = getStoredFieldsToLoad(returnFields);
+    if (canSubstituteStoredFields(storedFields)) {
+      storedFields.clear();
+    }
+    return storedFields;
+  }
+
+  private boolean canSubstituteStoredFields(Set<String> storedFields) {
+    return storedFields != null && dvsCanSubstituteStored.containsAll(storedFields);
   }
 }

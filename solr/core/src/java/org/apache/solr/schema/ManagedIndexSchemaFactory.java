@@ -22,7 +22,6 @@ import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.AbstractMap.SimpleImmutableEntry;
 import java.util.Map.Entry;
 import net.jcip.annotations.NotThreadSafe;
@@ -31,7 +30,6 @@ import org.apache.solr.cloud.ZkSolrResourceLoader;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrException.ErrorCode;
 import org.apache.solr.common.cloud.SolrZkClient;
-import org.apache.solr.common.cloud.ZkMaintenanceUtils;
 import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.util.IOUtils;
 import org.apache.solr.common.util.NamedList;
@@ -124,7 +122,7 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
             + ManagedIndexSchemaFactory.LEGACY_MANAGED_SCHEMA_RESOURCE_NAME;
     try {
       // check if we are using the legacy managed-schema file name.
-      if (zkClient.exists(legacyManagedSchemaPath, true)) {
+      if (zkClient.exists(legacyManagedSchemaPath)) {
         log.debug(
             "Legacy managed schema resource {} found - loading legacy managed schema instead of {} file.",
             ManagedIndexSchemaFactory.LEGACY_MANAGED_SCHEMA_RESOURCE_NAME,
@@ -147,12 +145,11 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
    */
   public Path lookupLocalManagedSchemaPath() {
     final Path legacyManagedSchemaPath =
-        Paths.get(
-            loader.getConfigPath().toString(),
-            ManagedIndexSchemaFactory.LEGACY_MANAGED_SCHEMA_RESOURCE_NAME);
+        loader
+            .getConfigPath()
+            .resolve(ManagedIndexSchemaFactory.LEGACY_MANAGED_SCHEMA_RESOURCE_NAME);
 
-    Path managedSchemaPath =
-        Paths.get(loader.getConfigPath().toString(), managedSchemaResourceName);
+    Path managedSchemaPath = loader.getConfigPath().resolve(managedSchemaResourceName);
 
     // check if we are using the legacy managed-schema file name.
     if (Files.exists(legacyManagedSchemaPath)) {
@@ -220,7 +217,7 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
         Stat stat = new Stat();
         try {
           // Attempt to load the managed schema
-          byte[] data = zkClient.getData(managedSchemaPath, null, stat, true);
+          byte[] data = zkClient.getData(managedSchemaPath, null, stat);
           schemaZkVersion = stat.getVersion();
           schemaInputStream =
               new ZkSolrResourceLoader.ZkByteArrayInputStream(data, managedSchemaPath, stat);
@@ -249,7 +246,7 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
           } catch (IOException e) {
             try {
               // Retry to load the managed schema, in case it was created since the first attempt
-              byte[] data = zkClient.getData(managedSchemaPath, null, stat, true);
+              byte[] data = zkClient.getData(managedSchemaPath, null, stat);
               schemaZkVersion = stat.getVersion();
               schemaInputStream = new ByteArrayInputStream(data);
               loadedResource = managedSchemaPath;
@@ -285,7 +282,7 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
                 schemaZkVersion,
                 getSchemaUpdateLock());
       } catch (Exception e) {
-        throw new SolrException(ErrorCode.SERVER_ERROR, "Error loading parsing schema", e);
+        throw new SolrException(ErrorCode.SERVER_ERROR, "Error parsing the schema", e);
       }
     } finally {
       // XML Parser should close but in exceptional cases might not; so let's be safe
@@ -470,7 +467,7 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
     boolean locked = false;
     try {
       try {
-        zkClient.makePath(lockPath, null, CreateMode.EPHEMERAL, null, true, true);
+        zkClient.makePath(lockPath, null, CreateMode.EPHEMERAL, null, true);
         locked = true;
       } catch (Exception e) {
         // some other node already started the upgrade, or an error occurred - bail out
@@ -487,14 +484,13 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
       try {
         if (zkController.pathExists(nonManagedSchemaPath)) {
           // First, copy the non-managed schema znode content to the upgraded schema znode
-          byte[] bytes = zkController.getZkClient().getData(nonManagedSchemaPath, null, null, true);
+          byte[] bytes = zkController.getZkClient().getData(nonManagedSchemaPath, null, null);
           final String upgradedSchemaPath = nonManagedSchemaPath + UPGRADED_SCHEMA_EXTENSION;
-          ZkMaintenanceUtils.ensureExists(upgradedSchemaPath, zkController.getZkClient());
-          zkController.getZkClient().setData(upgradedSchemaPath, bytes, true);
+          zkController.getZkClient().makePath(upgradedSchemaPath, bytes, false);
           // Then delete the non-managed schema znode
-          if (zkController.getZkClient().exists(nonManagedSchemaPath, true)) {
+          if (zkController.getZkClient().exists(nonManagedSchemaPath)) {
             try {
-              zkController.getZkClient().delete(nonManagedSchemaPath, -1, true);
+              zkController.getZkClient().delete(nonManagedSchemaPath, -1);
             } catch (KeeperException.NoNodeException ex) {
               // ignore - someone beat us to it
             }
@@ -524,7 +520,7 @@ public class ManagedIndexSchemaFactory extends IndexSchemaFactory implements Sol
       if (locked) {
         // unlock
         try {
-          zkClient.delete(lockPath, -1, true);
+          zkClient.delete(lockPath, -1);
         } catch (KeeperException.NoNodeException nne) {
           // ignore - someone else deleted it
         } catch (Exception e) {

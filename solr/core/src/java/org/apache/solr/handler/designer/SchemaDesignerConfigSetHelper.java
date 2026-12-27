@@ -20,52 +20,47 @@ package org.apache.solr.handler.designer;
 import static org.apache.solr.common.params.CommonParams.VERSION_FIELD;
 import static org.apache.solr.common.util.Utils.toJavabin;
 import static org.apache.solr.handler.admin.ConfigSetsHandler.DEFAULT_CONFIGSET_NAME;
-import static org.apache.solr.handler.designer.SchemaDesignerAPI.getConfigSetZkPath;
-import static org.apache.solr.handler.designer.SchemaDesignerAPI.getMutableId;
+import static org.apache.solr.handler.designer.SchemaDesigner.getConfigSetZkPath;
+import static org.apache.solr.handler.designer.SchemaDesigner.getMutableId;
 import static org.apache.solr.schema.IndexSchema.NEST_PATH_FIELD_NAME;
 import static org.apache.solr.schema.IndexSchema.ROOT_FIELD_NAME;
 import static org.apache.solr.schema.ManagedIndexSchemaFactory.DEFAULT_MANAGED_SCHEMA_RESOURCE_NAME;
 
-import java.io.ByteArrayOutputStream;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.SimpleFileVisitor;
-import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
-import org.apache.commons.io.FilenameUtils;
-import org.apache.commons.io.file.PathUtils;
 import org.apache.lucene.util.IOSupplier;
+import org.apache.solr.client.api.model.SchemaDesignerConfigsResponse.Language;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrResponse;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.BinaryResponseParser;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
-import org.apache.solr.client.solrj.impl.InputStreamResponseParser;
-import org.apache.solr.client.solrj.impl.JsonMapResponseParser;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.schema.FieldTypeDefinition;
 import org.apache.solr.client.solrj.request.schema.SchemaRequest;
+import org.apache.solr.client.solrj.response.json.JsonMapResponseParser;
 import org.apache.solr.client.solrj.response.schema.SchemaResponse;
 import org.apache.solr.cloud.ZkConfigSetService;
 import org.apache.solr.cloud.ZkSolrResourceLoader;
@@ -73,26 +68,29 @@ import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrException.ErrorCode;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.DocCollection;
-import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.SolrZkClient;
 import org.apache.solr.common.cloud.ZkMaintenanceUtils;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.params.ModifiableSolrParams;
-import org.apache.solr.common.util.IOUtils;
-import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.common.util.Utils;
+import org.apache.solr.core.ConfigSetService;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.SolrConfig;
 import org.apache.solr.core.SolrResourceLoader;
+import org.apache.solr.filestore.ClusterFileStore;
+import org.apache.solr.filestore.FileStore;
+import org.apache.solr.filestore.FileStoreAPI;
 import org.apache.solr.handler.admin.CollectionsHandler;
-import org.apache.solr.schema.CopyField;
 import org.apache.solr.schema.FieldType;
 import org.apache.solr.schema.IndexSchema;
 import org.apache.solr.schema.ManagedIndexSchema;
 import org.apache.solr.schema.ManagedIndexSchemaFactory;
 import org.apache.solr.schema.SchemaField;
+import org.apache.solr.schema.SchemaMetadata;
 import org.apache.solr.schema.TextField;
+import org.apache.solr.servlet.CoreContainerProvider;
 import org.apache.solr.util.RTimer;
 import org.apache.zookeeper.KeeperException;
 import org.apache.zookeeper.data.Stat;
@@ -103,8 +101,15 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+  /** The kinds of schema object the designer can delete. */
+  enum SchemaObjectType {
+    FIELD,
+    DYNAMIC_FIELD,
+    FIELD_TYPE
+  }
+
   private static final Set<String> removeFieldProps =
-      new HashSet<>(Arrays.asList("href", "id", "copyDest"));
+      new HashSet<>(Arrays.asList("href", "id", "copyDest", "dynamicBase"));
   private static final List<String> includeLangIds = Arrays.asList("ws", "general", "rev", "sort");
   private static final String ZNODE_PATH_DELIM = "/";
   private static final String MULTIVALUED = "multiValued";
@@ -126,9 +131,14 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     solrParams.set("analysis.showmatch", true);
     solrParams.set("analysis.fieldname", fieldName);
     solrParams.set("analysis.fieldvalue", "POST");
-    var request = new GenericSolrRequest(SolrRequest.METHOD.POST, "/analysis/field", solrParams);
+    var request =
+        new GenericSolrRequest(
+                SolrRequest.METHOD.POST,
+                "/analysis/field",
+                SolrRequest.SolrRequestType.ADMIN,
+                solrParams)
+            .setRequiresCollection(true);
     request.withContent(fieldText.getBytes(StandardCharsets.UTF_8), "text/plain");
-    request.setRequiresCollection(true);
     request.setResponseParser(new JsonMapResponseParser());
     try {
       var resp = request.process(cloudClient(), mutableId).getResponse();
@@ -170,7 +180,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
       Object dest = map.get("dest");
       List<String> destFields = null;
       if (dest instanceof String) {
-        destFields = Collections.singletonList((String) dest);
+        destFields = List.of((String) dest);
       } else if (dest instanceof List) {
         destFields = (List<String>) dest;
       } else if (dest instanceof Collection) {
@@ -193,15 +203,53 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     // Using the SchemaAPI vs. working on the schema directly because SchemaField.create methods are
     // package protected
     log.info("Sending {} request for configSet {}: {}", action, mutableId, addJson);
-    SchemaResponse.UpdateResponse schemaResponse = addAction.process(cloudClient(), mutableId);
+    processSchemaUpdate(addAction, mutableId);
+
+    return objectName;
+  }
+
+  /**
+   * Deletes a field, dynamic field, or field type from the mutable schema using the Schema API.
+   * Deleting a field or dynamic field also deletes the copy fields it is the source or destination
+   * of, as the Schema API refuses to delete a field that copy fields still refer to.
+   */
+  void deleteSchemaObject(
+      String configSet, SchemaObjectType objectType, String name, ManagedIndexSchema schema)
+      throws IOException, SolrServerException {
+    String mutableId = getMutableId(configSet);
+    List<SchemaRequest.Update> deletes = new ArrayList<>();
+    if (objectType == SchemaObjectType.FIELD_TYPE) {
+      deletes.add(new SchemaRequest.DeleteFieldType(name));
+    } else {
+      Map<String, List<String>> copyFields = new LinkedHashMap<>();
+      List<SimpleOrderedMap<Object>> props =
+          new ArrayList<>(schema.getCopyFieldProperties(false, Set.of(name), null));
+      props.addAll(schema.getCopyFieldProperties(false, null, Set.of(name)));
+      for (SimpleOrderedMap<Object> cf : props) {
+        copyFields
+            .computeIfAbsent((String) cf.get(IndexSchema.SOURCE), k -> new ArrayList<>())
+            .add((String) cf.get(IndexSchema.DESTINATION));
+      }
+      copyFields.forEach(
+          (source, dests) -> deletes.add(new SchemaRequest.DeleteCopyField(source, dests)));
+      deletes.add(
+          objectType == SchemaObjectType.FIELD
+              ? new SchemaRequest.DeleteField(name)
+              : new SchemaRequest.DeleteDynamicField(name));
+    }
+    log.info("Deleting {} {} from configSet {}", objectType, name, mutableId);
+    processSchemaUpdate(new SchemaRequest.MultiUpdate(deletes), mutableId);
+  }
+
+  private void processSchemaUpdate(SchemaRequest.Update update, String mutableId)
+      throws IOException, SolrServerException {
+    SchemaResponse.UpdateResponse schemaResponse = update.process(cloudClient(), mutableId);
     Exception exc = schemaResponse.getException();
     if (exc instanceof SolrException) {
       throw (SolrException) exc;
     } else if (schemaResponse.getStatus() != 0) {
       throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, exc);
     }
-
-    return objectName;
   }
 
   void reloadTempCollection(String mutableId, boolean delete)
@@ -219,7 +267,16 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
       createCollection(mutableId, mutableId);
       log.debug("Deleted and re-created existing collection: {}", mutableId);
     } else {
-      CollectionAdminRequest.reloadCollection(mutableId).process(cloudClient());
+      // the Collections API reports replicas that failed to reload in the response, not by throwing
+      Map<String, Object> failures =
+          CollectionAdminRequest.reloadCollection(mutableId)
+              .process(cloudClient())
+              .getErrorMessages();
+      if (failures != null && failures.size() > 0) {
+        throw new SolrException(
+            SolrException.ErrorCode.SERVER_ERROR,
+            "Failed to reload " + mutableId + ": " + failures);
+      }
       log.debug("Reloaded existing collection: {}", mutableId);
     }
   }
@@ -237,7 +294,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     String updateError = null;
 
     if (updateJson.get("type") != null) {
-      updateType = schemaBeforeUpdate.isDynamicField(name) ? "dynamicField" : "field";
+      updateType = isDynamicFieldPattern(schemaBeforeUpdate, name) ? "dynamicField" : "field";
       try {
         needsRebuild = updateField(configSet, updateJson, schemaBeforeUpdate);
       } catch (SolrException exc) {
@@ -328,7 +385,9 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     boolean needsRebuild = false;
 
     SchemaField schemaField = schemaBeforeUpdate.getField(name);
-    boolean isDynamic = schemaBeforeUpdate.isDynamicField(name);
+    boolean isDynamic = isDynamicFieldPattern(schemaBeforeUpdate, name);
+    // a field only a dynamic field defines becomes an explicit field once edited
+    boolean isNewExplicit = !isDynamic && !schemaBeforeUpdate.getFields().containsKey(name);
     String currentType = schemaField.getType().getTypeName();
 
     SimpleOrderedMap<Object> fromTypeProps;
@@ -366,6 +425,11 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
 
       if ("required".equals(attr)) {
         diff.put(attr, attrValue != null ? attrValue : false);
+      } else if (SchemaMetadata.META.equals(attr)) {
+        // field types do not pass metadata to their fields, so never drop it as "inherited"
+        if (attrValue != null) {
+          diff.put(attr, attrValue);
+        }
       } else {
         Object fromType = fromTypeProps.get(attr);
         if (fromType == null || !fromType.equals(attrValue)) {
@@ -374,7 +438,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
       }
     }
 
-    // detect if they're trying to copy multi-valued fields into a single-valued field
+    // detect if they're trying to copy multivalued fields into a single-valued field
     Object multiValued = diff.get(MULTIVALUED);
     if (multiValued == null) {
       // mv not overridden explicitly, but we need the actual value, which will come from the new
@@ -395,7 +459,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
               name,
               src);
           multiValued = Boolean.TRUE;
-          diff.put(MULTIVALUED, multiValued);
+          diff.put(MULTIVALUED, true);
           break;
         }
       }
@@ -406,8 +470,8 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
       validateMultiValuedChange(configSet, schemaField, Boolean.FALSE);
     }
 
-    // switch from single-valued to multi-valued requires a full rebuild
-    // See SOLR-12185 ... if we're switching from single to multi-valued, then it's a big operation
+    // switch from single-valued to multivalued requires a full rebuild
+    // See SOLR-12185 ... if we're switching from single to multivalued, then it's a big operation
     if (fieldHasMultiValuedChange(multiValued, schemaField)) {
       needsRebuild = true;
       log.warn(
@@ -429,10 +493,16 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
 
     log.info("For {}, replacing field {} with attributes: {}", configSet, name, diff);
     final FieldType fieldType = schemaBeforeUpdate.getFieldTypeByName(type);
-    ManagedIndexSchema updatedSchema =
-        isDynamic
-            ? schemaBeforeUpdate.replaceDynamicField(name, fieldType, diff)
-            : schemaBeforeUpdate.replaceField(name, fieldType, diff);
+    ManagedIndexSchema updatedSchema;
+    if (isDynamic) {
+      updatedSchema = schemaBeforeUpdate.replaceDynamicField(name, fieldType, diff);
+    } else if (isNewExplicit) {
+      updatedSchema =
+          schemaBeforeUpdate.addFields(
+              List.of(schemaBeforeUpdate.newField(name, type, diff)), Map.of(), false);
+    } else {
+      updatedSchema = schemaBeforeUpdate.replaceField(name, fieldType, diff);
+    }
 
     // persist the change before applying the copy-field updates
     updatedSchema.persistManagedSchema(false);
@@ -444,9 +514,14 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     return needsRebuild;
   }
 
+  /** Whether {@code name} is the pattern of a dynamic field, e.g. {@code *_s}. */
+  static boolean isDynamicFieldPattern(IndexSchema schema, String name) {
+    return schema.hasExplicitField(name) && !schema.getFields().containsKey(name);
+  }
+
   protected void validateMultiValuedChange(String configSet, SchemaField field, Boolean multiValued)
       throws IOException {
-    List<SolrInputDocument> docs = getStoredSampleDocs(configSet);
+    List<SolrInputDocument> docs = retrieveSampleDocs(configSet);
     if (!docs.isEmpty()) {
       boolean isMV = schemaSuggester.isMultiValued(field.getName(), docs);
       if (isMV && !multiValued) {
@@ -466,44 +541,55 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
           SolrException.ErrorCode.BAD_REQUEST,
           "Cannot change type of the _version_ field; it must be a plong.");
     }
-    List<SolrInputDocument> docs = getStoredSampleDocs(configSet);
+    List<SolrInputDocument> docs = retrieveSampleDocs(configSet);
     if (!docs.isEmpty()) {
       schemaSuggester.validateTypeChange(field, toType, docs);
     }
   }
 
+  String getSampleDocsPathFromConfigSet(String configSet) {
+    return "schemadesigner" + "/" + configSet + "_sampledocs.javabin";
+  }
+
   void deleteStoredSampleDocs(String configSet) {
-    try {
-      cloudClient().deleteByQuery(BLOB_STORE_ID, "id:" + configSet + "_sample/*", 10);
-    } catch (IOException | SolrServerException | SolrException exc) {
-      final String excStr = exc.toString();
-      log.warn("Failed to delete sample docs from blob store for {} due to: {}", configSet, excStr);
-    }
+    cc.getFileStore().delete(getSampleDocsPathFromConfigSet(configSet));
   }
 
   @SuppressWarnings("unchecked")
-  List<SolrInputDocument> getStoredSampleDocs(final String configSet) throws IOException {
-    var request = new GenericSolrRequest(SolrRequest.METHOD.GET, "/blob/" + configSet + "_sample");
-    request.setRequiresCollection(true);
-    request.setResponseParser(new InputStreamResponseParser("filestream"));
-    InputStream inputStream = null;
+  List<SolrInputDocument> retrieveSampleDocs(final String configSet) throws IOException {
+    AtomicReference<List<SolrInputDocument>> docs = new AtomicReference<>(List.of());
+    String path = getSampleDocsPathFromConfigSet(configSet);
+
     try {
-      var resp = request.process(cloudClient(), BLOB_STORE_ID).getResponse();
-      inputStream = (InputStream) resp.get("stream");
-      var bytes = inputStream.readAllBytes();
-      if (bytes.length > 0) {
-        return (List<SolrInputDocument>) Utils.fromJavabin(bytes);
-      } else return Collections.emptyList();
-    } catch (SolrServerException e) {
-      throw new IOException("Failed to lookup stored docs for " + configSet + " due to: " + e);
-    } finally {
-      IOUtils.closeQuietly(inputStream);
+      cc.getFileStore()
+          .get(
+              path,
+              entry -> {
+                try (InputStream is = entry.getInputStream()) {
+                  docs.set((List<SolrInputDocument>) Utils.fromJavabin(is));
+                } catch (IOException e) {
+                  log.error("Error reading file content at path {}", path, e);
+                }
+              },
+              true);
+    } catch (FileNotFoundException e) {
+      log.info("File at path {} not found.", path);
     }
+
+    return docs.get();
   }
 
   void storeSampleDocs(final String configSet, List<SolrInputDocument> docs) throws IOException {
     docs.forEach(d -> d.removeField(VERSION_FIELD)); // remove _version_ field before storing ...
-    postDataToBlobStore(cloudClient(), configSet + "_sample", readAllBytes(() -> toJavabin(docs)));
+    storeSampleDocs(configSet, readAllBytes(() -> toJavabin(docs)));
+  }
+
+  protected void storeSampleDocs(String configSet, byte[] bytes) throws IOException {
+    String path = getSampleDocsPathFromConfigSet(configSet);
+
+    FileStoreAPI.MetaData meta = ClusterFileStore._createJsonMetaData(bytes, null);
+
+    cc.getFileStore().put(new FileStore.FileEntry(ByteBuffer.wrap(bytes), meta, path));
   }
 
   /** Gets the stream, reads all the bytes, closes the stream. */
@@ -513,56 +599,54 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     }
   }
 
-  protected void postDataToBlobStore(CloudSolrClient cloudClient, String blobName, byte[] bytes)
-      throws IOException {
-    var request = new GenericSolrRequest(SolrRequest.METHOD.POST, "/blob/" + blobName);
-    request.withContent(bytes, BinaryResponseParser.BINARY_CONTENT_TYPE);
-    request.setRequiresCollection(true);
-    try {
-      request.process(cloudClient, BLOB_STORE_ID);
-    } catch (SolrServerException e) {
-      throw new SolrException(ErrorCode.SERVER_ERROR, e);
-    }
-  }
-
-  private String getBaseUrl(final String collection) {
-    String baseUrl = null;
-    try {
-      Set<String> liveNodes = zkStateReader().getClusterState().getLiveNodes();
-      DocCollection docColl = zkStateReader().getCollection(collection);
-      if (docColl != null && !liveNodes.isEmpty()) {
-        Optional<Replica> maybeActive =
-            docColl.getReplicas().stream().filter(r -> r.isActive(liveNodes)).findAny();
-        if (maybeActive.isPresent()) {
-          baseUrl = maybeActive.get().getBaseUrl();
-        }
-      }
-    } catch (Exception exc) {
-      log.warn("Failed to lookup base URL for collection {}", collection, exc);
-    }
-
-    if (baseUrl == null) {
-      baseUrl = zkStateReader().getBaseUrlForNodeName(cc.getZkController().getNodeName());
-    }
-
-    return baseUrl;
-  }
-
   protected String getManagedSchemaZkPath(final String configSet) {
     return getConfigSetZkPath(configSet, DEFAULT_MANAGED_SCHEMA_RESOURCE_NAME);
   }
 
-  ManagedIndexSchema toggleNestedDocsFields(ManagedIndexSchema schema, boolean enabled) {
-    return enabled
-        ? enableNestedDocsFields(schema, true)
-        : deleteNestedDocsFieldsIfNeeded(schema, true);
+  /** The contents of some or all of a configSet's files, used to roll back a failed update. */
+  record ConfigSnapshot(String configSet, Map<String, byte[]> files, boolean allFiles) {}
+
+  ConfigSnapshot snapshotConfig(String configSet, String schemaResourceName, boolean allFiles)
+      throws IOException {
+    ConfigSetService configSetService = cc.getConfigSetService();
+    List<String> paths =
+        allFiles
+            ? configSetService.getAllConfigFiles(configSet).stream()
+                .filter(path -> !path.endsWith("/"))
+                .toList()
+            : List.of(schemaResourceName);
+    Map<String, byte[]> files = new HashMap<>();
+    for (String path : paths) {
+      byte[] data = configSetService.downloadFileFromConfig(configSet, path);
+      if (data != null) {
+        files.put(path, data);
+      }
+    }
+    return new ConfigSnapshot(configSet, files, allFiles);
+  }
+
+  void restoreConfig(ConfigSnapshot snapshot) throws IOException {
+    ConfigSetService configSetService = cc.getConfigSetService();
+    if (snapshot.allFiles()) {
+      List<String> added =
+          configSetService.getAllConfigFiles(snapshot.configSet()).stream()
+              .filter(path -> !path.endsWith("/") && !snapshot.files().containsKey(path))
+              .toList();
+      if (!added.isEmpty()) {
+        configSetService.deleteFilesFromConfig(snapshot.configSet(), added);
+      }
+    }
+    for (Map.Entry<String, byte[]> file : snapshot.files().entrySet()) {
+      configSetService.uploadFileToConfig(
+          snapshot.configSet(), file.getKey(), file.getValue(), true);
+    }
   }
 
   ManagedIndexSchema enableNestedDocsFields(ManagedIndexSchema schema, boolean persist) {
     boolean madeChanges = false;
 
     if (!schema.hasExplicitField(ROOT_FIELD_NAME)) {
-      Map<String, Object> fieldAttrs = Map.of("docValues", false, "indexed", true, "stored", false);
+      Map<String, Object> fieldAttrs = Map.of("indexed", true, "stored", false);
       schema =
           (ManagedIndexSchema)
               schema.addField(schema.newField(ROOT_FIELD_NAME, "string", fieldAttrs), false);
@@ -573,9 +657,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
       schema =
           (ManagedIndexSchema)
               schema.addField(
-                  schema.newField(
-                      NEST_PATH_FIELD_NAME, NEST_PATH_FIELD_NAME, Collections.emptyMap()),
-                  false);
+                  schema.newField(NEST_PATH_FIELD_NAME, NEST_PATH_FIELD_NAME, Map.of()), false);
       madeChanges = true;
     }
 
@@ -612,9 +694,63 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     return loadLatestSchema(loadSolrConfig(configSet));
   }
 
+  /**
+   * Makes the bundled {@code _multilingual} configset available, uploading it from {@code
+   * server/solr/configsets} under the install dir the first time the designer needs it.
+   *
+   * @return false if it is neither in the config store nor bundled, e.g. in the slim distribution
+   */
+  boolean ensureMultilingualConfigSet() throws IOException {
+    ConfigSetService configSetService = cc.getConfigSetService();
+    if (configSetService.checkConfigExists(MULTILINGUAL_CONFIGSET_NAME)) {
+      return true;
+    }
+    String installDir = EnvUtils.getProperty(CoreContainerProvider.SOLR_INSTALL_DIR);
+    if (installDir == null) {
+      return false;
+    }
+    Path confDir =
+        Path.of(installDir, "server", "solr", "configsets", MULTILINGUAL_CONFIGSET_NAME, "conf");
+    if (!Files.isDirectory(confDir)) {
+      return false;
+    }
+    log.info("Uploading the {} configset from {}", MULTILINGUAL_CONFIGSET_NAME, confDir);
+    configSetService.uploadConfig(MULTILINGUAL_CONFIGSET_NAME, confDir);
+    return true;
+  }
+
+  List<Language> listAvailableLanguages() throws IOException {
+    if (!ensureMultilingualConfigSet()) {
+      return List.of();
+    }
+    return loadLatestSchema(MULTILINGUAL_CONFIGSET_NAME).getFieldTypes().values().stream()
+        .filter(this::isTextType)
+        .map(FieldType::getTypeName)
+        .filter(name -> name.matches("text_[a-z]{2,3}"))
+        .map(name -> name.substring(TEXT_PREFIX_LEN))
+        .filter(code -> !includeLangIds.contains(code))
+        .map(
+            code -> {
+              Language language = new Language();
+              language.code = code;
+              language.name =
+                  switch (code) {
+                    case "cjk" -> "CJK bigram";
+                    default ->
+                        new Locale.Builder()
+                            .setLanguageTag(code)
+                            .build()
+                            .getDisplayLanguage(Locale.ENGLISH);
+                  };
+              return language;
+            })
+        .sorted(Comparator.comparing(language -> language.name))
+        .toList();
+  }
+
   ManagedIndexSchema loadLatestSchema(SolrConfig solrConfig) {
     ManagedIndexSchemaFactory factory = new ManagedIndexSchemaFactory();
-    factory.init(new NamedList<>());
+    factory.init(SimpleOrderedMap.of());
     return factory.create(DEFAULT_MANAGED_SCHEMA_RESOURCE_NAME, solrConfig, null);
   }
 
@@ -622,7 +758,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     int currentVersion = -1;
     final String path = getManagedSchemaZkPath(configSet);
     try {
-      Stat stat = cc.getZkController().getZkClient().exists(path, null, true);
+      Stat stat = cc.getZkController().getZkClient().exists(path, null);
       if (stat != null) {
         currentVersion = stat.getVersion();
       }
@@ -674,14 +810,10 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
 
     if (copyDest == null || copyDest.trim().isEmpty()) {
       // delete all the copy field directives for this field
-      List<CopyField> copyFieldsList = schema.getCopyFieldsList(fieldName);
-      if (!copyFieldsList.isEmpty()) {
-        List<String> dests =
-            copyFieldsList.stream()
-                .map(cf -> cf.getDestination().getName())
-                .collect(Collectors.toList());
+      Set<String> dests = explicitCopyDests(schema, fieldName);
+      if (!dests.isEmpty()) {
         SchemaRequest.DeleteCopyField delAction =
-            new SchemaRequest.DeleteCopyField(fieldName, dests);
+            new SchemaRequest.DeleteCopyField(fieldName, new ArrayList<>(dests));
         SchemaResponse.UpdateResponse schemaResponse = delAction.process(cloudClient(), mutableId);
         if (schemaResponse.getStatus() != 0) {
           throw new SolrException(
@@ -698,7 +830,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
           continue; // cannot copy to self
         }
 
-        // make sure the field exists and is multi-valued if this field is
+        // make sure the field exists and is multivalued if this field is
         SchemaField toAddField = schema.getFieldOrNull(toAdd);
         if (toAddField != null) {
           if (!field.multiValued() || toAddField.multiValued()) {
@@ -714,13 +846,14 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
               "Skipping copy-field dest {} for {} because it doesn't exist!", toAdd, fieldName);
         }
       }
-      Set<String> existing =
+      // includes copy fields with a dynamic source pattern, which already apply
+      Set<String> applied =
           schema.getCopyFieldsList(fieldName).stream()
               .map(cf -> cf.getDestination().getName())
               .collect(Collectors.toSet());
       Set<String> add =
           desired.stream()
-              .filter(e -> !existing.contains(e))
+              .filter(e -> !applied.contains(e))
               .collect(Collectors.toUnmodifiableSet());
       if (!add.isEmpty()) {
         SchemaRequest.AddCopyField addAction =
@@ -733,8 +866,9 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
         updated = true;
       } // no additions ...
 
+      // only explicit copy fields from this field can be deleted
       Set<String> del =
-          existing.stream()
+          explicitCopyDests(schema, fieldName).stream()
               .filter(e -> !desired.contains(e))
               .collect(Collectors.toUnmodifiableSet());
       if (!del.isEmpty()) {
@@ -750,6 +884,13 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     }
 
     return updated;
+  }
+
+  /** Destinations of the copy fields whose source is exactly {@code fieldName}. */
+  private static Set<String> explicitCopyDests(IndexSchema schema, String fieldName) {
+    return schema.getCopyFieldsMap().getOrDefault(fieldName, List.of()).stream()
+        .map(cf -> cf.getDestination().getName())
+        .collect(Collectors.toSet());
   }
 
   protected boolean fieldHasMultiValuedChange(Object multiValued, SchemaField schemaField) {
@@ -778,10 +919,29 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
 
     // now restore any missing types / files for the languages we need, optionally adding back
     // dynamic fields too
-    schema =
-        restoreLanguageSpecificObjectsAndFiles(configSet, schema, langs, dynamicEnabled, copyFrom);
+    schema = restoreLanguagesFromSources(configSet, schema, langs, dynamicEnabled, copyFrom);
 
     schema.persistManagedSchema(false);
+    return schema;
+  }
+
+  private ManagedIndexSchema restoreLanguagesFromSources(
+      String configSet,
+      ManagedIndexSchema schema,
+      List<String> langs,
+      boolean dynamicEnabled,
+      String copyFrom)
+      throws IOException {
+    if (!MULTILINGUAL_CONFIGSET_NAME.equals(copyFrom)) {
+      schema =
+          restoreLanguageSpecificObjectsAndFiles(
+              configSet, schema, langs, dynamicEnabled, copyFrom);
+    }
+    if (ensureMultilingualConfigSet()) {
+      schema =
+          restoreLanguageSpecificObjectsAndFiles(
+              configSet, schema, langs, dynamicEnabled, MULTILINGUAL_CONFIGSET_NAME);
+    }
     return schema;
   }
 
@@ -798,7 +958,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     final Set<String> usedLangs =
         schema.getFields().values().stream()
             .filter(f -> isTextType(f.getType()))
-            .map(f -> f.getType().getTypeName().substring(TEXT_PREFIX_LEN))
+            .map(f -> languageOfType(f.getType().getTypeName()))
             .collect(Collectors.toSet());
 
     // don't remove types / files for langs that are explicitly being used by a field
@@ -808,8 +968,8 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
     final Set<String> toRemove =
         types.values().stream()
             .filter(this::isTextType)
-            .filter(t -> !languages.contains(t.getTypeName().substring(TEXT_PREFIX_LEN)))
             .map(FieldType::getTypeName)
+            .filter(typeName -> !languages.contains(languageOfType(typeName)))
             .filter(t -> !usedTypes.contains(t)) // not explicitly used by a field
             .collect(Collectors.toSet());
 
@@ -844,7 +1004,7 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
 
     for (String path : toRemoveFiles) {
       try {
-        zkClient.delete(path, -1, false);
+        zkClient.delete(path, -1);
       } catch (KeeperException.NoNodeException nne) {
         // no-op
       } catch (KeeperException | InterruptedException e) {
@@ -910,9 +1070,11 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
       for (String path : langFilesToRestore) {
         String copyToPath = path.replace(origPathDir, replacePathDir);
         try {
-          if (!zkClient.exists(copyToPath, true)) {
-            zkClient.makePath(copyToPath, false, true);
-            zkClient.setData(copyToPath, zkClient.getData(path, null, null, true), true);
+          // Only restore files that are missing -- do not overwrite an existing file with the
+          // copyFrom version.
+          if (!zkClient.exists(copyToPath)) {
+            zkClient.makePath(copyToPath, false);
+            zkClient.setData(copyToPath, zkClient.getData(path, null, null));
           }
         } catch (KeeperException | InterruptedException e) {
           throw new IOException(
@@ -948,11 +1110,18 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
               .map(FieldType::getTypeName)
               .collect(Collectors.toSet());
 
+      final ManagedIndexSchema targetSchema = schema;
       List<SchemaField> addDynFields =
           Arrays.stream(copyFromSchema.getDynamicFields())
-              .filter(df -> langFieldTypeNames.contains(df.getPrototype().getType().getTypeName()))
-              .filter(df -> !existingDynFields.contains(df.getPrototype().getName()))
               .map(IndexSchema.DynamicField::getPrototype)
+              .filter(prototype -> langFieldTypeNames.contains(prototype.getType().getTypeName()))
+              .filter(prototype -> !existingDynFields.contains(prototype.getName()))
+              .map(
+                  prototype ->
+                      targetSchema.newDynamicField(
+                          prototype.getName(),
+                          prototype.getType().getTypeName(),
+                          argsWithMetadata(prototype)))
               .collect(Collectors.toList());
       if (!addDynFields.isEmpty()) {
         schema = schema.addDynamicFields(addDynFields, null, false);
@@ -989,13 +1158,54 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
   }
 
   private boolean isLangTextType(final FieldType t, final Set<String> langSet) {
-    return isTextType(t)
-        && (langSet == null || langSet.contains(t.getTypeName().substring("text_".length())));
+    return isTextType(t) && (langSet == null || langSet.contains(languageOfType(t.getTypeName())));
   }
 
+  private static Map<String, Object> argsWithMetadata(SchemaField field) {
+    Map<String, Object> args = new HashMap<>(field.getArgs());
+    if (!field.getMetadata().isEmpty()) {
+      args.put(SchemaMetadata.META, field.getMetadata().toMap());
+    }
+    return args;
+  }
+
+  private static String languageOfType(String textTypeName) {
+    return languageOf(textTypeName.substring(TEXT_PREFIX_LEN));
+  }
+
+  /**
+   * The language id of a text type or dynamic field suffix, i.e. the part before any variant
+   * suffix, so {@code general_rev} is {@code general} and {@code en_splitting} is {@code en}.
+   */
+  static String languageOf(String suffix) {
+    int underscoreAt = suffix.indexOf('_');
+    return underscoreAt == -1 ? suffix : suffix.substring(0, underscoreAt);
+  }
+
+  /**
+   * Removes the dynamic fields, except those that copyFields or field types (e.g. the {@code
+   * amountLongSuffix} of a currency field type) rely on, since the schema can't load without them.
+   */
   protected ManagedIndexSchema removeDynamicFields(ManagedIndexSchema schema) {
+    Set<String> requiredNames = new HashSet<>();
+    for (SimpleOrderedMap<Object> copyField : schema.getCopyFieldProperties(false, null, null)) {
+      for (String key : List.of(IndexSchema.SOURCE, IndexSchema.DESTINATION)) {
+        String name = (String) copyField.get(key);
+        if (!schema.hasExplicitField(name)) {
+          requiredNames.add(name);
+        }
+      }
+    }
+    for (FieldType fieldType : schema.getFieldTypes().values()) {
+      for (Map.Entry<String, Object> arg : fieldType.getNamedPropertyValues(false)) {
+        if (arg.getKey().endsWith("Suffix") && arg.getValue() instanceof String suffix) {
+          requiredNames.add("subfield" + suffix);
+        }
+      }
+    }
     List<String> dynamicFieldNames =
         Arrays.stream(schema.getDynamicFields())
+            .filter(df -> requiredNames.stream().noneMatch(df::matches))
             .map(f -> f.getPrototype().getName())
             .collect(Collectors.toList());
     if (!dynamicFieldNames.isEmpty()) {
@@ -1005,7 +1215,9 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
   }
 
   protected ManagedIndexSchema restoreDynamicFields(
-      ManagedIndexSchema schema, List<String> langs, String copyFrom) {
+      String configSet, ManagedIndexSchema schema, List<String> langs, String copyFrom)
+      throws IOException {
+    schema = restoreLanguagesFromSources(configSet, schema, langs, true, copyFrom);
     // pull the dynamic fields from the copyFrom schema
     ManagedIndexSchema copyFromSchema = loadLatestSchema(copyFrom);
     IndexSchema.DynamicField[] dynamicFields = copyFromSchema.getDynamicFields();
@@ -1024,8 +1236,8 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
             .collect(Collectors.toSet());
     List<SchemaField> toAdd =
         Arrays.stream(dynamicFields)
-            .filter(df -> !existingDFNames.contains(df.getPrototype().getName()))
             .map(IndexSchema.DynamicField::getPrototype)
+            .filter(prototype -> !existingDFNames.contains(prototype.getName()))
             .collect(Collectors.toList());
 
     // only restore language specific dynamic fields that match our langSet
@@ -1037,7 +1249,8 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
               .filter(
                   df ->
                       !df.getName().startsWith("*_txt_")
-                          || langSet.contains(df.getName().substring("*_txt_".length())))
+                          || langSet.contains(
+                              languageOf(df.getName().substring("*_txt_".length()))))
               .collect(Collectors.toList());
     }
 
@@ -1087,74 +1300,6 @@ class SchemaDesignerConfigSetHelper implements SchemaDesignerConstants {
 
   List<String> listConfigsInZk() throws IOException {
     return cc.getConfigSetService().listConfigs();
-  }
-
-  byte[] downloadAndZipConfigSet(String configId) throws IOException {
-    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    Path tmpDirectory =
-        Files.createTempDirectory("schema-designer-" + FilenameUtils.getName(configId));
-    try {
-      cc.getConfigSetService().downloadConfig(configId, tmpDirectory);
-      try (ZipOutputStream zipOut = new ZipOutputStream(baos)) {
-        Files.walkFileTree(
-            tmpDirectory,
-            new SimpleFileVisitor<>() {
-              @Override
-              public FileVisitResult preVisitDirectory(Path dir, BasicFileAttributes attrs)
-                  throws IOException {
-                if (Files.isHidden(dir)) {
-                  return FileVisitResult.SKIP_SUBTREE;
-                }
-
-                String dirName = tmpDirectory.relativize(dir).toString();
-                if (!dirName.endsWith("/")) {
-                  dirName += "/";
-                }
-                zipOut.putNextEntry(new ZipEntry(dirName));
-                zipOut.closeEntry();
-                return FileVisitResult.CONTINUE;
-              }
-
-              @Override
-              public FileVisitResult visitFile(Path file, BasicFileAttributes attrs)
-                  throws IOException {
-                if (!Files.isHidden(file)) {
-                  try (InputStream fis = Files.newInputStream(file)) {
-                    ZipEntry zipEntry = new ZipEntry(tmpDirectory.relativize(file).toString());
-                    zipOut.putNextEntry(zipEntry);
-                    fis.transferTo(zipOut);
-                  }
-                }
-                return FileVisitResult.CONTINUE;
-              }
-            });
-      }
-    } finally {
-      PathUtils.deleteDirectory(tmpDirectory);
-    }
-    return baos.toByteArray();
-  }
-
-  public boolean isConfigSetTrusted(String configSetName) {
-    try {
-      return cc.getConfigSetService().isConfigSetTrusted(configSetName);
-    } catch (IOException e) {
-      throw new SolrException(
-          SolrException.ErrorCode.SERVER_ERROR,
-          "Could not load conf " + configSetName + ": " + e.getMessage(),
-          e);
-    }
-  }
-
-  public void removeConfigSetTrust(String configSetName) {
-    try {
-      cc.getConfigSetService().setConfigSetTrust(configSetName, false);
-    } catch (IOException e) {
-      throw new SolrException(
-          SolrException.ErrorCode.SERVER_ERROR,
-          "Could not remove trusted flag for configSet " + configSetName + ": " + e.getMessage(),
-          e);
-    }
   }
 
   protected ZkSolrResourceLoader zkLoaderForConfigSet(final String configSet) {

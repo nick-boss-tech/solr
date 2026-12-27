@@ -23,7 +23,6 @@ import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -33,6 +32,9 @@ import org.apache.solr.api.AnnotatedApi;
 import org.apache.solr.api.Api;
 import org.apache.solr.api.ApiBag;
 import org.apache.solr.api.ApiBag.ReqHandlerToApi;
+import org.apache.solr.api.JerseyResource;
+import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.common.SolrErrorWrappingException;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SpecProvider;
 import org.apache.solr.common.params.CommonParams;
@@ -42,10 +44,14 @@ import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.RequestHandlerBase;
 import org.apache.solr.handler.RequestHandlerUtils;
+import org.apache.solr.handler.SchemaHandler;
 import org.apache.solr.handler.admin.api.GetAuthenticationConfigAPI;
 import org.apache.solr.handler.admin.api.GetAuthorizationConfigAPI;
 import org.apache.solr.handler.admin.api.ModifyNoAuthPluginSecurityConfigAPI;
 import org.apache.solr.handler.admin.api.ModifyNoAuthzPluginSecurityConfigAPI;
+import org.apache.solr.handler.admin.api.Permissions;
+import org.apache.solr.handler.admin.api.Roles;
+import org.apache.solr.handler.admin.api.Users;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.security.AuthenticationPlugin;
@@ -74,51 +80,52 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
       case "POST":
         return PermissionNameProvider.Name.SECURITY_EDIT_PERM;
       default:
-        return null;
+        throw SchemaHandler.getUnexpectedHttpMethodException(ctx.getHttpMethod());
     }
   }
 
   @Override
   public void handleRequestBody(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
     RequestHandlerUtils.setWt(req, CommonParams.JSON);
-    String httpMethod = (String) req.getContext().get("httpMethod");
+    final var httpMethod = (SolrRequest.METHOD) req.getContext().get("httpMethod");
     String path = (String) req.getContext().get("path");
     String key = path.substring(path.lastIndexOf('/') + 1);
-    if ("GET".equals(httpMethod)) {
+    if (SolrRequest.METHOD.GET.equals(httpMethod)) {
       getConf(rsp, key);
-    } else if ("POST".equals(httpMethod)) {
-      Object plugin = getPlugin(key);
-      doEdit(req, rsp, path, key, plugin);
+    } else if (SolrRequest.METHOD.POST.equals(httpMethod)) {
+      doEdit(req, rsp, key);
     }
   }
 
-  private void doEdit(
-      SolrQueryRequest req,
-      SolrQueryResponse rsp,
-      String path,
-      final String key,
-      final Object plugin)
+  private void doEdit(SolrQueryRequest req, SolrQueryResponse rsp, final String key)
       throws IOException {
-    ConfigEditablePlugin configEditablePlugin = null;
+    if (req.getContentStreams() == null) {
+      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "No contentStream");
+    }
+    List<CommandOperation> ops = ApiBag.readCommands(req.getContentStreams(), rsp.getValues());
+    if (ops == null) {
+      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "No commands");
+    }
+    editSecurityConfig(req, key, ops);
+  }
 
+  /**
+   * Applies security commands, retrying when a concurrent edit prevents persistence.
+   *
+   * @return the commands as applied by the edit that was persisted
+   */
+  public List<CommandOperation> editSecurityConfig(
+      SolrQueryRequest req, String key, List<CommandOperation> ops) throws IOException {
+    Object plugin = getPlugin(key);
     if (plugin == null) {
       throw new SolrException(
           SolrException.ErrorCode.BAD_REQUEST, "No " + key + " plugin configured");
     }
-    if (plugin instanceof ConfigEditablePlugin) {
-      configEditablePlugin = (ConfigEditablePlugin) plugin;
-    } else {
+    if (!(plugin instanceof ConfigEditablePlugin)) {
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, key + " plugin is not editable");
     }
+    ConfigEditablePlugin configEditablePlugin = (ConfigEditablePlugin) plugin;
 
-    if (req.getContentStreams() == null) {
-      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "No contentStream");
-    }
-    List<CommandOperation> ops =
-        CommandOperation.readCommands(req.getContentStreams(), rsp.getValues());
-    if (ops == null) {
-      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "No commands");
-    }
     for (int count = 1; count <= 3; count++) {
       SecurityConfig securityConfig = getSecurityConfig(true);
       Map<String, Object> data = securityConfig.getData();
@@ -134,11 +141,11 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
       if (out == null) {
         List<Map<String, Object>> errs = CommandOperation.captureErrors(commandsCopy);
         if (!errs.isEmpty()) {
-          rsp.add(CommandOperation.ERR_MSGS, errs);
-          return;
+          throw new SolrErrorWrappingException(
+              SolrException.ErrorCode.BAD_REQUEST, "error processing commands", errs);
         }
         log.debug("No edits made");
-        return;
+        return commandsCopy;
       } else {
         if (!Objects.equals(latestConf.get("class"), out.get("class"))) {
           throw new SolrException(SERVER_ERROR, "class cannot be modified");
@@ -150,7 +157,7 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
         if (persistConf(securityConfig)) {
           securityConfEdited();
           updateTraceOps(req, configEditablePlugin.getClass().getSimpleName(), commandsCopy);
-          return;
+          return commandsCopy;
         }
       }
       log.debug("Security edit operation failed {} time(s)", count);
@@ -200,7 +207,10 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
     return Category.ADMIN;
   }
 
-  /** Gets security.json from source */
+  /**
+   * Reads security.json. In SolrCloud, pass {@code true} to bypass the asynchronously refreshed
+   * ZooKeeper cache and observe completed writes. Standalone mode always reads from disk.
+   */
   public abstract SecurityConfig getSecurityConfig(boolean getFresh);
 
   /** Persist security.json to the source, optionally with a version */
@@ -212,7 +222,7 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
    * object defaults to EMPTY_MAP if not set
    */
   public static class SecurityConfig {
-    private Map<String, Object> data = Collections.emptyMap();
+    private Map<String, Object> data = Map.of();
     private int version = -1;
 
     public SecurityConfig() {}
@@ -314,6 +324,8 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
           apis.add(
               new ReqHandlerToApi(this, authcSpecProvider) {
                 @Override
+                @SuppressWarnings(
+                    "ReferenceEquality") // detecting whether the plugin instance was reloaded
                 public synchronized Map<String, JsonSchemaValidator> getCommandSchema() {
                   // it is possible that the Authentication plugin is modified since the last call.
                   // invalidate the cached commandSchema
@@ -334,6 +346,8 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
           apis.add(
               new ApiBag.ReqHandlerToApi(this, authzSpecProvider) {
                 @Override
+                @SuppressWarnings(
+                    "ReferenceEquality") // detecting whether the plugin instance was reloaded
                 public synchronized Map<String, JsonSchemaValidator> getCommandSchema() {
                   // it is possible that the Authorization plugin is modified since the last call.
                   // invalidate cached commandSchema
@@ -354,5 +368,10 @@ public abstract class SecurityConfHandler extends RequestHandlerBase
   @Override
   public Boolean registerV2() {
     return Boolean.TRUE;
+  }
+
+  @Override
+  public Collection<Class<? extends JerseyResource>> getJerseyResources() {
+    return List.of(Users.class, Roles.class, Permissions.class);
   }
 }

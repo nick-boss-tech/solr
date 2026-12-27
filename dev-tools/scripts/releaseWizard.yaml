@@ -77,7 +77,7 @@ templates:
     Reason for fail is {{ reason }}.
     
     {% endif %}
-    This vote has {% if passed %}PASSED{% else %}FAILED{% endif %} 
+    This vote has {% if passed %}PASSED{% else %}FAILED{% endif %}  
     ----
     {%- endmacro %}
   announce_solr: |
@@ -102,7 +102,7 @@ templates:
 
       <https://solr.apache.org/guide/solr/{{ release_version_refguide }}/upgrade-notes/solr-upgrade-notes.html>
 
-    Please read CHANGES.txt for a full list of {% if is_feature_release %}new features, changes and {% endif %}bugfixes:
+    Please read CHANGELOG.md for a full list of {% if is_feature_release %}new features, changes and {% endif %}bugfixes:
 
       <https://solr.apache.org/{{ release_version_underscore }}/changes/Changes.html>
   announce_solr_mail: |
@@ -161,6 +161,7 @@ templates:
 #     depends:  # One or more dependencies which will bar execution
 #     - todo_id1
 #     - todo_id2
+#     types: ['major', 'minor', 'bugfix'] # Limit TODO to specific release types
 #     vars:  # Dictionary of jinja2 variables local to this TODO, e.g.
 #       logfile_path: "{{ [rc_folder, 'logs'] | path_join }}"
 #       # Vars can contain global jinja vars or local vars earlier defined (ordered dict)
@@ -171,11 +172,14 @@ templates:
 #     function: my_python_function  # Will call the named function for complex tasks
 #     commands: !Commands   # A !Commands object holding commands to execute for this todo
 #       root_folder: '{{ git_checkout_folder }}' # path to where commands will run
-#       commands_text: Introduction text to be displayed just before the commands 
+#       commands_text: Introduction text to be displayed just before the commands
 #       enable_execute: true # Set to false to never offer to run commands automatically
 #       confirm_each_command: true # Set to false to run all commands without prompting
 #       remove_files: ['file1', 'folder2'] # List of files or folders that must be gone
 #       logs_prefix: prefix # Lets you prefix logs file names with this string
+#       run_text: Optional text to display before asking to run commands
+#       env: {} # Dictionary of environment variables to set before running commands
+#       vars: {} # Dictionary of local jinja2 variables for this Commands block
 #       commands:   # List of !Commands to execute
 #       - !Command  # One single command
 #         cmd: "ls {{ folder_to_ls }}"  # A single command. May reference jinja vars
@@ -183,13 +187,17 @@ templates:
 #         cwd: relative_path # Where to run command, relative to root_folder
 #         comment: # Will display a # or REM comment above the command in printouts
 #         vars: {} # Possible to define local vars for this command only
-#         logfile: my.og # Overrides log file name which may grow very long :)
+#         logfile: my.log # Overrides log file name which may grow very long :)
 #         tee: false       # If true, sends output to console and file
 #         stdout: false    # if true, sends output only to console, not log file
 #         live: false      # If true, sends output live byte-by-byte to console
 #         redirect: file.txt      # Send output to file. Use instead of >
 #         redirect_append: false  # Will cause output to be appended, like >>
-#         shell: false     $ Set to true to use built-in shell commands
+#         shell: false     # Set to true to use built-in shell commands
+#         should_fail: false # Set to true if command is expected to fail (for testing)
+#         persist_vars: false # If true, parses stdout for --wizard-var KEY=VALUE markers
+#                             # and persists them to TODO state.
+#                             # Format: --wizard-var var_name=value with spaces allowed in value
 #     user_input: # An array of !UserInput objects for requesting input from user
 #     - !UserInput
 #       prompt: Please enter your gpg key ID, e.g. 0D8D0B93
@@ -257,7 +265,7 @@ groups:
         fingerprint for the key.
 
       You can choose between signing the release with the gpg program or with the
-      gradle signing plugin. Read about the difference in https://github.com/apache/solr/blob/main/help/publishing.txt
+      gradle signing plugin. Read about the difference in https://github.com/apache/solr/blob/main/dev-docs/gradle-help/publishing.txt
 
       This wizard can prompt you securely for your passphrase (will not be stored) and pass it on to
       buildAndPushRelease in a secure way. However, you can also configure your passphrase in advance
@@ -269,7 +277,7 @@ groups:
     - https://infra.apache.org/openpgp.html#apache-wot
     - https://id.apache.org
     - https://dist.apache.org/repos/dist/release/solr/KEYS
-    - https://github.com/apache/solr/blob/main/help/publishing.txt
+    - https://github.com/apache/solr/blob/main/dev-docs/gradle-help/publishing.txt
   - !Todo
     id: jira_permissions
     title: Obtain the necessary permissions for Apache Jira
@@ -401,7 +409,7 @@ groups:
       commands_text: Run these commands to create a release branch
       commands:
       - !Command
-        cmd: git checkout {{ stable_branch }}
+        cmd: git checkout {{ base_branch }}
         tee: true
       - !Command
         cmd: git pull --ff-only
@@ -516,7 +524,7 @@ groups:
       commands_text: Run these commands to add the new minor version {{ next_version }} to the stable and unstable branches
       commands:
       - !Command
-        cmd: git checkout {{ stable_branch }}
+        cmd: git checkout {{ base_branch }}
         tee: true
       - !Command
         cmd: python3 -u dev-tools/scripts/addVersion.py {{ next_version }}
@@ -553,40 +561,16 @@ groups:
     - https://projects.apache.org/doap.html
   - !Todo
     id: new_jenkins_builds
-    title: Add Jenkins tasks for new branch(es)
+    title: Add Jenkins tasks for the new stable branch
     description: |
-      This will make sure we are continuously testing the new branch(es) we have created.
+      This will make sure we are continuously testing the new stable branch we have created.
+      Release branches are short-lived and don't get Jenkins jobs of their own.
       Consult the JenkinsReleaseBuilds page for more information.
-      
+
       Job Suffixes to create:
-        {% if release_type == 'major' %}
         *-{{release_version_major}}.x (The new stable branch)
-        {% endif %}
-        *-{{release_version_major}}.{{release_version_minor}} (The new release branch)
     types:
     - major
-    - minor
-    links:
-      - https://cwiki.apache.org/confluence/display/SOLR/JenkinsReleaseBuilds+-+Solr
-      - https://ci-builds.apache.org/job/Solr/
-  - !Todo
-    id: old_jenkins_builds
-    title: Remove old Jenkins tasks for decommissioned branches
-    description: |
-      This will make sure we aren't using resources to test branches no longer in development.
-      Consult the JenkinsReleaseBuilds page for more information.
-      
-      Job Suffixes to delete:
-        {% if release_type == 'major' %}
-        *-{{latest_lts_version_major}}.{{latest_lts_version_minor}} (The previous LTS release branch)
-        *-{{latest_version_major}}.x (The previous stable branch)
-        {% else %}
-        *-{{latest_version_major}}.{{latest_version_minor}} (The previous release branch)
-        {% endif %}
-    depends: new_jenkins_builds
-    types:
-      - major
-      - minor
     links:
       - https://cwiki.apache.org/confluence/display/SOLR/JenkinsReleaseBuilds+-+Solr
       - https://ci-builds.apache.org/job/Solr/
@@ -665,28 +649,26 @@ groups:
     - bugfix
   - !Todo
     id: dependency_updates_changes
-    title: Add dependency updates to CHANGES.txt
-    description: Bulk add all 'solrbot' dependency updates since last release
+    title: Add dependency updates to changelog
+    description: |
+      Add changelog entries summarizing third-party dependencies added, upgraded, and removed since the
+      previous release, derived from the jar checksum files in `solr/licenses/`.
+      Re-running it overwrites the entries, e.g. if dependencies changed before a respin.
+      Run the script without `--write` to just print the summary.
     depends: clean_git_checkout
     commands: !Commands
       root_folder: '{{ git_checkout_folder }}'
-      commands_text: We call out to a helper script that modifies CHANGES.txt, and then commit it.
+      commands_text: We call out to a helper script that writes `changelog/unreleased/dependency-changes-*.yml`
       confirm_each_command: true
       commands:
       - !Command
         cmd: git checkout {{ release_branch }}
         stdout: true
       - !Command
-        cmd: python3 -u dev-tools/scripts/addDepsToChanges.py --user solrbot --version {{ release_version }}
+        cmd: python3 -u dev-tools/scripts/dependencyChanges.py --write
         tee: true
       - !Command
-        cmd: "{{ editor }} solr/CHANGES.txt"
-        comment: |
-          Verify that the modifications in CHANGES.txt under the 'Dependency Upgrades' are ok.
-          Look for duplicates, especially when a committer has manually added a similar entry for the same upgrade.
-        stdout: true
-      - !Command
-        cmd: git add -u .  && git commit -m "Add dependency updates to CHANGES for {{ release_version }}"  && git push
+        cmd: git add changelog  && git commit -m "Add dependency updates to changelog for {{ release_version }}"  && git push
         logfile: dependency-changes.log
   - !Todo
     id: draft_release_notes
@@ -695,11 +677,15 @@ groups:
       These are typically edited on the Wiki
 
       Clone a page for a previous version as a starting point for your release notes.
-      Edit the contents of `CHANGES.txt` into a more concise format for public consumption.
+      Use the contents of `CHANGELOG.md` and `major-changes-in-solr-N.adoc` as input and write a more
+      concise format for public consumption.
       Ask on dev@ for input. Ideally the timing of this request mostly coincides with the
       release branch creation. It's a good idea to remind the devs of this later in the release too.
 
       NOTE: Do not add every single JIRA issue, but distill the release notes into important changes!
+
+      Leave a clear all-caps placeholder at the end of the page, e.g. `TODO: THANK CONTRIBUTORS`.
+      The list of contributors is only final after the vote, and is added in a later step.
     links:
     - https://cwiki.apache.org/confluence/display/SOLR/Release+Notes
   - !Todo
@@ -742,6 +728,88 @@ groups:
   - prerequisites
   is_in_rc_loop: true
   todos:
+  - !Todo
+    id: changelog_update_rc
+    title: Prepare changelog for RC{{ rc_number }}
+    description: |
+      This step first validates all changelogs in `changelog/unreleased/`.
+      If there are any errors, they must be fixed before proceeding.
+
+      It then moves changelog entries into `changelog/v{{ release_version }}/` and
+      regenerates `CHANGELOG.md` without a release date. The date is updated later,
+      in the `publish` phase.
+
+      This step is deliberately run without `--commit`, leaving the result
+      uncommitted in the working tree so it can be spot-checked in the next
+      step before anything is committed or pushed.
+
+      Can be run standalone, see `dev-tools/scripts/logchange.py prepare --help`.
+    depends: dependency_updates_changes
+    commands: !Commands
+      root_folder: '{{ git_checkout_folder }}'
+      commands_text: Prepare changelog folder and regenerate CHANGELOG.md for RC{{ rc_number }} (uncommitted)
+      confirm_each_command: false
+      commands:
+      - !Command
+        cmd: python3 -u dev-tools/scripts/logchange.py prepare --version {{ release_version }}  --release-branch {{ release_branch }} --gradle-cmd {{ gradle_cmd }} --rc-number {{ rc_number }}
+        comment: Move unreleased entries to version folder and regenerate CHANGELOG.md, left uncommitted
+        logfile: changelog-update-rc.log
+        tee: true
+  - !Todo
+    id: review_changelog_rc
+    title: Spot-check the changelog for RC{{ rc_number }}
+    description: |
+      Before committing, spot-check the changelog that was just regenerated.
+      This is the last easy chance to catch mistakes -- once RC{{ rc_number }} is
+      built and staged, fixing the changelog means a new RC and restarting the vote.
+
+      Look at `git diff changelog/ CHANGELOG.md` and the rendered
+      `solr/documentation/build/site/changes/Changes.html` (opened below) for
+      things like: entries in the wrong section, an "Important notes" entry
+      that shouldn't be called out, duplicate/missing issues, and typos.
+
+      If something needs fixing, edit the relevant file(s) under
+      `changelog/v{{ release_version }}/` and re-run this step's commands.
+    depends: changelog_update_rc
+    commands: !Commands
+      root_folder: '{{ git_checkout_folder }}'
+      commands_text: Show the changelog diff and open the rendered Changes.html for review
+      confirm_each_command: false
+      commands:
+      - !Command
+        cmd: git diff --stat changelog CHANGELOG.md
+        stdout: true
+      - !Command
+        cmd: python3 -u dev-tools/scripts/changes2html.py CHANGELOG.md --output-dir solr/documentation/build/site/changes
+        logfile: changes-to-html.log
+        tee: true
+      - !Command
+        cmd: "{{ open_cmd }} solr/documentation/build/site/changes/Changes.html"
+        stdout: true
+    post_description: |
+      Once the changelog looks right, proceed to the next step to commit and push it.
+  - !Todo
+    id: commit_changelog_rc
+    title: Commit and push changelog for RC{{ rc_number }}
+    description: |
+      Commits the reviewed changelog to `{{ release_branch }}` only. Cherry-picking to
+      `{{ stable_branch }}` and `main` is done in the `publish` phase.
+    depends: review_changelog_rc
+    commands: !Commands
+      root_folder: '{{ git_checkout_folder }}'
+      commands_text: Commit the reviewed changelog and push it to {{ release_branch }}
+      confirm_each_command: false
+      commands:
+      - !Command
+        cmd: python3 -u dev-tools/scripts/logchange.py prepare --version {{ release_version }}  --release-branch {{ release_branch }} --gradle-cmd {{ gradle_cmd }} --rc-number {{ rc_number }} --commit
+        comment: Commit the (already reviewed) changelog entries and regenerated CHANGELOG.md
+        logfile: commit-changelog-update-rc.log
+        tee: true
+      - !Command
+        cmd: git push origin {{ release_branch }}
+        comment: Push prepared changelog to {{ release_branch }}
+        logfile: push-changelog-update-rc.log
+        tee: true
   - !Todo
     id: run_tests
     title: Run javadoc tests
@@ -850,7 +918,9 @@ groups:
       local_keys: '{% if keys_downloaded %} --local-keys "{{ [config_path, ''KEYS''] | path_join }}"{% endif %}'
     commands: !Commands
       root_folder: '{{ git_checkout_folder }}'
-      commands_text: Here we'll smoke test the release by 'downloading' the artifacts, running the tests, validating GPG signatures etc.
+      commands_text: |-
+        Here we'll smoke test the release by 'downloading' the artifacts, running the tests, validating GPG signatures etc.
+        Optionally, have a Docker daemon running first; some integration tests use Docker and are skipped without it.
       remove_files:
       - '{{ tmp_dir }}'
       commands:
@@ -923,6 +993,9 @@ groups:
 
       python3 -u dev-tools/scripts/smokeTestRelease.py \
       {{ release_candidate_location }}
+
+      Optionally, have a Docker daemon running before starting the smoke tester;
+      some integration tests use Docker and are skipped without it.
 
       You can build a release-candidate of the official docker images (full & slim) using the following command:
 
@@ -1197,6 +1270,38 @@ groups:
       to validate Maven repo.
 
       If the check fails, please re-run the task, until it succeeds.
+  - !Todo
+    id: forward_port_changelog
+    title: Forward-port changelog to stable and main branches
+    vars:
+      lts_branch_arg: "{% if is_lts_release %}--latest-lts-stable-branch {{ latest_lts_stable_branch }}{% endif %}"
+    description: |
+      Now that the vote has passed, this step:
+
+      1. Writes release date {{ release_date_iso }} to `changelog/v{{ release_version }}/release-date.txt`
+         and commits that to `{{ release_branch }}` (commit A)
+      2. Regenerates `CHANGELOG.md` — now with the correct release date in the
+         version heading (e.g. `## [{{ release_version }}] - {{ release_date_iso }}`) —
+         and commits `CHANGELOG.md` + `version-summary.md` to `{{ release_branch }}` (commit B)
+      3. For each of `{{ stable_branch }}`, `main`{% if is_lts_release %}, and `{{ latest_lts_stable_branch }}`{% endif %}:
+         cherry-picks the commits touching `changelog/v{{ release_version }}/` that are on
+         `{{ release_branch }}` but not yet on that branch, then regenerates `CHANGELOG.md` fresh
+      4. Pushes `{{ release_branch }}`, `{{ stable_branch }}`, `main`{% if is_lts_release %}, and `{{ latest_lts_stable_branch }}`{% endif %}
+
+      Note that the script requires a clean working tree and fast-forwards each of
+      these local branches from the git remote (`origin` by default) before committing to it.
+
+      Can be run standalone, see `dev-tools/scripts/logchange.py --help` for details:
+    commands: !Commands
+      root_folder: '{{ git_checkout_folder }}'
+      commands_text: Set release date and cherry-pick changelog to stable and main
+      confirm_each_command: false
+      commands:
+        - !Command
+          cmd: python3 -u dev-tools/scripts/logchange.py forward-port --version {{ release_version }}  --release-date {{ release_date_iso }} --release-branch {{ release_branch }}  --stable-branch {{ stable_branch }} --gradle-cmd {{ gradle_cmd }} {{ lts_branch_arg }} --push
+          comment: Set release date, regenerate CHANGELOG.md, cherry-pick and push to all branches
+          logfile: forward-port-changelog.log
+          tee: true
 
 - !TodoGroup
   id: website
@@ -1288,7 +1393,7 @@ groups:
     description: |
       Ensure that the reference Guide is updated for {{ release_version }}. In particular, the sections "Solr Upgrade Notes"
       and (if applicable) also the "Major changes in Solr ..." section must be up to date for the latest release.
-      Check that the the Blocker JIRA issue created in the beginning of the release process is resolved.
+      Check that the Blocker JIRA issue created in the beginning of the release process is resolved.
   - !Todo
     id: build_ref_guide_htaccess
     title: Build the ref guide .htaccess file
@@ -1391,9 +1496,33 @@ groups:
     post_description: |
       You will push and verify all changes in a later step
   - !Todo
+    id: release_notes_contributors
+    title: Add contributors to the release notes
+    depends: website_update_antora_htaccess
+    description: |
+      The changelog for {{ release_version }} is final, and the next step copies the Wiki Release Notes
+      page into the website news. List the contributors, to thank them in the release notes.
+
+      The script prints the unique authors of `changelog/v{{ release_version }}/`, excluding `solrbot`.
+      Its output is raw; merge duplicates (e.g. differing case, trailing commas, handles vs. real names),
+      split any entry holding several people, and drop placeholders like "various contributors".
+
+      Paste the cleaned list into the Wiki Release Notes page, replacing the all-caps
+      `TODO: THANK CONTRIBUTORS` placeholder.
+    links:
+    - https://cwiki.apache.org/confluence/display/SOLR/Release+Notes
+    commands: !Commands
+      root_folder: '{{ git_checkout_folder }}'
+      commands_text: List contributors of {{ release_version }}
+      commands:
+        - !Command
+          cmd: python3 -u dev-tools/scripts/parseContributorsFromChanges.py {{ release_version }}
+          comment: Print the contributors of this release
+          tee: true
+  - !Todo
     id: prepare_announce_solr
     title: Author the Solr release news
-    depends: website_update_antora_htaccess
+    depends: release_notes_contributors
     description: |
       Edit a news text for the Solr website. This text will be the basis for the release announcement email later.
       This step will open an editor with a template. You will need to copy/paste the final release announcement text
@@ -1689,53 +1818,6 @@ groups:
         cmd: git add -u .  && git commit -m "Add bugfix version {{ release_version }}"  && git push
         logfile: commit-stable.log
   - !Todo
-    id: synchronize_changes
-    title: Synchronize CHANGES.txt
-    description: |
-      Copy the CHANGES.txt section for this release back to the stable and unstable branches' 
-      CHANGES.txt files, removing any duplicate entries, but only from sections for as-yet 
-      unreleased versions; leave intact duplicate entries for already-released versions.
-
-      There is a script to generate a regex that will match JIRAs fixed in a release: 
-      `releasedJirasRegex.py`. The following examples will print regexes matching all JIRAs 
-      fixed in {{ release_version }}, which can then be used to find duplicates in unreleased 
-      version sections of the corresponding CHANGES.txt files.
-    commands: !Commands
-      root_folder: '{{ git_checkout_folder }}'
-      commands_text: Synchronize CHANGES.txt
-      commands:
-      - !Command
-        cmd: git checkout {{ release_branch }}
-        comment: Go to release branch
-        logfile: checkout-release.log
-        stdout: true
-      - !Command
-        cmd: python3 -u -B dev-tools/scripts/releasedJirasRegex.py {{ release_version }} solr/CHANGES.txt
-        tee: true
-        comment: Find version regexes
-      - !Command
-        cmd: git checkout main && git pull --ff-only && git clean -df && git checkout -- .
-        comment: Go to main branch
-        logfile: checkout-main.log
-      - !Command
-        cmd: "{{ editor }} solr/CHANGES.txt"
-        comment: Edit CHANGES.txt for main branch, do necessary changes
-        stdout: true
-      - !Command
-        cmd: git add -u .  && git commit -m "Sync CHANGES for {{ release_version }}"  && git push
-        logfile: commit-main.log
-      - !Command
-        cmd: git checkout {{ stable_branch }} && git pull --ff-only && git clean -df && git checkout -- .
-        comment: Go to stable branch
-        logfile: checkout-stable.log
-      - !Command
-        cmd: "{{ editor }} solr/CHANGES.txt"
-        comment: Edit CHANGES.txt for stable branch, do necessary changes
-        stdout: true
-      - !Command
-        cmd: git add -u .  && git commit -m "Sync CHANGES for {{ release_version }}"  && git push
-        logfile: commit-stable.log
-  - !Todo
     id: increment_release_version
     title: Add the next version on release branch
     description: Add the next version after the just-released version on the release branch
@@ -1857,3 +1939,16 @@ groups:
           svn rm -m "Stop publishing old Solr releases"{% for ver in mirrored_versions_to_delete %}  https://dist.apache.org/repos/dist/release/solr/solr/{{ ver }}{% endfor %}
         logfile: svn-rm-solr.log
         comment: Delete from new Solr dist area
+  - !Todo
+    id: discuss_old_lts_retirement
+    title: Discuss retiring the old LTS branch
+    description: |
+      With this major release, the previous stable branch becomes the LTS branch.
+      Start a discussion on dev@ about retiring the older LTS branch, branch_{{ release_version_major - 2 }}x.
+
+      Retiring it includes removing its Jenkins jobs (*-{{ release_version_major - 2 }}.x),
+      so that we aren't using resources to test a branch no longer in development.
+    types:
+    - major
+    links:
+    - https://ci-builds.apache.org/job/Solr/

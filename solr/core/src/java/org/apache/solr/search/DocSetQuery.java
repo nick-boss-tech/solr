@@ -23,11 +23,13 @@ import org.apache.lucene.search.ConstantScoreScorer;
 import org.apache.lucene.search.ConstantScoreWeight;
 import org.apache.lucene.search.DocIdSetIterator;
 import org.apache.lucene.search.IndexSearcher;
+import org.apache.lucene.search.MatchNoDocsQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.QueryVisitor;
 import org.apache.lucene.search.ScoreMode;
-import org.apache.lucene.search.Scorer;
+import org.apache.lucene.search.ScorerSupplier;
 import org.apache.lucene.search.Weight;
+import org.apache.solr.util.SolrDefaultScorerSupplier;
 
 /**
  * A Query based on a {@link DocSet}. The un-boosted score is always 1.
@@ -76,16 +78,21 @@ class DocSetQuery extends Query implements DocSetProducer {
   }
 
   @Override
+  public Query rewrite(IndexSearcher indexSearcher) throws IOException {
+    return docSet.size() == 0 ? new MatchNoDocsQuery("empty DocSet") : this;
+  }
+
+  @Override
   public Weight createWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
       throws IOException {
     return new ConstantScoreWeight(this, boost) {
       @Override
-      public Scorer scorer(LeafReaderContext context) {
+      public ScorerSupplier scorerSupplier(LeafReaderContext context) {
         DocIdSetIterator disi = docSet.iterator(context);
         if (disi == null) {
           return null;
         }
-        return new ConstantScoreScorer(this, score(), scoreMode, disi);
+        return new SolrDefaultScorerSupplier(new ConstantScoreScorer(score(), scoreMode, disi));
       }
 
       @Override

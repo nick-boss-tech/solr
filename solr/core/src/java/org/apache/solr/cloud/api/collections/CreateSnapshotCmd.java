@@ -19,7 +19,6 @@ package org.apache.solr.cloud.api.collections;
 import static org.apache.solr.common.cloud.ZkStateReader.COLLECTION_PROP;
 import static org.apache.solr.common.cloud.ZkStateReader.CORE_NAME_PROP;
 import static org.apache.solr.common.params.CollectionAdminParams.FOLLOW_ALIASES;
-import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
 import static org.apache.solr.common.params.CommonParams.NAME;
 
 import java.lang.invoke.MethodHandles;
@@ -33,7 +32,6 @@ import java.util.Set;
 import org.apache.solr.cloud.api.collections.CollectionHandlingUtils.ShardRequestTracker;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrException.ErrorCode;
-import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.Replica.State;
@@ -44,6 +42,7 @@ import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.CoreAdminParams.CoreAdminAction;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.core.snapshots.CollectionSnapshotMetaData;
 import org.apache.solr.core.snapshots.CollectionSnapshotMetaData.CoreSnapshotMetaData;
 import org.apache.solr.core.snapshots.CollectionSnapshotMetaData.SnapshotStatus;
@@ -62,7 +61,7 @@ public class CreateSnapshotCmd implements CollApiCmds.CollectionApiCommand {
   }
 
   @Override
-  public void call(ClusterState state, ZkNodeProps message, NamedList<Object> results)
+  public void call(AdminCmdContext adminCmdContext, ZkNodeProps message, NamedList<Object> results)
       throws Exception {
     String extCollectionName = message.getStr(COLLECTION_PROP);
     boolean followAliases = message.getBool(FOLLOW_ALIASES, false);
@@ -75,7 +74,6 @@ public class CreateSnapshotCmd implements CollApiCmds.CollectionApiCommand {
     }
 
     String commitName = message.getStr(CoreAdminParams.COMMIT_NAME);
-    String asyncId = message.getStr(ASYNC);
     SolrZkClient zkClient = ccc.getZkStateReader().getZkClient();
     Date creationDate = new Date();
 
@@ -96,14 +94,15 @@ public class CreateSnapshotCmd implements CollApiCmds.CollectionApiCommand {
         collectionName,
         commitName);
 
-    NamedList<Object> shardRequestResults = new NamedList<>();
+    NamedList<Object> shardRequestResults = new SimpleOrderedMap<>();
     Map<String, Slice> shardByCoreName = new HashMap<>();
     ShardHandler shardHandler = ccc.newShardHandler();
 
     final ShardRequestTracker shardRequestTracker =
-        CollectionHandlingUtils.asyncRequestTracker(asyncId, ccc);
-    for (Slice slice :
-        ccc.getZkStateReader().getClusterState().getCollection(collectionName).getSlices()) {
+        CollectionHandlingUtils.syncRequestTracker(adminCmdContext, ccc);
+    DocCollection collection =
+        ccc.getZkStateReader().getClusterState().getCollection(collectionName);
+    for (Slice slice : collection.getActiveSlices()) {
       for (Replica replica : slice.getReplicas()) {
         if (replica.getState() != State.ACTIVE) {
           if (log.isInfoEnabled()) {
@@ -122,7 +121,7 @@ public class CreateSnapshotCmd implements CollApiCmds.CollectionApiCommand {
         params.set(CORE_NAME_PROP, coreName);
         params.set(CoreAdminParams.COMMIT_NAME, commitName);
 
-        shardRequestTracker.sendShardRequest(replica.getNodeName(), params, shardHandler);
+        shardRequestTracker.sendShardRequest(replica, params, shardHandler);
         log.debug(
             "Sent createsnapshot request to core={} with commitName={}", coreName, commitName);
 
@@ -136,12 +135,12 @@ public class CreateSnapshotCmd implements CollApiCmds.CollectionApiCommand {
     Set<String> failedShards = new HashSet<>();
 
     shardRequestTracker.processResponses(shardRequestResults, shardHandler, false, null);
-    NamedList<?> success = (NamedList<?>) shardRequestResults.get("success");
+    Map<?, ?> success = (Map<?, ?>) shardRequestResults.get("success");
     List<CoreSnapshotMetaData> replicas = new ArrayList<>();
     if (success != null) {
-      for (int i = 0; i < success.size(); i++) {
+      for (Object value : success.values()) {
         @SuppressWarnings("unchecked")
-        NamedList<Object> resp = (NamedList<Object>) success.getVal(i);
+        NamedList<Object> resp = (NamedList<Object>) value;
 
         // Check if this core is the leader for the shard. The idea here is that during the backup
         // operation we preferably use the snapshot of the "leader" replica since it is most likely
@@ -169,26 +168,18 @@ public class CreateSnapshotCmd implements CollApiCmds.CollectionApiCommand {
           "Unable to create a snapshot with name {} for following cores {}",
           commitName,
           shardByCoreName.keySet());
+    }
 
-      // Count number of failures per shard.
-      Map<String, Integer> failuresByShardId = new HashMap<>();
-      for (Map.Entry<String, Slice> entry : shardByCoreName.entrySet()) {
-        int f = 0;
-        if (failuresByShardId.get(entry.getValue().getName()) != null) {
-          f = failuresByShardId.get(entry.getValue().getName());
-        }
-        failuresByShardId.put(entry.getValue().getName(), f + 1);
-      }
-
-      // Now that we know number of failures per shard, we can figure out
-      // if at-least one replica per shard was able to create a snapshot or not.
-      DocCollection collectionStatus =
-          ccc.getZkStateReader().getClusterState().getCollection(collectionName);
-      for (Map.Entry<String, Integer> entry : failuresByShardId.entrySet()) {
-        int replicaCount = collectionStatus.getSlice(entry.getKey()).getReplicas().size();
-        if (replicaCount <= entry.getValue()) {
-          failedShards.add(entry.getKey());
-        }
+    // A shard counts as captured only if at least one of its replicas reported a snapshot. Shards
+    // whose replicas were all skipped as inactive never received a request, so they must be
+    // checked against the collection state rather than against the requests that were sent.
+    Set<String> shardsWithSnapshot = new HashSet<>();
+    for (CoreSnapshotMetaData replica : replicas) {
+      shardsWithSnapshot.add(replica.getShardId());
+    }
+    for (Slice slice : collection.getActiveSlices()) {
+      if (!shardsWithSnapshot.contains(slice.getName())) {
+        failedShards.add(slice.getName());
       }
     }
 

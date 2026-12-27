@@ -35,7 +35,7 @@ public class TestICUCollationField extends SolrTestCaseJ4 {
   @BeforeClass
   public static void beforeClass() throws Exception {
     String home = setupSolrHome();
-    initCore("solrconfig.xml", "schema.xml", home);
+    initCore("solrconfig.xml", "schema.xml", Path.of(home));
     // add some docs
     assertU(adoc("id", "1", "text", "\u0633\u0627\u0628"));
     assertU(adoc("id", "2", "text", "I WİLL USE TURKİSH CASING"));
@@ -165,7 +165,7 @@ public class TestICUCollationField extends SolrTestCaseJ4 {
 
   /**
    * Test canonical decomposition with turkish primary strength. With this sort order, İ is the
-   * uppercase form of i, and I is the uppercase form of ı. We index a decomposed form of İ.
+   * uppercase form of i, and "I" is the uppercase form of ı. We index a decomposed form of İ.
    */
   public void testCanonicalDecomposition() {
     assertQ(

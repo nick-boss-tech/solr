@@ -16,12 +16,11 @@
  */
 package org.apache.solr.client.api.model;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Map;
-import java.util.Set;
 
+/** Attributes to modify on an existing collection. */
 @JsonIgnoreProperties(ignoreUnknown = true)
 public class ModifyCollectionRequestBody {
   @JsonProperty public Integer replicationFactor;
@@ -32,11 +31,7 @@ public class ModifyCollectionRequestBody {
 
   @JsonProperty public Boolean perReplicaState;
 
-  @JsonProperty public Map<String, String> properties;
+  @JsonProperty public Map<String, Object> properties;
 
   @JsonProperty public String async;
-
-  // Maintained to support the v1 capability of "unsetting" properties by including them as
-  // empty-string
-  @JsonIgnore public Set<String> unset;
 }

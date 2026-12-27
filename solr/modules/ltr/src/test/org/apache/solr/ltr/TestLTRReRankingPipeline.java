@@ -18,7 +18,7 @@ package org.apache.solr.ltr;
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -43,8 +43,8 @@ import org.apache.solr.ltr.model.LTRScoringModel;
 import org.apache.solr.ltr.model.TestLinearModel;
 import org.apache.solr.ltr.norm.IdentityNormalizer;
 import org.apache.solr.ltr.norm.Normalizer;
-import org.apache.solr.request.LocalSolrQueryRequest;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -56,7 +56,7 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   private static final SolrResourceLoader solrResourceLoader =
-      new SolrResourceLoader(Paths.get("").toAbsolutePath());
+      new SolrResourceLoader(Path.of("").toAbsolutePath());
 
   @BeforeClass
   public static void setup() throws Exception {
@@ -66,7 +66,7 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
   private static List<Feature> makeFieldValueFeatures(int[] featureIds, String field) {
     final List<Feature> features = new ArrayList<>();
     for (final int i : featureIds) {
-      final Map<String, Object> params = new HashMap<String, Object>();
+      final Map<String, Object> params = new HashMap<>();
       params.put("field", field);
       final Feature f =
           Feature.getInstance(
@@ -112,7 +112,7 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
     assertU(commit());
 
     try (SolrQueryRequest solrQueryRequest =
-        new LocalSolrQueryRequest(h.getCore(), new ModifiableSolrParams())) {
+        new SolrQueryRequestBase(h.getCore(), new ModifiableSolrParams())) {
 
       final BooleanQuery.Builder bqBuilder = new BooleanQuery.Builder();
       bqBuilder.add(new TermQuery(new Term("field", "wizard")), BooleanClause.Occur.SHOULD);
@@ -120,14 +120,13 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
       final SolrIndexSearcher searcher = solrQueryRequest.getSearcher();
       // first run the standard query
       TopDocs hits = searcher.search(bqBuilder.build(), 10);
-      assertEquals(2, hits.totalHits.value);
+      assertEquals(2, hits.totalHits.value());
       assertEquals("0", searcher.getDocFetcher().doc(hits.scoreDocs[0].doc).get("id"));
       assertEquals("1", searcher.getDocFetcher().doc(hits.scoreDocs[1].doc).get("id"));
 
       final List<Feature> features = makeFieldValueFeatures(new int[] {0, 1, 2}, "finalScore");
       final List<Normalizer> norms =
-          new ArrayList<Normalizer>(
-              Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+          new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
       final List<Feature> allFeatures =
           makeFieldValueFeatures(new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, "finalScore");
       final LTRScoringModel ltrScoringModel =
@@ -162,7 +161,7 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
     assertU(commit());
 
     try (SolrQueryRequest solrQueryRequest =
-        new LocalSolrQueryRequest(h.getCore(), new ModifiableSolrParams())) {
+        new SolrQueryRequestBase(h.getCore(), new ModifiableSolrParams())) {
       // Do ordinary BooleanQuery:
       final BooleanQuery.Builder bqBuilder = new BooleanQuery.Builder();
       bqBuilder.add(new TermQuery(new Term("field", "wizard")), BooleanClause.Occur.SHOULD);
@@ -171,7 +170,7 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
 
       // first run the standard query
       TopDocs hits = searcher.search(bqBuilder.build(), 10);
-      assertEquals(5, hits.totalHits.value);
+      assertEquals(5, hits.totalHits.value());
 
       assertEquals("0", searcher.getDocFetcher().doc(hits.scoreDocs[0].doc).get("id"));
       assertEquals("1", searcher.getDocFetcher().doc(hits.scoreDocs[1].doc).get("id"));
@@ -181,8 +180,7 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
 
       final List<Feature> features = makeFieldValueFeatures(new int[] {0, 1, 2}, "finalScoreFloat");
       final List<Normalizer> norms =
-          new ArrayList<Normalizer>(
-              Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+          new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
       final List<Feature> allFeatures =
           makeFieldValueFeatures(new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, "finalScoreFloat");
       final Double featureWeight = 0.1;
@@ -235,37 +233,38 @@ public class TestLTRReRankingPipeline extends SolrTestCaseJ4 {
   @Test
   public void testDocParam() throws Exception {
     try (SolrQueryRequest solrQueryRequest =
-        new LocalSolrQueryRequest(h.getCore(), new ModifiableSolrParams())) {
+        new SolrQueryRequestBase(h.getCore(), new ModifiableSolrParams())) {
       List<Feature> features = makeFieldValueFeatures(new int[] {0}, "finalScore");
       List<Normalizer> norms =
-          new ArrayList<Normalizer>(
-              Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+          new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
       List<Feature> allFeatures = makeFieldValueFeatures(new int[] {0}, "finalScore");
       MockModel ltrScoringModel = new MockModel("test", features, norms, "test", allFeatures, null);
       LTRScoringQuery query = new LTRScoringQuery(ltrScoringModel);
       query.setRequest(solrQueryRequest);
       LTRScoringQuery.ModelWeight wgt = query.createWeight(null, ScoreMode.COMPLETE, 1f);
-      LTRScoringQuery.ModelWeight.ModelScorer modelScr = wgt.scorer(null);
+      LTRScoringQuery.ModelWeight.ModelScorer modelScr = wgt.modelScorer(null);
       modelScr.getDocInfo().setOriginalDocScore(1f);
       for (final Scorable.ChildScorable feat : modelScr.getChildren()) {
         assertNotNull(
-            ((Feature.FeatureWeight.FeatureScorer) feat.child).getDocInfo().getOriginalDocScore());
+            ((Feature.FeatureWeight.FeatureScorer) feat.child())
+                .getDocInfo()
+                .getOriginalDocScore());
       }
 
       features = makeFieldValueFeatures(new int[] {0, 1, 2}, "finalScore");
-      norms =
-          new ArrayList<Normalizer>(
-              Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+      norms = new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
       allFeatures = makeFieldValueFeatures(new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, "finalScore");
       ltrScoringModel = new MockModel("test", features, norms, "test", allFeatures, null);
       query = new LTRScoringQuery(ltrScoringModel);
       query.setRequest(solrQueryRequest);
       wgt = query.createWeight(null, ScoreMode.COMPLETE, 1f);
-      modelScr = wgt.scorer(null);
+      modelScr = wgt.modelScorer(null);
       modelScr.getDocInfo().setOriginalDocScore(1f);
       for (final Scorable.ChildScorable feat : modelScr.getChildren()) {
         assertNotNull(
-            ((Feature.FeatureWeight.FeatureScorer) feat.child).getDocInfo().getOriginalDocScore());
+            ((Feature.FeatureWeight.FeatureScorer) feat.child())
+                .getDocInfo()
+                .getOriginalDocScore());
       }
     }
   }

@@ -16,7 +16,6 @@
  */
 package org.apache.solr.metrics;
 
-import com.codahale.metrics.MetricRegistry;
 import java.util.Objects;
 import org.apache.solr.core.SolrInfoBean;
 
@@ -30,7 +29,7 @@ public final class SolrMetricInfo {
    * Creates a new instance of {@link SolrMetricInfo}.
    *
    * @param category the category of the metric (e.g. `QUERY`)
-   * @param scope the scope of the metric (e.g. `/admin/ping`)
+   * @param scope the scope of the metric (e.g. `/admin/segments`)
    * @param name the name of the metric (e.g. `Requests`)
    */
   public SolrMetricInfo(SolrInfoBean.Category category, String scope, String name) {
@@ -64,17 +63,6 @@ public final class SolrMetricInfo {
       name = fullName.substring(names[0].length() + names[1].length() + 2);
     }
     return new SolrMetricInfo(category, scope, name);
-  }
-
-  /**
-   * Returns the metric name defined by this object. For example, if the name is `Requests`, scope
-   * is `/admin/ping`, and category is `QUERY`, then the metric name is
-   * `QUERY./admin/ping.Requests`.
-   *
-   * @return the metric name defined by this object
-   */
-  public String getMetricName() {
-    return MetricRegistry.name(category.toString(), scope, name);
   }
 
   @Override

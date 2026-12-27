@@ -16,6 +16,7 @@
  */
 package org.apache.solr.common.util;
 
+import java.io.IOException;
 import java.util.AbstractMap;
 import java.util.AbstractSet;
 import java.util.ArrayList;
@@ -24,6 +25,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import org.apache.solr.common.MapWriter;
+import org.apache.solr.common.params.SolrParams;
 
 /**
  * <code>SimpleOrderedMap</code> is a {@link NamedList} where access by key is more important than
@@ -40,7 +43,20 @@ import java.util.Set;
  * hold data to be serialized. It aims to minimize overhead and to be efficient at adding new
  * elements.
  */
-public class SimpleOrderedMap<T> extends NamedList<T> implements Map<String, T> {
+public final class SimpleOrderedMap<T> extends NamedList<T> implements Map<String, T> {
+
+  private static final long serialVersionUID = -8705511030983987520L;
+
+  /**
+   * System property (or env var {@code SOLR_SIMPLEORDEREDMAP_ASSERTUNIQUEKEYS}) that makes {@link
+   * #add} and {@link #addAll(NamedList)} assert that the key is not already present, so that code
+   * relying on repeated keys shows up in tests. Defaults to the {@code tests.nightly} system
+   * property; the check is an {@code assert}, so it costs nothing when assertions are disabled.
+   */
+  public static final String ASSERT_UNIQUE_KEYS_PROP = "solr.simpleOrderedMap.assertUniqueKeys";
+
+  private static final boolean ASSERT_UNIQUE_KEYS =
+      EnvUtils.getPropertyAsBool(ASSERT_UNIQUE_KEYS_PROP, Boolean.getBoolean("tests.nightly"));
 
   private static final SimpleOrderedMap<Object> EMPTY = new SimpleOrderedMap<>(List.of());
 
@@ -56,12 +72,8 @@ public class SimpleOrderedMap<T> extends NamedList<T> implements Map<String, T> 
   /**
    * Creates an instance backed by an explicitly specified list of pairwise names/values.
    *
-   * <p>TODO: this method was formerly public, now that it's not we can change the impl details of
-   * this class to be based on a Map.Entry[]
-   *
    * @param nameValuePairs underlying List which should be used to implement a SimpleOrderedMap;
    *     modifying this List will affect the SimpleOrderedMap.
-   * @lucene.internal
    */
   private SimpleOrderedMap(List<Object> nameValuePairs) {
     super(nameValuePairs);
@@ -71,7 +83,48 @@ public class SimpleOrderedMap<T> extends NamedList<T> implements Map<String, T> 
     super(nameValuePairs);
   }
 
-  // TODO override asShallowMap in Solr 10
+  /** Can convert a {@link SolrParams} and other things. */
+  public SimpleOrderedMap(MapWriter mapWriter) {
+    try {
+      mapWriter.writeMap(
+          new EntryWriter() {
+            @SuppressWarnings("unchecked")
+            @Override
+            public EntryWriter put(CharSequence k, Object v) throws IOException {
+              SimpleOrderedMap.this.add(k.toString(), (T) v);
+              return this;
+            }
+          });
+    } catch (IOException e) {
+      throw new RuntimeException(e); // impossible?
+    }
+  }
+
+  /**
+   * {@inheritDoc}
+   *
+   * <p>Keys are expected to be unique; see {@link #ASSERT_UNIQUE_KEYS_PROP}. To replace a value use
+   * {@link #put}; if repeated keys are intended, use a {@link NamedList}.
+   */
+  @Override
+  public void add(String name, T val) {
+    assert !ASSERT_UNIQUE_KEYS || name == null || indexOf(name, 0) < 0
+        : "SimpleOrderedMap already contains key '"
+            + name
+            + "'; keys must not repeat (use put to replace, or a NamedList for repeated keys)";
+    super.add(name, val);
+  }
+
+  @Override
+  public boolean addAll(NamedList<? extends T> nl) {
+    if (ASSERT_UNIQUE_KEYS) {
+      for (int i = 0; i < nl.size(); i++) {
+        add(nl.getName(i), nl.getVal(i));
+      }
+      return nl.size() > 0;
+    }
+    return super.addAll(nl);
+  }
 
   @Override
   public SimpleOrderedMap<T> clone() {
@@ -79,6 +132,34 @@ public class SimpleOrderedMap<T> extends NamedList<T> implements Map<String, T> 
     newList.addAll(nvPairs);
     return new SimpleOrderedMap<>(newList);
   }
+
+  @Override
+  public SimpleOrderedMap<T> getImmutableCopy() {
+    return new SimpleOrderedMap<>(immutablePairs());
+  }
+
+  @SuppressWarnings("EqualsDoesntCheckParameterClass")
+  @Override
+  public boolean equals(Object obj) {
+
+    if (obj == this) {
+      return true;
+    }
+    // comparing the nvPairs is more efficient compared to Map.equals
+    if (obj instanceof SimpleOrderedMap<?> other) {
+      if (other.nvPairs.equals(this.nvPairs)) {
+        return true;
+      }
+    }
+    return new InnerMap().equals(obj); // Use AbstractMap's code
+  }
+
+  @Override
+  public int hashCode() {
+    return new InnerMap().hashCode(); // Use AbstractMap's code
+  }
+
+  // toString is inherited and implements the Map contract (and this is tested)
 
   @Override
   public boolean isEmpty() {
@@ -114,9 +195,7 @@ public class SimpleOrderedMap<T> extends NamedList<T> implements Map<String, T> 
       add(key, value);
       return null;
     } else {
-      T t = get(key);
-      setVal(idx, value);
-      return t;
+      return setVal(idx, value);
     }
   }
 

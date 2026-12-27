@@ -30,8 +30,8 @@ import java.nio.ByteBuffer;
 import java.nio.channels.SeekableByteChannel;
 import java.nio.file.FileSystems;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.nio.file.StandardOpenOption;
 import java.util.ArrayList;
 import java.util.Date;
@@ -39,7 +39,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -47,9 +46,10 @@ import net.jcip.annotations.NotThreadSafe;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.lucene.util.IOUtils;
 import org.apache.solr.client.solrj.SolrServerException;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.FileStoreApi;
 import org.apache.solr.common.SolrException;
-import org.apache.solr.common.cloud.SolrZkClient;
+import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.SolrPaths;
@@ -63,20 +63,19 @@ import org.slf4j.LoggerFactory;
 @NotThreadSafe
 public class DistribFileStore implements FileStore {
   static final long MAX_PKG_SIZE =
-      Long.parseLong(System.getProperty("max.file.store.size", String.valueOf(100 * 1024 * 1024)));
+      EnvUtils.getPropertyAsLong("solr.filestore.filesize.max", (long) (100 * 1024 * 1024));
 
-  /** This is where al the files in the package store are listed */
+  /** This is where all the files in the package store are listed */
   static final String ZK_PACKAGESTORE = "/packagestore";
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private final CoreContainer coreContainer;
-  private Map<String, FileInfo> tmpFiles = new ConcurrentHashMap<>();
 
   private final Path solrHome;
 
   public DistribFileStore(CoreContainer coreContainer) {
     this.coreContainer = coreContainer;
-    this.solrHome = Paths.get(this.coreContainer.getSolrHome());
+    this.solrHome = this.coreContainer.getSolrHome();
   }
 
   @Override
@@ -109,13 +108,6 @@ public class DistribFileStore implements FileStore {
 
     FileInfo(String path) {
       this.path = path;
-    }
-
-    ByteBuffer getFileData(boolean validate) throws IOException {
-      if (fileData == null) {
-        fileData = ByteBuffer.wrap(Files.readAllBytes(getRealPath(path)));
-      }
-      return fileData;
     }
 
     public String getMetaPath() {
@@ -183,13 +175,11 @@ public class DistribFileStore implements FileStore {
       ByteBuffer metadata;
       Map<?, ?> m;
 
-      InputStream is = null;
       var solrClient = coreContainer.getDefaultHttpSolrClient();
 
       try {
         final var metadataRequest = new FileStoreApi.GetFile(getMetaPath());
-        final var client = coreContainer.getSolrClientCache().getHttpSolrClient(baseUrl);
-        final var response = metadataRequest.process(client);
+        final var response = metadataRequest.processWithBaseUrl(solrClient, baseUrl, null);
         try (final var responseStream = response.getResponseStreamIfSuccessful()) {
           metadata = Utils.newBytesConsumer((int) MAX_PKG_SIZE).accept(responseStream);
           m =
@@ -198,14 +188,12 @@ public class DistribFileStore implements FileStore {
         }
       } catch (Exception e) {
         throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "Error fetching metadata", e);
-      } finally {
-        org.apache.solr.common.util.IOUtils.closeQuietly(is);
       }
 
-      ByteBuffer filedata = null;
+      ByteBuffer filedata;
       try {
         final var fileRequest = new FileStoreApi.GetFile(path);
-        final var fileResponse = solrClient.requestWithBaseUrl(baseUrl, null, fileRequest);
+        final var fileResponse = fileRequest.processWithBaseUrl(solrClient, baseUrl, null);
         try (final var stream = fileResponse.getResponseStreamIfSuccessful()) {
           filedata = Utils.newBytesConsumer((int) MAX_PKG_SIZE).accept(stream);
         }
@@ -226,8 +214,6 @@ public class DistribFileStore implements FileStore {
         return true;
       } catch (IOException ioe) {
         throw new SolrException(SERVER_ERROR, "Error persisting file", ioe);
-      } finally {
-        org.apache.solr.common.util.IOUtils.closeQuietly(is);
       }
     }
 
@@ -239,8 +225,8 @@ public class DistribFileStore implements FileStore {
           String baseUrl =
               coreContainer.getZkController().getZkStateReader().getBaseUrlV2ForNodeName(liveNode);
           final var metadataRequest = new FileStoreApi.GetMetadata(path);
-          final var client = coreContainer.getSolrClientCache().getHttpSolrClient(baseUrl);
-          final var metadataResponse = metadataRequest.process(client).getParsed();
+          final var client = coreContainer.getDefaultHttpSolrClient();
+          final var metadataResponse = metadataRequest.processWithBaseUrl(client, baseUrl, null);
           boolean nodeHasBlob =
               metadataResponse.files != null && metadataResponse.files.containsKey(path);
 
@@ -262,13 +248,11 @@ public class DistribFileStore implements FileStore {
 
     @SuppressWarnings("unchecked")
     MetaData readMetaData() throws IOException {
-      Path file = getRealPath(getMetaPath());
-      if (Files.exists(file)) {
-        try (InputStream fis = Files.newInputStream(file)) {
-          return new MetaData((Map<String, Object>) Utils.fromJSON(fis));
-        }
+      try (InputStream fis = Files.newInputStream(getRealPath(getMetaPath()))) {
+        return new MetaData((Map<String, Object>) Utils.fromJSON(fis));
+      } catch (NoSuchFileException e) {
+        return null;
       }
-      return null;
     }
 
     public FileDetails getDetails() {
@@ -286,7 +270,15 @@ public class DistribFileStore implements FileStore {
 
         @Override
         public Date getTimeStamp() {
-          return new Date(realPath().toFile().lastModified());
+          try {
+            return new Date(Files.getLastModifiedTime(realPath()).toMillis());
+          } catch (NoSuchFileException e) {
+            // File was deleted concurrently between listing and reading its attributes.
+            return null;
+          } catch (IOException e) {
+            throw new SolrException(
+                SERVER_ERROR, "Failed to retrieve the last modified time for: " + realPath(), e);
+          }
         }
 
         @Override
@@ -296,7 +288,15 @@ public class DistribFileStore implements FileStore {
 
         @Override
         public long size() {
-          return realPath().toFile().length();
+          try {
+            return Files.size(realPath());
+          } catch (NoSuchFileException e) {
+            // File was deleted concurrently between listing and reading its attributes.
+            return -1;
+          } catch (IOException e) {
+            throw new SolrException(
+                SERVER_ERROR, "Failed to retrieve the file size for: " + realPath(), e);
+          }
         }
 
         @Override
@@ -334,81 +334,64 @@ public class DistribFileStore implements FileStore {
 
   private void distribute(FileInfo info) {
     try {
-      String dirName = info.path.substring(0, info.path.lastIndexOf('/'));
+
       coreContainer
           .getZkController()
           .getZkClient()
-          .makePath(ZK_PACKAGESTORE + dirName, false, true);
-      coreContainer
-          .getZkController()
-          .getZkClient()
-          .create(
+          .makePath(
               ZK_PACKAGESTORE + info.path,
               info.getDetails().getMetaData().sha512.getBytes(UTF_8),
               CreateMode.PERSISTENT,
-              true);
+              null,
+              false,
+              0);
+
     } catch (Exception e) {
       throw new SolrException(SERVER_ERROR, "Unable to create an entry in ZK", e);
     }
-    tmpFiles.put(info.path, info);
 
     List<String> nodes = FileStoreUtils.fetchAndShuffleRemoteLiveNodes(coreContainer);
     int i = 0;
     int FETCHFROM_SRC = 50;
     String myNodeName = coreContainer.getZkController().getNodeName();
-    String getFrom = "";
-    try {
-      for (String node : nodes) {
-        String baseUrl =
-            coreContainer.getZkController().getZkStateReader().getBaseUrlV2ForNodeName(node);
+    for (String node : nodes) {
+      String baseUrl =
+          coreContainer.getZkController().getZkStateReader().getBaseUrlV2ForNodeName(node);
 
-        String nodeToFetchFrom;
-        if (i < FETCHFROM_SRC) {
-          // this is to protect very large clusters from overwhelming a single node
-          // the first FETCHFROM_SRC nodes will be asked to fetch from this node.
-          // it's there in  the memory now. So , it must be served fast
-          nodeToFetchFrom = myNodeName;
-        } else {
-          if (i == FETCHFROM_SRC) {
-            // This is just an optimization
-            // at this point a bunch of nodes are already downloading from me
-            // I'll wait for them to finish before asking other nodes to download from each other
-            try {
-              Thread.sleep(2 * 1000);
-            } catch (Exception e) {
-            }
+      String nodeToFetchFrom;
+      if (i < FETCHFROM_SRC) {
+        // this is to protect very large clusters from overwhelming a single node
+        // the first FETCHFROM_SRC nodes will be asked to fetch from this node.
+        // it's there in the memory now. So, it must be served fast
+        nodeToFetchFrom = myNodeName;
+      } else {
+        if (i == FETCHFROM_SRC) {
+          // This is just an optimization
+          // at this point a bunch of nodes are already downloading from me.
+          // I'll wait for them to finish before asking other nodes to download from each other
+          try {
+            Thread.sleep(2 * 1000);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
           }
-          // trying to avoid the thundering herd problem when there are a very large number of
-          // nodes others should try to fetch it from any node where it is available. By now,
-          // almost FETCHFROM_SRC other nodes may have it
-          nodeToFetchFrom = "*";
         }
-        try {
-          final var pullFileRequest = new FileStoreApi.FetchFile(info.path);
-          pullFileRequest.setGetFrom(nodeToFetchFrom);
-          final var client = coreContainer.getSolrClientCache().getHttpSolrClient(baseUrl);
-          // fire and forget
-          pullFileRequest.process(client).getParsed();
-        } catch (Exception e) {
-          log.info("Node: {} failed to respond for file fetch notification", node, e);
-          // ignore the exception
-          // some nodes may be down or not responding
-        }
-        i++;
+        // trying to avoid the thundering herd problem when there are a very large number of
+        // nodes others should try to fetch it from any node where it is available. By now,
+        // almost FETCHFROM_SRC other nodes may have it
+        nodeToFetchFrom = "*";
       }
-    } finally {
-      coreContainer
-          .getUpdateShardHandler()
-          .getUpdateExecutor()
-          .submit(
-              () -> {
-                try {
-                  Thread.sleep(10 * 1000);
-                } finally {
-                  tmpFiles.remove(info.path);
-                }
-                return null;
-              });
+      try {
+        final var pullFileRequest = new FileStoreApi.FetchFile(info.path);
+        pullFileRequest.setGetFrom(nodeToFetchFrom);
+        final var client = coreContainer.getDefaultHttpSolrClient();
+        // fire and forget
+        pullFileRequest.processWithBaseUrl(client, baseUrl, null);
+      } catch (Exception e) {
+        log.info("Node: {} failed to respond for file fetch notification", node, e);
+        // ignore the exception
+        // some nodes may be down or not responding
+      }
+      i++;
     }
   }
 
@@ -443,7 +426,7 @@ public class DistribFileStore implements FileStore {
   }
 
   @Override
-  public void get(String path, Consumer<FileEntry> consumer, boolean fetchmissing)
+  public void get(String path, Consumer<FileEntry> consumer, boolean fetchMissing)
       throws IOException {
     Path file = getRealPath(path);
     String simpleName = file.getFileName().toString();
@@ -470,7 +453,6 @@ public class DistribFileStore implements FileStore {
     if (!fi.exists(true, false)) {
       throw new SolrException(BAD_REQUEST, "No such file : " + path);
     }
-    fi.getFileData(true);
     distribute(fi);
   }
 
@@ -501,6 +483,7 @@ public class DistribFileStore implements FileStore {
 
   @Override
   public void delete(String path) {
+    deleteZKFileEntry(path);
     deleteLocal(path);
     List<String> nodes = FileStoreUtils.fetchAndShuffleRemoteLiveNodes(coreContainer);
 
@@ -511,7 +494,7 @@ public class DistribFileStore implements FileStore {
       String baseUrl =
           coreContainer.getZkController().getZkStateReader().getBaseUrlV2ForNodeName(node);
       try {
-        var solrClient = coreContainer.getDefaultHttpSolrClient();
+        var solrClient = (HttpJettySolrClient) coreContainer.getDefaultHttpSolrClient();
         // invoke delete command on all nodes asynchronously
         solrClient.requestWithBaseUrl(baseUrl, client -> client.requestAsync(solrRequest));
       } catch (SolrServerException | IOException e) {
@@ -528,7 +511,7 @@ public class DistribFileStore implements FileStore {
   private void checkInZk(String path) {
     try {
       // fail if file exists
-      if (coreContainer.getZkController().getZkClient().exists(ZK_PACKAGESTORE + path, true)) {
+      if (coreContainer.getZkController().getZkClient().exists(ZK_PACKAGESTORE + path)) {
         throw new SolrException(BAD_REQUEST, "The path exist ZK, delete and retry");
       }
 
@@ -552,11 +535,7 @@ public class DistribFileStore implements FileStore {
       @SuppressWarnings({"rawtypes"})
       List l = null;
       try {
-        l =
-            coreContainer
-                .getZkController()
-                .getZkClient()
-                .getChildren(ZK_PACKAGESTORE + path, null, true);
+        l = coreContainer.getZkController().getZkClient().getChildren(ZK_PACKAGESTORE + path, null);
       } catch (KeeperException.NoNodeException e) {
         // does not matter
       }
@@ -564,7 +543,6 @@ public class DistribFileStore implements FileStore {
         @SuppressWarnings({"rawtypes"})
         List myFiles = list(path, s -> true);
         for (Object f : l) {
-          // TODO: https://issues.apache.org/jira/browse/SOLR-15426
           // l should be a List<String> and myFiles should be a List<FileDetails>, so contains
           // should always return false!
           if (!myFiles.contains(f)) {
@@ -668,11 +646,17 @@ public class DistribFileStore implements FileStore {
     return result;
   }
 
-  public static void deleteZKFileEntry(SolrZkClient client, String path) {
+  private void deleteZKFileEntry(String path) {
     try {
-      client.delete(ZK_PACKAGESTORE + path, -1, true);
-    } catch (KeeperException | InterruptedException e) {
-      log.error("", e);
+      coreContainer.getZkController().getZkClient().delete(ZK_PACKAGESTORE + path, -1);
+    } catch (KeeperException.NoNodeException e) {
+      // The entry may already be absent during cleanup.
+    } catch (KeeperException e) {
+      throw new SolrException(SERVER_ERROR, "Unable to delete the ZooKeeper entry for " + path, e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new SolrException(
+          SERVER_ERROR, "Interrupted deleting the ZooKeeper entry for " + path, e);
     }
   }
 }

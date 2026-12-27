@@ -19,7 +19,6 @@ package org.apache.solr.handler.admin.api;
 
 import static org.apache.solr.client.solrj.request.beans.V2ApiConstants.ROUTER_KEY;
 import static org.apache.solr.client.solrj.request.beans.V2ApiConstants.SHARD_NAMES;
-import static org.apache.solr.cloud.Overseer.QUEUE_OPERATION;
 import static org.apache.solr.cloud.api.collections.CollectionHandlingUtils.CREATE_NODE_SET;
 import static org.apache.solr.cloud.api.collections.CollectionHandlingUtils.CREATE_NODE_SET_SHUFFLE;
 import static org.apache.solr.cloud.api.collections.CollectionHandlingUtils.NUM_SLICES;
@@ -36,14 +35,12 @@ import static org.apache.solr.common.params.CollectionAdminParams.TLOG_REPLICAS;
 import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
 import static org.apache.solr.common.params.CommonAdminParams.WAIT_FOR_FINAL_STATE;
 import static org.apache.solr.common.params.CoreAdminParams.NAME;
-import static org.apache.solr.handler.admin.CollectionsHandler.DEFAULT_COLLECTION_OP_TIMEOUT;
 import static org.apache.solr.handler.admin.CollectionsHandler.waitForActiveCollection;
 import static org.apache.solr.handler.api.V2ApiUtils.flattenMapWithPrefix;
 import static org.apache.solr.security.PermissionNameProvider.Name.COLL_EDIT_PERM;
 
 import jakarta.inject.Inject;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
@@ -53,7 +50,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
-import org.apache.solr.client.api.endpoint.CollectionApis;
+import org.apache.solr.client.api.endpoint.CreateCollectionApi;
 import org.apache.solr.client.api.model.CreateCollectionRequestBody;
 import org.apache.solr.client.api.model.CreateCollectionRouterProperties;
 import org.apache.solr.client.api.model.SubResponseAccumulatingJerseyResponse;
@@ -62,8 +59,6 @@ import org.apache.solr.client.solrj.request.beans.V2ApiConstants;
 import org.apache.solr.client.solrj.util.SolrIdentifierValidator;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ClusterProperties;
-import org.apache.solr.common.cloud.SolrZkClient;
-import org.apache.solr.common.cloud.ZkMaintenanceUtils;
 import org.apache.solr.common.cloud.ZkNodeProps;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.params.CollectionAdminParams;
@@ -73,19 +68,16 @@ import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.util.CollectionUtil;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.CoreContainer;
-import org.apache.solr.handler.admin.CollectionsHandler;
 import org.apache.solr.jersey.PermissionName;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
-import org.apache.zookeeper.CreateMode;
-import org.apache.zookeeper.KeeperException;
 
 /**
  * V2 API for creating a SolrCLoud collection
  *
  * <p>This API is analogous to the v1 /admin/collections?action=CREATE command.
  */
-public class CreateCollection extends AdminAPIBase implements CollectionApis.Create {
+public class CreateCollection extends AdminAPIBase implements CreateCollectionApi {
 
   @Inject
   public CreateCollection(
@@ -104,32 +96,21 @@ public class CreateCollection extends AdminAPIBase implements CollectionApis.Cre
       throw new SolrException(BAD_REQUEST, "Request body is missing but required");
     }
 
-    final SubResponseAccumulatingJerseyResponse response =
-        instantiateJerseyResponse(SubResponseAccumulatingJerseyResponse.class);
+    final var response = instantiateJerseyResponse(SubResponseAccumulatingJerseyResponse.class);
     final CoreContainer coreContainer = fetchAndValidateZooKeeperAwareCoreContainer();
     recordCollectionForLogAndTracing(requestBody.name, solrQueryRequest);
-
-    // We must always create a .system collection with only a single shard
-    if (CollectionAdminParams.SYSTEM_COLL.equals(requestBody.name)) {
-      requestBody.numShards = 1;
-      requestBody.shardNames = null;
-      createSysConfigSet(coreContainer);
-    }
 
     validateRequestBody(requestBody);
 
     // Populate any 'null' creation parameters that support COLLECTIONPROP defaults.
     populateDefaultsIfNecessary(coreContainer, requestBody);
 
-    final ZkNodeProps remoteMessage = createRemoteMessage(requestBody);
     final SolrResponse remoteResponse =
-        CollectionsHandler.submitCollectionApiCommand(
-            coreContainer,
-            coreContainer.getDistributedCollectionCommandRunner(),
-            remoteMessage,
+        submitRemoteMessageAndHandleResponse(
+            response,
             CollectionParams.CollectionAction.CREATE,
-            DEFAULT_COLLECTION_OP_TIMEOUT);
-    processRemoteResponse(response, remoteResponse, requestBody.async);
+            createRemoteMessage(requestBody),
+            requestBody.async);
 
     // Even if Overseer does wait for the collection to be created, it sees a different cluster
     // state than this node, so this wait is required to make sure the local node Zookeeper watches
@@ -164,7 +145,6 @@ public class CreateCollection extends AdminAPIBase implements CollectionApis.Cre
     final Map<String, Object> rawProperties = new HashMap<>();
     rawProperties.put("fromApi", "true");
 
-    rawProperties.put(QUEUE_OPERATION, CollectionParams.CollectionAction.CREATE.toLower());
     rawProperties.put(NAME, reqBody.name);
     rawProperties.put(COLL_CONF, reqBody.config);
     rawProperties.put(NUM_SLICES, reqBody.numShards);
@@ -177,7 +157,6 @@ public class CreateCollection extends AdminAPIBase implements CollectionApis.Cre
     rawProperties.put(WAIT_FOR_FINAL_STATE, reqBody.waitForFinalState);
     rawProperties.put(PER_REPLICA_STATE, reqBody.perReplicaState);
     rawProperties.put(ALIAS, reqBody.alias);
-    rawProperties.put(ASYNC, reqBody.async);
     if (reqBody.createReplicas == null || reqBody.createReplicas) {
       // The remote message expects a single comma-delimited string, so nodeSet requires flattening
       if (reqBody.nodeSet != null) {
@@ -234,48 +213,13 @@ public class CreateCollection extends AdminAPIBase implements CollectionApis.Cre
   private static Integer readIntegerDefaultFromClusterProp(
       CoreContainer coreContainer, String propName) throws IOException {
     final Object defaultValue =
-        new ClusterProperties(coreContainer.getZkController().getZkStateReader().getZkClient())
+        new ClusterProperties(coreContainer.getZkController().getZkClient())
             .getClusterProperty(
                 List.of(CollectionAdminParams.DEFAULTS, CollectionAdminParams.COLLECTION, propName),
                 null);
     if (defaultValue == null) return null;
 
     return Integer.valueOf(String.valueOf(defaultValue));
-  }
-
-  private static void createSysConfigSet(CoreContainer coreContainer)
-      throws KeeperException, InterruptedException {
-    SolrZkClient zk = coreContainer.getZkController().getZkStateReader().getZkClient();
-    ZkMaintenanceUtils.ensureExists(ZkStateReader.CONFIGS_ZKNODE, zk);
-    ZkMaintenanceUtils.ensureExists(
-        ZkStateReader.CONFIGS_ZKNODE + "/" + CollectionAdminParams.SYSTEM_COLL, zk);
-
-    try {
-      String path =
-          ZkStateReader.CONFIGS_ZKNODE + "/" + CollectionAdminParams.SYSTEM_COLL + "/schema.xml";
-      byte[] data;
-      try (InputStream inputStream =
-          CollectionsHandler.class.getResourceAsStream("/SystemCollectionSchema.xml")) {
-        assert inputStream != null;
-        data = inputStream.readAllBytes();
-      }
-      assert data != null && data.length > 0;
-      ZkMaintenanceUtils.ensureExists(path, data, CreateMode.PERSISTENT, zk);
-      path =
-          ZkStateReader.CONFIGS_ZKNODE
-              + "/"
-              + CollectionAdminParams.SYSTEM_COLL
-              + "/solrconfig.xml";
-      try (InputStream inputStream =
-          CollectionsHandler.class.getResourceAsStream("/SystemCollectionSolrConfig.xml")) {
-        assert inputStream != null;
-        data = inputStream.readAllBytes();
-      }
-      assert data != null && data.length > 0;
-      ZkMaintenanceUtils.ensureExists(path, data, CreateMode.PERSISTENT, zk);
-    } catch (IOException e) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e);
-    }
   }
 
   public static CreateCollectionRequestBody createRequestBodyFromV1Params(

@@ -16,10 +16,11 @@
  */
 package org.apache.solr.blockcache;
 
-import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.Set;
 import org.apache.lucene.index.IndexFileNames;
 import org.apache.lucene.store.Directory;
@@ -38,7 +39,7 @@ import org.slf4j.LoggerFactory;
 public class BlockDirectory extends FilterDirectory implements ShutdownAwareDirectory {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
-  public static final long BLOCK_SHIFT = Integer.getInteger("solr.hdfs.blockcache.blockshift", 13);
+  public static final long BLOCK_SHIFT = Integer.getInteger("solr.blockcache.blockshift", 13);
 
   public static final int BLOCK_SIZE = 1 << BLOCK_SHIFT;
   public static final long BLOCK_MOD = BLOCK_SIZE - 1L;
@@ -289,12 +290,12 @@ public class BlockDirectory extends FilterDirectory implements ShutdownAwareDire
 
   private long getFileModified(String name) throws IOException {
     if (in instanceof FSDirectory) {
-      File directory = ((FSDirectory) in).getDirectory().toFile();
-      File file = new File(directory, name);
-      if (!file.exists()) {
+      Path directory = ((FSDirectory) in).getDirectory();
+      Path file = directory.resolve(name);
+      if (!Files.exists(file)) {
         throw new FileNotFoundException("File [" + name + "] not found");
       }
-      return file.lastModified();
+      return Files.getLastModifiedTime(file).toMillis();
     } else {
       throw new UnsupportedOperationException();
     }
@@ -321,12 +322,13 @@ public class BlockDirectory extends FilterDirectory implements ShutdownAwareDire
     if (blockCacheFileTypes != null && !isCachableFile(name)) {
       return false;
     }
-    switch (context.context) {
-        // depending on params, we don't cache on merges or when only reading once
+    switch (context.context()) {
+      // depending on params, we don't cache on merges or when only reading once
       case MERGE:
         {
           return cacheMerges;
         }
+      /* TODO
       case READ:
         {
           if (context.readOnce) {
@@ -335,6 +337,7 @@ public class BlockDirectory extends FilterDirectory implements ShutdownAwareDire
             return true;
           }
         }
+        */
       default:
         {
           return true;
@@ -346,13 +349,13 @@ public class BlockDirectory extends FilterDirectory implements ShutdownAwareDire
   boolean useWriteCache(String name, IOContext context) {
     if (!blockCacheWriteEnabled || name.startsWith(IndexFileNames.PENDING_SEGMENTS)) {
       // for safety, don't bother caching pending commits.
-      // the cache does support renaming (renameCacheFile), but thats a scary optimization.
+      // the cache does support renaming (renameCacheFile), but that's a scary optimization.
       return false;
     }
     if (blockCacheFileTypes != null && !isCachableFile(name)) {
       return false;
     }
-    switch (context.context) {
+    switch (context.context()) {
       case MERGE:
         {
           // we currently don't cache any merge context writes

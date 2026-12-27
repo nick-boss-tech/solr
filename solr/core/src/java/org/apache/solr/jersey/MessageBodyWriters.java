@@ -17,7 +17,8 @@
 
 package org.apache.solr.jersey;
 
-import static org.apache.solr.client.solrj.impl.BinaryResponseParser.BINARY_CONTENT_TYPE_V2;
+import static org.apache.solr.client.solrj.response.JavaBinResponseParser.JAVABIN_CONTENT_TYPE_V2;
+import static org.apache.solr.jersey.RequestContextKeys.SOLR_PARAMS;
 import static org.apache.solr.jersey.RequestContextKeys.SOLR_QUERY_REQUEST;
 import static org.apache.solr.jersey.RequestContextKeys.SOLR_QUERY_RESPONSE;
 import static org.apache.solr.response.QueryResponseWriter.CONTENT_TYPE_TEXT_UTF8;
@@ -34,12 +35,14 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.annotation.Annotation;
 import java.lang.reflect.Type;
+import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.request.SolrQueryRequest;
-import org.apache.solr.response.BinaryResponseWriter;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.response.CSVResponseWriter;
+import org.apache.solr.response.JavaBinResponseWriter;
+import org.apache.solr.response.PrometheusResponseWriter;
 import org.apache.solr.response.QueryResponseWriter;
-import org.apache.solr.response.QueryResponseWriterUtil;
 import org.apache.solr.response.RawResponseWriter;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.response.XMLResponseWriter;
@@ -66,17 +69,17 @@ public class MessageBodyWriters {
     }
   }
 
-  @Produces(BINARY_CONTENT_TYPE_V2)
+  @Produces(JAVABIN_CONTENT_TYPE_V2)
   public static class JavabinMessageBodyWriter extends BaseMessageBodyWriter
       implements MessageBodyWriter<Object> {
     @Override
     public QueryResponseWriter createResponseWriter() {
-      return new BinaryResponseWriter();
+      return new JavaBinResponseWriter();
     }
 
     @Override
     public String getSupportedMediaType() {
-      return BINARY_CONTENT_TYPE_V2;
+      return JAVABIN_CONTENT_TYPE_V2;
     }
   }
 
@@ -108,6 +111,35 @@ public class MessageBodyWriters {
     }
   }
 
+  @Produces(PrometheusResponseWriter.CONTENT_TYPE_PROMETHEUS)
+  public static class PrometheusMessageBodyWriter extends BaseMessageBodyWriter
+      implements MessageBodyWriter<Object> {
+    @Override
+    public QueryResponseWriter createResponseWriter() {
+      return new PrometheusResponseWriter();
+    }
+
+    @Override
+    public String getSupportedMediaType() {
+      return PrometheusResponseWriter.CONTENT_TYPE_PROMETHEUS;
+    }
+  }
+
+  @Produces(PrometheusResponseWriter.CONTENT_TYPE_OPEN_METRICS)
+  public static class OpenmetricsMessageBodyWriter extends BaseMessageBodyWriter
+      implements MessageBodyWriter<Object> {
+    @Override
+    public QueryResponseWriter createResponseWriter() {
+      // same writer handles both Prometheus and OpenMetrics
+      return new PrometheusResponseWriter();
+    }
+
+    @Override
+    public String getSupportedMediaType() {
+      return PrometheusResponseWriter.CONTENT_TYPE_OPEN_METRICS;
+    }
+  }
+
   public abstract static class BaseMessageBodyWriter implements MessageBodyWriter<Object> {
 
     @Context protected ResourceContext resourceContext;
@@ -135,14 +167,19 @@ public class MessageBodyWriters {
         throws IOException, WebApplicationException {
       final ContainerRequestContext requestContext =
           resourceContext.getResource(ContainerRequestContext.class);
-      final SolrQueryRequest solrQueryRequest =
+      final SolrQueryRequest existingRequest =
           (SolrQueryRequest) requestContext.getProperty(SOLR_QUERY_REQUEST);
+      // Collection-scoped requests served by a non-hosting node have no SolrQueryRequest
+      final SolrQueryRequest solrQueryRequest =
+          existingRequest != null
+              ? existingRequest
+              : new SolrQueryRequestBase(
+                  null, (SolrParams) requestContext.getProperty(SOLR_PARAMS));
       final SolrQueryResponse solrQueryResponse =
           (SolrQueryResponse) requestContext.getProperty(SOLR_QUERY_RESPONSE);
 
       V2ApiUtils.squashIntoSolrResponseWithHeader(solrQueryResponse, toWrite);
-      QueryResponseWriterUtil.writeQueryResponse(
-          entityStream, responseWriter, solrQueryRequest, solrQueryResponse, mediaType.toString());
+      responseWriter.write(entityStream, solrQueryRequest, solrQueryResponse, mediaType.toString());
     }
   }
 }

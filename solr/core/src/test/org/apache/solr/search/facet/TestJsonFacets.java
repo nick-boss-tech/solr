@@ -17,6 +17,7 @@
 package org.apache.solr.search.facet;
 
 import com.carrotsearch.randomizedtesting.annotations.ParametersFactory;
+import com.carrotsearch.randomizedtesting.annotations.TimeoutSuite;
 import com.tdunning.math.stats.AVLTreeDigest;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -27,8 +28,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import org.apache.lucene.tests.util.LuceneTestCase;
+import org.apache.lucene.tests.util.TimeUnits;
 import org.apache.solr.JSONTestUtil;
 import org.apache.solr.SolrTestCaseHS;
 import org.apache.solr.client.solrj.SolrClient;
@@ -38,6 +41,8 @@ import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.request.macro.MacroExpander;
+import org.apache.solr.security.AllowListUrlChecker;
+import org.apache.solr.util.ErrorLogMuter;
 import org.apache.solr.util.hll.HLL;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -57,16 +62,17 @@ import org.junit.Test;
   "Lucene45",
   "Appending"
 })
+// Takes longer with tests.nightly.
+@TimeoutSuite(millis = 10 * TimeUnits.MINUTE)
 public class TestJsonFacets extends SolrTestCaseHS {
 
   private static SolrInstances servers; // for distributed testing
   private static int origTableSize;
   private static FacetField.FacetMethod origDefaultFacetMethod;
 
-  @SuppressWarnings("deprecation")
   @BeforeClass
   public static void beforeTests() throws Exception {
-    systemSetPropertySolrDisableUrlAllowList("true");
+    System.setProperty(AllowListUrlChecker.ENABLE_URL_ALLOW_LIST, "false");
     JSONTestUtil.failRepeatedKeys = true;
 
     origTableSize = FacetFieldProcessorByHashDV.MAXIMUM_STARTING_TABLE_SIZE;
@@ -90,10 +96,8 @@ public class TestJsonFacets extends SolrTestCaseHS {
     }
   }
 
-  @SuppressWarnings("deprecation")
   @AfterClass
   public static void afterTests() throws Exception {
-    systemClearPropertySolrDisableUrlAllowList();
     JSONTestUtil.failRepeatedKeys = false;
     FacetFieldProcessorByHashDV.MAXIMUM_STARTING_TABLE_SIZE = origTableSize;
     FacetField.FacetMethod.DEFAULT_METHOD = origDefaultFacetMethod;
@@ -112,7 +116,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
   @ParametersFactory
   public static Iterable<Object[]> parameters() {
     if (null != TEST_ONLY_ONE_FACET_METHOD) {
-      return Collections.singleton(new Object[] {TEST_ONLY_ONE_FACET_METHOD});
+      return Set.<Object[]>of(new Object[] {TEST_ONLY_ONE_FACET_METHOD});
     } else if (TEST_NIGHTLY) {
       // wrap each enum val in an Object[] and return as Iterable
       return () ->
@@ -123,8 +127,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
 
       // can't use LuceneTestCase.random() because we're not in the runner context yet
       String seed = System.getProperty("tests.seed", "");
-      return Collections.singleton(
-          new Object[] {methods[Math.abs(seed.hashCode()) % methods.length]});
+      return Set.<Object[]>of(new Object[] {methods[Math.abs(seed.hashCode()) % methods.length]});
     }
   }
 
@@ -159,7 +162,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
     String make_s = m.expand("${make_s}");
     String model_s = m.expand("${model_s}");
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     int nDocs = 99;
     String[] makes = {"honda", "toyota", "ford", null};
@@ -263,7 +266,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
   }
 
   public void indexSimple(Client client) throws Exception {
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
     client.add(
         sdoc(
             "id",
@@ -326,7 +329,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
 
   public void testMultiValuedBucketReHashing() throws Exception {
     Client client = Client.localClient();
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
     // we want a domain with a small number of documents, and more facet (point) values then docs so
     // that we force dvhash to increase the number of slots via resize...
     // (NOTE: normal resizing won't happen w/o at least 1024 slots, but test static overrides this
@@ -447,6 +450,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
   }
 
   @Test
+  @SuppressWarnings("try")
   public void testExplicitQueryDomain() throws Exception {
     Client client = Client.localClient();
     indexSimple(client);
@@ -528,24 +532,26 @@ public class TestJsonFacets extends SolrTestCaseHS {
     }
 
     { // an (effectively) empty query should produce an error
-      ignoreException("'query' domain can not be null");
-      ignoreException("'query' domain must not evaluate to an empty list");
-      for (String raw : Arrays.asList("null", "[ ]", "{param:bogus}")) {
-        expectThrows(
-            SolrException.class,
-            () -> {
-              assertJQ(
-                  req(
-                      "rows",
-                      "0",
-                      "q",
-                      "num_i:[0 TO *]",
-                      "json.facet",
-                      "{w: {type:terms, field:'where_s', "
-                          + "     facet: { c: { type:terms, field:'cat_s', domain: { query: "
-                          + raw
-                          + " }}}}}"));
-            });
+      try (ErrorLogMuter queryDomainNull = ErrorLogMuter.regex("'query' domain can not be null");
+          ErrorLogMuter queryDomainEmpty =
+              ErrorLogMuter.regex("'query' domain must not evaluate to an empty list")) {
+        for (String raw : Arrays.asList("null", "[ ]", "{param:bogus}")) {
+          expectThrows(
+              SolrException.class,
+              () -> {
+                assertJQ(
+                    req(
+                        "rows",
+                        "0",
+                        "q",
+                        "num_i:[0 TO *]",
+                        "json.facet",
+                        "{w: {type:terms, field:'where_s', "
+                            + "     facet: { c: { type:terms, field:'cat_s', domain: { query: "
+                            + raw
+                            + " }}}}}"));
+              });
+        }
       }
     }
   }
@@ -1202,7 +1208,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
   public void testNestedJoinDomain() throws Exception {
     Client client = Client.localClient();
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
     client.add(
         sdoc(
             "id", "1", "1_s", "A", "2_s", "A", "3_s", "C", "y_s", "B", "x_t", "x   z", "z_t",
@@ -1446,10 +1452,10 @@ public class TestJsonFacets extends SolrTestCaseHS {
 
   List<String> getAlternatives(String field) {
     int idx = field.lastIndexOf('_');
-    if (idx <= 0 || idx >= field.length()) return Collections.singletonList(field);
+    if (idx <= 0 || idx >= field.length()) return List.of(field);
     String suffix = field.substring(idx);
     String[] alternativeSuffixes = suffixMap.get(suffix);
-    if (alternativeSuffixes == null) return Collections.singletonList(field);
+    if (alternativeSuffixes == null) return List.of(field);
     String base = field.substring(0, idx);
     List<String> out = new ArrayList<>(alternativeSuffixes.length);
     for (String altS : alternativeSuffixes) {
@@ -1768,7 +1774,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
     String multi_ss = m.expand("${multi_ss}");
     String sparse_num_d = m.expand("${sparse_num_d}");
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     /* This code was not needed yet, but may be needed if we want to force empty shard results more often.
     // create a new indexing client that doesn't use one shard to better test for empty or non-existent results
@@ -1952,6 +1958,18 @@ public class TestJsonFacets extends SolrTestCaseHS {
         "facets=={ 'count':6, 'catA':{ 'count':2}, 'catA2':{ 'count':2}, 'catA3':{ 'count':2}}",
         "debug/facet-trace==" // just test for presence, not exact structure / values
         );
+
+    // the facet-trace query description must be serializable (e.g. javabin in distributed mode)
+    // even when the query class isn't public, as with a range on a docValues-only field
+    client.testJQ(
+        params(
+            debugP,
+            "q",
+            "*:*",
+            "json.facet",
+            "{ver:{query:'_version_:[0 TO 9223372036854775807]'}}"),
+        "facets=={ 'count':6, 'ver':{ 'count':6}}",
+        "debug/facet-trace/sub-facet/[0]/query=='_version_:[0 TO 9223372036854775807]'");
 
     // straight query facets
     client.testJQ(
@@ -3782,10 +3800,11 @@ public class TestJsonFacets extends SolrTestCaseHS {
    * @param extraSubFacet if an extra sub facet should be included, this hits slightly diff code
    *     paths
    */
+  @SuppressWarnings("ReferenceEquality")
   public void doTestPrelimSorting(
       final Client client, final boolean extraAgg, final boolean extraSubFacet) throws Exception {
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     List<SolrClient> clients = client.getClientProvider().all();
 
@@ -3797,6 +3816,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
     // (which will affect some assertions)
     final SolrClient shardA = clients.get(0);
     final SolrClient shardB = clients.get(clients.size() - 1);
+    // Identity check: same client instance means a single-node setup.
     final int numShardsWithData = (shardA == shardB) ? 1 : 2;
 
     // for simplicity, each foo_s "term" exists on each shard in the same number of docs as it's
@@ -4319,7 +4339,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
     List<SolrClient> clients = client.getClientProvider().all();
     assertTrue(clients.size() >= 3);
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     ModifiableSolrParams p = params("cat_s", "cat_s");
     String cat_s = p.get("cat_s");
@@ -4381,7 +4401,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
     String cat_s = m.expand("${cat_s}");
     String where_s = m.expand("${where_s}");
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     Random r = new Random(0); // make deterministic
     int numCat = 1;
@@ -4520,7 +4540,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
   public void doBlockJoin(Client client) throws Exception {
     ModifiableSolrParams p = params("rows", "0");
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     SolrInputDocument parent;
     parent = sdoc("id", "1", "type_s", "book", "book_s", "A", "v_t", "q");
@@ -4650,7 +4670,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
 
     final SolrParams p = params("rows", "0");
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     SolrInputDocument parent;
     parent = sdoc("id", "1", "type_s", "book", "book_s", "A", "v_t", "q");
@@ -4732,7 +4752,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
 
     final SolrParams p = params("rows", "0");
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     // build up a list of the docs we want to test with
     List<SolrInputDocument> docsToAdd = new ArrayList<>(10);
@@ -4914,7 +4934,7 @@ public class TestJsonFacets extends SolrTestCaseHS {
 
     final SolrParams p = params("rows", "0");
 
-    client.deleteByQuery("*:*", null);
+    client.deleteByQuery("*:*");
 
     List<SolrInputDocument> docsToAdd = new ArrayList<>(6);
     docsToAdd.add(sdoc("id", "1", "severity_mv", "Not Available", "severity_mv", "Low"));

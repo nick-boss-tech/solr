@@ -27,8 +27,8 @@ import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.SolrCore;
-import org.apache.solr.request.LocalSolrQueryRequest;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.search.join.CrossCollectionJoinQParser;
 import org.apache.solr.search.join.ScoreJoinQParserPlugin;
 import org.apache.solr.util.RefCounted;
@@ -146,6 +146,8 @@ public class JoinQParserPlugin extends QParserPlugin {
       final String v = qparser.localParams.get(QueryParsing.V);
       final String coreName;
 
+      ScoreJoinQParserPlugin.requireFromAndTo(fromField, toField);
+
       Query fromQuery;
       long fromCoreOpenTime = 0;
 
@@ -170,7 +172,7 @@ public class JoinQParserPlugin extends QParserPlugin {
         }
 
         RefCounted<SolrIndexSearcher> fromHolder = null;
-        LocalSolrQueryRequest otherReq = new LocalSolrQueryRequest(fromCore, qparser.params);
+        SolrQueryRequestBase otherReq = new SolrQueryRequestBase(fromCore, qparser.params);
         try {
           QParser parser = QParser.getParser(v, otherReq);
           fromQuery = parser.getQuery();

@@ -20,6 +20,7 @@ package org.apache.solr.cloud.api.collections;
 import static org.apache.solr.common.params.CollectionAdminParams.ALIAS;
 import static org.apache.solr.common.params.CollectionAdminParams.COLL_CONF;
 import static org.apache.solr.common.params.CollectionParams.CollectionAction.ADDREPLICA;
+import static org.apache.solr.common.params.CollectionParams.CollectionAction.CREATE;
 import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
 import static org.apache.solr.common.params.CommonAdminParams.WAIT_FOR_FINAL_STATE;
 import static org.apache.solr.common.params.CommonParams.NAME;
@@ -30,26 +31,25 @@ import static org.apache.solr.handler.admin.ConfigSetsHandler.getSuffixedNameFor
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import java.util.Objects;
-import java.util.Properties;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import org.apache.solr.client.solrj.cloud.AlreadyExistsException;
 import org.apache.solr.client.solrj.cloud.BadVersionException;
 import org.apache.solr.client.solrj.cloud.DelegatingCloudManager;
-import org.apache.solr.client.solrj.cloud.DelegatingClusterStateProvider;
 import org.apache.solr.client.solrj.cloud.DistribStateManager;
 import org.apache.solr.client.solrj.cloud.NotEmptyException;
 import org.apache.solr.client.solrj.cloud.SolrCloudManager;
 import org.apache.solr.client.solrj.cloud.VersionedData;
 import org.apache.solr.client.solrj.impl.ClusterStateProvider;
+import org.apache.solr.client.solrj.impl.DelegatingClusterStateProvider;
 import org.apache.solr.cloud.DistributedClusterStateUpdater;
 import org.apache.solr.cloud.Overseer;
 import org.apache.solr.cloud.RefreshCollectionMessage;
@@ -74,19 +74,18 @@ import org.apache.solr.common.cloud.ReplicaPosition;
 import org.apache.solr.common.cloud.ZkNodeProps;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.cloud.ZooKeeperException;
-import org.apache.solr.common.params.CollectionAdminParams;
 import org.apache.solr.common.params.CommonAdminParams;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.RetryUtil;
 import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.ConfigSetService;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.ConfigSetsHandler;
 import org.apache.solr.handler.component.ShardHandler;
-import org.apache.solr.handler.component.ShardRequest;
 import org.apache.solr.util.TimeOut;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.KeeperException;
@@ -97,18 +96,24 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private final CollectionCommandContext ccc;
 
-  public static final String PRS_DEFAULT_PROP = "solr.prs.default";
+  public static final String PRS_DEFAULT_PROP = "solr.cloud.prs.enabled";
+
+  // The alias write at the end of a create is retried a few times on a ZooKeeper error: the
+  // collection itself is complete by then, and a transient error should not fail the create.
+  private static final int ALIAS_CREATION_ATTEMPTS = 3;
+  private static final long ALIAS_CREATION_RETRY_PAUSE_MS = 200;
 
   public CreateCollectionCmd(CollectionCommandContext ccc) {
     this.ccc = ccc;
   }
 
   @Override
-  public void call(ClusterState clusterState, ZkNodeProps message, NamedList<Object> results)
+  public void call(AdminCmdContext adminCmdContext, ZkNodeProps message, NamedList<Object> results)
       throws Exception {
     if (ccc.getZkStateReader().aliasesManager != null) { // not a mock ZkStateReader
       ccc.getZkStateReader().aliasesManager.update();
     }
+    ClusterState clusterState = adminCmdContext.getClusterState();
     final Aliases aliases = ccc.getZkStateReader().getAliases();
     final String collectionName = message.getStr(NAME);
     final boolean waitForFinalState = message.getBool(WAIT_FOR_FINAL_STATE, false);
@@ -118,8 +123,8 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
     final boolean isPRS = message.getBool(CollectionStateProps.PER_REPLICA_STATE, prsDefault);
     if (log.isInfoEnabled()) {
       log.info(
-          "solr.prs.default : {} and collection prs : {}, isPRS : {}",
-          System.getProperty("solr.prs.default", null),
+          "solr.cloud.prs.enabled : {} and collection prs : {}, isPRS : {}",
+          prsDefault,
           message.getStr(CollectionStateProps.PER_REPLICA_STATE),
           isPRS);
     }
@@ -152,11 +157,11 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
 
     DocCollection newColl = null;
     final String collectionPath = DocCollection.getCollectionPath(collectionName);
+    // True once this command may have written the collection state. Any later failure then deletes
+    // the collection again, whatever the failure is, so that a failed create leaves nothing behind.
+    boolean stateWritten = false;
 
     try {
-
-      final String async = message.getStr(ASYNC);
-
       ZkStateReader zkStateReader = ccc.getZkStateReader();
       message.getProperties().put(COLL_CONF, configName);
 
@@ -176,6 +181,8 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
           collectionName,
           collectionParams,
           ccc.getCoreContainer().getConfigSetService());
+
+      ZkNodeProps m = cloneZkPropsWithOperation(message, CREATE);
 
       // Note that in code below there are two main execution paths: Overseer based cluster state
       // updates and distributed cluster state updates (look for isDistributedStateUpdate()
@@ -199,27 +206,47 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
 
         // TODO: Consider doing this for all collections, not just the PRS collections.
         ZkWriteCommand command =
-            new ClusterStateMutator(ccc.getSolrCloudManager())
-                .createCollection(clusterState, message);
-        byte[] data = Utils.toJSON(Collections.singletonMap(collectionName, command.collection));
-        ccc.getZkStateReader()
-            .getZkClient()
-            .create(collectionPath, data, CreateMode.PERSISTENT, true);
+            new ClusterStateMutator(ccc.getSolrCloudManager()).createCollection(clusterState, m);
+        byte[] data = Utils.toJSON(Map.of(collectionName, command.collection));
+        ccc.getZkStateReader().getZkClient().create(collectionPath, data, CreateMode.PERSISTENT);
+        stateWritten = true;
         clusterState = clusterState.copyWith(collectionName, command.collection);
         newColl = command.collection;
         ccc.submitIntraProcessMessage(new RefreshCollectionMessage(collectionName));
+
+        // ensure the local ZkStateReader sees the collection before returning, so callers get the
+        // same "collection exists" guarantee as the non-PRS path
+        try {
+          zkStateReader.waitForState(collectionName, 30, TimeUnit.SECONDS, Objects::nonNull);
+        } catch (TimeoutException e) {
+          throw new SolrException(
+              SolrException.ErrorCode.SERVER_ERROR,
+              "Could not fully create collection: " + collectionName,
+              e);
+        }
       } else {
+        // The check at the top of this command reads this node's cluster state view, which can
+        // lag behind ZooKeeper. The state update below creates the collection's state.json, so
+        // if one is already in ZooKeeper it belongs to an existing collection, and a failed
+        // create must not delete a collection this command did not create. This command holds
+        // the collection lock, so state found here is not its own.
+        if (zkStateReader.getZkClient().exists(collectionPath)) {
+          throw new SolrException(
+              SolrException.ErrorCode.BAD_REQUEST, "collection already exists: " + collectionName);
+        }
+        // set before submitting: a submission that fails may still have been applied
+        stateWritten = true;
         if (ccc.getDistributedClusterStateUpdater().isDistributedStateUpdate()) {
           // The message has been crafted by CollectionsHandler.CollectionOperation.CREATE_OP and
           // defines the QUEUE_OPERATION to be CollectionParams.CollectionAction.CREATE.
           ccc.getDistributedClusterStateUpdater()
               .doSingleStateUpdate(
                   DistributedClusterStateUpdater.MutatingCommand.ClusterCreateCollection,
-                  message,
+                  m,
                   ccc.getSolrCloudManager(),
                   ccc.getZkStateReader());
         } else {
-          ccc.offerStateUpdate(Utils.toJSON(message));
+          ccc.offerStateUpdate(m);
         }
 
         // wait for a while until we see the collection
@@ -236,24 +263,22 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
         // refresh cluster state (value read below comes from Zookeeper watch firing following the
         // update done previously, be it by Overseer or by this thread when updates are distributed)
         clusterState = ccc.getSolrCloudManager().getClusterState();
+        // The wait above saw the collection through a watch. This is a second, separate read, and
+        // while the watch is being released the collection can be absent from it for a moment.
+        // Replica assignment reads this cluster state, so make sure it holds what the wait saw.
+        if (!clusterState.hasCollection(collectionName)) {
+          clusterState = clusterState.copyWith(collectionName, newColl);
+        }
       }
 
-      final List<ReplicaPosition> replicaPositions;
-      try {
-        replicaPositions =
-            buildReplicaPositions(
-                ccc.getCoreContainer(),
-                ccc.getSolrCloudManager(),
-                clusterState,
-                message,
-                shardNames,
-                numReplicas);
-      } catch (Assign.AssignmentException e) {
-        ZkNodeProps deleteMessage = new ZkNodeProps("name", collectionName);
-        new DeleteCollectionCmd(ccc).call(clusterState, deleteMessage, results);
-        // unwrap the exception
-        throw new SolrException(ErrorCode.BAD_REQUEST, e.getMessage(), e.getCause());
-      }
+      final List<ReplicaPosition> replicaPositions =
+          buildReplicaPositions(
+              ccc.getCoreContainer(),
+              ccc.getSolrCloudManager(),
+              clusterState,
+              message,
+              shardNames,
+              numReplicas);
 
       if (replicaPositions.isEmpty()) {
         log.debug("Finished create command for collection: {}", collectionName);
@@ -261,14 +286,16 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
       }
 
       final ShardRequestTracker shardRequestTracker =
-          CollectionHandlingUtils.asyncRequestTracker(async, ccc);
+          CollectionHandlingUtils.asyncRequestTracker(adminCmdContext, ccc);
       if (log.isDebugEnabled()) {
         log.debug(
             formatString(
                 "Creating SolrCores for new collection {0}, shardNames {1} , message : {2}",
                 collectionName, shardNames, message));
       }
-      Map<String, ShardRequest> coresToCreate = new LinkedHashMap<>();
+
+      Map<String, ModifiableSolrParams> coresToCreate = new LinkedHashMap<>();
+      Map<String, String> nodeNames = new HashMap<>();
       ShardHandler shardHandler = ccc.newShardHandler();
       final DistributedClusterStateUpdater.StateChangeRecorder scr;
 
@@ -342,7 +369,7 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
           if (ccc.getDistributedClusterStateUpdater().isDistributedStateUpdate()) {
             scr.record(DistributedClusterStateUpdater.MutatingCommand.SliceAddReplica, props);
           } else {
-            ccc.offerStateUpdate(Utils.toJSON(props));
+            ccc.offerStateUpdate(props);
           }
         }
 
@@ -358,31 +385,21 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
         params.set(CoreAdminParams.NEW_COLLECTION, "true");
         params.set(CoreAdminParams.REPLICA_TYPE, replicaPosition.type.name());
 
-        if (async != null) {
-          String coreAdminAsyncId = async + Math.abs(System.nanoTime());
+        if (adminCmdContext.getAsyncId() != null) {
+          String coreAdminAsyncId = adminCmdContext.getAsyncId() + Math.abs(System.nanoTime());
           params.add(ASYNC, coreAdminAsyncId);
-          shardRequestTracker.track(nodeName, coreAdminAsyncId);
         }
         CollectionHandlingUtils.addPropertyParams(message, params);
 
-        ShardRequest sreq = new ShardRequest();
-        sreq.nodeName = nodeName;
-        params.set("qt", ccc.getAdminPath());
-        sreq.purpose = ShardRequest.PURPOSE_PRIVATE;
-        sreq.shards = new String[] {baseUrl};
-        sreq.actualShards = sreq.shards;
-        sreq.params = params;
-
-        coresToCreate.put(coreName, sreq);
+        coresToCreate.put(coreName, params);
+        nodeNames.put(coreName, nodeName);
       }
 
       // Update the state.json for PRS collection in a single operation
       if (isPRS) {
         byte[] data =
-            Utils.toJSON(
-                Collections.singletonMap(
-                    collectionName, clusterState.getCollection(collectionName)));
-        zkStateReader.getZkClient().setData(collectionPath, data, true);
+            Utils.toJSON(Map.of(collectionName, clusterState.getCollection(collectionName)));
+        zkStateReader.getZkClient().setData(collectionPath, data);
       }
 
       // Distributed updates don't need to do anything for PRS collections that wrote state.json
@@ -413,17 +430,23 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
                 coresToCreate.keySet());
       }
 
-      for (Map.Entry<String, ShardRequest> e : coresToCreate.entrySet()) {
-        ShardRequest sreq = e.getValue();
-        sreq.params.set(CoreAdminParams.CORE_NODE_NAME, replicas.get(e.getKey()).getName());
-        shardHandler.submit(sreq, sreq.shards[0], sreq.params);
+      for (Map.Entry<String, ModifiableSolrParams> e : coresToCreate.entrySet()) {
+        ModifiableSolrParams params = e.getValue();
+        String nodeName = nodeNames.get(e.getKey());
+        params.set(CoreAdminParams.CORE_NODE_NAME, replicas.get(e.getKey()).getName());
+        shardRequestTracker.sendShardRequest(
+            nodeName, replicas.get(e.getKey()).getCoreName(), params, shardHandler);
       }
 
-      shardRequestTracker.processResponses(
-          results, shardHandler, false, null, Collections.emptySet());
-      boolean failure =
-          results.get("failure") != null
-              && ((SimpleOrderedMap<?>) results.get("failure")).size() > 0;
+      shardRequestTracker.processResponses(results, shardHandler, false, null, Set.of());
+      Map<?, ?> failures = (Map<?, ?>) results.get("failure");
+      boolean failure = failures != null && !failures.isEmpty();
+      String failureDetail = null;
+      if (failure) {
+        // Name the first failure only. The map holds one entry per failed core, and dumping all
+        // of them puts every node's error text, URLs and paths included, in the client message.
+        failureDetail = String.valueOf(failures.values().iterator().next());
+      }
       if (isPRS) {
         TimeOut timeout =
             new TimeOut(
@@ -442,17 +465,20 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
           // we have successfully found all replicas to be ACTIVE
         } else {
           failure = true;
+          if (failureDetail == null) {
+            failureDetail = "not all replicas became active";
+          }
         }
       }
       if (failure) {
-        // Let's cleanup as we hit an exception
-        // We shouldn't be passing 'results' here for the cleanup as the response would then contain
-        // 'success' element, which may be interpreted by the user as a positive ack
-        CollectionHandlingUtils.cleanupCollection(collectionName, new NamedList<>(), ccc);
-        log.info("Cleaned up artifacts for failed create collection for [{}]", collectionName);
+        // the collection is cleaned up where this exception is caught, below
         throw new SolrException(
             ErrorCode.BAD_REQUEST,
-            "Underlying core creation failed while creating collection: " + collectionName);
+            "Underlying core creation failed while creating collection: "
+                + collectionName
+                + " ("
+                + failureDetail
+                + ")");
       } else {
         ccc.submitIntraProcessMessage(new RefreshCollectionMessage(collectionName));
         log.debug("Finished create command on all shards for collection: {}", collectionName);
@@ -475,15 +501,94 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
 
       // create an alias pointing to the new collection, if different from the collectionName
       if (!alias.equals(collectionName)) {
-        ccc.getZkStateReader()
-            .aliasesManager
-            .applyModificationAndExportToZk(a -> a.cloneWithCollectionAlias(alias, collectionName));
+        runWithBoundedRetries(
+            () ->
+                ccc.getZkStateReader()
+                    .aliasesManager
+                    .applyModificationAndExportToZk(
+                        a -> a.cloneWithCollectionAlias(alias, collectionName)),
+            ALIAS_CREATION_ATTEMPTS,
+            ALIAS_CREATION_RETRY_PAUSE_MS);
       }
 
-    } catch (SolrException ex) {
-      throw ex;
     } catch (Exception ex) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, null, ex);
+      if (ex instanceof InterruptedException) {
+        Thread.currentThread().interrupt();
+      }
+      // An interrupted thread cannot complete the ZooKeeper calls the cleanup needs
+      if (stateWritten && !Thread.currentThread().isInterrupted()) {
+        cleanupFailedCreate(adminCmdContext, collectionName, ex);
+      }
+      if (ex instanceof SolrException solrException) {
+        throw solrException;
+      }
+      if (ex instanceof Assign.AssignmentException) {
+        // unwrap the exception
+        throw new SolrException(ErrorCode.BAD_REQUEST, ex.getMessage(), ex.getCause());
+      }
+      throw new SolrException(
+          ErrorCode.SERVER_ERROR, "Could not create collection " + collectionName + ": " + ex, ex);
+    }
+  }
+
+  /**
+   * Runs {@code op}, retrying it if it fails with a {@link ZooKeeperException}, for up to {@code
+   * maxAttempts} attempts in total and pausing {@code pauseMillis} between attempts. Any other
+   * failure propagates at once, and so does a ZooKeeper failure on the last attempt. An interrupt
+   * is never retried: the interrupt flag is restored and the {@link InterruptedException}
+   * propagates.
+   */
+  static void runWithBoundedRetries(RetryUtil.RetryCmd op, int maxAttempts, long pauseMillis)
+      throws Exception {
+    int attempt = 0;
+    while (true) {
+      attempt++;
+      try {
+        op.execute();
+        return;
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+        throw e;
+      } catch (ZooKeeperException e) {
+        if (attempt >= maxAttempts) {
+          throw e;
+        }
+        log.warn(
+            "Attempt {} of {} failed with a ZooKeeper error; retrying after a pause",
+            attempt,
+            maxAttempts,
+            e);
+        try {
+          Thread.sleep(pauseMillis);
+        } catch (InterruptedException interruptedDuringPause) {
+          Thread.currentThread().interrupt();
+          throw interruptedDuringPause;
+        }
+      }
+    }
+  }
+
+  /**
+   * Deletes what a failed create left behind. A failure of the cleanup itself is logged and added
+   * to {@code cause} as suppressed, so that the client still gets the original error.
+   */
+  private void cleanupFailedCreate(
+      AdminCmdContext adminCmdContext, String collectionName, Exception cause) {
+    try {
+      // We shouldn't be passing 'results' here for the cleanup as the response would then contain
+      // 'success' element, which may be interpreted by the user as a positive ack
+      CollectionHandlingUtils.cleanupCollection(
+          adminCmdContext, collectionName, new SimpleOrderedMap<>(), ccc);
+      log.info("Cleaned up artifacts for failed create collection for [{}]", collectionName);
+    } catch (Exception cleanupFailure) {
+      if (cleanupFailure instanceof InterruptedException) {
+        Thread.currentThread().interrupt();
+      }
+      log.error(
+          "Could not clean up after failed create collection for [{}]",
+          collectionName,
+          cleanupFailure);
+      cause.addSuppressed(cleanupFailure);
     }
   }
 
@@ -618,13 +723,9 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
       List<String> configNames = null;
       configNames = ccc.getCoreContainer().getConfigSetService().listConfigs();
       if (configNames.contains(DEFAULT_CONFIGSET_NAME)) {
-        if (CollectionAdminParams.SYSTEM_COLL.equals(coll)) {
-          return coll;
-        } else {
-          String intendedConfigSetName = getSuffixedNameForAutoGeneratedConfigSet(coll);
-          copyDefaultConfigSetTo(configNames, intendedConfigSetName);
-          return intendedConfigSetName;
-        }
+        String intendedConfigSetName = getSuffixedNameForAutoGeneratedConfigSet(coll);
+        copyDefaultConfigSetTo(configNames, intendedConfigSetName);
+        return intendedConfigSetName;
       } else if (configNames != null && configNames.size() == 1) {
         configName = configNames.get(0);
         // no config set named, but there is only 1 - use it
@@ -688,32 +789,6 @@ public class CreateCollectionCmd implements CollApiCmds.CollectionApiCommand {
                   stateManager, collection, collectionPath, collectionProps, configSetService);
             }
 
-          } else if (System.getProperty("bootstrap_confdir") != null) {
-            String defaultConfigName =
-                System.getProperty(
-                    ZkController.COLLECTION_PARAM_PREFIX + ZkController.CONFIGNAME_PROP,
-                    collection);
-
-            // if we are bootstrapping a collection, default the config for
-            // a new collection to the collection we are bootstrapping
-            log.info("Setting config for collection: {} to {}", collection, defaultConfigName);
-
-            Properties sysProps = System.getProperties();
-            for (String sprop : System.getProperties().stringPropertyNames()) {
-              if (sprop.startsWith(ZkController.COLLECTION_PARAM_PREFIX)) {
-                collectionProps.put(
-                    sprop.substring(ZkController.COLLECTION_PARAM_PREFIX.length()),
-                    sysProps.getProperty(sprop));
-              }
-            }
-
-            // if the config name wasn't passed in, use the default
-            if (!collectionProps.containsKey(ZkController.CONFIGNAME_PROP))
-              collectionProps.put(ZkController.CONFIGNAME_PROP, defaultConfigName);
-
-          } else if (Boolean.getBoolean("bootstrap_conf")) {
-            // the conf name should should be the collection name of this core
-            collectionProps.put(ZkController.CONFIGNAME_PROP, collection);
           } else {
             getConfName(
                 stateManager, collection, collectionPath, collectionProps, configSetService);

@@ -16,6 +16,9 @@
  */
 package org.apache.solr.cloud;
 
+import io.opentelemetry.api.common.AttributeKey;
+import io.opentelemetry.api.common.Attributes;
+import io.opentelemetry.api.trace.Span;
 import java.io.Closeable;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
@@ -32,9 +35,10 @@ import org.apache.lucene.search.MatchAllDocsQuery;
 import org.apache.lucene.store.Directory;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.Http2SolrClient;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.AbstractUpdateRequest;
 import org.apache.solr.client.solrj.request.CoreAdminRequest.WaitForState;
+import org.apache.solr.client.solrj.request.HealthCheckRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrException.ErrorCode;
@@ -47,6 +51,7 @@ import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.cloud.ZooKeeperException;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.params.UpdateParams;
+import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.URLUtil;
 import org.apache.solr.core.CoreContainer;
@@ -54,8 +59,8 @@ import org.apache.solr.core.CoreDescriptor;
 import org.apache.solr.core.DirectoryFactory.DirContext;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.handler.ReplicationHandler;
-import org.apache.solr.request.LocalSolrQueryRequest;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.request.SolrRequestHandler;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.update.CommitUpdateCommand;
@@ -67,6 +72,7 @@ import org.apache.solr.util.RTimer;
 import org.apache.solr.util.RefCounted;
 import org.apache.solr.util.SolrPluginUtils;
 import org.apache.solr.util.plugin.NamedListInitializedPlugin;
+import org.apache.solr.util.tracing.TraceUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -102,10 +108,15 @@ public class RecoveryStrategy implements Runnable, Closeable {
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+  private static final AttributeKey<String> LEADER_ATTR = AttributeKey.stringKey("leader");
+  private static final AttributeKey<Long> RETRY_ATTR = AttributeKey.longKey("retry");
+  private static final AttributeKey<Boolean> SUCCESS_ATTR = AttributeKey.booleanKey("success");
+
   private int waitForUpdatesWithStaleStatePauseMilliSeconds =
       Integer.getInteger("solr.cloud.wait-for-updates-with-stale-state-pause", 2500);
   private int maxRetries = 500;
   private int startingRecoveryDelayMilliSeconds = 2000;
+  private ReplicationHandler replicationHandlerDoingFetch;
 
   public static interface RecoveryListener {
     public void recovered();
@@ -128,6 +139,9 @@ public class RecoveryStrategy implements Runnable, Closeable {
   private final Replica.Type replicaType;
 
   private CoreDescriptor coreDescriptor;
+
+  /** Recorded on the trace span; null until recovery reaches a terminal state. */
+  private String outcome;
 
   protected RecoveryStrategy(
       CoreContainer cc, CoreDescriptor cd, RecoveryListener recoveryListener) {
@@ -175,9 +189,10 @@ public class RecoveryStrategy implements Runnable, Closeable {
     this.recoveringAfterStartup = recoveringAfterStartup;
   }
 
-  private Http2SolrClient.Builder recoverySolrClientBuilder(String baseUrl, String leaderCoreName) {
+  private HttpJettySolrClient.Builder recoverySolrClientBuilder(
+      String baseUrl, String leaderCoreName) {
     final UpdateShardHandlerConfig cfg = cc.getConfig().getUpdateShardHandlerConfig();
-    return new Http2SolrClient.Builder(baseUrl)
+    return new HttpJettySolrClient.Builder(baseUrl)
         .withDefaultCollection(leaderCoreName)
         .withHttpClient(cc.getUpdateShardHandler().getRecoveryOnlyHttpClient());
   }
@@ -188,11 +203,21 @@ public class RecoveryStrategy implements Runnable, Closeable {
     close = true;
     cancelPrepRecoveryCmd();
     log.warn("Stopping recovery for core=[{}] coreNodeName=[{}]", coreName, coreZkNodeName);
+    abortIndexFetchingIfNecessary(replicationHandlerDoingFetch);
+  }
+
+  private void abortIndexFetchingIfNecessary(ReplicationHandler fetcher) {
+    // a 'null' ReplicationHandler indicates that no full-recovery/index-fetching is ongoing to
+    // abort.
+    if (fetcher != null) {
+      fetcher.abortFetch();
+    }
   }
 
   private final void recoveryFailed(final ZkController zkController, final CoreDescriptor cd)
       throws Exception {
     log.error("Recovery failed - I give up.");
+    setOutcome("failed");
     try {
       zkController.publish(cd, Replica.State.RECOVERY_FAILED);
     } finally {
@@ -218,6 +243,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
     final String leaderCore = URLUtil.extractCoreFromCoreUrl(getReplicateLeaderUrl(leaderprops));
 
     log.info("Attempting to replicate from core [{}] on node [{}].", leaderCore, leaderBaseUrl);
+    Span.current().addEvent("replicate");
 
     // send commit if replica could be a leader
     if (replicaType.leaderEligible) {
@@ -240,10 +266,15 @@ public class RecoveryStrategy implements Runnable, Closeable {
         ReplicationHandler.SKIP_COMMIT_ON_LEADER_VERSION_ZERO, replicaType == Replica.Type.TLOG);
 
     if (isClosed()) return; // we check closed on return
-    boolean success = replicationHandler.doFetch(solrParams, false).getSuccessful();
-
-    if (!success) {
-      throw new SolrException(ErrorCode.SERVER_ERROR, "Replication for recovery failed.");
+    try {
+      // Stash the RH so the fetch can be aborted if RecoveryStrategy is closed mid-fetch
+      replicationHandlerDoingFetch = replicationHandler;
+      boolean success = replicationHandler.doFetch(solrParams, false).getSuccessful();
+      if (!success) {
+        throw new SolrException(ErrorCode.SERVER_ERROR, "Replication for recovery failed.");
+      }
+    } finally {
+      replicationHandlerDoingFetch = null;
     }
 
     // solrcloud_debug
@@ -259,7 +290,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
             log.debug(
                 "{} replicated {} from core {} on node {} gen: {} data: {} index: {} newIndex: {} files: {}",
                 core.getCoreContainer().getZkController().getNodeName(),
-                searcher.count(new MatchAllDocsQuery()),
+                searcher.count(MatchAllDocsQuery.INSTANCE),
                 leaderCore,
                 leaderBaseUrl,
                 (null == commit ? "null" : commit.getGeneration()),
@@ -286,6 +317,8 @@ public class RecoveryStrategy implements Runnable, Closeable {
       // ureq.getParams().set(UpdateParams.OPEN_SEARCHER, onlyLeaderIndexes);
       // Why do we need to open searcher if "onlyLeaderIndexes"?
       ureq.getParams().set(UpdateParams.OPEN_SEARCHER, false);
+      // If the leader is readOnly, do not fail since the core is already committed.
+      ureq.getParams().set(UpdateParams.FAIL_ON_READ_ONLY, false);
       ureq.setAction(AbstractUpdateRequest.ACTION.COMMIT, false, true).process(client);
     }
   }
@@ -304,15 +337,33 @@ public class RecoveryStrategy implements Runnable, Closeable {
       log.info("Starting recovery process. recoveringAfterStartup={}", recoveringAfterStartup);
 
       final RTimer timer = new RTimer();
-      try {
+      final Span span =
+          TraceUtils.getGlobalTracer()
+              .spanBuilder("recovery")
+              .setAttribute(TraceUtils.TAG_DB, coreName)
+              .setAttribute("recovery.afterStartup", recoveringAfterStartup)
+              .startSpan();
+      try (var scope = span.makeCurrent()) {
+        assert scope != null; // prevent javac warning about scope being unused
         doRecovery(core);
       } catch (InterruptedException e) {
         Thread.currentThread().interrupt();
         log.error("interrupted", e);
+        span.recordException(e);
         throw new ZooKeeperException(SolrException.ErrorCode.SERVER_ERROR, "", e);
       } catch (Exception e) {
         log.error("", e);
+        span.recordException(e);
         throw new ZooKeeperException(SolrException.ErrorCode.SERVER_ERROR, "", e);
+      } finally {
+        if (outcome == null && isClosed()) {
+          outcome = "closed";
+        }
+        if (outcome != null) {
+          span.setAttribute("recovery.outcome", outcome);
+        }
+        span.setAttribute("recovery.retries", retries);
+        span.end();
       }
 
       if (log.isInfoEnabled()) {
@@ -329,8 +380,10 @@ public class RecoveryStrategy implements Runnable, Closeable {
     this.coreDescriptor = core.getCoreDescriptor();
 
     if (this.coreDescriptor.getCloudDescriptor().getReplicaType().requireTransactionLog) {
+      Span.current().setAttribute("recovery.strategy", "syncOrReplicate");
       doSyncOrReplicateRecovery(core);
     } else {
+      Span.current().setAttribute("recovery.strategy", "replicateOnly");
       doReplicateOnlyRecovery(core);
     }
   }
@@ -350,10 +403,11 @@ public class RecoveryStrategy implements Runnable, Closeable {
     while (!successfulRecovery && !Thread.currentThread().isInterrupted() && !isClosed()) {
       try {
         CloudDescriptor cloudDesc = this.coreDescriptor.getCloudDescriptor();
-        ZkNodeProps leaderprops =
+        Replica leader =
             zkStateReader.getLeaderRetry(cloudDesc.getCollectionName(), cloudDesc.getShardId());
-        final String leaderUrl = ZkCoreNodeProps.getCoreUrl(leaderprops);
+        final String leaderUrl = leader.getCoreUrl();
         final String ourUrl = ZkCoreNodeProps.getCoreUrl(baseUrl, coreName);
+        Span.current().addEvent("leaderFound", Attributes.of(LEADER_ATTR, leaderUrl));
 
         // TODO: We can probably delete most of this code if we say this strategy can only be used
         // for pull replicas
@@ -366,6 +420,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
           // we are now the leader - no one else must have been suitable
           log.warn("We have not yet recovered - but we are now the leader!");
           log.info("Finished recovery process.");
+          setOutcome("becameLeader");
           zkController.publish(this.coreDescriptor, Replica.State.ACTIVE);
           return;
         }
@@ -392,7 +447,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
             log.info("Stopping background replicate from leader process");
             zkController.stopReplicationFromLeader(coreName);
           }
-          replicate(zkController.getNodeName(), core, leaderprops);
+          replicate(zkController.getNodeName(), core, leader);
 
           if (isClosed()) {
             if (log.isInfoEnabled()) {
@@ -416,6 +471,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
             zkController.startReplicationFromLeader(coreName, false);
           }
           log.info("Registering as Active after recovery.");
+          Span.current().addEvent("publishActive");
           try {
             zkController.publish(this.coreDescriptor, Replica.State.ACTIVE);
           } catch (Exception e) {
@@ -424,6 +480,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
           }
 
           if (successfulRecovery) {
+            setOutcome("recovered");
             close = true;
             recoveryListener.recovered();
           }
@@ -457,6 +514,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
       }
 
       log.error("Recovery failed - trying again... ({})", retries);
+      Span.current().addEvent("retry", Attributes.of(RETRY_ATTR, (long) retries));
 
       retries++;
       if (retries >= maxRetries) {
@@ -594,6 +652,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
           log.info("RecoveryStrategy has been closed");
           break;
         }
+        Span.current().addEvent("leaderFound", Attributes.of(LEADER_ATTR, leader.getCoreUrl()));
 
         boolean isLeader = leader.getCoreUrl().equals(ourUrl);
         if (isLeader && !cloudDesc.isLeader()) {
@@ -603,11 +662,13 @@ public class RecoveryStrategy implements Runnable, Closeable {
           // we are now the leader - no one else must have been suitable
           log.warn("We have not yet recovered - but we are now the leader!");
           log.info("Finished recovery process.");
+          setOutcome("becameLeader");
           zkController.publish(this.coreDescriptor, Replica.State.ACTIVE);
           return;
         }
 
         log.info("Begin buffering updates. core=[{}]", coreName);
+        Span.current().addEvent("bufferUpdates");
         // recalling buffer updates will drop the old buffer tlog
         ulog.bufferUpdates();
 
@@ -640,15 +701,17 @@ public class RecoveryStrategy implements Runnable, Closeable {
           break;
         }
 
-        // we wait a bit so that any updates on the leader
-        // that started before they saw recovering state
-        // are sure to have finished (see SOLR-7141 for
-        // discussion around current value)
-        // TODO since SOLR-11216, we probably won't need this
-        try {
-          Thread.sleep(waitForUpdatesWithStaleStatePauseMilliSeconds);
-        } catch (InterruptedException e) {
-          Thread.currentThread().interrupt();
+        if (!core.readOnly) {
+          // we wait a bit so that any updates on the leader
+          // that started before they saw recovering state
+          // are sure to have finished (see SOLR-7141 for
+          // discussion around current value)
+          // TODO since SOLR-11216, we probably won't need this
+          try {
+            Thread.sleep(waitForUpdatesWithStaleStatePauseMilliSeconds);
+          } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+          }
         }
 
         // first thing we just try to sync
@@ -662,13 +725,15 @@ public class RecoveryStrategy implements Runnable, Closeable {
           }
           // System.out.println("Attempting to PeerSync from " + leaderUrl
           // + " i am:" + zkController.getNodeName());
+          Span.current().addEvent("peerSync");
           boolean syncSuccess;
           try (PeerSyncWithLeader peerSyncWithLeader =
               new PeerSyncWithLeader(core, leader.getCoreUrl(), ulog.getNumRecordsToKeep())) {
             syncSuccess = peerSyncWithLeader.sync(recentVersions).isSuccess();
           }
+          Span.current().addEvent("peerSyncDone", Attributes.of(SUCCESS_ATTR, syncSuccess));
           if (syncSuccess) {
-            SolrQueryRequest req = new LocalSolrQueryRequest(core, new ModifiableSolrParams());
+            SolrQueryRequest req = new SolrQueryRequestBase(core, new ModifiableSolrParams());
             // force open a new searcher
             core.getUpdateHandler().commit(new CommitUpdateCommand(req, false));
             req.close();
@@ -726,6 +791,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
       } finally {
         if (successfulRecovery) {
           log.info("Registering as Active after recovery.");
+          Span.current().addEvent("publishActive");
           try {
             if (replicaType.replicateFromLeader) {
               zkController.startReplicationFromLeader(coreName, true);
@@ -737,6 +803,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
           }
 
           if (successfulRecovery) {
+            setOutcome("recovered");
             close = true;
             recoveryListener.recovered();
           }
@@ -784,11 +851,14 @@ public class RecoveryStrategy implements Runnable, Closeable {
         return null;
       }
 
-      Replica leaderReplica;
+      Replica leaderReplica = null;
       try {
         leaderReplica =
             zkStateReader.getLeaderRetry(cloudDesc.getCollectionName(), cloudDesc.getShardId());
       } catch (SolrException e) {
+        // ignore
+      }
+      if (leaderReplica == null) {
         Thread.sleep(500);
         continue;
       }
@@ -800,7 +870,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
       try (SolrClient httpSolrClient =
           recoverySolrClientBuilder(leaderReplica.getBaseUrl(), leaderReplica.getCoreName())
               .build()) {
-        httpSolrClient.ping();
+        new HealthCheckRequest().process(httpSolrClient);
         return leaderReplica;
       } catch (IOException e) {
         log.error("Failed to connect leader {} on recovery, try again", leaderReplica.getBaseUrl());
@@ -826,7 +896,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
     }
     if (replicaType == Replica.Type.TLOG) {
       // roll over all updates during buffering to new tlog, make RTG available
-      SolrQueryRequest req = new LocalSolrQueryRequest(core, new ModifiableSolrParams());
+      SolrQueryRequest req = new SolrQueryRequestBase(core, new ModifiableSolrParams());
       core.getUpdateHandler()
           .getUpdateLog()
           .copyOverBufferingUpdates(new CommitUpdateCommand(req, false));
@@ -839,8 +909,10 @@ public class RecoveryStrategy implements Runnable, Closeable {
       log.info("No replay needed.");
     } else {
       log.info("Replaying buffered documents.");
+      Span.current().addEvent("replay");
       // wait for replay
       RecoveryInfo report = future.get();
+      Span.current().addEvent("replayDone", Attributes.of(SUCCESS_ATTR, !report.failed));
       if (report.failed) {
         log.error("Replay failed");
         throw new SolrException(ErrorCode.SERVER_ERROR, "Replay failed");
@@ -865,7 +937,7 @@ public class RecoveryStrategy implements Runnable, Closeable {
       RefCounted<SolrIndexSearcher> searchHolder = core.getNewestSearcher(false);
       SolrIndexSearcher searcher = searchHolder.get();
       try {
-        final int totalHits = searcher.count(new MatchAllDocsQuery());
+        final int totalHits = searcher.count(MatchAllDocsQuery.INSTANCE);
         final String nodeName = core.getCoreContainer().getZkController().getNodeName();
         log.debug("[{}] {} [{} total hits]", nodeName, op, totalHits);
       } finally {
@@ -874,6 +946,11 @@ public class RecoveryStrategy implements Runnable, Closeable {
     } catch (Exception e) {
       log.debug("Error in solrcloud_debug block", e);
     }
+  }
+
+  private void setOutcome(String outcome) {
+    this.outcome = outcome;
+    Span.current().addEvent(outcome);
   }
 
   public final boolean isClosed() {
@@ -901,7 +978,8 @@ public class RecoveryStrategy implements Runnable, Closeable {
     // side
     int readTimeout =
         conflictWaitMs
-            + Integer.parseInt(System.getProperty("prepRecoveryReadTimeoutExtraWait", "8000"));
+            + EnvUtils.getPropertyAsInteger(
+                "solr.cloud.prep.recovery.read.timeout.additional.ms", 8000);
     try (SolrClient client =
         recoverySolrClientBuilder(
                 leaderBaseUrl,

@@ -33,14 +33,14 @@ import javax.xml.transform.sax.SAXSource;
 import org.apache.solr.common.EmptyEntityResolver;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.SolrParams;
-import org.apache.solr.common.util.ContentStream;
-import org.apache.solr.common.util.ContentStreamBase;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.handler.UpdateRequestHandler;
 import org.apache.solr.handler.loader.XMLLoader;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.update.processor.UpdateRequestProcessor;
+import org.apache.solr.util.ContentStream;
+import org.apache.solr.util.ContentStreamBase;
 import org.xml.sax.InputSource;
 import org.xml.sax.XMLReader;
 
@@ -91,14 +91,6 @@ public class XSLTUpdateRequestHandler extends UpdateRequestHandler {
       if (tr == null) {
         super.load(req, rsp, stream, processor); // no XSLT; do standard processing
         return;
-      }
-
-      if (req.getCore().getCoreDescriptor().isConfigSetTrusted() == false) {
-        throw new SolrException(
-            SolrException.ErrorCode.UNAUTHORIZED,
-            "The configset for this collection was uploaded without any authentication in place,"
-                + " and this operation is not available for collections with untrusted configsets. To use this feature, re-upload the configset"
-                + " after enabling authentication and authorization.");
       }
 
       final Transformer t = TransformerProvider.getTransformer(req, tr, xsltCacheLifetimeSeconds);

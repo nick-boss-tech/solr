@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
+import org.apache.lucene.tests.util.LuceneTestCase.Nightly;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.response.QueryResponse;
@@ -35,6 +36,8 @@ import org.junit.Test;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+// Runs queries until the CPU limit trips, close to two minutes, so nightly only.
+@Nightly
 public class TestCpuAllowedLimit extends SolrCloudTestCase {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
@@ -42,7 +45,7 @@ public class TestCpuAllowedLimit extends SolrCloudTestCase {
 
   private static Path createConfigSet() throws Exception {
     Path configSet = createTempDir();
-    copyMinConf(configSet.toFile());
+    copyMinConf(configSet);
     // insert an expensive search component
     Path solrConfig = configSet.resolve("conf/solrconfig.xml");
     Files.writeString(
@@ -87,7 +90,6 @@ public class TestCpuAllowedLimit extends SolrCloudTestCase {
   @AfterClass
   public static void tearDownClass() {
     TestInjection.cpuTimerDelayInjectedNS = null;
-    systemClearPropertySolrTestsMergePolicyFactory();
   }
 
   @Test

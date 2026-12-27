@@ -18,6 +18,8 @@
 
 Core discovery means that creating a core is as simple as a `core.properties` file located on disk.
 
+TIP: If you are running in SolrCloud mode, you are shielded from this complexity.
+
 == The core.properties File
 
 In Solr, the term _core_ is used to refer to a single index and associated transaction log and configuration files (including the `solrconfig.xml` and schema files, among others).
@@ -146,17 +148,6 @@ The name of a defined configset, if desired, to use to configure the core (see t
 The name of the properties file for this core.
 The value can be an absolute pathname or a path relative to the value of `instanceDir`.
 
-`transient`::
-+
-[%autowidth,frame=none]
-|===
-|Optional |Default: `false`
-|===
-+
-When `true`, the core can be unloaded if Solr reaches the `transientCacheSize`.
-Cores are unloaded in order of least recently used first.
-_Setting this to `true` is not recommended in SolrCloud mode._
-
 `loadOnStartup`::
 +
 [%autowidth,frame=none]
@@ -174,9 +165,9 @@ _Setting this to `false` is not recommended in SolrCloud mode._
 |Optional |Default: _see description_
 |===
 +
-Used only in SolrCloud, this is a unique identifier for the node hosting this replica.
-By default a `coreNodeName` is generated automatically, but setting this attribute explicitly allows you to manually assign a new core to replace an existing replica.
-For example, this can be useful when replacing a machine that has had a hardware failure by restoring from backups on a new machine with a new hostname or port.
+Used only in SolrCloud, this is the name of the replica in cluster state that this core represents, e.g., `core_node3`.
+It is distinct from the core's `name`; see xref:getting-started:solr-glossary.adoc#replica[Replica].
+Solr sets it automatically; it must match an existing replica of the core's shard.
 
 `ulogDir`::
 +

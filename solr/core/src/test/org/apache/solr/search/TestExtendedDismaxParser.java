@@ -25,6 +25,8 @@ import static org.apache.solr.util.QueryMatchers.termQuery;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.anyOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.isA;
+import static org.hamcrest.Matchers.not;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -41,6 +43,7 @@ import org.apache.lucene.search.BooleanQuery;
 import org.apache.lucene.search.BoostQuery;
 import org.apache.lucene.search.DisjunctionMaxQuery;
 import org.apache.lucene.search.FuzzyQuery;
+import org.apache.lucene.search.MatchAllDocsQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.TermQuery;
 import org.apache.solr.SolrTestCaseJ4;
@@ -50,7 +53,9 @@ import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.util.BaseTestHarness;
+import org.apache.solr.util.ErrorLogMuter;
 import org.apache.solr.util.SolrPluginUtils;
+import org.hamcrest.Matcher;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -58,7 +63,8 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
 
   @BeforeClass
   public static void beforeClass() throws Exception {
-    System.setProperty("enable.update.log", "false"); // schema12 doesn't support _version_
+    System.setProperty(
+        "solr.index.updatelog.enabled", "false"); // schema12 doesn't support _version_
     initCore("solrconfig.xml", "schema12.xml");
     index();
   }
@@ -140,6 +146,26 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
           req("defType", "edismax", "q", "doesnotexist_s:( * * * )", "sow", sow),
           "/response/numFound==0" // nothing should be found
           );
+    }
+  }
+
+  @Test
+  public void testMatchAllDocs() throws Exception {
+    for (String sow : Arrays.asList("true", "false")) {
+      for (String q : Arrays.asList("*:*", "*")) {
+        // pf, pf2, pf3, and an all-stopword bq must not add empty clauses
+        try (SolrQueryRequest req =
+            req(
+                "sow", sow,
+                "qf", "id",
+                "pf", "id^10 text^5",
+                "pf2", "id^10",
+                "pf3", "id^10",
+                "bq", "text:a")) {
+          QParser qParser = QParser.getParser(q, "edismax", req);
+          assertThat(qParser.getQuery(), isA(MatchAllDocsQuery.class));
+        }
+      }
     }
   }
 
@@ -363,6 +389,12 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
             "q.op", "AND",
             "q", "the big"),
         oner);
+
+    // test for ignoring stopwords when all query terms are stopwords
+    assertQ(req("defType", "edismax", "qf", "text_sw", "q", "the"), oner);
+
+    // test for not ignoring stopwords when all query terms are stopwords and alwaysStopwords is set
+    assertQ(req("defType", "edismax", "qf", "text_sw", "q", "the", "alwaysStopwords", "true"), nor);
 
     // searching for a literal colon value when clearly not used for a field
     assertQ(
@@ -955,26 +987,23 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
   }
 
   /** SOLR-13203 * */
+  @SuppressWarnings("try")
   public void testUfDynamicField() {
-    try {
-      ignoreException("dynamic field");
-
+    try (ErrorLogMuter ignored = ErrorLogMuter.regex("dynamic field")) {
       SolrException exception =
           expectThrows(
               SolrException.class, () -> h.query(req("uf", "fl=trait*,id", "defType", "edismax")));
       assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, exception.code());
       assertEquals("dynamic field name must start or end with *", exception.getMessage());
-    } finally {
-      resetExceptionIgnores();
     }
 
     // simple test to validate dynamic uf parsing works
     assertQ(req("uf", "trait* id", "defType", "edismax"));
   }
 
+  @SuppressWarnings("try")
   public void testCyclicAliasing() {
-    try {
-      ignoreException(".*Field aliases lead to a cycle.*");
+    try (ErrorLogMuter ignored = ErrorLogMuter.regex(".*Field aliases lead to a cycle.*")) {
 
       SolrException e =
           expectThrows(
@@ -1089,8 +1118,6 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
                           "f.myalias.qf",
                           "who")));
       assertCyclicDetectionErrorMessage(e);
-    } finally {
-      resetExceptionIgnores();
     }
   }
 
@@ -1174,6 +1201,56 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
         "//*[@numFound='2']",
         "//str[@name='id'][.='145']",
         "//str[@name='id'][.='146']");
+  }
+
+  // When no phrase qualifies for the pf boost, no empty phrase clause should be added
+  public void testNoEmptyPhraseBoostClause() throws Exception {
+    // Single-token query: minClauseSize discards the one-position phrase
+    assertPhraseBoostParsedQuery(
+        "wireless", "subject", allOf(not(containsString("^10.0")), not(containsString("()"))));
+  }
+
+  public void testNoEmptyPhraseBoostClauseForFieldedQuery() throws Exception {
+    assertPhraseBoostParsedQuery(
+        "subject:wireless",
+        "subject",
+        allOf(not(containsString("^10.0")), not(containsString("()"))));
+  }
+
+  // Whitespace-free query that analyzes into multiple tokens keeps its phrase boost
+  public void testAnalyzedSingleTermKeepsPhraseBoost() throws Exception {
+    assertPhraseBoostParsedQuery("wi-fi", "subject", containsString("(subject:\"wi fi\")^10.0"));
+  }
+
+  // The unanalyzed qf field keeps this phrase exclusive to the pf clause.
+  public void testSingleTermSynonymKeepsPhraseBoost() throws Exception {
+    assertPhraseBoostParsedQuery(
+        "grackle",
+        "id",
+        allOf(containsString("subject:\"crow blackbird\""), containsString("^10.0")));
+  }
+
+  /** Parses {@code q} with {@code pf=subject^10} in both {@code sow} modes and checks each. */
+  private void assertPhraseBoostParsedQuery(String q, String qf, Matcher<String> matcher)
+      throws Exception {
+    for (String sow : Arrays.asList("true", "false")) {
+      String parsed =
+          getParsedQuery(
+              req(
+                  "q",
+                  q,
+                  "qf",
+                  qf,
+                  "pf",
+                  "subject^10",
+                  "sow",
+                  sow,
+                  "defType",
+                  "edismax",
+                  "debugQuery",
+                  "true"));
+      assertThat("sow=" + sow, parsed, matcher);
+    }
   }
 
   // test phrase fields including pf2 pf3 and phrase slop
@@ -3158,7 +3235,7 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
   private boolean containsClause(
       BooleanQuery query, String field, String value, int boost, boolean fuzzy) {
     for (BooleanClause clause : query) {
-      if (containsClause(clause.getQuery(), field, value, boost, fuzzy)) {
+      if (containsClause(clause.query(), field, value, boost, fuzzy)) {
         return true;
       }
     }
@@ -3271,13 +3348,13 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
           boolean rewrittenSubQ = false; // dirty flag: rebuild the repacked query?
           BooleanQuery.Builder builder = newBooleanQuery();
           for (BooleanClause clause : ((BooleanQuery) q).clauses()) {
-            Query subQ = clause.getQuery();
+            Query subQ = clause.query();
             if (subQ instanceof TermQuery) {
               Term subTerm = ((TermQuery) subQ).getTerm();
               if (frequentlyMisspelledWords.contains(subTerm.text())) {
                 rewrittenSubQ = true;
                 Query fuzzySubQ = newFuzzyQuery(subTerm, MIN_SIMILARITY, getFuzzyPrefixLength());
-                clause = newBooleanClause(fuzzySubQ, clause.getOccur());
+                clause = newBooleanClause(fuzzySubQ, clause.occur());
               }
             }
             builder.add(clause);
@@ -3359,5 +3436,34 @@ public class TestExtendedDismaxParser extends SolrTestCaseJ4 {
     assertEquals(
         "org.apache.solr.search.SyntaxError: Query Field 'nosuchfield' is not a valid field name",
         exception.getMessage());
+  }
+
+  /** SOLR-504: a missing or blank "pf" must not add an empty/no-op boolean clause to the query */
+  @Test
+  public void testPfMissingOrBlankAddsNoEmptyClause() throws Exception {
+    final String expectedNoPf = "+((subject:hello | title:hello) (subject:world | title:world))";
+    final String expectedRealPf = expectedNoPf + " (subject:\"hello world\")";
+
+    for (String defType : List.of("dismax", "edismax")) {
+      try (SolrQueryRequest req = req("qf", "subject title", "defType", defType)) {
+        assertEquals(
+            defType,
+            expectedNoPf,
+            QParser.getParser("hello world", defType, req).getQuery().toString());
+      }
+      try (SolrQueryRequest req = req("qf", "subject title", "pf", "", "defType", defType)) {
+        assertEquals(
+            defType,
+            expectedNoPf,
+            QParser.getParser("hello world", defType, req).getQuery().toString());
+      }
+      // sanity check: a real pf *does* add a (non-empty) phrase clause
+      try (SolrQueryRequest req = req("qf", "subject title", "pf", "subject", "defType", defType)) {
+        assertEquals(
+            defType,
+            expectedRealPf,
+            QParser.getParser("hello world", defType, req).getQuery().toString());
+      }
+    }
   }
 }

@@ -26,7 +26,6 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Locale;
@@ -46,7 +45,7 @@ public class WrapperDownloader {
 
     try {
       checkVersion();
-      new WrapperDownloader().run(Paths.get(args[0]));
+      new WrapperDownloader().run(Path.of(args[0]));
     } catch (Exception e) {
       System.err.println("ERROR: " + e.getMessage());
       System.exit(3);
@@ -55,9 +54,8 @@ public class WrapperDownloader {
 
   public static void checkVersion() {
     int major = Runtime.version().feature();
-    if (major < 21 || major > 23) {
-      throw new IllegalStateException(
-          "java version must be between 21 and 23, your version: " + major);
+    if (major < 21) {
+      throw new IllegalStateException("java version must be 21 or higher, your version: " + major);
     }
   }
 

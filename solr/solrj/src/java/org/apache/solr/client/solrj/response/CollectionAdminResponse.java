@@ -16,7 +16,6 @@
  */
 package org.apache.solr.client.solrj.response;
 
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,9 +23,13 @@ import org.apache.solr.common.cloud.Aliases;
 import org.apache.solr.common.util.NamedList;
 
 public class CollectionAdminResponse extends SolrResponseBase {
+  /**
+   * The successful sub-requests of the command keyed by {@code node/core/action}, or null if there
+   * were none.
+   */
   @SuppressWarnings("unchecked")
-  public NamedList<NamedList<Object>> getCollectionStatus() {
-    return (NamedList<NamedList<Object>>) getResponse().get("success");
+  public Map<String, NamedList<Object>> getCollectionStatus() {
+    return (Map<String, NamedList<Object>>) getResponse().get("success");
   }
 
   public boolean isSuccess() {
@@ -39,17 +42,21 @@ public class CollectionAdminResponse extends SolrResponseBase {
 
   // these messages are typically from individual nodes, since
   // all the failures at the router are propagated as exceptions
+  /**
+   * The failed sub-requests of the command keyed by {@code node/core/action}, or null if there were
+   * none. A value is the error message or the failed sub-response.
+   */
   @SuppressWarnings("unchecked")
-  public NamedList<String> getErrorMessages() {
-    return (NamedList<String>) getResponse().get("failure");
+  public Map<String, Object> getErrorMessages() {
+    return (Map<String, Object>) getResponse().get("failure");
   }
 
   @SuppressWarnings("unchecked")
   public Map<String, NamedList<Integer>> getCollectionCoresStatus() {
     Map<String, NamedList<Integer>> res = new HashMap<>();
-    NamedList<NamedList<Object>> cols = getCollectionStatus();
+    Map<String, NamedList<Object>> cols = getCollectionStatus();
     if (cols != null) {
-      for (Map.Entry<String, NamedList<Object>> e : cols) {
+      for (Map.Entry<String, NamedList<Object>> e : cols.entrySet()) {
         NamedList<Object> item = e.getValue();
         String core = (String) item.get("core");
         if (core != null) {
@@ -67,7 +74,7 @@ public class CollectionAdminResponse extends SolrResponseBase {
     if (response.get("aliases") != null) {
       return ((Map<String, String>) response.get("aliases"));
     }
-    return Collections.emptyMap();
+    return Map.of();
   }
 
   public Map<String, List<String>> getAliasesAsLists() {
@@ -81,15 +88,15 @@ public class CollectionAdminResponse extends SolrResponseBase {
     if (response.get("properties") != null) {
       return ((Map<String, Map<String, String>>) response.get("properties"));
     }
-    return Collections.emptyMap();
+    return Map.of();
   }
 
   @SuppressWarnings("unchecked")
   public Map<String, NamedList<Integer>> getCollectionNodesStatus() {
     Map<String, NamedList<Integer>> res = new HashMap<>();
-    NamedList<NamedList<Object>> cols = getCollectionStatus();
+    Map<String, NamedList<Object>> cols = getCollectionStatus();
     if (cols != null) {
-      for (Map.Entry<String, NamedList<Object>> e : cols) {
+      for (Map.Entry<String, NamedList<Object>> e : cols.entrySet()) {
         if (e.getKey() != null) {
           res.put(e.getKey(), (NamedList<Integer>) (e.getValue().get("responseHeader")));
         }

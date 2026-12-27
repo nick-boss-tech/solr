@@ -16,20 +16,17 @@
  */
 package org.apache.solr.security;
 
+import io.opentelemetry.api.common.Attributes;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import javax.servlet.FilterChain;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-import org.apache.http.HttpHeaders;
-import org.apache.http.HttpRequest;
-import org.apache.http.protocol.HttpContext;
 import org.apache.lucene.util.ResourceLoader;
 import org.apache.solr.api.AnnotatedApi;
 import org.apache.solr.api.Api;
@@ -42,7 +39,8 @@ import org.apache.solr.common.util.ValidatingJsonMap;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.handler.admin.api.ModifyMultiPluginAuthConfigAPI;
 import org.apache.solr.metrics.SolrMetricsContext;
-import org.eclipse.jetty.client.api.Request;
+import org.eclipse.jetty.client.Request;
+import org.eclipse.jetty.http.HttpHeader;
 
 /**
  * Authentication plugin that supports multiple Authorization schemes, such as Bearer and Basic. The
@@ -85,12 +83,12 @@ public class MultiAuthPlugin extends AuthenticationPlugin
     int updateAt = -1;
     List<Map<String, Object>> schemes =
         (List<Map<String, Object>>) latestConf.get(PROPERTY_SCHEMES);
+    // last match wins, like pluginMap when two names differ only by case
     for (int i = 0; i < schemes.size(); i++) {
       Map<String, Object> schemeConfig = schemes.get(i);
-      if (scheme.equals(schemeConfig.get(PROPERTY_SCHEME))) {
+      if (scheme.equalsIgnoreCase((String) schemeConfig.get(PROPERTY_SCHEME))) {
         latestPluginConf = withoutScheme(schemeConfig);
         updateAt = i; // for updating
-        break;
       }
     }
 
@@ -100,10 +98,11 @@ public class MultiAuthPlugin extends AuthenticationPlugin
           ErrorCode.BAD_REQUEST, "Config for scheme '" + scheme + "' not found!");
     }
 
-    Map<String, Object> updated = plugin.edit(latestPluginConf, Collections.singletonList(c));
+    Map<String, Object> updated = plugin.edit(latestPluginConf, List.of(c));
     if (updated != null) {
       madeChanges = true;
-      schemes.set(updateAt, withScheme(scheme, updated));
+      schemes.set(
+          updateAt, withScheme((String) schemes.get(updateAt).get(PROPERTY_SCHEME), updated));
     }
 
     return madeChanges;
@@ -132,11 +131,6 @@ public class MultiAuthPlugin extends AuthenticationPlugin
     }
 
     List<Object> schemeList = (List<Object>) o;
-    // if you only have one scheme, then you don't need to use this class
-    if (schemeList.size() < 2) {
-      throw new SolrException(
-          ErrorCode.SERVER_ERROR, "Invalid config: MultiAuthPlugin requires at least two schemes!");
-    }
 
     for (Object s : schemeList) {
       if (!(s instanceof Map)) {
@@ -165,7 +159,7 @@ public class MultiAuthPlugin extends AuthenticationPlugin
 
     String realm = (String) schemeConfig.remove("realm");
     if (!StrUtils.isNullOrEmpty(realm)) {
-      realms.put(scheme, realm);
+      realms.put(scheme.toLowerCase(Locale.ROOT), realm);
     }
 
     AuthenticationPlugin pluginForScheme = loader.newInstance(clazz, AuthenticationPlugin.class);
@@ -191,15 +185,21 @@ public class MultiAuthPlugin extends AuthenticationPlugin
 
   private void addWWWAuthenticateHeaders(HttpServletResponse response) {
     for (String wwwAuthHeader : WWWAuthenticateHeaders) {
-      response.addHeader(HttpHeaders.WWW_AUTHENTICATE, wwwAuthHeader);
+      response.addHeader(HttpHeader.WWW_AUTHENTICATE.asString(), wwwAuthHeader);
     }
   }
 
+  /** Returns the plugin configured for the given scheme, or null. */
+  public AuthenticationPlugin getPlugin(String scheme) {
+    return pluginMap.get(scheme.toLowerCase(Locale.ROOT));
+  }
+
   @Override
-  public void initializeMetrics(SolrMetricsContext parentContext, String scope) {
+  public void initializeMetrics(SolrMetricsContext parentContext, Attributes attributes) {
     for (AuthenticationPlugin plugin : pluginMap.values()) {
-      plugin.initializeMetrics(parentContext, scope);
+      plugin.initializeMetrics(parentContext, Attributes.empty());
     }
+    super.initializeMetrics(parentContext, attributes);
   }
 
   private String getSchemeFromAuthHeader(final String authHeader) {
@@ -233,7 +233,14 @@ public class MultiAuthPlugin extends AuthenticationPlugin
     }
 
     final String scheme = getSchemeFromAuthHeader(authHeader);
-    final AuthenticationPlugin plugin = pluginMap.get(scheme);
+    AuthenticationPlugin plugin = pluginMap.get(scheme);
+
+    if (plugin == null && scheme.equalsIgnoreCase("basic")) {
+      // In case no plugin found try looking up custom scheme xBasic when scheme is Basic, so that
+      // clients that use "Basic ..." are resolved with plugin "xBasic ..." if configured
+      plugin = pluginMap.get("x" + scheme);
+    }
+
     if (plugin == null) {
       addWWWAuthenticateHeaders(response);
       response.sendError(
@@ -261,6 +268,7 @@ public class MultiAuthPlugin extends AuthenticationPlugin
     if (exc != null) {
       throw exc;
     }
+    super.close();
   }
 
   @Override
@@ -270,16 +278,6 @@ public class MultiAuthPlugin extends AuthenticationPlugin
       plugin.closeRequest();
       pluginInRequest.remove();
     }
-  }
-
-  @Override
-  protected boolean interceptInternodeRequest(HttpRequest httpRequest, HttpContext httpContext) {
-    for (AuthenticationPlugin plugin : pluginMap.values()) {
-      if (plugin.interceptInternodeRequest(httpRequest, httpContext)) {
-        return true; // first one to fire wins
-      }
-    }
-    return false;
   }
 
   @Override
@@ -310,7 +308,8 @@ public class MultiAuthPlugin extends AuthenticationPlugin
             ErrorCode.BAD_REQUEST, "All edit commands must include a 'scheme' wrapper object!");
       }
 
-      final String scheme = dataMap.keySet().iterator().next().toLowerCase(Locale.ROOT);
+      Map.Entry<String, Object> schemeEntry = dataMap.entrySet().iterator().next();
+      final String scheme = schemeEntry.getKey().toLowerCase(Locale.ROOT);
       AuthenticationPlugin plugin = pluginMap.get(scheme);
       if (plugin == null) {
         throw new SolrException(
@@ -322,7 +321,7 @@ public class MultiAuthPlugin extends AuthenticationPlugin
             ErrorCode.BAD_REQUEST, "Plugin for scheme '" + scheme + "' is not editable!");
       }
 
-      CommandOperation cmdForPlugin = new CommandOperation(c.name, dataMap.get(scheme));
+      CommandOperation cmdForPlugin = new CommandOperation(c.name, schemeEntry.getValue());
       if (applyEditCommandToSchemePlugin(
           scheme, (ConfigEditablePlugin) plugin, cmdForPlugin, latestConf)) {
         madeChanges = true;

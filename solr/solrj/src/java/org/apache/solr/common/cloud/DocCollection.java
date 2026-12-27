@@ -21,26 +21,27 @@ import static org.apache.solr.common.util.Utils.toJSONString;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.time.Instant;
-import java.util.ArrayList;
 import java.util.Collection;
-import java.util.EnumSet;
-import java.util.HashMap;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
-import java.util.function.BiPredicate;
+import java.util.function.Function;
 import java.util.function.Supplier;
-import org.apache.solr.common.cloud.Replica.ReplicaStateProps;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+import net.jcip.annotations.Immutable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Models a Collection in zookeeper (but that Java name is obviously taken, hence "DocCollection")
+ * A Solr Collection; it's state/metadata. Immutable, except that with per-replica-state (PRS), the
+ * replica states are refreshed in place.
  */
+@Immutable
 public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
 
   public static final String COLLECTIONS_ZKNODE = "/collections";
@@ -50,11 +51,10 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
 
   private final String name;
   private final String configName;
-  private final Map<String, Slice> slices;
-  private final Map<String, Slice> activeSlices;
-  private final Slice[] activeSlicesArr;
+  private final Map<String, Slice> slicesByName;
+  private final Map<String, Slice> activeSlicesByName;
+  private final Collection<Slice> activeSlices; // equals activeSlicesByName.values()
   private final Map<String, List<Replica>> nodeNameReplicas;
-  private final Map<String, List<Replica>> nodeNameLeaderReplicas;
   private final DocRouter router;
   private final String znode;
 
@@ -63,35 +63,13 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
   private final Boolean readOnly;
   private final Instant creationTime;
   private final Boolean perReplicaState;
-  private final Map<String, Replica> replicaMap = new HashMap<>();
+  private final Map<String, Replica> replicaMap;
   private AtomicReference<PerReplicaStates> perReplicaStatesRef;
 
   /**
-   * @see DocCollection#create(String, Map, Map, DocRouter, int, Instant, PrsSupplier)
-   */
-  @Deprecated
-  public DocCollection(
-      String name, Map<String, Slice> slices, Map<String, Object> props, DocRouter router) {
-    this(name, slices, props, router, Integer.MAX_VALUE, Instant.EPOCH, null);
-  }
-
-  /**
-   * @see DocCollection#create(String, Map, Map, DocRouter, int, Instant, PrsSupplier)
-   */
-  @Deprecated
-  public DocCollection(
-      String name,
-      Map<String, Slice> slices,
-      Map<String, Object> props,
-      DocRouter router,
-      int zkVersion) {
-    this(name, slices, props, router, zkVersion, Instant.EPOCH, null);
-  }
-
-  /**
    * @param name The name of the collection
-   * @param slices The logical shards of the collection. This is used directly and a copy is not
-   *     made.
+   * @param slicesByName The logical shards of the collection. This is used directly and a copy is
+   *     not made.
    * @param props The properties of the slice. This is used directly and a copy is not made.
    * @param zkVersion The version of the Collection node in Zookeeper (used for conditional
    *     updates).
@@ -100,7 +78,7 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
    */
   private DocCollection(
       String name,
-      Map<String, Slice> slices,
+      Map<String, Slice> slicesByName,
       Map<String, Object> props,
       DocRouter router,
       int zkVersion,
@@ -112,12 +90,10 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
     this.znodeVersion = zkVersion == -1 ? Integer.MAX_VALUE : zkVersion;
     this.name = name;
     this.configName = (String) props.get(CollectionStateProps.CONFIGNAME);
-    this.slices = slices;
-    this.activeSlices = new HashMap<>();
-    this.nodeNameLeaderReplicas = new HashMap<>();
-    this.nodeNameReplicas = new HashMap<>();
+    this.slicesByName = Collections.unmodifiableMap(slicesByName);
     this.replicationFactor = (Integer) verifyProp(props, CollectionStateProps.REPLICATION_FACTOR);
     this.numReplicas = ReplicaCount.fromProps(props);
+
     this.perReplicaState =
         (Boolean) verifyProp(props, CollectionStateProps.PER_REPLICA_STATE, Boolean.FALSE);
     if (this.perReplicaState) {
@@ -127,32 +103,42 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
                 + " = true , but perReplicaStates param is not provided");
       }
       this.perReplicaStatesRef = perReplicaStatesRef;
-      for (Slice s : this.slices.values()) { // set the same reference to all slices too
-        s.setPerReplicaStatesRef(this.perReplicaStatesRef);
-      }
+      this.replicaMap =
+          slicesByName.values().stream()
+              .peek(
+                  s ->
+                      s.setPerReplicaStatesRef(
+                          this.perReplicaStatesRef)) // set the same reference to all slices too
+              .flatMap(s -> s.getReplicas().stream())
+              .collect(Collectors.toUnmodifiableMap(Replica::getName, Function.identity()));
+    } else {
+      this.replicaMap = null; // only for perReplicaState=true
     }
+
     Boolean readOnly = (Boolean) verifyProp(props, CollectionStateProps.READ_ONLY);
     this.readOnly = readOnly == null ? Boolean.FALSE : readOnly;
     this.creationTime = creationTime;
 
-    Iterator<Map.Entry<String, Slice>> iter = slices.entrySet().iterator();
+    this.nodeNameReplicas =
+        slicesByName.values().stream()
+            .flatMap(s -> s.getReplicas().stream())
+            .collect(
+                Collectors.collectingAndThen(
+                    Collectors.groupingBy(Replica::getNodeName, Collectors.toUnmodifiableList()),
+                    Collections::unmodifiableMap));
 
-    while (iter.hasNext()) {
-      Map.Entry<String, Slice> slice = iter.next();
-      if (slice.getValue().getState() == Slice.State.ACTIVE) {
-        this.activeSlices.put(slice.getKey(), slice.getValue());
-      }
-      for (Replica replica : slice.getValue()) {
-        addNodeNameReplica(replica);
-        if (perReplicaState) {
-          replicaMap.put(replica.getName(), replica);
-        }
-      }
+    this.activeSlices =
+        slicesByName.values().stream().filter(s -> s.getState() == Slice.State.ACTIVE).toList();
+    if (activeSlices.size() == slicesByName.size()) {
+      activeSlicesByName = this.slicesByName; // unmodifiable
+    } else {
+      activeSlicesByName =
+          activeSlices.stream()
+              .collect(Collectors.toUnmodifiableMap(Slice::getName, Function.identity()));
     }
-    this.activeSlicesArr = activeSlices.values().toArray(new Slice[0]);
     this.router = router;
     this.znode = getCollectionPath(name);
-    assert name != null && slices != null;
+    assert name != null;
   }
 
   /**
@@ -186,8 +172,8 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
             CollectionStateProps.PER_REPLICA_STATE + " = true , but prsSupplier is not provided");
       }
 
-      if (!hasAnyReplica(
-          slices)) { // a special case, if there is no replica, it should not fetch (first PRS
+      if (!hasAnyReplica(slices)) {
+        // a special case, if there is no replica, it should not fetch (first PRS
         // collection creation with no replicas). Otherwise, it would trigger exception
         // on fetching a state.json that does not exist yet
         perReplicaStates = PerReplicaStates.empty(name);
@@ -244,24 +230,6 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
     return this;
   }
 
-  private void addNodeNameReplica(Replica replica) {
-    List<Replica> replicas = nodeNameReplicas.get(replica.getNodeName());
-    if (replicas == null) {
-      replicas = new ArrayList<>();
-      nodeNameReplicas.put(replica.getNodeName(), replicas);
-    }
-    replicas.add(replica);
-
-    if (replica.getStr(ReplicaStateProps.LEADER) != null) {
-      List<Replica> leaderReplicas = nodeNameLeaderReplicas.get(replica.getNodeName());
-      if (leaderReplicas == null) {
-        leaderReplicas = new ArrayList<>();
-        nodeNameLeaderReplicas.put(replica.getNodeName(), leaderReplicas);
-      }
-      leaderReplicas.add(replica);
-    }
-  }
-
   /**
    * @lucene.internal
    */
@@ -307,6 +275,11 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
     return result;
   }
 
+  @Override
+  public Map<String, Object> getProperties() {
+    return Collections.unmodifiableMap(super.getProperties());
+  }
+
   /** Return collection name. */
   public String getName() {
     return name;
@@ -319,53 +292,45 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
   }
 
   public Slice getSlice(String sliceName) {
-    return slices.get(sliceName);
+    return slicesByName.get(sliceName);
   }
 
   /**
    * @param consumer consume shardName vs. replica
    */
   public void forEachReplica(BiConsumer<String, Replica> consumer) {
-    slices.forEach(
+    slicesByName.forEach(
         (shard, slice) ->
             slice.getReplicasMap().forEach((s, replica) -> consumer.accept(shard, replica)));
   }
 
   /** Gets the list of all slices for this collection. */
   public Collection<Slice> getSlices() {
-    return slices.values();
+    if (activeSlices.size() == slicesByName.size()) {
+      return activeSlices; // optimization
+    } else {
+      return slicesByName.values();
+    }
   }
 
   /** Return the list of active slices for this collection. */
   public Collection<Slice> getActiveSlices() {
-    return activeSlices.values();
-  }
-
-  /** Return array of active slices for this collection (performance optimization). */
-  @Deprecated
-  public Slice[] getActiveSlicesArr() {
-    return activeSlicesArr;
+    return activeSlices;
   }
 
   /** Get the map of all slices (sliceName-&gt;Slice) for this collection. */
   public Map<String, Slice> getSlicesMap() {
-    return slices;
+    return slicesByName;
   }
 
   /** Get the map of active slices (sliceName-&gt;Slice) for this collection. */
   public Map<String, Slice> getActiveSlicesMap() {
-    return activeSlices;
+    return activeSlicesByName;
   }
 
-  /** Get the list of replicas hosted on the given node or <code>null</code> if none. */
-  public List<Replica> getReplicas(String nodeName) {
-    return nodeNameReplicas.get(nodeName);
-  }
-
-  /** Get the list of all leaders hosted on the given node or <code>null</code> if none. */
-  @Deprecated
-  public List<Replica> getLeaderReplicas(String nodeName) {
-    return nodeNameLeaderReplicas.get(nodeName);
+  /** Get the list of replicas hosted on the given node, or an empty list if none. */
+  public List<Replica> getReplicasOnNode(String nodeName) {
+    return nodeNameReplicas.getOrDefault(nodeName, List.of());
   }
 
   public int getZNodeVersion() {
@@ -426,14 +391,14 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
   @Override
   public void writeMap(EntryWriter ew) throws IOException {
     propMap.forEach(ew.getBiConsumer());
-    ew.put(CollectionStateProps.SHARDS, slices);
+    ew.put(CollectionStateProps.SHARDS, slicesByName);
   }
 
   public Replica getReplica(String coreNodeName) {
     if (perReplicaState) {
       return replicaMap.get(coreNodeName);
     }
-    for (Slice slice : slices.values()) {
+    for (Slice slice : slicesByName.values()) {
       Replica replica = slice.getReplica(coreNodeName);
       if (replica != null) return replica;
     }
@@ -446,80 +411,14 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
     return slice.getLeader();
   }
 
-  /**
-   * Check that all replicas in a collection are live
-   *
-   * @see CollectionStatePredicate
-   */
-  public static boolean isFullyActive(
-      Set<String> liveNodes,
-      DocCollection collectionState,
-      int expectedShards,
-      int expectedReplicas) {
-    Objects.requireNonNull(liveNodes);
-    if (collectionState == null) return false;
-    int activeShards = 0;
-    for (Slice slice : collectionState) {
-      int activeReplicas = 0;
-      for (Replica replica : slice) {
-        if (replica.isActive(liveNodes) == false) return false;
-        activeReplicas++;
-      }
-      if (activeReplicas != expectedReplicas) return false;
-      activeShards++;
-    }
-    return activeShards == expectedShards;
-  }
-
   @Override
   public Iterator<Slice> iterator() {
-    return slices.values().iterator();
+    return getSlices().iterator();
   }
 
-  @Deprecated // low usage and builds an ArrayList (surprising)
-  public List<Replica> getReplicas() {
-    List<Replica> replicas = new ArrayList<>();
-    for (Slice slice : this) {
-      replicas.addAll(slice.getReplicas());
-    }
-    return replicas;
-  }
-
-  /**
-   * @param predicate test against shardName vs. replica
-   * @return the first replica that matches the predicate
-   */
-  @Deprecated // just one test; move it
-  public Replica getReplica(BiPredicate<String, Replica> predicate) {
-    final Replica[] result = new Replica[1];
-    forEachReplica(
-        (s, replica) -> {
-          if (result[0] != null) return;
-          if (predicate.test(s, replica)) {
-            result[0] = replica;
-          }
-        });
-    return result[0];
-  }
-
-  @Deprecated // just tests, so move out or make package-protected
-  public List<Replica> getReplicas(EnumSet<Replica.Type> s) {
-    List<Replica> replicas = new ArrayList<>();
-    for (Slice slice : this) {
-      replicas.addAll(slice.getReplicas(s));
-    }
-    return replicas;
-  }
-
-  /** Get the shardId of a core on a specific node */
-  public String getShardId(String nodeName, String coreName) {
-    for (Slice slice : this) {
-      for (Replica replica : slice) {
-        if (Objects.equals(replica.getNodeName(), nodeName)
-            && Objects.equals(replica.getCoreName(), coreName)) return slice.getName();
-      }
-    }
-    return null;
+  /** Stream of all replicas across all slices. */
+  public Stream<Replica> replicaStream() {
+    return getSlices().stream().flatMap(slice -> slice.getReplicas().stream());
   }
 
   @Override
@@ -537,33 +436,9 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
   }
 
   /**
-   * @return the number of replicas of type {@link org.apache.solr.common.cloud.Replica.Type#NRT}
-   *     this collection was created with
-   */
-  public Integer getNumNrtReplicas() {
-    return getNumReplicas(Replica.Type.NRT);
-  }
-
-  /**
-   * @return the number of replicas of type {@link org.apache.solr.common.cloud.Replica.Type#TLOG}
-   *     this collection was created with
-   */
-  public Integer getNumTlogReplicas() {
-    return getNumReplicas(Replica.Type.TLOG);
-  }
-
-  /**
-   * @return the number of replicas of type {@link org.apache.solr.common.cloud.Replica.Type#PULL}
-   *     this collection was created with
-   */
-  public Integer getNumPullReplicas() {
-    return getNumReplicas(Replica.Type.PULL);
-  }
-
-  /**
    * @return the number of replicas of a given type this collection was created with
    */
-  public Integer getNumReplicas(Replica.Type type) {
+  public int getNumReplicas(Replica.Type type) {
     return numReplicas.get(type);
   }
 
@@ -573,16 +448,6 @@ public class DocCollection extends ZkNodeProps implements Iterable<Slice> {
 
   public PerReplicaStates getPerReplicaStates() {
     return perReplicaStatesRef != null ? perReplicaStatesRef.get() : null;
-  }
-
-  @Deprecated
-  public int getExpectedReplicaCount(Replica.Type type, int def) {
-    // def is kept for backwards compatibility.
-    return numReplicas.get(type);
-  }
-
-  public int getExpectedReplicaCount(Replica.Type type) {
-    return numReplicas.get(type);
   }
 
   /** JSON properties related to a collection's state. */

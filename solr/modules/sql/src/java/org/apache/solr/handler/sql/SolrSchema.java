@@ -18,6 +18,7 @@ package org.apache.solr.handler.sql;
 
 import java.io.Closeable;
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.util.Collection;
 import java.util.Date;
 import java.util.EnumSet;
@@ -27,6 +28,7 @@ import java.util.Properties;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.apache.calcite.rel.type.RelDataType;
@@ -43,20 +45,26 @@ import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.io.SolrClientCache;
 import org.apache.solr.client.solrj.request.LukeRequest;
 import org.apache.solr.client.solrj.response.LukeResponse;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.Aliases;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.luke.FieldFlag;
+import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrRequestInfo;
 import org.apache.solr.schema.DateValueFieldType;
 import org.apache.solr.schema.DoubleValueFieldType;
 import org.apache.solr.schema.FloatValueFieldType;
 import org.apache.solr.schema.IntValueFieldType;
 import org.apache.solr.schema.LongValueFieldType;
+import org.apache.solr.security.AuthorizationUtils;
 import org.apache.solr.security.PKIAuthenticationPlugin;
 
 class SolrSchema extends AbstractSchema implements Closeable {
   final Properties properties;
+  final CloudSolrClient.CloudSolrClientConnection solrConnection;
   final SolrClientCache solrClientCache;
+  private final BooleanSupplier authorizationEnabled;
   private volatile boolean isClosed = false;
 
   // collection schema gets requested 2x times during query execution,
@@ -64,10 +72,19 @@ class SolrSchema extends AbstractSchema implements Closeable {
   // every statement gets a new SolrSchema instance
   private Map<String, RelDataType> schemaCache = new ConcurrentHashMap<>();
 
-  SolrSchema(Properties properties, SolrClientCache solrClientCache) {
+  private final Set<String> authorizedCollections = ConcurrentHashMap.newKeySet();
+  private final Map<String, Boolean> listableCollections = new ConcurrentHashMap<>();
+
+  SolrSchema(
+      Properties properties,
+      SolrClientCache solrClientCache,
+      CloudSolrClient.CloudSolrClientConnection solrConnection,
+      BooleanSupplier authorizationEnabled) {
     super();
     this.properties = properties;
     this.solrClientCache = solrClientCache;
+    this.solrConnection = solrConnection;
+    this.authorizationEnabled = authorizationEnabled;
   }
 
   public SolrClientCache getSolrClientCache() {
@@ -79,30 +96,74 @@ class SolrSchema extends AbstractSchema implements Closeable {
     isClosed = true;
   }
 
-  public boolean isClosed() {
-    return isClosed;
-  }
-
   @Override
   protected Map<String, Table> getTableMap() {
-    String zk = this.properties.getProperty("zk");
-    CloudSolrClient cloudSolrClient = solrClientCache.getCloudSolrClient(zk);
+    CloudSolrClient cloudSolrClient = solrClientCache.getCloudSolrClient(solrConnection);
     ClusterState clusterState = cloudSolrClient.getClusterState();
     Aliases aliases = ZkStateReader.from(cloudSolrClient).getAliases();
 
     Collection<String> collectionNames = clusterState.getCollectionNames();
     Set<String> aliasNames = aliases.getCollectionAliasListMap().keySet();
     return Stream.concat(collectionNames.stream(), aliasNames.stream())
-        .collect(Collectors.toMap(n -> n, n -> new SolrTable(this, n), (t1, t2) -> t1));
+        .distinct()
+        .filter(this::userMayList)
+        .collect(Collectors.toMap(n -> n, n -> new SolrTable(this, n)));
+  }
+
+  /**
+   * Whether the requesting user can query this collection or alias, which decides if it is a table.
+   */
+  private boolean userMayList(final String collection) {
+    return listableCollections.computeIfAbsent(
+        collection,
+        c -> {
+          SolrQueryRequest req = currentRequest();
+          if (req == null) {
+            return !authorizationEnabled.getAsBoolean();
+          }
+          return AuthorizationUtils.isCollectionReadable(req, c);
+        });
+  }
+
+  /** The request this statement runs for, or null if there is none. */
+  private static SolrQueryRequest currentRequest() {
+    SolrRequestInfo requestInfo = SolrRequestInfo.getRequestInfo();
+    return requestInfo == null ? null : requestInfo.getReq();
+  }
+
+  /**
+   * Checks that the requesting user may read the collection before its field metadata is loaded.
+   */
+  private void assertUserMayRead(final String collection) {
+    if (authorizedCollections.contains(collection)) {
+      return;
+    }
+    SolrQueryRequest req = currentRequest();
+    if (req == null) {
+      if (!authorizationEnabled.getAsBoolean()) {
+        return;
+      }
+      throw new SolrException(
+          SolrException.ErrorCode.FORBIDDEN,
+          "Cannot authorize access to collection " + collection + " outside of a request");
+    }
+    try {
+      AuthorizationUtils.assertCollectionReadable(req, collection);
+    } catch (IOException e) {
+      throw new UncheckedIOException(e);
+    }
+    authorizedCollections.add(collection);
   }
 
   private Map<String, LukeResponse.FieldInfo> getFieldInfo(final String collection) {
-    final String zk = this.properties.getProperty("zk");
+    assertUserMayRead(collection);
     PKIAuthenticationPlugin.withServerIdentity(true);
     try {
       LukeRequest lukeRequest = new LukeRequest();
       lukeRequest.setNumTerms(0);
-      return lukeRequest.process(solrClientCache.getCloudSolrClient(zk), collection).getFieldInfo();
+      return lukeRequest
+          .process(solrClientCache.getCloudSolrClient(solrConnection), collection)
+          .getFieldInfo();
     } catch (SolrServerException | IOException e) {
       throw new RuntimeException(e);
     } finally {
@@ -111,13 +172,13 @@ class SolrSchema extends AbstractSchema implements Closeable {
   }
 
   private LukeResponse getSchema(final String collection) {
-    final String zk = this.properties.getProperty("zk");
+    assertUserMayRead(collection);
     PKIAuthenticationPlugin.withServerIdentity(true);
     try {
       LukeRequest lukeRequest = new LukeRequest();
       lukeRequest.setShowSchema(true); // for empty fields and custom type info ...
       lukeRequest.setNumTerms(0);
-      return lukeRequest.process(solrClientCache.getCloudSolrClient(zk), collection);
+      return lukeRequest.process(solrClientCache.getCloudSolrClient(solrConnection), collection);
     } catch (SolrServerException | IOException e) {
       throw new RuntimeException(e);
     } finally {
@@ -156,8 +217,8 @@ class SolrSchema extends AbstractSchema implements Closeable {
 
   RelDataType buildRowSchema(String collection) {
     // Temporary type factory, just for the duration of this method. Allowable
-    // because we're creating a proto-type, not a type; before being used, the
-    // proto-type will be copied into a real type factory.
+    // because we're creating a prototype, not a type; before being used, the
+    // prototype will be copied into a real type factory.
     final RelDataTypeFactory typeFactory = new SqlTypeFactoryImpl(RelDataTypeSystem.DEFAULT);
     final RelDataTypeFactory.Builder fieldInfo = typeFactory.builder();
 
@@ -197,12 +258,12 @@ class SolrSchema extends AbstractSchema implements Closeable {
 
       RelDataType type;
 
-      // We have to pass multi-valued fields through Calcite as SQL Type ANY
+      // We have to pass multivalued fields through Calcite as SQL Type ANY
       // Array doesn't work for aggregations! Calcite doesn't like GROUP BY on an ARRAY field
-      // but Solr happily computes aggs on a multi-valued field, so we have a paradigm mis-match and
-      // ANY is the best way to retain use of operators on multi-valued fields while still being
+      // but Solr happily computes aggs on a multivalued field, so we have a paradigm mismatch and
+      // ANY is the best way to retain use of operators on multivalued fields while still being
       // able
-      // to GROUP BY and project the multi-valued fields in results
+      // to GROUP BY and project the multivalued fields in results
       EnumSet<FieldFlag> flags = getFieldFlags(luceneFieldInfo);
       if (flags != null && flags.contains(FieldFlag.MULTI_VALUED)) {
         type = typeFactory.createSqlType(SqlTypeName.ANY);

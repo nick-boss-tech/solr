@@ -17,16 +17,12 @@
 
 package org.apache.solr.cloud.api.collections;
 
-import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
-
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -37,8 +33,10 @@ import org.apache.solr.common.cloud.CollectionStateWatcher;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.ZkNodeProps;
 import org.apache.solr.common.cloud.ZkStateReader;
+import org.apache.solr.common.params.CollectionParams;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.zookeeper.KeeperException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,22 +51,22 @@ public class ReplicaMigrationUtils {
    * <p>If an error occurs during the creation of new replicas, all new replicas will be deleted.
    *
    * @param ccc The collection command context to use from the API that calls this method
+   * @param adminCmdContext The context of the originating admin request
    * @param movements a map from replica to the new node that the replica should live on
    * @param parallel whether the replica creations should be done in parallel
    * @param waitForFinalState wait for the final state of all newly created replicas before
    *     continuing
    * @param timeout the amount of time to wait for new replicas to be created
-   * @param asyncId If provided, the command will be run under the given asyncId
    * @param results push results (successful and failure) onto this list
    * @return whether the command was successful
    */
   static boolean migrateReplicas(
       CollectionCommandContext ccc,
+      AdminCmdContext adminCmdContext,
       Map<Replica, String> movements,
       boolean parallel,
       boolean waitForFinalState,
       int timeout,
-      String asyncId,
       NamedList<Object> results)
       throws IOException, InterruptedException, KeeperException {
     // how many leaders are we moving? for these replicas we have to make sure that either:
@@ -92,8 +90,6 @@ public class ReplicaMigrationUtils {
     SolrCloseableLatch replicasToRecover =
         new SolrCloseableLatch(numLeaders, ccc.getCloseableToLatchOn());
 
-    ClusterState clusterState = ccc.getZkStateReader().getClusterState();
-
     for (Map.Entry<Replica, String> movement : movements.entrySet()) {
       Replica sourceReplica = movement.getKey();
       String targetNode = movement.getValue();
@@ -111,30 +107,30 @@ public class ReplicaMigrationUtils {
               .toFullProps()
               .plus("parallel", String.valueOf(parallel))
               .plus(CoreAdminParams.NODE, targetNode);
-      if (asyncId != null) msg.getProperties().put(ASYNC, asyncId);
-      NamedList<Object> nl = new NamedList<>();
+      NamedList<Object> nl = new SimpleOrderedMap<>();
       final ZkNodeProps addedReplica =
           new AddReplicaCmd(ccc)
               .addReplica(
-                  clusterState,
+                  adminCmdContext
+                      .subRequestContext(CollectionParams.CollectionAction.ADDREPLICA)
+                      .withClusterState(ccc.getZkStateReader().getClusterState()),
                   msg,
                   nl,
                   () -> {
                     countDownLatch.countDown();
-                    if (nl.get("failure") != null) {
-                      String errorString =
-                          String.format(
-                              Locale.ROOT,
-                              "Failed to create replica for collection=%s shard=%s on node=%s",
-                              sourceCollection,
-                              sourceReplica.getShard(),
-                              targetNode);
-                      log.warn(errorString);
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> addFailure = (Map<String, Object>) nl.get("failure");
+                    if (addFailure != null) {
+                      log.warn(
+                          "Failed to create replica for collection={} shard={} on node={}",
+                          sourceCollection,
+                          sourceReplica.getShard(),
+                          targetNode);
                       // one replica creation failed. Make the best attempt to
                       // delete all the replicas created so far in the target
                       // and exit
                       synchronized (results) {
-                        results.add("failure", errorString);
+                        CollectionHandlingUtils.failureMap(results).putAll(addFailure);
                         anyOneFailed.set(true);
                       }
                     } else {
@@ -161,7 +157,7 @@ public class ReplicaMigrationUtils {
                 new ActiveReplicaWatcher(
                     sourceCollection,
                     null,
-                    Collections.singletonList(addedReplica.getStr(ZkStateReader.CORE_NAME_PROP)),
+                    List.of(addedReplica.getStr(ZkStateReader.CORE_NAME_PROP)),
                     replicasToRecover);
           } else {
             watcher =
@@ -209,20 +205,23 @@ public class ReplicaMigrationUtils {
       SolrCloseableLatch cleanupLatch =
           new SolrCloseableLatch(createdReplicas.size(), ccc.getCloseableToLatchOn());
       for (ZkNodeProps createdReplica : createdReplicas) {
-        NamedList<Object> deleteResult = new NamedList<>();
+        NamedList<Object> deleteResult = new SimpleOrderedMap<>();
         try {
           new DeleteReplicaCmd(ccc)
               .deleteReplica(
-                  ccc.getZkStateReader().getClusterState(),
+                  adminCmdContext
+                      .subRequestContext(CollectionParams.CollectionAction.DELETEREPLICA)
+                      .withClusterState(ccc.getZkStateReader().getClusterState()),
                   createdReplica.plus("parallel", "true"),
                   deleteResult,
                   () -> {
                     cleanupLatch.countDown();
-                    if (deleteResult.get("failure") != null) {
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> deleteFailure =
+                        (Map<String, Object>) deleteResult.get("failure");
+                    if (deleteFailure != null) {
                       synchronized (results) {
-                        results.add(
-                            "failure",
-                            "Could not cleanup, because of : " + deleteResult.get("failure"));
+                        CollectionHandlingUtils.failureMap(results).putAll(deleteFailure);
                       }
                     }
                   });
@@ -241,16 +240,14 @@ public class ReplicaMigrationUtils {
 
     // we have reached this far, meaning all replicas should have been recreated.
     // now cleanup the original replicas
-    return cleanupReplicas(
-        results, ccc.getZkStateReader().getClusterState(), movements.keySet(), ccc, asyncId);
+    return cleanupReplicas(results, adminCmdContext, movements.keySet(), ccc);
   }
 
   static boolean cleanupReplicas(
       NamedList<Object> results,
-      ClusterState clusterState,
+      AdminCmdContext adminCmdContext,
       Collection<Replica> sourceReplicas,
-      CollectionCommandContext ccc,
-      String async)
+      CollectionCommandContext ccc)
       throws IOException, InterruptedException {
     SolrCloseableLatch cleanupLatch =
         new SolrCloseableLatch(sourceReplicas.size(), ccc.getCloseableToLatchOn());
@@ -265,27 +262,29 @@ public class ReplicaMigrationUtils {
           coll,
           shard,
           node);
-      NamedList<Object> deleteResult = new NamedList<>();
+      NamedList<Object> deleteResult = new SimpleOrderedMap<>();
       try {
         ZkNodeProps cmdMessage = sourceReplica.toFullProps();
-        if (async != null) cmdMessage = cmdMessage.plus(ASYNC, async);
         new DeleteReplicaCmd(ccc)
             .deleteReplica(
-                clusterState,
+                adminCmdContext
+                    .subRequestContext(CollectionParams.CollectionAction.DELETEREPLICA)
+                    .withClusterState(ccc.getZkStateReader().getClusterState()),
                 cmdMessage.plus("parallel", "true"),
                 deleteResult,
                 () -> {
                   cleanupLatch.countDown();
-                  if (deleteResult.get("failure") != null) {
+                  @SuppressWarnings("unchecked")
+                  Map<String, Object> deleteFailure =
+                      (Map<String, Object>) deleteResult.get("failure");
+                  if (deleteFailure != null) {
+                    log.warn(
+                        "Failed to delete replica for collection={} shard={} on node={}",
+                        coll,
+                        shard,
+                        node);
                     synchronized (results) {
-                      results.add(
-                          "failure",
-                          String.format(
-                              Locale.ROOT,
-                              "Failed to delete replica for collection=%s shard=%s on node=%s",
-                              coll,
-                              shard,
-                              node));
+                      CollectionHandlingUtils.failureMap(results).putAll(deleteFailure);
                     }
                   }
                 });

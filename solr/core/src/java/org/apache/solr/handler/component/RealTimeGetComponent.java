@@ -40,6 +40,8 @@ import java.util.function.BiConsumer;
 import java.util.stream.Collectors;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.document.Field;
+import org.apache.lucene.document.KnnByteVectorField;
+import org.apache.lucene.document.KnnFloatVectorField;
 import org.apache.lucene.index.DocValuesType;
 import org.apache.lucene.index.IndexableField;
 import org.apache.lucene.index.LeafReader;
@@ -74,14 +76,16 @@ import org.apache.solr.common.util.CollectionUtil;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.StrUtils;
 import org.apache.solr.core.SolrCore;
-import org.apache.solr.request.LocalSolrQueryRequest;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.response.ResultContext;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.response.transform.DocTransformer;
+import org.apache.solr.schema.DenseVectorField;
 import org.apache.solr.schema.FieldType;
 import org.apache.solr.schema.IndexSchema;
 import org.apache.solr.schema.SchemaField;
+import org.apache.solr.search.DocIterationInfo;
 import org.apache.solr.search.DocList;
 import org.apache.solr.search.DocValuesIteratorCache;
 import org.apache.solr.search.QueryUtils;
@@ -174,7 +178,7 @@ public class RealTimeGetComponent extends SearchComponent {
               log.debug(
                   "{} min count to sync to (from most recent searcher view) {}",
                   req.getCoreContainer().getZkController().getNodeName(),
-                  searcher.count(new MatchAllDocsQuery()));
+                  searcher.count(MatchAllDocsQuery.INSTANCE));
             }
           } finally {
             searchHolder.decref();
@@ -217,7 +221,7 @@ public class RealTimeGetComponent extends SearchComponent {
     }
 
     final SolrCore core = req.getCore();
-    SchemaField idField = core.getLatestSchema().getUniqueKeyField();
+    SchemaField idField = req.getSchema().getUniqueKeyField();
     FieldType fieldType = idField.getType();
 
     SolrDocumentList docList = new SolrDocumentList();
@@ -227,7 +231,8 @@ public class RealTimeGetComponent extends SearchComponent {
 
     // this is initialized & set on the context *after* any searcher (re-)opening
     ResultContext resultContext = null;
-    final DocTransformer transformer = rsp.getReturnFields().getTransformer();
+    final ReturnFields returnFields = rsp.getReturnFields();
+    final DocTransformer transformer = returnFields.getTransformer();
 
     // true in any situation where we have to use a realtime searcher rather then returning docs
     // directly from the UpdateLog
@@ -241,6 +246,9 @@ public class RealTimeGetComponent extends SearchComponent {
       boolean opennedRealtimeSearcher = false;
       BytesRefBuilder idBytes = new BytesRefBuilder();
       DocValuesIteratorCache reuseDvIters = null;
+      SolrIndexSearcher fieldSelectionSearcher = null;
+      SolrDocumentFetcher docFetcher = null;
+      Set<String> storedFields = null;
       for (String idStr : reqIds.allIds) {
         fieldType.readableToIndexed(idStr, idBytes);
         // if _route_ is passed, id is a child doc.  TODO remove in SOLR-15064
@@ -274,12 +282,10 @@ public class RealTimeGetComponent extends SearchComponent {
 
                 SolrDocument doc;
                 if (oper == UpdateLog.ADD) {
-                  doc =
-                      toSolrDoc(
-                          (SolrInputDocument) entry.get(entry.size() - 1), core.getLatestSchema());
+                  doc = toSolrDoc((SolrInputDocument) entry.get(entry.size() - 1), req.getSchema());
                   // toSolrDoc filtered copy-field targets already
                   if (transformer != null) {
-                    transformer.transform(doc, -1); // unknown docID
+                    transformer.transform(doc, -1, DocIterationInfo.NONE); // unknown docID
                   }
                 } else if (oper == UpdateLog.UPDATE_INPLACE) {
                   assert entry.size() == 5;
@@ -330,7 +336,7 @@ public class RealTimeGetComponent extends SearchComponent {
           if (rb.getFilters() != null) {
             for (Query raw : rb.getFilters()) {
               raw = makeQueryable(raw);
-              Query q = raw.rewrite(searcherInfo.getSearcher().getIndexReader());
+              Query q = raw.rewrite(searcherInfo.getSearcher());
               Scorer scorer =
                   searcherInfo
                       .getSearcher()
@@ -347,15 +353,24 @@ public class RealTimeGetComponent extends SearchComponent {
 
         if (docid < 0) continue;
 
-        SolrDocumentFetcher docFetcher = searcherInfo.getSearcher().getDocFetcher();
-        Document luceneDocument =
-            docFetcher.doc(docid, rsp.getReturnFields().getLuceneFieldNames());
-        SolrDocument doc = toSolrDoc(luceneDocument, core.getLatestSchema());
+        SolrIndexSearcher searcher = searcherInfo.getSearcher();
+        @SuppressWarnings("ReferenceEquality") // cache key is the searcher instance
+        final boolean searcherChanged = docFetcher == null || searcher != fieldSelectionSearcher;
+        if (searcherChanged) {
+          fieldSelectionSearcher = searcher;
+          docFetcher = searcher.getDocFetcher();
+          storedFields = docFetcher.getStoredFieldsToLoad(returnFields);
+        }
+        Document luceneDocument = docFetcher.doc(docid, storedFields);
+        SolrDocument doc = toSolrDoc(luceneDocument, searcher.getSchema(), returnFields);
         if (reuseDvIters == null) {
           reuseDvIters = new DocValuesIteratorCache(searcherInfo.getSearcher());
         }
-        docFetcher.decorateDocValueFields(
-            doc, docid, docFetcher.getNonStoredDVs(true), reuseDvIters);
+        docFetcher.decorateWithDocValueFields(
+            doc, docid, docFetcher.getNonStoredDVsUsedAsStored(), reuseDvIters);
+
+        docFetcher.decorateWithRawVectorFields(doc, docid, rsp.getReturnFields());
+
         if (null != transformer) {
           if (null == resultContext) {
             // either first pass, or we've re-opened searcher - either way now we setContext
@@ -364,7 +379,7 @@ public class RealTimeGetComponent extends SearchComponent {
             transformer.setContext(
                 resultContext); // we avoid calling setContext unless searcher is new/changed
           }
-          transformer.transform(doc, docid);
+          transformer.transform(doc, docid, DocIterationInfo.NONE);
         }
         docList.add(doc);
       } // loop on ids
@@ -511,7 +526,7 @@ public class RealTimeGetComponent extends SearchComponent {
           toSolrDoc(partialDoc, schema, forInPlaceUpdate); // filters copy-field targets TODO don't
       DocTransformer transformer = returnFields.getTransformer();
       if (transformer != null && !transformer.needsSolrIndexSearcher()) {
-        transformer.transform(solrDoc, -1); // no docId when from the ulog
+        transformer.transform(solrDoc, -1, DocIterationInfo.NONE); // no docId when from the ulog
       } // if needs searcher, it must be [child]; tlog docs already have children
       return solrDoc;
     }
@@ -561,7 +576,7 @@ public class RealTimeGetComponent extends SearchComponent {
     try {
       // now fetch last document from index, and merge partialDoc on top of it
       SolrIndexSearcher searcher = searcherHolder.get();
-      SchemaField idField = core.getLatestSchema().getUniqueKeyField();
+      SchemaField idField = searcher.getSchema().getUniqueKeyField();
       Term idTerm = new Term(idField.getName(), idBytes);
 
       int docid = searcher.getFirstMatch(idTerm);
@@ -582,11 +597,8 @@ public class RealTimeGetComponent extends SearchComponent {
       if (!doc.containsKey(VERSION_FIELD)) {
         searcher
             .getDocFetcher()
-            .decorateDocValueFields(
-                doc,
-                docid,
-                Collections.singleton(VERSION_FIELD),
-                new DocValuesIteratorCache(searcher, false));
+            .decorateWithDocValueFields(
+                doc, docid, Set.of(VERSION_FIELD), new DocValuesIteratorCache(searcher, false));
       }
 
       long docVersion = (long) doc.getFirstValue(VERSION_FIELD);
@@ -622,7 +634,7 @@ public class RealTimeGetComponent extends SearchComponent {
     if (transformer != null) {
       transformer.setContext(
           new RTGResultContext(returnFields, searcher, null)); // we get away with null req
-      transformer.transform(solrDoc, docId);
+      transformer.transform(solrDoc, docId, DocIterationInfo.NONE);
     }
     return solrDoc;
   }
@@ -647,6 +659,8 @@ public class RealTimeGetComponent extends SearchComponent {
    *
    * @see #getInputDocumentFromTlog(SolrCore, BytesRef, AtomicLong, Set, Resolution)
    */
+  @SuppressWarnings(
+      "ReferenceEquality") // DELETED is a unique sentinel; identity check is intentional
   private static SolrInputDocument getInputDocumentFromTlog(
       SolrCore core,
       BytesRef idBytes,
@@ -722,7 +736,8 @@ public class RealTimeGetComponent extends SearchComponent {
                 if (sdoc == null) {
                   return DELETED;
                 }
-                return toSolrInputDocument(sdoc, core.getLatestSchema()); // filters copy-field
+                return toSolrInputDocument(
+                    sdoc, core.getLatestSchema(), onlyTheseFields); // filters copy-field
               } catch (IOException ex) {
                 throw new SolrException(
                     ErrorCode.SERVER_ERROR, "Error while resolving full document. ", ex);
@@ -759,6 +774,8 @@ public class RealTimeGetComponent extends SearchComponent {
    * @param resolveStrategy {@link Resolution#DOC} or {@link Resolution#ROOT_WITH_CHILDREN}.
    * @see Resolution
    */
+  @SuppressWarnings(
+      "ReferenceEquality") // DELETED is a unique sentinel; identity check is intentional
   public static SolrInputDocument getInputDocument(
       SolrCore core,
       BytesRef idBytes,
@@ -786,12 +803,12 @@ public class RealTimeGetComponent extends SearchComponent {
         int docId =
             searcher.getFirstMatch(
                 new Term(
-                    core.getLatestSchema().getUniqueKeyField().getName(),
+                    searcher.getSchema().getUniqueKeyField().getName(),
                     resolveStrategy == Resolution.ROOT_WITH_CHILDREN ? rootIdBytes : idBytes));
         if (docId < 0) return null;
 
         if (resolveStrategy == Resolution.ROOT_WITH_CHILDREN
-            && core.getLatestSchema().isUsableForChildDocs()) {
+            && searcher.getSchema().isUsableForChildDocs()) {
           // check that this doc is in fact a root document as a prevention measure
           if (!hasRootTerm(searcher, rootIdBytes)) {
             throw new SolrException(
@@ -802,7 +819,9 @@ public class RealTimeGetComponent extends SearchComponent {
 
         SolrDocument solrDoc =
             fetchSolrDoc(searcher, docId, makeReturnFields(core, onlyTheseFields, resolveStrategy));
-        sid = toSolrInputDocument(solrDoc, core.getLatestSchema()); // filters copy-field targets
+        sid =
+            toSolrInputDocument(
+                solrDoc, searcher.getSchema(), onlyTheseFields); // filters copy-field targets
         // the assertions above furthermore guarantee the result corresponds to idBytes
       } finally {
         searcherHolder.decref();
@@ -858,7 +877,7 @@ public class RealTimeGetComponent extends SearchComponent {
     if (resolution == Resolution.ROOT_WITH_CHILDREN
         && core.getLatestSchema().isUsableForChildDocs()) {
       SolrParams params = new ModifiableSolrParams().set("limit", "-1");
-      try (LocalSolrQueryRequest req = new LocalSolrQueryRequest(core, params)) {
+      try (SolrQueryRequestBase req = new SolrQueryRequestBase(core, params)) {
         docTransformer = core.getTransformerFactory("child").create(null, params, req);
       }
     } else {
@@ -870,13 +889,19 @@ public class RealTimeGetComponent extends SearchComponent {
     return new SolrReturnFields(requestedFields, docTransformer);
   }
 
-  private static SolrInputDocument toSolrInputDocument(SolrDocument doc, IndexSchema schema) {
+  private static SolrInputDocument toSolrInputDocument(
+      SolrDocument doc, IndexSchema schema, Set<String> requestedFields) {
     SolrInputDocument out = new SolrInputDocument();
     for (String fname : doc.getFieldNames()) {
       boolean fieldArrayListCreated = false;
       SchemaField sf = schema.getFieldOrNull(fname);
       if (sf != null) {
-        if ((!sf.hasDocValues() && !sf.stored()) || schema.isCopyFieldTarget(sf)) continue;
+        if (!shouldKeepFieldInInputDocument(sf, schema, requestedFields)) {
+          continue;
+        }
+        if (sf.getType() instanceof DenseVectorField) {
+          out.setField(fname, new ArrayList<>());
+        }
       }
       for (Object val : doc.getFieldValues(fname)) {
         if (val instanceof IndexableField f) {
@@ -890,7 +915,7 @@ public class RealTimeGetComponent extends SearchComponent {
             if (val == null) val = f;
           }
         } else if (val instanceof SolrDocument) {
-          val = toSolrInputDocument((SolrDocument) val, schema);
+          val = toSolrInputDocument((SolrDocument) val, schema, requestedFields);
           if (!fieldArrayListCreated && doc.getFieldValue(fname) instanceof Collection) {
             // previous value was array so we must return as an array even if was a single value
             // array
@@ -902,12 +927,37 @@ public class RealTimeGetComponent extends SearchComponent {
         out.addField(fname, val);
       }
     }
+    DocumentBuilder.removeSubFields(out, schema);
     return out;
   }
 
+  /**
+   * Returns whether a schema field should be kept when rebuilding a {@link SolrInputDocument} from
+   * the index. In-place updates explicitly request DocValues even when excluded from {@code fl=*}.
+   * Indexing regenerates copy-field targets from their sources.
+   */
+  private static boolean shouldKeepFieldInInputDocument(
+      SchemaField field, IndexSchema schema, Set<String> requestedFields) {
+    return (field.isRetrievable()
+            || (requestedFields != null
+                && requestedFields.contains(field.getName())
+                && field.hasDocValues()))
+        && !schema.isCopyFieldTarget(field);
+  }
+
   private static SolrDocument toSolrDoc(Document doc, IndexSchema schema) {
+    return toSolrDoc(doc, schema, null);
+  }
+
+  private static SolrDocument toSolrDoc(
+      Document doc, IndexSchema schema, ReturnFields returnFields) {
     SolrDocument out = new SolrDocument();
     for (IndexableField f : doc.getFields()) {
+      // The eager field set does not restrict an existing cache entry, which can contain lazy
+      // fields. Keep transformer inputs, but don't materialize unrelated fields.
+      if (returnFields != null && !returnFields.loadsField(f.name())) {
+        continue;
+      }
       // Make sure multivalued fields are represented as lists
       Object existing = out.get(f.name());
       if (existing == null) {
@@ -988,13 +1038,23 @@ public class RealTimeGetComponent extends SearchComponent {
     // TODO: do something more performant than this double conversion
     Document doc = DocumentBuilder.toDocument(sdoc, schema, forInPlaceUpdate, true);
 
+    Map<String, List<Number>> rawVectorFields = new HashMap<>();
+
     // copy the stored fields only
     Document out = new Document();
     for (IndexableField f : doc.getFields()) {
+      SchemaField schemaField = schema.getFieldOrNull(f.name());
+      if (shouldReadRawVectorValues(schemaField, schema)) {
+        List<Number> rawVectorValues = getRawVectorValues(f);
+        if (rawVectorValues != null) {
+          rawVectorFields.put(f.name(), rawVectorValues);
+          continue;
+        }
+      }
+
       if (f.fieldType().stored()) {
         out.add(f);
       } else if (f.fieldType().docValuesType() != DocValuesType.NONE) {
-        SchemaField schemaField = schema.getFieldOrNull(f.name());
         if (schemaField != null && !schemaField.stored() && schemaField.useDocValuesAsStored()) {
           out.add(f);
         }
@@ -1004,6 +1064,7 @@ public class RealTimeGetComponent extends SearchComponent {
     }
 
     SolrDocument solrDoc = toSolrDoc(out, schema);
+    rawVectorFields.forEach(solrDoc::setField);
 
     // add child docs
     for (SolrInputField solrInputField : sdoc) {
@@ -1027,10 +1088,45 @@ public class RealTimeGetComponent extends SearchComponent {
     return solrDoc;
   }
 
+  /**
+   * Returns whether the schema allows reading raw vector values for this field. The field must be
+   * defined in the schema and opt into {@code useRawVectorsAsStored}. Copy-field targets are
+   * excluded because indexing regenerates them from their source fields.
+   */
+  private static boolean shouldReadRawVectorValues(SchemaField field, IndexSchema schema) {
+    return field != null && field.useRawVectorsAsStored() && !schema.isCopyFieldTarget(field);
+  }
+
+  /**
+   * Converts a Lucene float or byte vector field to a list of numbers. For other Lucene field types
+   * returns {@code null}.
+   */
+  private static List<Number> getRawVectorValues(IndexableField field) {
+    if (field instanceof KnnFloatVectorField vectorField) {
+      float[] vector = vectorField.vectorValue();
+      List<Number> values = new ArrayList<>(vector.length);
+      for (float value : vector) {
+        values.add(value);
+      }
+      return values;
+    }
+
+    if (field instanceof KnnByteVectorField vectorField) {
+      byte[] vector = vectorField.vectorValue();
+      List<Number> values = new ArrayList<>(vector.length);
+      for (byte value : vector) {
+        values.add((int) value);
+      }
+      return values;
+    }
+
+    return null;
+  }
+
   @Override
   public int distributedProcess(ResponseBuilder rb) throws IOException {
-    if (rb.stage < ResponseBuilder.STAGE_GET_FIELDS) return ResponseBuilder.STAGE_GET_FIELDS;
-    if (rb.stage == ResponseBuilder.STAGE_GET_FIELDS) {
+    if (rb.getStage() < ResponseBuilder.STAGE_GET_FIELDS) return ResponseBuilder.STAGE_GET_FIELDS;
+    if (rb.getStage() == ResponseBuilder.STAGE_GET_FIELDS) {
       return createSubRequests(rb);
     }
     return ResponseBuilder.STAGE_DONE;
@@ -1142,7 +1238,7 @@ public class RealTimeGetComponent extends SearchComponent {
 
   @Override
   public void finishStage(ResponseBuilder rb) {
-    if (rb.stage != ResponseBuilder.STAGE_GET_FIELDS) {
+    if (rb.getStage() != ResponseBuilder.STAGE_GET_FIELDS) {
       return;
     }
 
@@ -1373,7 +1469,7 @@ public class RealTimeGetComponent extends SearchComponent {
 
   private List<Long> resolveVersionRanges(String versionsStr, UpdateLog ulog) {
     if (StrUtils.isNullOrEmpty(versionsStr)) {
-      return Collections.emptyList();
+      return List.of();
     }
 
     List<String> ranges = StrUtils.splitSmart(versionsStr, ",", true);
@@ -1456,7 +1552,7 @@ public class RealTimeGetComponent extends SearchComponent {
       final String ids[] = params.getParams("ids");
 
       if (id == null && ids == null) {
-        IdsRequested result = new IdsRequested(Collections.<String>emptyList(), true);
+        IdsRequested result = new IdsRequested(List.of(), true);
         req.getContext().put(contextKey, result);
         return result;
       }

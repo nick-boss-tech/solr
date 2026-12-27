@@ -20,10 +20,11 @@ package org.apache.solr.update.processor;
 import com.carrotsearch.randomizedtesting.annotations.ThreadLeakLingering;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.params.ModifiableSolrParams;
+import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.request.SolrQueryRequest;
 import org.junit.Test;
 
-@ThreadLeakLingering(linger = 0)
+@ThreadLeakLingering()
 public class OpenNLPLangDetectUpdateProcessorFactoryTest
     extends LanguageIdentifierUpdateProcessorFactoryTestCase {
   private static final String TEST_MODEL = "opennlp-langdetect.eng-swe-spa-rus-deu.bin";
@@ -41,7 +42,7 @@ public class OpenNLPLangDetectUpdateProcessorFactoryTest
     }
     SolrQueryRequest req = _parser.buildRequestFrom(h.getCore(), new ModifiableSolrParams(), null);
     OpenNLPLangDetectUpdateProcessorFactory factory = new OpenNLPLangDetectUpdateProcessorFactory();
-    factory.init(parameters.toNamedList());
+    factory.init(new SimpleOrderedMap<>(parameters));
     factory.inform(h.getCore());
     return (OpenNLPLangDetectUpdateProcessor) factory.getInstance(req, resp, null);
   }

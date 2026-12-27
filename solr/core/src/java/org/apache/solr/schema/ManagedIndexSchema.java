@@ -17,8 +17,6 @@
 package org.apache.solr.schema;
 
 import java.io.IOException;
-import java.io.StringWriter;
-import java.io.Writer;
 import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -26,7 +24,6 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -40,11 +37,9 @@ import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.apache.lucene.util.IOUtils;
 import org.apache.lucene.util.Version;
-import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrResponse;
-import org.apache.solr.client.solrj.impl.HttpSolrClient;
 import org.apache.solr.client.solrj.request.CollectionRequiringSolrRequest;
+import org.apache.solr.client.solrj.response.SimpleSolrResponse;
 import org.apache.solr.cloud.ZkController;
 import org.apache.solr.cloud.ZkSolrResourceLoader;
 import org.apache.solr.common.SolrException;
@@ -131,13 +126,12 @@ public final class ManagedIndexSchema extends IndexSchema {
     if (loader instanceof ZkSolrResourceLoader) {
       return persistManagedSchemaToZooKeeper(createOnly);
     }
-    // Persist locally
+    // Persist locally. Serialize first, so that a failure leaves the existing file untouched.
     Path managedSchemaFile = loader.getConfigPath().resolve(managedSchemaResourceName);
+    String schemaXml = persistToString();
     try {
       Files.createDirectories(managedSchemaFile.getParent());
-      try (Writer out = Files.newBufferedWriter(managedSchemaFile, StandardCharsets.UTF_8)) {
-        persist(out);
-      }
+      Files.writeString(managedSchemaFile, schemaXml, StandardCharsets.UTF_8);
       log.info("Upgraded to managed schema at {}", managedSchemaFile);
     } catch (IOException e) {
       final String msg = "Error persisting managed schema " + managedSchemaFile;
@@ -172,15 +166,12 @@ public final class ManagedIndexSchema extends IndexSchema {
         zkLoader.getConfigSetZkPath() + "/" + managedSchemaResourceName;
     boolean success = true;
     boolean schemaChangedInZk = false;
+    // outside the try below, so that the client gets a 400 and not a generic 500
+    final byte[] data = persistToString().getBytes(StandardCharsets.UTF_8);
     try {
-      // Persist the managed schema
-      StringWriter writer = new StringWriter();
-      persist(writer);
-
-      final byte[] data = writer.toString().getBytes(StandardCharsets.UTF_8);
       if (createOnly) {
         try {
-          zkClient.create(managedSchemaPath, data, CreateMode.PERSISTENT, true);
+          zkClient.create(managedSchemaPath, data, CreateMode.PERSISTENT);
           schemaZkVersion = 0;
           log.info("Created and persisted managed schema znode at {}", managedSchemaPath);
         } catch (KeeperException.NodeExistsException e) {
@@ -192,7 +183,7 @@ public final class ManagedIndexSchema extends IndexSchema {
       } else {
         try {
           // Assumption: the path exists
-          Stat stat = zkClient.setData(managedSchemaPath, data, schemaZkVersion, true);
+          Stat stat = zkClient.setData(managedSchemaPath, data, schemaZkVersion);
           schemaZkVersion = stat.getVersion();
           log.info(
               "Persisted managed schema version {}  at {}", schemaZkVersion, managedSchemaPath);
@@ -253,6 +244,7 @@ public final class ManagedIndexSchema extends IndexSchema {
     }
 
     // use an executor service to invoke schema zk version requests in parallel with a max wait time
+    // TODO use httpSolrClient.requestAsync instead; it has an executor
     int poolSize = Math.min(concurrentTasks.size(), 10);
     ExecutorService parallelExecutor =
         ExecutorUtil.newMDCAwareFixedThreadPool(
@@ -328,9 +320,8 @@ public final class ManagedIndexSchema extends IndexSchema {
     ClusterState clusterState = zkStateReader.getClusterState();
     Set<String> liveNodes = clusterState.getLiveNodes();
     final DocCollection docCollection = clusterState.getCollectionOrNull(collection);
-    if (docCollection != null && docCollection.getActiveSlicesArr().length > 0) {
-      final Slice[] activeSlices = docCollection.getActiveSlicesArr();
-      for (Slice next : activeSlices) {
+    if (docCollection != null) {
+      for (Slice next : docCollection.getActiveSlices()) {
         Map<String, Replica> replicasMap = next.getReplicasMap();
         if (replicasMap != null) {
           for (Map.Entry<String, Replica> entry : replicasMap.entrySet()) {
@@ -357,7 +348,7 @@ public final class ManagedIndexSchema extends IndexSchema {
 
     GetZkSchemaVersionCallable(
         String baseUrl, String coreName, int expectedZkVersion, ZkController zkController) {
-      super(METHOD.GET, "/schema/zkversion");
+      super(METHOD.GET, "/schema/zkversion", SolrRequestType.ADMIN);
       this.zkController = zkController;
       this.baseUrl = baseUrl;
       this.coreName = coreName;
@@ -374,49 +365,45 @@ public final class ManagedIndexSchema extends IndexSchema {
     @Override
     public Integer call() throws Exception {
       int remoteVersion = -1;
-      try (HttpSolrClient solr =
-          new HttpSolrClient.Builder(baseUrl).withDefaultCollection(coreName).build()) {
-        // eventually, this loop will get killed by the ExecutorService's timeout
-        while (remoteVersion == -1
-            || (remoteVersion < expectedZkVersion
-                && !zkController.getCoreContainer().isShutDown())) {
-          try {
-            HttpSolrClient.HttpUriRequestResponse mrr = solr.httpUriRequest(this);
-            NamedList<Object> zkversionResp = mrr.future.get();
-            if (zkversionResp != null) remoteVersion = (Integer) zkversionResp.get("zkversion");
 
-            if (remoteVersion < expectedZkVersion) {
-              // rather than waiting and re-polling, let's be proactive and tell the replica
-              // to refresh its schema from ZooKeeper, if that fails, then the
-              // Thread.sleep(1000); // slight delay before requesting version again
-              log.error(
-                  "Replica {} returned schema version {} and has not applied schema version {}",
-                  coreName,
-                  remoteVersion,
-                  expectedZkVersion);
-            }
+      // eventually, this loop will get killed by the ExecutorService's timeout
+      while (remoteVersion == -1
+          || (remoteVersion < expectedZkVersion && !zkController.getCoreContainer().isShutDown())) {
+        try {
+          NamedList<Object> zkversionResp =
+              zkController
+                  .getCoreContainer()
+                  .getDefaultHttpSolrClient()
+                  .requestWithBaseUrl(baseUrl, this, coreName);
+          if (zkversionResp != null) remoteVersion = (Integer) zkversionResp.get("zkversion");
 
-          } catch (Exception e) {
-            if (e instanceof InterruptedException) {
-              Thread.currentThread().interrupt();
-              break; // stop looping
-            } else {
-              log.warn("Failed to get /schema/zkversion from {} due to: ", baseUrl, e);
-            }
+          if (remoteVersion < expectedZkVersion) {
+            // rather than waiting and re-polling, let's be proactive and tell the replica
+            // to refresh its schema from ZooKeeper, if that fails, then the
+            // Thread.sleep(1000); // slight delay before requesting version again
+            log.error(
+                "Replica {} returned schema version {} and has not applied schema version {}",
+                coreName,
+                remoteVersion,
+                expectedZkVersion);
+          }
+
+        } catch (Exception e) {
+          if (e instanceof InterruptedException) {
+            Thread.currentThread().interrupt();
+            break; // stop looping
+          } else {
+            log.warn("Failed to get /schema/zkversion from {} due to: ", baseUrl, e);
           }
         }
       }
+
       return remoteVersion;
     }
 
     @Override
-    protected SolrResponse createResponse(SolrClient client) {
-      return null;
-    }
-
-    @Override
-    public String getRequestType() {
-      return SolrRequest.SolrRequestType.ADMIN.toString();
+    protected SolrResponse createResponse(NamedList<Object> namedList) {
+      return new SimpleSolrResponse();
     }
   }
 
@@ -441,7 +428,7 @@ public final class ManagedIndexSchema extends IndexSchema {
     if (isMutable) {
       boolean success = false;
       if (copyFieldNames == null) {
-        copyFieldNames = Collections.emptyMap();
+        copyFieldNames = Map.of();
       }
       newSchema = shallowCopy(true);
 
@@ -566,7 +553,8 @@ public final class ManagedIndexSchema extends IndexSchema {
 
       // Add the replacement field
       SchemaField replacementField =
-          SchemaField.create(fieldName, replacementFieldType, replacementArgs);
+          createReplacement(
+              fieldName, replacementFieldType, replacementArgs, oldField.getMetadata());
       newSchema.fields.put(fieldName, replacementField);
       if (null != replacementField.getDefaultValue()) {
         if (log.isDebugEnabled()) {
@@ -645,7 +633,7 @@ public final class ManagedIndexSchema extends IndexSchema {
     if (isMutable) {
       boolean success = false;
       if (copyFieldNames == null) {
-        copyFieldNames = Collections.emptyMap();
+        copyFieldNames = Map.of();
       }
       newSchema = shallowCopy(true);
 
@@ -767,6 +755,26 @@ public final class ManagedIndexSchema extends IndexSchema {
     return newSchema;
   }
 
+  /**
+   * Replaces the metadata of the schema itself, validating it. An empty map clears it.
+   *
+   * @throws SolrException with BAD_REQUEST if the metadata is invalid
+   */
+  ManagedIndexSchema replaceSchemaMetadata(Map<String, Object> meta) {
+    if (!isMutable) {
+      String msg = "This ManagedIndexSchema is not mutable.";
+      log.error(msg);
+      throw new SolrException(ErrorCode.SERVER_ERROR, msg);
+    }
+    SchemaMetadata replacement =
+        SchemaMetadata.fromObject(meta, "schema", DerivedMetadata.forSchema());
+    ManagedIndexSchema newSchema = shallowCopy(true);
+    newSchema.metadata = replacement;
+    newSchema.postReadInform();
+    newSchema.refreshAnalyzers();
+    return newSchema;
+  }
+
   @Override
   @SuppressWarnings({"unchecked"})
   public ManagedIndexSchema replaceDynamicField(
@@ -802,7 +810,11 @@ public final class ManagedIndexSchema extends IndexSchema {
 
       // Put the replacement dynamic field in place
       SchemaField prototype =
-          SchemaField.create(fieldNamePattern, replacementFieldType, replacementArgs);
+          createReplacement(
+              fieldNamePattern,
+              replacementFieldType,
+              replacementArgs,
+              oldDynamicField.getPrototype().getMetadata());
       newSchema.dynamicFields[dfPos] = new DynamicField(prototype);
 
       // Find dynamic copy fields where this dynamic field is the source or target base; remember
@@ -899,8 +911,14 @@ public final class ManagedIndexSchema extends IndexSchema {
   }
 
   @Override
-  @SuppressWarnings({"unchecked"})
   public ManagedIndexSchema deleteCopyFields(Map<String, Collection<String>> copyFields) {
+    return deleteCopyFields(copyFields, ErrorCode.BAD_REQUEST);
+  }
+
+  /** Deletes copy-field rules, using the supplied error code when a rule is absent. */
+  @SuppressWarnings({"unchecked"})
+  public ManagedIndexSchema deleteCopyFields(
+      Map<String, Collection<String>> copyFields, ErrorCode missingRuleErrorCode) {
     ManagedIndexSchema newSchema;
     if (isMutable) {
       newSchema = shallowCopy(true);
@@ -916,7 +934,7 @@ public final class ManagedIndexSchema extends IndexSchema {
       for (Map.Entry<String, Collection<String>> entry : copyFields.entrySet()) {
         // Key is the source, values are the destinations
         for (String destination : entry.getValue()) {
-          newSchema.deleteCopyField(entry.getKey(), destination);
+          newSchema.deleteCopyField(entry.getKey(), destination, missingRuleErrorCode);
         }
       }
       newSchema.postReadInform();
@@ -929,7 +947,7 @@ public final class ManagedIndexSchema extends IndexSchema {
     return newSchema;
   }
 
-  private void deleteCopyField(String source, String dest) {
+  private void deleteCopyField(String source, String dest, ErrorCode missingRuleErrorCode) {
     // Assumption: a copy field directive will exist only if the source & destination (dynamic)
     // fields exist
     SchemaField destSchemaField = fields.get(dest);
@@ -993,7 +1011,7 @@ public final class ManagedIndexSchema extends IndexSchema {
     }
     if (!found) {
       throw new SolrException(
-          ErrorCode.BAD_REQUEST,
+          missingRuleErrorCode,
           "Copy field directive not found: '" + source + "' -> '" + dest + "'");
     }
   }
@@ -1182,9 +1200,12 @@ public final class ManagedIndexSchema extends IndexSchema {
       newSchema.dynamicFields = new DynamicField[dynamicFields.length];
       System.arraycopy(dynamicFields, 0, newSchema.dynamicFields, 0, dynamicFields.length);
 
-      newSchema.fieldTypes.remove(typeName);
+      FieldType oldFieldType = newSchema.fieldTypes.remove(typeName);
       FieldType replacementFieldType =
           newSchema.newFieldType(typeName, replacementClassName, replacementArgs);
+      if (replacementArgs.get(SchemaMetadata.META) == null) {
+        replacementFieldType.setMetadata(oldFieldType.getMetadata());
+      }
       newSchema.fieldTypes.put(typeName, replacementFieldType);
 
       // Rebuild fields of the type being replaced
@@ -1204,7 +1225,8 @@ public final class ManagedIndexSchema extends IndexSchema {
 
           // Add the replacement field
           SchemaField replacementField =
-              SchemaField.create(fieldName, replacementFieldType, oldField.getArgs());
+              SchemaField.create(
+                  fieldName, replacementFieldType, oldField.getArgs(), oldField.getMetadata());
           // Save the new field to be added after iteration is finished
           replacementFields.add(replacementField);
           if (null != replacementField.getDefaultValue()) {
@@ -1255,7 +1277,10 @@ public final class ManagedIndexSchema extends IndexSchema {
           newSchema.dynamicFields[i] =
               new DynamicField(
                   SchemaField.create(
-                      prototype.getName(), replacementFieldType, prototype.getArgs()));
+                      prototype.getName(),
+                      replacementFieldType,
+                      prototype.getArgs(),
+                      prototype.getMetadata()));
         }
       }
       // Find dynamic copy fields where the destination field's type is being replaced
@@ -1318,7 +1343,7 @@ public final class ManagedIndexSchema extends IndexSchema {
           log.error(msg);
           throw new SolrException(ErrorCode.BAD_REQUEST, msg);
         }
-        sf = SchemaField.create(fieldName, type, options);
+        sf = SchemaField.create(fieldName, type, options, getDerivedMetadata(fieldName));
       } catch (SolrException e) {
         throw e;
       } catch (Exception e) {
@@ -1396,6 +1421,21 @@ public final class ManagedIndexSchema extends IndexSchema {
     return ft;
   }
 
+  /**
+   * Creates the replacement of a field or dynamic field. A replacement that has no {@value
+   * SchemaMetadata#META} property, or a null one, keeps the metadata of the element it replaces; an
+   * empty map clears it.
+   */
+  private SchemaField createReplacement(
+      String name, FieldType type, Map<String, ?> args, SchemaMetadata existingMetadata) {
+    if (args.get(SchemaMetadata.META) != null) {
+      return SchemaField.create(name, type, args, getDerivedMetadata(name));
+    }
+    Map<String, Object> declared = new HashMap<>(args);
+    declared.remove(SchemaMetadata.META);
+    return SchemaField.create(name, type, declared, existingMetadata);
+  }
+
   private ManagedIndexSchema(
       Version luceneVersion,
       SolrResourceLoader loader,
@@ -1433,6 +1473,7 @@ public final class ManagedIndexSchema extends IndexSchema {
 
     newSchema.name = name;
     newSchema.version = version;
+    newSchema.metadata = metadata;
     newSchema.similarity = similarity;
     newSchema.similarityFactory = similarityFactory;
     newSchema.isExplicitSimilarity = isExplicitSimilarity;

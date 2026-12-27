@@ -18,7 +18,6 @@ package org.apache.solr.update.processor;
 
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -26,7 +25,7 @@ import java.util.stream.Collectors;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.MapSolrParams;
 import org.apache.solr.common.params.SolrParams;
-import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.common.util.StrUtils;
 import org.apache.solr.core.PluginBag;
 import org.apache.solr.core.PluginInfo;
@@ -151,7 +150,7 @@ public final class UpdateRequestProcessorChain implements PluginInfoInitialized 
     if (0 <= runIndex && 0 == numDistrib) {
       // by default, add distrib processor immediately before run
       DistributedUpdateProcessorFactory distrib = new DistributedUpdateProcessorFactory();
-      distrib.init(new NamedList<>());
+      distrib.init(SimpleOrderedMap.of());
       list.add(runIndex, distrib);
 
       log.debug("inserting DistributedUpdateProcessorFactory into {}", infomsg);
@@ -294,7 +293,7 @@ public final class UpdateRequestProcessorChain implements PluginInfoInitialized 
   }
 
   static List<UpdateRequestProcessorFactory> getReqProcessors(String processor, SolrCore core) {
-    if (processor == null) return Collections.emptyList();
+    if (processor == null) return List.of();
     List<UpdateRequestProcessorFactory> result = new ArrayList<>();
     List<String> names = StrUtils.splitSmart(processor, ',');
     for (String s : names) {

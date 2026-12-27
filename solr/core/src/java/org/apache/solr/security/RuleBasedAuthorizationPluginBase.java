@@ -30,14 +30,17 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.apache.solr.api.AnnotatedApi;
 import org.apache.solr.api.Api;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SpecProvider;
 import org.apache.solr.common.util.CommandOperation;
+import org.apache.solr.common.util.SuppressForbidden;
 import org.apache.solr.common.util.ValidatingJsonMap;
 import org.apache.solr.handler.admin.api.ModifyRuleBasedAuthConfigAPI;
 import org.slf4j.Logger;
@@ -51,38 +54,69 @@ public abstract class RuleBasedAuthorizationPluginBase
   private final Map<String, WildCardSupportMap> mapping = new HashMap<>();
   private final Map<String, Set<Permission>> roleToPermissionsMap = new HashMap<>();
 
-  // Doesn't implement Map because we violate the contracts of put() and get()
+  /**
+   * Returns copies of the stored permissions with the {@code index} and {@code id} that edit
+   * commands address them by, including ids not yet stored because no edit has happened since.
+   */
+  public static List<Map<String, Object>> addressablePermissions(
+      List<Map<String, Object>> permissions) {
+    return AutorizationEditOperation.normalize(permissions);
+  }
+
+  /**
+   * Permissions for one collection, indexed by path. A path of {@code *} or one ending in {@code
+   * /*} is a wildcard and is kept apart from exact paths; permissions with no path are kept in
+   * {@link #pathless}.
+   */
   private static class WildCardSupportMap {
-    final Set<String> wildcardPrefixes = new HashSet<>();
-    final Map<String, List<Permission>> delegate = new HashMap<>();
+    final Map<String, List<Permission>> exact = new HashMap<>();
 
-    public List<Permission> put(String key, List<Permission> value) {
-      if (key != null && key.endsWith("/*")) {
-        key = key.substring(0, key.length() - 2);
-        wildcardPrefixes.add(key);
+    /** Wildcard permissions keyed by prefix, "" for a wildcard that applies to all paths. */
+    final Map<String, List<Permission>> wildcards = new HashMap<>();
+
+    final List<Permission> pathless = new ArrayList<>();
+
+    void add(String path, Permission permission) {
+      if (path == null) {
+        pathless.add(permission);
+        return;
       }
-      return delegate.put(key, value);
+      String prefix = wildcardPrefix(path);
+      if (prefix != null) {
+        wildcards.computeIfAbsent(prefix, k -> new ArrayList<>()).add(permission);
+      } else {
+        exact.computeIfAbsent(path, k -> new ArrayList<>()).add(permission);
+      }
     }
 
-    public List<Permission> get(String key) {
-      List<Permission> result = delegate.get(key);
-      if (key == null || result != null) return result;
-
-      for (String s : wildcardPrefixes) {
-        if (key.startsWith(s)) {
-          List<Permission> wildcardPermissions = delegate.get(s);
-          if (wildcardPermissions != null) {
-            if (result == null) result = new ArrayList<>();
-            result.addAll(wildcardPermissions);
-          }
-        }
+    /**
+     * Returns every permission whose path matches: exact-path permissions first, then wildcard
+     * permissions from the longest matching prefix to the shortest.
+     */
+    List<Permission> get(String path) {
+      List<Permission> exactPermissions = exact.getOrDefault(path, List.of());
+      if (path == null || wildcards.isEmpty()) return exactPermissions;
+      List<Permission> result = new ArrayList<>(exactPermissions);
+      // Walk up whole path segments: /a/b, /a, then "" (the match-all prefix).
+      String prefix = path;
+      while (true) {
+        List<Permission> matching = wildcards.get(prefix);
+        if (matching != null) result.addAll(matching);
+        if (prefix.isEmpty()) return result;
+        prefix = prefix.substring(0, Math.max(prefix.lastIndexOf('/'), 0));
       }
-
-      return result;
     }
 
-    public Set<String> keySet() {
-      return delegate.keySet();
+    /** The prefix a wildcard path matches, "" for all paths, or null if not a wildcard. */
+    private static String wildcardPrefix(String path) {
+      if (path.equals("*")) return "";
+      if (path.endsWith("/*")) return path.substring(0, path.length() - 2);
+      return null;
+    }
+
+    @Override
+    public String toString() {
+      return "exact=" + exact + ", wildcards=" + wildcards + ", pathless=" + pathless;
     }
   }
 
@@ -150,17 +184,13 @@ public abstract class RuleBasedAuthorizationPluginBase
     if (pathVsPerms == null) return MatchStatus.NO_PERMISSIONS_FOUND;
 
     if (log.isTraceEnabled()) {
-      log.trace("Following perms are associated with collection");
-      for (String pathKey : pathVsPerms.keySet()) {
-        final List<Permission> permsAssociatedWithPath = pathVsPerms.get(pathKey);
-        log.trace("Path: [{}], Perms: [{}]", pathKey, permsAssociatedWithPath);
-      }
+      log.trace("Following perms are associated with collection: {}", pathVsPerms);
     }
 
     String path = context.getResource();
     MatchStatus flag = checkPathPerm(pathVsPerms.get(path), context);
     if (flag != MatchStatus.NO_PERMISSIONS_FOUND) return flag;
-    return checkPathPerm(pathVsPerms.get(null), context);
+    return checkPathPerm(pathVsPerms.pathless, context);
   }
 
   private MatchStatus checkPathPerm(List<Permission> permissions, AuthorizationContext context) {
@@ -228,6 +258,16 @@ public abstract class RuleBasedAuthorizationPluginBase
       return false;
     } else {
       PermissionNameProvider.Name permissionName = handler.getPermissionName(context);
+      if (permissionName == null) {
+        final var errorMessage =
+            String.format(
+                Locale.ROOT,
+                "Unable to find 'predefined' associated with requestHandler [%s] and request [%s %s]",
+                handler.getClass().getName(),
+                context.getHttpMethod(),
+                context.getResource());
+        throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, errorMessage);
+      }
 
       boolean applies =
           permissionName != null && predefinedPermission.name.equals(permissionName.name);
@@ -315,12 +355,9 @@ public abstract class RuleBasedAuthorizationPluginBase
     if (roles != null) {
       for (String role : roles) {
         if (mapping.get(null) == null) continue;
-        List<Permission> permissions = mapping.get(null).get(null);
-        if (permissions != null) {
-          for (Permission p : permissions) {
-            if (permission.equals(p.wellknownName) && p.role.contains(role)) {
-              return true;
-            }
+        for (Permission p : mapping.get(null).pathless) {
+          if (permission.equals(p.wellknownName) && p.role.contains(role)) {
+            return true;
           }
         }
       }
@@ -346,13 +383,12 @@ public abstract class RuleBasedAuthorizationPluginBase
   }
 
   // this is to do optimized lookup of permissions for a given collection/path
+  @SuppressForbidden(reason = "singletonList(null) is intentional")
   private void add2Mapping(Permission permission) {
     for (String c : permission.collections) {
       WildCardSupportMap m = mapping.computeIfAbsent(c, k -> new WildCardSupportMap());
       for (String path : permission.path) {
-        List<Permission> perms = m.get(path);
-        if (perms == null) m.put(path, perms = new ArrayList<>());
-        perms.add(permission);
+        m.add(path, permission);
       }
     }
     Collection<String> roles =

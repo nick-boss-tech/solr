@@ -18,9 +18,9 @@ package org.apache.solr.parser;
 
 import static org.apache.solr.parser.SolrQueryParserBase.SynonymQueryStyle.AS_SAME_TERM;
 
+import java.io.IOException;
 import java.io.StringReader;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -30,6 +30,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.lucene.analysis.Analyzer;
 import org.apache.lucene.analysis.TokenFilterFactory;
+import org.apache.lucene.analysis.TokenStream;
 import org.apache.lucene.analysis.reverse.ReverseStringFilter;
 import org.apache.lucene.index.Term;
 import org.apache.lucene.queryparser.charstream.CharStream;
@@ -56,6 +57,7 @@ import org.apache.lucene.util.QueryBuilder;
 import org.apache.lucene.util.automaton.Automata;
 import org.apache.lucene.util.automaton.Automaton;
 import org.apache.lucene.util.automaton.Operations;
+import org.apache.lucene.util.automaton.RegExp;
 import org.apache.solr.analysis.ReversedWildcardFilterFactory;
 import org.apache.solr.analysis.TokenizerChain;
 import org.apache.solr.common.SolrException;
@@ -186,7 +188,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
     private final List<String> externalVals;
 
     public RawQuery(SchemaField sfield, String externalVal) {
-      this(sfield, Collections.singletonList(externalVal));
+      this(sfield, List.of(externalVal));
     }
 
     public RawQuery(SchemaField sfield, List<String> externalVals) {
@@ -459,7 +461,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
     if (clauses.size() > 0 && conj == CONJ_AND) {
       BooleanClause c = clauses.get(clauses.size() - 1);
       if (!c.isProhibited())
-        clauses.set(clauses.size() - 1, new BooleanClause(c.getQuery(), BooleanClause.Occur.MUST));
+        clauses.set(clauses.size() - 1, new BooleanClause(c.query(), BooleanClause.Occur.MUST));
     }
 
     if (clauses.size() > 0 && operator == AND_OPERATOR && conj == CONJ_OR) {
@@ -469,8 +471,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
       // this modification a OR b would parsed as +a OR b
       BooleanClause c = clauses.get(clauses.size() - 1);
       if (!c.isProhibited())
-        clauses.set(
-            clauses.size() - 1, new BooleanClause(c.getQuery(), BooleanClause.Occur.SHOULD));
+        clauses.set(clauses.size() - 1, new BooleanClause(c.query(), BooleanClause.Occur.SHOULD));
     }
 
     // We might have been passed a null query; the term might have been
@@ -539,6 +540,48 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
     return query;
   }
 
+  /** Rejects a phrase query on a field that the schema says was indexed without positions. */
+  private void assertPhrasesSupported(String field) {
+    if (schema == null) {
+      return;
+    }
+    SchemaField sf = schema.getFieldOrNull(field);
+    if (sf != null && (sf.omitPositions() || sf.omitTermFreqAndPositions())) {
+      throw new PhraseNotSupportedException(field);
+    }
+  }
+
+  @Override
+  protected Query analyzePhrase(String field, TokenStream stream, int slop) throws IOException {
+    assertPhrasesSupported(field);
+    return super.analyzePhrase(field, stream, slop);
+  }
+
+  @Override
+  protected Query analyzeMultiPhrase(String field, TokenStream stream, int slop)
+      throws IOException {
+    assertPhrasesSupported(field);
+    return super.analyzeMultiPhrase(field, stream, slop);
+  }
+
+  @Override
+  protected Query analyzeGraphPhrase(TokenStream stream, String field, int slop)
+      throws IOException {
+    assertPhrasesSupported(field);
+    return super.analyzeGraphPhrase(stream, field, slop);
+  }
+
+  /** Thrown when a phrase query targets a field indexed without positions. */
+  public static class PhraseNotSupportedException extends SolrException {
+    public PhraseNotSupportedException(String field) {
+      super(
+          ErrorCode.BAD_REQUEST,
+          "Field '"
+              + field
+              + "' is indexed without positions; phrase queries are not supported on this field");
+    }
+  }
+
   /**
    * Base implementation delegates to {@link #getFieldQuery(String,String,boolean,boolean)}. This
    * method may be overridden, for example, to return a SpanNearQuery instead of a PhraseQuery.
@@ -598,10 +641,14 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
    * @return new RegexpQuery instance
    */
   protected Query newRegexpQuery(Term regexp) {
-    RegexpQuery query = new RegexpQuery(regexp);
     SchemaField sf = schema.getField(regexp.field());
-    query.setRewriteMethod(sf.getType().getRewriteMethod(parser, sf));
-    return query;
+    return new RegexpQuery(
+        regexp,
+        RegExp.ALL,
+        0,
+        RegexpQuery.DEFAULT_PROVIDER,
+        Operations.DEFAULT_DETERMINIZE_WORK_LIMIT,
+        sf.getType().getRewriteMethod(parser, sf));
   }
 
   @Override
@@ -630,7 +677,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
       case PICK_BEST:
         List<Query> currPosnClauses = new ArrayList<>(terms.length);
         for (TermAndBoost term : terms) {
-          currPosnClauses.add(newTermQuery(new Term(field, term.term), term.boost));
+          currPosnClauses.add(newTermQuery(new Term(field, term.term()), term.boost()));
         }
         DisjunctionMaxQuery dm = new DisjunctionMaxQuery(currPosnClauses, 0.0f);
         return dm;
@@ -638,7 +685,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
         for (TermAndBoost term : terms) {
           builder.add(
-              newTermQuery(new Term(field, term.term), term.boost), BooleanClause.Occur.SHOULD);
+              newTermQuery(new Term(field, term.term()), term.boost()), BooleanClause.Occur.SHOULD);
         }
         return builder.build();
       case AS_SAME_TERM:
@@ -671,7 +718,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
    * @return new MatchAllDocsQuery instance
    */
   protected Query newMatchAllDocsQuery() {
-    return new MatchAllDocsQuery();
+    return MatchAllDocsQuery.INSTANCE;
   }
 
   /**
@@ -681,10 +728,9 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
    * @return new WildcardQuery instance
    */
   protected Query newWildcardQuery(Term t) {
-    WildcardQuery query = new WildcardQuery(t);
     SchemaField sf = schema.getField(t.field());
-    query.setRewriteMethod(sf.getType().getRewriteMethod(parser, sf));
-    return query;
+    return new WildcardQuery(
+        t, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT, sf.getType().getRewriteMethod(parser, sf));
   }
 
   /**
@@ -708,8 +754,8 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
     boolean onlyRawQueries = true;
     int allRawQueriesTermCount = 0;
     for (BooleanClause clause : clauses) {
-      if (clause.getQuery() instanceof RawQuery) {
-        allRawQueriesTermCount += ((RawQuery) clause.getQuery()).getTermCount();
+      if (clause.query() instanceof RawQuery) {
+        allRawQueriesTermCount += ((RawQuery) clause.query()).getTermCount();
       } else {
         onlyRawQueries = false;
       }
@@ -721,12 +767,12 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
     Map<SchemaField, List<RawQuery>> fmap = new HashMap<>();
 
     for (BooleanClause clause : clauses) {
-      Query subq = clause.getQuery();
+      Query subq = clause.query();
       if (subq instanceof RawQuery) {
-        if (clause.getOccur() != BooleanClause.Occur.SHOULD) {
+        if (clause.occur() != BooleanClause.Occur.SHOULD) {
           // We only collect optional terms for set queries.  Since this isn't optional,
           // convert the raw query to a normal query and handle as usual.
-          clause = new BooleanClause(rawToNormal(subq), clause.getOccur());
+          clause = new BooleanClause(rawToNormal(subq), clause.occur());
         } else {
           // Optional raw query.
           RawQuery rawq = (RawQuery) subq;
@@ -749,7 +795,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
             continue;
           }
 
-          clause = new BooleanClause(rawToNormal(subq), clause.getOccur());
+          clause = new BooleanClause(rawToNormal(subq), clause.occur());
         }
       }
 
@@ -811,8 +857,8 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
     BooleanQuery bq = QueryUtils.build(booleanBuilder, parser);
     if (bq.clauses().size() == 1) { // Unwrap single SHOULD query
       BooleanClause clause = bq.clauses().iterator().next();
-      if (clause.getOccur() == BooleanClause.Occur.SHOULD) {
-        return clause.getQuery();
+      if (clause.occur() == BooleanClause.Occur.SHOULD) {
+        return clause.query();
       }
     }
     return bq;
@@ -1033,13 +1079,10 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
   }
 
   protected String analyzeIfMultitermTermText(String field, String part, FieldType fieldType) {
-
     if (part == null
         || !(fieldType instanceof TextField)
         || ((TextField) fieldType).getMultiTermAnalyzer() == null) return part;
 
-    SchemaField sf = schema.getFieldOrNull((field));
-    if (sf == null || !(fieldType instanceof TextField)) return part;
     BytesRef out =
         TextField.analyzeMultiTerm(field, part, ((TextField) fieldType).getMultiTermAnalyzer());
     return out == null ? part : out.utf8ToString();
@@ -1204,7 +1247,7 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
                 // query parser. This happens when a field tries to parse a query term that has a
                 // type incompatible with the field e.g. a numerical field trying to parse a textual
                 // query term
-                subqs.add(new MatchNoDocsQuery());
+                subqs.add(MatchNoDocsQuery.INSTANCE);
               }
             }
             if (subqs.size() == 1) {
@@ -1293,17 +1336,19 @@ public abstract class SolrQueryParserBase extends QueryBuilder {
     if (factory != null) {
       Term term = new Term(field, termStr);
       // fsa representing the query
-      Automaton automaton = WildcardQuery.toAutomaton(term);
+      Automaton automaton =
+          WildcardQuery.toAutomaton(term, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
       // TODO: we should likely use the automaton to calculate shouldReverse, too.
       if (factory.shouldReverse(termStr)) {
-        automaton = Operations.concatenate(automaton, Automata.makeChar(factory.getMarkerChar()));
+        automaton =
+            Operations.concatenate(List.of(automaton, Automata.makeChar(factory.getMarkerChar())));
         automaton = Operations.reverse(automaton);
       } else {
         // reverse wildcardfilter is active: remove false positives
         // fsa representing false positives (markerChar*)
         Automaton falsePositives =
             Operations.concatenate(
-                Automata.makeChar(factory.getMarkerChar()), Automata.makeAnyString());
+                List.of(Automata.makeChar(factory.getMarkerChar()), Automata.makeAnyString()));
         // subtract these away
         automaton =
             Operations.minus(automaton, falsePositives, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);

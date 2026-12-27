@@ -29,8 +29,8 @@ import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.logging.MDCLoggingContext;
-import org.apache.solr.request.LocalSolrQueryRequest;
 import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -126,7 +126,10 @@ public final class CommitTracker implements Runnable {
   }
 
   private void _scheduleCommitWithinIfNeeded(long commitWithin) {
-    long ctime = (commitWithin > 0) ? commitWithin : timeUpperBound;
+    long ctime =
+        (commitWithin > 0 && (timeUpperBound <= 0 || commitWithin < timeUpperBound))
+            ? commitWithin
+            : timeUpperBound;
 
     if (ctime > 0) {
       _scheduleCommitWithin(ctime);
@@ -260,7 +263,7 @@ public final class CommitTracker implements Runnable {
     }
 
     MDCLoggingContext.setCore(core);
-    try (SolrQueryRequest req = new LocalSolrQueryRequest(core, new ModifiableSolrParams())) {
+    try (SolrQueryRequest req = new SolrQueryRequestBase(core, new ModifiableSolrParams())) {
       CommitUpdateCommand command = new CommitUpdateCommand(req, false);
       command.openSearcher = openSearcher;
       command.waitSearcher = WAIT_SEARCHER;

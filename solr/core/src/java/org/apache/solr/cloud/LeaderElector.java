@@ -56,7 +56,8 @@ public class LeaderElector {
 
   public static final Pattern LEADER_SEQ = Pattern.compile(".*?/?.*?-n_(\\d+)");
   private static final Pattern SESSION_ID = Pattern.compile(".*?/?(.*?-.*?)-n_\\d+");
-  private static final Pattern NODE_NAME = Pattern.compile(".*?/?(.*?-)(.*?)-n_\\d+");
+  // the session ID may be signed in names written by older versions (see electionSessionId())
+  private static final Pattern NODE_NAME = Pattern.compile(".*?/?(-?\\d+-)(.*?)-n_\\d+");
 
   protected SolrZkClient zkClient;
 
@@ -94,7 +95,7 @@ public class LeaderElector {
     context.checkIfIamLeaderFired();
     // get all other numbers...
     final String holdElectionPath = context.electionPath + ELECTION_NODE;
-    List<String> seqs = zkClient.getChildren(holdElectionPath, null, true);
+    List<String> seqs = zkClient.getChildren(holdElectionPath, null);
     sortSeqs(seqs);
 
     String leaderSeqNodeName =
@@ -106,7 +107,7 @@ public class LeaderElector {
 
     // If any double-registrations exist for me, remove all but this latest one!
     // TODO: can we even get into this state?
-    String prefix = zkClient.getZkSessionId() + "-" + context.id + "-";
+    String prefix = electionSessionId() + "-" + context.id + "-";
     Iterator<String> it = seqs.iterator();
     while (it.hasNext()) {
       String elec = it.next();
@@ -114,7 +115,7 @@ public class LeaderElector {
         try {
           String toDelete = holdElectionPath + "/" + elec;
           log.warn("Deleting duplicate registration: {}", toDelete);
-          zkClient.delete(toDelete, -1, true);
+          zkClient.delete(toDelete, -1);
         } catch (KeeperException.NoNodeException e) {
           // ignore
         }
@@ -148,8 +149,7 @@ public class LeaderElector {
             watcher =
                 new ElectionWatcher(
                     context.leaderSeqPath, watchedNode, getSeq(context.leaderSeqPath), context),
-            null,
-            true);
+            null);
         log.debug("Watching path {} to know if I could be the leader", watchedNode);
       } catch (KeeperException.SessionExpiredException e) {
         throw e;
@@ -166,7 +166,19 @@ public class LeaderElector {
 
   protected void runIamLeaderProcess(final ElectionContext context, boolean weAreReplacement)
       throws KeeperException, InterruptedException {
-    context.runLeaderProcess(weAreReplacement, 0);
+    context.runLeaderProcess(weAreReplacement);
+  }
+
+  /**
+   * The ZooKeeper session ID as written into election node names. A session ID is an opaque 64-bit
+   * value; ZooKeeper puts its server ID into the top 8 bits, so with a server ID ({@code myid}) of
+   * 128 or more it is negative as a Java {@code long}. It is written unsigned so that the node name
+   * never starts with a "-", which older versions of {@link #getNodeName(String)} rely on. The
+   * parsers here also accept the signed form, which older versions still write during a rolling
+   * upgrade.
+   */
+  private String electionSessionId() {
+    return Long.toUnsignedString(zkClient.getZkSessionId());
   }
 
   /**
@@ -226,8 +238,7 @@ public class LeaderElector {
 
     final String shardsElectZkPath = context.electionPath + LeaderElector.ELECTION_NODE;
 
-    long sessionId = zkClient.getZkSessionId();
-    String id = sessionId + "-" + context.id;
+    String id = electionSessionId() + "-" + context.id;
     String leaderSeqPath = null;
     boolean cont = true;
     int tries = 0;
@@ -240,10 +251,7 @@ public class LeaderElector {
           if (nodes.size() < 2) {
             leaderSeqPath =
                 zkClient.create(
-                    shardsElectZkPath + "/" + id + "-n_",
-                    null,
-                    CreateMode.EPHEMERAL_SEQUENTIAL,
-                    false);
+                    shardsElectZkPath + "/" + id + "-n_", null, CreateMode.EPHEMERAL_SEQUENTIAL);
           } else {
             String firstInLine = nodes.get(1);
             log.debug("The current head: {}", firstInLine);
@@ -252,15 +260,12 @@ public class LeaderElector {
               throw new IllegalStateException("Could not find regex match in:" + firstInLine);
             }
             leaderSeqPath = shardsElectZkPath + "/" + id + "-n_" + m.group(1);
-            zkClient.create(leaderSeqPath, null, CreateMode.EPHEMERAL, false);
+            zkClient.create(leaderSeqPath, null, CreateMode.EPHEMERAL);
           }
         } else {
           leaderSeqPath =
               zkClient.create(
-                  shardsElectZkPath + "/" + id + "-n_",
-                  null,
-                  CreateMode.EPHEMERAL_SEQUENTIAL,
-                  false);
+                  shardsElectZkPath + "/" + id + "-n_", null, CreateMode.EPHEMERAL_SEQUENTIAL);
         }
 
         log.debug("Joined leadership election with path: {}", leaderSeqPath);
@@ -268,7 +273,7 @@ public class LeaderElector {
         cont = false;
       } catch (ConnectionLossException e) {
         // we don't know if we made our node or not...
-        List<String> entries = zkClient.getChildren(shardsElectZkPath, null, true);
+        List<String> entries = zkClient.getChildren(shardsElectZkPath, null);
 
         boolean foundId = false;
         for (String entry : entries) {
@@ -336,7 +341,7 @@ public class LeaderElector {
       if (canceled) {
         log.debug("This watcher is not active anymore {}", myNode);
         try {
-          zkClient.delete(myNode, -1, true);
+          zkClient.delete(myNode, -1);
         } catch (KeeperException.NoNodeException nne) {
           // expected . don't do anything
         } catch (Exception e) {

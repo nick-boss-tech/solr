@@ -34,10 +34,11 @@ import org.apache.lucene.search.Query;
 import org.apache.lucene.search.QueryVisitor;
 import org.apache.lucene.search.ScoreMode;
 import org.apache.lucene.search.Scorer;
+import org.apache.lucene.search.ScorerSupplier;
 import org.apache.lucene.search.Weight;
 import org.apache.lucene.util.BytesRefBuilder;
 import org.apache.lucene.util.FixedBitSet;
-import org.apache.solr.client.solrj.io.SolrClientCache;
+import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.io.Tuple;
 import org.apache.solr.client.solrj.io.eq.FieldEqualitor;
 import org.apache.solr.client.solrj.io.stream.CloudSolrStream;
@@ -47,11 +48,14 @@ import org.apache.solr.client.solrj.io.stream.TupleStream;
 import org.apache.solr.client.solrj.io.stream.UniqueStream;
 import org.apache.solr.client.solrj.io.stream.expr.StreamExpression;
 import org.apache.solr.client.solrj.io.stream.expr.StreamExpressionNamedParameter;
+import org.apache.solr.client.solrj.routing.RequestReplicaListTransformerGenerator;
 import org.apache.solr.cloud.CloudDescriptor;
+import org.apache.solr.cloud.ZkController;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocRouter;
 import org.apache.solr.common.cloud.Slice;
+import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.params.CommonParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.params.SolrParams;
@@ -61,11 +65,12 @@ import org.apache.solr.search.DocSet;
 import org.apache.solr.search.DocSetUtil;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.search.SolrSearcherRequirer;
+import org.apache.solr.util.SolrDefaultScorerSupplier;
 
 public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequirer {
 
   protected final String query;
-  protected final String zkHost;
+  protected final CloudSolrClient.CloudSolrClientConnection solrConnection;
   protected final String solrUrl;
   protected final String collection;
   protected final String fromField;
@@ -80,7 +85,7 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
 
   public CrossCollectionJoinQuery(
       String query,
-      String zkHost,
+      CloudSolrClient.CloudSolrClientConnection solrConnection,
       String solrUrl,
       String collection,
       String fromField,
@@ -90,7 +95,7 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
       SolrParams otherParams) {
 
     this.query = query;
-    this.zkHost = zkHost;
+    this.solrConnection = solrConnection;
     this.solrUrl = solrUrl;
     this.collection = collection;
     this.fromField = fromField;
@@ -216,12 +221,18 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
       }
     }
 
-    private TupleStream createCloudSolrStream(SolrClientCache solrClientCache) throws IOException {
-      String streamZkHost;
-      if (zkHost != null) {
-        streamZkHost = zkHost;
+    private TupleStream createCloudSolrStream() throws IOException {
+      ZkController zkController = searcher.getCore().getCoreContainer().getZkController();
+      if (zkController == null) {
+        throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "SolrCloud is required");
+      }
+
+      CloudSolrClient.CloudSolrClientConnection streamingSolrConnection;
+      if (solrConnection != null) {
+        streamingSolrConnection = solrConnection;
       } else {
-        streamZkHost = searcher.getCore().getCoreContainer().getZkController().getZkServerAddress();
+        streamingSolrConnection =
+            CloudSolrClient.CloudSolrClientConnection.parse(zkController.getZkServerAddress());
       }
 
       ModifiableSolrParams params = new ModifiableSolrParams(otherParams);
@@ -232,13 +243,26 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
       }
       params.set(CommonParams.FL, fromField);
       params.set(CommonParams.SORT, fromField + " asc");
-      params.set(CommonParams.QT, "/export");
       params.set(CommonParams.WT, CommonParams.JAVABIN);
 
       StreamContext streamContext = new StreamContext();
-      streamContext.setSolrClientCache(solrClientCache);
+      streamContext.setSolrClientCache(zkController.getSolrClientCache());
+      streamContext.setRequestParams(new ModifiableSolrParams(otherParams));
+      RequestReplicaListTransformerGenerator rltg =
+          new RequestReplicaListTransformerGenerator(
+              zkController
+                  .getZkStateReader()
+                  .getClusterProperties()
+                  .getOrDefault(ZkStateReader.DEFAULT_SHARD_PREFERENCES, "")
+                  .toString(),
+              zkController.getNodeName(),
+              zkController.getBaseUrl(),
+              zkController.getHostName(),
+              zkController.getSysPropsCacher());
+      streamContext.setRequestReplicaListTransformerGenerator(rltg);
 
-      TupleStream cloudSolrStream = new CloudSolrStream(streamZkHost, collection, params);
+      TupleStream cloudSolrStream =
+          new CloudSolrStream(streamingSolrConnection, collection, "/export", params);
       TupleStream uniqueStream = new UniqueStream(cloudSolrStream, new FieldEqualitor(fromField));
       uniqueStream.setStreamContext(streamContext);
       return uniqueStream;
@@ -271,17 +295,20 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
 
       ModifiableSolrParams params = new ModifiableSolrParams();
       params.set("expr", uniqueExpr.toString());
-      params.set(CommonParams.QT, "/stream");
       params.set(CommonParams.WT, CommonParams.JAVABIN);
 
-      return new SolrStream(solrUrl + "/" + collection, params);
+      var solrStream = new SolrStream(solrUrl, collection, "/stream", params);
+      StreamContext streamContext = new StreamContext();
+      streamContext.setSolrClientCache(
+          searcher.getCore().getCoreContainer().getZkController().getSolrClientCache());
+      solrStream.setStreamContext(streamContext);
+      return solrStream;
     }
 
     private DocSet getDocSet() throws IOException {
-      SolrClientCache solrClientCache = searcher.getCore().getCoreContainer().getSolrClientCache();
       TupleStream solrStream;
-      if (zkHost != null || solrUrl == null) {
-        solrStream = createCloudSolrStream(solrClientCache);
+      if (solrConnection != null || solrUrl == null) {
+        solrStream = createCloudSolrStream();
       } else {
         solrStream = createSolrStream();
       }
@@ -324,7 +351,7 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
     }
 
     @Override
-    public Scorer scorer(LeafReaderContext context) throws IOException {
+    public ScorerSupplier scorerSupplier(LeafReaderContext context) throws IOException {
       if (docs == null) {
         docs = getDocSet();
       }
@@ -333,7 +360,8 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
       if (readerSetIterator == null) {
         return null;
       }
-      return new ConstantScoreScorer(this, score(), scoreMode, readerSetIterator);
+      Scorer scorer = new ConstantScoreScorer(score(), scoreMode, readerSetIterator);
+      return new SolrDefaultScorerSupplier(scorer);
     }
 
     @Override
@@ -358,7 +386,7 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
     final int prime = 31;
     int result = classHash();
     result = prime * result + Objects.hashCode(query);
-    result = prime * result + Objects.hashCode(zkHost);
+    result = prime * result + Objects.hashCode(solrConnection);
     result = prime * result + Objects.hashCode(solrUrl);
     result = prime * result + Objects.hashCode(collection);
     result = prime * result + Objects.hashCode(fromField);
@@ -376,7 +404,7 @@ public class CrossCollectionJoinQuery extends Query implements SolrSearcherRequi
 
   private boolean equalsTo(CrossCollectionJoinQuery other) {
     return Objects.equals(query, other.query)
-        && Objects.equals(zkHost, other.zkHost)
+        && Objects.equals(solrConnection, other.solrConnection)
         && Objects.equals(solrUrl, other.solrUrl)
         && Objects.equals(collection, other.collection)
         && Objects.equals(fromField, other.fromField)

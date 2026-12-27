@@ -26,7 +26,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
-import java.io.PrintStream;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.ProtocolException;
@@ -75,6 +74,7 @@ import org.apache.commons.io.output.NullOutputStream;
 import org.apache.solr.client.api.util.SolrVersion;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
+import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.util.RTimer;
 import org.w3c.dom.Document;
@@ -83,10 +83,29 @@ import org.w3c.dom.NodeList;
 import org.xml.sax.SAXException;
 
 /** Supports post command in the bin/solr script. */
+@SuppressWarnings("UnnecessarilyFullyQualified")
+@picocli.CommandLine.Command(
+    name = "post",
+    description =
+        "The Post command sends one or more files, directories, URLs or literal data to a"
+            + " collection for indexing.",
+    footerHeading = "%nExamples:%n",
+    footer = {
+      "  # Index all JSON files into a collection",
+      "  bin/solr post -c gettingstarted *.json",
+      "",
+      "  # Index a tab-separated file, using the CSV handler's separator param",
+      "  bin/solr post -c gettingstarted --params \"separator=%%09\" --type text/csv data.tsv",
+      "",
+      "  # Crawl a website one layer deep and index the pages found",
+      "  bin/solr post -c gettingstarted --mode web --recursive 1 https://solr.apache.org/"
+    })
 public class PostTool extends ToolBase {
 
+  static final String NDJSON_MIME = "application/x-ndjson";
+
   public static final String DEFAULT_FILE_TYPES =
-      "xml,json,jsonl,csv,pdf,doc,docx,ppt,pptx,xls,xlsx,odt,odp,ods,ott,otp,ots,rtf,htm,html,txt,log";
+      "xml,json,jsonl,ndjson,csv,pdf,doc,docx,ppt,pptx,xls,xlsx,odt,odp,ods,ott,otp,ots,rtf,htm,html,txt,log";
   static final String DATA_MODE_FILES = "files";
   static final String DATA_MODE_ARGS = "args";
   static final String DATA_MODE_STDIN = "stdin";
@@ -97,6 +116,11 @@ public class PostTool extends ToolBase {
   private static final int MAX_WEB_DEPTH = 10;
   public static final String DEFAULT_CONTENT_TYPE = "application/json";
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option COLLECTION_NAME_OPTION =
       Option.builder("c")
           .longOpt("name")
@@ -104,29 +128,49 @@ public class PostTool extends ToolBase {
           .argName("NAME")
           .required()
           .desc("Name of the collection.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option SKIP_COMMIT_OPTION =
       Option.builder()
           .longOpt("skip-commit")
           .desc("Do not 'commit', and thus changes won't be visible till a commit occurs.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option OPTIMIZE_OPTION =
       Option.builder("o")
           .longOpt("optimize")
           .desc("Issue an optimize at end of posting documents.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option MODE_OPTION =
       Option.builder()
           .longOpt("mode")
           .hasArg()
           .argName("mode")
           .desc(
-              "Which mode the Post tool is running in, 'files' crawls local directory, 'web' crawls website, 'args' processes input args, and 'stdin' reads a command from standard in. default: files.")
-          .build();
+              "Specifies how to run: 'files' crawls local directories, 'web' crawls websites, 'args' processes positional arguments, and 'stdin' reads standard input stream. Default: files.")
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option RECURSIVE_OPTION =
       Option.builder("r")
           .longOpt("recursive")
@@ -134,8 +178,13 @@ public class PostTool extends ToolBase {
           .argName("recursive")
           .type(Integer.class)
           .desc("For web crawl, how deep to go. default: 1")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option DELAY_OPTION =
       Option.builder("d")
           .longOpt("delay")
@@ -144,45 +193,70 @@ public class PostTool extends ToolBase {
           .type(Integer.class)
           .desc(
               "If recursive then delay will be the wait time between posts.  default: 10 for web, 0 for files")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option TYPE_OPTION =
       Option.builder("t")
           .longOpt("type")
           .hasArg()
           .argName("content-type")
           .desc("Specify a specific mimetype to use, such as application/json.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option FILE_TYPES_OPTION =
       Option.builder("ft")
           .longOpt("filetypes")
           .hasArg()
           .argName("<type>[,<type>,...]")
           .desc("default: " + DEFAULT_FILE_TYPES)
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option PARAMS_OPTION =
       Option.builder()
           .longOpt("params")
           .hasArg()
           .argName("<key>=<value>[&<key>=<value>...]")
           .desc("Values must be URL-encoded; these pass through to Solr update request.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option FORMAT_OPTION =
       Option.builder()
           .longOpt("format")
           .desc(
               "sends application/json content as Solr commands to /update instead of /update/json/docs.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option DRY_RUN_OPTION =
       Option.builder()
           .longOpt("dry-run")
           .desc(
               "Performs a dry run of the posting process without actually sending documents to Solr.  Only works with files mode.")
-          .build();
+          .get();
 
   // Input args
   int recursive = 0;
@@ -202,6 +276,7 @@ public class PostTool extends ToolBase {
 
   boolean auto = true;
   private int currentDepth;
+  int failureCount;
 
   static HashMap<String, String> mimeMap;
   Predicate<Path> fileFilter;
@@ -213,6 +288,98 @@ public class PostTool extends ToolBase {
 
   PostTool.PageFetcher pageFetcher = new PostTool.PageFetcher();
 
+  // --- picocli fields ---
+  // Named distinctly from the commons-cli-era instance fields above (type, recursive, delay,
+  // fileTypes, params, commit, optimize, dryRun, args), which postDocuments() still populates from
+  // whichever parser ran.
+
+  @picocli.CommandLine.ArgGroup(exclusive = true, multiplicity = "0..1")
+  private ConnectionOptions connectionOptions;
+
+  @picocli.CommandLine.Mixin private CredentialsOptions credentialsOptions;
+
+  @picocli.CommandLine.Option(
+      names = {"-c", "--name"},
+      required = true,
+      paramLabel = "name",
+      description = "Name of the collection.")
+  private String nameOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--skip-commit",
+      description = "Do not 'commit', and thus changes won't be visible till a commit occurs.")
+  private boolean skipCommitOpt;
+
+  @picocli.CommandLine.Option(
+      names = {"-o", "--optimize"},
+      description = "Issue an optimize at end of posting documents.")
+  private boolean optimizeOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--mode",
+      defaultValue = DATA_MODE_FILES,
+      paramLabel = "mode",
+      description =
+          "Which mode the Post command is running in, 'files' crawls local directory, 'web'"
+              + " crawls website, 'args' processes input args, and 'stdin' reads a command from"
+              + " standard in. default: files.")
+  private String modeOpt;
+
+  @picocli.CommandLine.Option(
+      names = {"-r", "--recursive"},
+      defaultValue = "1",
+      paramLabel = "recursive",
+      description = "For web crawl, how deep to go. default: 1")
+  private int recursiveOpt;
+
+  @picocli.CommandLine.Option(
+      names = {"-d", "--delay"},
+      paramLabel = "delay",
+      description =
+          "If recursive then delay will be the wait time between posts.  default: 10 for web, 0"
+              + " for files")
+  private Integer delayOpt;
+
+  @picocli.CommandLine.Option(
+      names = {"-t", "--type"},
+      paramLabel = "content-type",
+      description = "Specify a specific mimetype to use, such as application/json.")
+  private String typeOpt;
+
+  @picocli.CommandLine.Option(
+      names = {"-ft", "--filetypes"},
+      defaultValue = DEFAULT_FILE_TYPES,
+      paramLabel = "<type>[,<type>,...]",
+      description = "default: " + DEFAULT_FILE_TYPES)
+  private String fileTypesOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--params",
+      defaultValue = "",
+      paramLabel = "<key>=<value>[&<key>=<value>...]",
+      description = "Values must be URL-encoded; these pass through to Solr update request.")
+  private String paramsOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--format",
+      description =
+          "sends application/json content as Solr commands to /update instead of"
+              + " /update/json/docs.")
+  private boolean formatOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--dry-run",
+      description =
+          "Performs a dry run of the posting process without actually sending documents to"
+              + " Solr.  Only works with files mode.")
+  private boolean dryRunOpt;
+
+  @picocli.CommandLine.Parameters(
+      arity = "0..*",
+      paramLabel = "FILE",
+      description = "Files, directories, urls or literal data to post, depending on --mode.")
+  private String[] postArgs = new String[0];
+
   static {
     DATA_MODES.add(DATA_MODE_FILES);
     DATA_MODES.add(DATA_MODE_ARGS);
@@ -223,7 +390,8 @@ public class PostTool extends ToolBase {
     mimeMap.put("xml", "application/xml");
     mimeMap.put("csv", "text/csv");
     mimeMap.put("json", "application/json");
-    mimeMap.put("jsonl", "application/jsonl");
+    mimeMap.put("jsonl", NDJSON_MIME);
+    mimeMap.put("ndjson", NDJSON_MIME);
     mimeMap.put("pdf", "application/pdf");
     mimeMap.put("rtf", "text/rtf");
     mimeMap.put("html", "text/html");
@@ -245,12 +413,48 @@ public class PostTool extends ToolBase {
     mimeMap.put("log", "text/plain");
   }
 
+  /**
+   * Options controlling how posted content and the update request are shaped.
+   *
+   * @param type content type given by the user, or null to auto-detect from file endings
+   * @param format {@link #FORMAT_SOLR} when the input is Solr-formatted JSON commands, else ""
+   * @param params raw URL-encoded {@code key=value} pairs to pass through to the update request
+   */
+  record ContentOptions(String type, String format, String params) {}
+
+  /**
+   * Options controlling traversal of directories (files mode) and links (web mode).
+   *
+   * @param fileTypes comma-separated file endings to consider
+   * @param delay seconds to pause between posts
+   * @param recursive max recursion depth, 0 to disable
+   */
+  record CrawlOptions(String fileTypes, int delay, int recursive) {}
+
+  /** Index maintenance actions to run after posting completes. */
+  record UpdateOptions(boolean commit, boolean optimize) {}
+
+  /**
+   * Parameters for the post command, independent of the command line parser.
+   *
+   * @param args positional arguments; files, directories, urls or literal data depending on mode
+   */
+  record PostToolParams(
+      URI solrUpdateUrl,
+      String mode,
+      boolean dryRun,
+      String credentials,
+      String[] args,
+      ContentOptions content,
+      CrawlOptions crawl,
+      UpdateOptions update) {}
+
   public PostTool() {
-    this(CLIO.getOutStream());
+    this(new DefaultToolRuntime());
   }
 
-  public PostTool(PrintStream stdout) {
-    super(stdout);
+  public PostTool(ToolRuntime runtime) {
+    super(runtime);
   }
 
   @Override
@@ -272,57 +476,71 @@ public class PostTool extends ToolBase {
         .addOption(PARAMS_OPTION)
         .addOption(FORMAT_OPTION)
         .addOption(DRY_RUN_OPTION)
-        .addOption(CommonCLIOptions.SOLR_URL_OPTION)
-        .addOption(CommonCLIOptions.CREDENTIALS_OPTION);
+        .addOption(CommonCLIOptions.CREDENTIALS_OPTION)
+        .addOptionGroup(getConnectionOptions());
   }
 
   @Override
   public void runImpl(CommandLine cli) throws Exception {
-    solrUpdateUrl = null;
-    if (cli.hasOption(CommonCLIOptions.SOLR_URL_OPTION)) {
-      String url =
-          CLIUtils.normalizeSolrUrl(cli)
-              + "/solr/"
-              + cli.getOptionValue(COLLECTION_NAME_OPTION)
-              + "/update";
-      solrUpdateUrl = new URI(url);
-
-    } else {
-      String url =
-          CLIUtils.getDefaultSolrUrl()
-              + "/solr/"
-              + cli.getOptionValue(COLLECTION_NAME_OPTION)
-              + "/update";
-      solrUpdateUrl = new URI(url);
-    }
+    String baseUrl =
+        CLIUtils.hasConnectionOption(cli)
+            ? CLIUtils.normalizeSolrUrl(cli)
+            : CLIUtils.getDefaultSolrUrl();
+    URI updateUrl =
+        new URI(baseUrl + "/solr/" + cli.getOptionValue(COLLECTION_NAME_OPTION) + "/update");
 
     String mode = cli.getOptionValue(MODE_OPTION, DATA_MODE_FILES);
+    int defaultDelay = (mode.equals((DATA_MODE_WEB)) ? 10 : 0);
 
-    dryRun = cli.hasOption(DRY_RUN_OPTION);
+    PostToolParams postParams =
+        new PostToolParams(
+            updateUrl,
+            mode,
+            cli.hasOption(DRY_RUN_OPTION),
+            cli.getOptionValue(CommonCLIOptions.CREDENTIALS_OPTION),
+            cli.getArgs(),
+            new ContentOptions(
+                cli.getOptionValue(TYPE_OPTION),
+                cli.hasOption(FORMAT_OPTION)
+                    ? FORMAT_SOLR
+                    : "", // i.e not solr formatted json commands
+                cli.getOptionValue(PARAMS_OPTION, "")),
+            new CrawlOptions(
+                cli.getOptionValue(FILE_TYPES_OPTION, PostTool.DEFAULT_FILE_TYPES),
+                cli.getParsedOptionValue(DELAY_OPTION, defaultDelay),
+                cli.getParsedOptionValue(RECURSIVE_OPTION, 1)),
+            new UpdateOptions(!cli.hasOption(SKIP_COMMIT_OPTION), cli.hasOption(OPTIMIZE_OPTION)));
+    postDocuments(postParams);
+  }
 
-    if (cli.hasOption(TYPE_OPTION)) {
-      type = cli.getOptionValue(TYPE_OPTION);
+  /** Seeds the tool state from the given parameters and runs the post job. */
+  void postDocuments(PostToolParams postParams) throws Exception {
+    solrUpdateUrl = postParams.solrUpdateUrl();
+    dryRun = postParams.dryRun();
+
+    if (postParams.content().type() != null) {
+      type = postParams.content().type();
       // Turn off automatically looking up the mimetype in favour of what is passed in.
       auto = false;
     }
-    format =
-        cli.hasOption(FORMAT_OPTION) ? FORMAT_SOLR : ""; // i.e not solr formatted json commands
-    fileTypes = cli.getOptionValue(FILE_TYPES_OPTION, PostTool.DEFAULT_FILE_TYPES);
-
-    int defaultDelay = (mode.equals((DATA_MODE_WEB)) ? 10 : 0);
-    delay = cli.getParsedOptionValue(DELAY_OPTION, defaultDelay);
-    recursive = cli.getParsedOptionValue(RECURSIVE_OPTION, 1);
+    format = postParams.content().format();
+    params = postParams.content().params();
+    fileTypes = postParams.crawl().fileTypes();
+    delay = postParams.crawl().delay();
+    recursive = postParams.crawl().recursive();
 
     out = isVerbose() ? CLIO.getOutStream() : null;
-    commit = !cli.hasOption(SKIP_COMMIT_OPTION);
-    optimize = cli.hasOption(OPTIMIZE_OPTION);
+    commit = postParams.update().commit();
+    optimize = postParams.update().optimize();
 
-    credentials = cli.getOptionValue(CommonCLIOptions.CREDENTIALS_OPTION);
-    args = cli.getArgs();
+    credentials = postParams.credentials();
+    args = postParams.args();
 
-    params = cli.getOptionValue(PARAMS_OPTION, "");
-
-    execute(mode);
+    failureCount = 0;
+    execute(postParams.mode());
+    if (failureCount > 0) {
+      throw new Exception(failureCount + " post(s) failed and were not indexed");
+    }
   }
 
   /**
@@ -331,16 +549,17 @@ public class PostTool extends ToolBase {
    */
   public void execute(String mode) throws SolrServerException, IOException {
     final RTimer timer = new RTimer();
-    if (PostTool.DATA_MODE_FILES.equals(mode)) {
-      doFilesMode();
-    } else if (DATA_MODE_ARGS.equals(mode)) {
-      doArgsMode(args);
-    } else if (PostTool.DATA_MODE_WEB.equals(mode)) {
-      doWebMode();
-    } else if (DATA_MODE_STDIN.equals(mode)) {
-      doStdinMode();
-    } else {
-      return;
+    switch (mode) {
+      case PostTool.DATA_MODE_FILES -> doFilesMode();
+      case DATA_MODE_ARGS -> doArgsMode(args);
+      case PostTool.DATA_MODE_WEB -> doWebMode();
+      case DATA_MODE_STDIN -> doStdinMode();
+      case null -> {
+        return;
+      }
+      default -> {
+        return;
+      }
     }
 
     if (optimize) {
@@ -380,7 +599,9 @@ public class PostTool extends ToolBase {
   private void doArgsMode(String[] args) {
     info("POSTing args to " + solrUpdateUrl + "...");
     for (String a : args) {
-      postData(stringToStream(a), null, out, type, solrUpdateUrl);
+      if (!postData(stringToStream(a), null, out, type, solrUpdateUrl)) {
+        failureCount++;
+      }
     }
   }
 
@@ -417,7 +638,9 @@ public class PostTool extends ToolBase {
 
   private void doStdinMode() {
     info("POSTing stdin to " + solrUpdateUrl + "...");
-    postData(System.in, null, out, type, solrUpdateUrl);
+    if (!postData(System.in, null, out, type, solrUpdateUrl)) {
+      failureCount++;
+    }
   }
 
   private void reset() {
@@ -438,6 +661,10 @@ public class PostTool extends ToolBase {
 
   private boolean checkIsValidPath(Path srcFile) {
     return Files.exists(srcFile);
+  }
+
+  private boolean matchesFileTypes(Path file) {
+    return !auto || fileFilter == null || fileFilter.test(file);
   }
 
   private static Collection<Path> listFiles(Path directory, Predicate<Path> fileFilter)
@@ -481,7 +708,7 @@ public class PostTool extends ToolBase {
     reset();
     int filesPosted = 0;
     for (int j = startIndexInArgs; j < args.length; j++) {
-      filesPosted = getFilesPosted(out, type, args[j]);
+      filesPosted += getFilesPosted(out, type, args[j]);
     }
     return filesPosted;
   }
@@ -494,7 +721,11 @@ public class PostTool extends ToolBase {
     if (isValidPath && Files.isDirectory(srcFile) && Files.isReadable(srcFile)) {
       filesPosted += postDirectory(srcFile, out, type);
     } else if (isValidPath && Files.isRegularFile(srcFile) && Files.isReadable(srcFile)) {
-      filesPosted += postFiles(List.of(srcFile), out, type);
+      if (matchesFileTypes(srcFile)) {
+        filesPosted += postFiles(List.of(srcFile), out, type);
+      } else {
+        warn("Skipping " + srcFile + ", its file type is not in " + fileTypes);
+      }
     } else {
       filesPosted += handleGlob(src, out, type);
     }
@@ -542,9 +773,12 @@ public class PostTool extends ToolBase {
         if (!Files.isRegularFile(srcFile) || Files.isHidden(srcFile)) {
           continue;
         }
-        postFile(srcFile, out, type);
+        if (postFile(srcFile, out, type)) {
+          filesPosted++;
+        } else {
+          failureCount++;
+        }
         Thread.sleep(delay * 1000L);
-        filesPosted++;
       } catch (InterruptedException | MalformedURLException | URISyntaxException e) {
         throw new RuntimeException(e);
       }
@@ -570,9 +804,12 @@ public class PostTool extends ToolBase {
     }
     String fileGlob = globPath.getFileName().toString();
     GlobFilter ff = new GlobFilter(fileGlob, false);
-    Collection<Path> fileList = listFiles(parent, ff);
-    if (fileList.isEmpty()) {
+    Collection<Path> matches = listFiles(parent, ff);
+    List<Path> fileList = matches.stream().filter(this::matchesFileTypes).toList();
+    if (matches.isEmpty()) {
       warn("No files or directories matching " + globPath);
+    } else if (fileList.isEmpty()) {
+      warn("No files matching " + globPath + " have a file type in " + fileTypes);
     } else {
       filesPosted = postFiles(fileList, out, type);
     }
@@ -687,6 +924,7 @@ public class PostTool extends ToolBase {
               subStack.addAll(children);
             }
           } else {
+            failureCount++;
             warn("An error occurred while posting " + uri);
           }
         } else {
@@ -715,7 +953,7 @@ public class PostTool extends ToolBase {
    */
   protected static String computeFullUrl(URL baseUrl, String link)
       throws MalformedURLException, URISyntaxException {
-    if (link == null || link.length() == 0) {
+    if (link == null || link.isEmpty()) {
       return null;
     }
     if (!link.startsWith("http")) {
@@ -766,7 +1004,7 @@ public class PostTool extends ToolBase {
   }
 
   static void warn(String msg) {
-    CLIO.err("PostTool: WARNING: " + msg);
+    CLIO.err("WARNING: " + msg);
   }
 
   static void info(String msg) {
@@ -804,7 +1042,7 @@ public class PostTool extends ToolBase {
     String[] pa = param.split("&");
     StringBuilder urlBuilder = new StringBuilder(url);
     for (String p : pa) {
-      if (p.trim().length() == 0) {
+      if (p.trim().isEmpty()) {
         continue;
       }
       String[] kv = p.split("=");
@@ -822,11 +1060,13 @@ public class PostTool extends ToolBase {
     return url;
   }
 
-  /** Opens the file and posts its contents to the solrUrl, writes to response to output. */
-  public void postFile(Path file, OutputStream output, String type)
+  /**
+   * Opens the file and posts its contents to the solrUrl, writes to response to output.
+   *
+   * @return true if success
+   */
+  public boolean postFile(Path file, OutputStream output, String type)
       throws MalformedURLException, URISyntaxException {
-    InputStream is = null;
-
     URI uri = solrUpdateUrl;
     String suffix = "";
     if (auto) {
@@ -842,7 +1082,8 @@ public class PostTool extends ToolBase {
         uri = new URI(urlStr);
       } else if (type.equals("application/xml")
           || type.equals("text/csv")
-          || type.equals("application/json")) {
+          || type.equals("application/json")
+          || type.equals(NDJSON_MIME)) {
         // Default handler
       } else {
         // SolrCell
@@ -867,34 +1108,22 @@ public class PostTool extends ToolBase {
         type = DEFAULT_CONTENT_TYPE;
       }
     }
+    String message =
+        "POSTing file "
+            + file.getFileName()
+            + (auto ? " (" + type + ")" : "")
+            + " to [base]"
+            + suffix;
     if (dryRun) {
-      info(
-          "DRY RUN of POSTing file "
-              + file.getFileName()
-              + (auto ? " (" + type + ")" : "")
-              + " to [base]"
-              + suffix);
-    } else {
-      try {
-        info(
-            "POSTing file "
-                + file.getFileName()
-                + (auto ? " (" + type + ")" : "")
-                + " to [base]"
-                + suffix);
-        is = Files.newInputStream(file);
-        postData(is, Files.size(file), output, type, uri);
-      } catch (IOException e) {
-        warn("Can't open/read file: " + file);
-      } finally {
-        try {
-          if (is != null) {
-            is.close();
-          }
-        } catch (IOException e) {
-          warn("IOException while closing file: " + e);
-        }
-      }
+      info("DRY RUN of " + message);
+      return true;
+    }
+    info(message);
+    try (InputStream is = Files.newInputStream(file)) {
+      return postData(is, Files.size(file), output, type, uri);
+    } catch (IOException e) {
+      warn("Can't open/read file: " + file);
+      return false;
     }
   }
 
@@ -981,15 +1210,17 @@ public class PostTool extends ToolBase {
         urlConnection.connect();
       } catch (IOException e) {
         warn("Connection error (is Solr running at " + solrUpdateUrl + " ?): " + e);
-        success = false;
+        return false;
       } catch (Exception e) {
         warn("POST failed with error " + e.getMessage());
+        return false;
       }
 
       try (final OutputStream out = urlConnection.getOutputStream()) {
         pipe(data, out);
       } catch (IOException e) {
         warn("IOException while posting data: " + e);
+        success = false;
       }
 
       try {
@@ -1003,6 +1234,7 @@ public class PostTool extends ToolBase {
       } catch (GeneralSecurityException e) {
         warn(
             "Looks like Solr is secured and would not let us in. Try with another user in '-u' parameter");
+        success = false;
       }
     } finally {
       if (urlConnection != null) {
@@ -1290,7 +1522,9 @@ public class PostTool extends ToolBase {
         l = arr[0].trim();
         if (l.startsWith(DISALLOW)) {
           l = l.substring(DISALLOW.length()).trim();
-          if (l.length() == 0) continue;
+          if (l.isEmpty()) {
+            continue;
+          }
           disallows.add(l);
         }
       }
@@ -1342,6 +1576,41 @@ public class PostTool extends ToolBase {
 
       return linksFromPage;
     }
+  }
+
+  @Override
+  public int callTool() throws Exception {
+    String resolvedSolrUrl = resolveSolrUrl(credentialsOptions.credentials);
+    URI updateUrl = new URI(resolvedSolrUrl + "/solr/" + nameOpt + "/update");
+    int defaultDelay = modeOpt.equals(DATA_MODE_WEB) ? DEFAULT_WEB_DELAY : 0;
+
+    PostToolParams postParams =
+        new PostToolParams(
+            updateUrl,
+            modeOpt,
+            dryRunOpt,
+            credentialsOptions.credentials,
+            postArgs,
+            new ContentOptions(typeOpt, formatOpt ? FORMAT_SOLR : "", paramsOpt),
+            new CrawlOptions(
+                fileTypesOpt, delayOpt != null ? delayOpt : defaultDelay, recursiveOpt),
+            new UpdateOptions(!skipCommitOpt, optimizeOpt));
+    postDocuments(postParams);
+    return 0;
+  }
+
+  /** As under commons-cli, a missing connection option falls back to the default URL silently. */
+  private String resolveSolrUrl(String credentials) throws Exception {
+    String solrUrlArg = (connectionOptions != null) ? connectionOptions.effectiveSolrUrl() : null;
+    if (solrUrlArg != null) {
+      return CLIUtils.normalizeSolrUrl(solrUrlArg);
+    }
+    String zkHostArg = (connectionOptions != null) ? connectionOptions.effectiveZkHost() : null;
+    if (zkHostArg != null) {
+      return CLIUtils.solrUrlFromConnection(
+          CloudSolrClient.CloudSolrClientConnection.parse(zkHostArg), credentials);
+    }
+    return CLIUtils.getDefaultSolrUrl();
   }
 
   /** Utility class to hold the result form a page fetch */

@@ -15,7 +15,7 @@
  * limitations under the License.
  */
 
-import org.apache.tools.ant.util.TeeOutputStream
+import org.apache.tools.ant.filters.ReplaceTokens
 
 // This project puts together a "distribution", assembling dependencies from
 // various other projects.
@@ -23,6 +23,8 @@ import org.apache.tools.ant.util.TeeOutputStream
 plugins {
   id 'base'
   id 'distribution'
+  // Only for the CATS suites under src/test; this project ships no Java of its own.
+  id 'java'
 }
 
 description = 'Solr distribution packaging'
@@ -32,15 +34,16 @@ ext {
   slimDistDir = file("$buildDir/solr-${version}-slim")
   devDir = file("$buildDir/dev")
   slimDevDir = file("$buildDir/dev-slim")
+  onlineDocUnavailable = "Not available for custom/SNAPSHOT builds -- run './gradlew documentation' from the source distribution to build docs locally."
+  onlineDocUrl = (project.solrDocUrl ? "${project.solrDocUrl}/" : onlineDocUnavailable).toString()
+  onlineChangesUrl = (project.solrDocUrl ? "${project.solrDocUrl}/changes/Changes.html" : onlineDocUnavailable).toString()
 }
 
 configurations {
   modules
   example
-  prometheusExporter
   crossDcManager
   server
-  docs
   docker
   solrFullTgz
   solrSlimTgz
@@ -49,21 +52,23 @@ configurations {
 }
 
 dependencies {
-  project(":solr:modules").childProjects.values().stream().map(project -> project.path).each { module ->
-    modules project(path: module, configuration: "packaging")
+  rootProject.project(":solr:modules").childProjects.values().stream().map {project -> project.path}.each {
+    module -> modules project(path: module, configuration: "packaging")
   }
-
-  prometheusExporter project(path: ":solr:prometheus-exporter", configuration: "packaging")
 
   crossDcManager project(path: ":solr:cross-dc-manager", configuration: "packaging")
 
   example project(path: ":solr:example", configuration: "packaging")
   server project(path: ":solr:server", configuration: "packaging")
 
-  // Copy files from documentation output
-  docs project(path: ':solr:documentation', configuration: 'minimalSite')
-
   docker project(path: ':solr:docker', configuration: 'packaging')
+
+  // The CATS harness lives in solr/test-framework; the suites that use it live here.
+  testImplementation project(':solr:test-framework')
+  testImplementation libs.junit.junit
+  // For suites that need a container: a Testcontainers @ClassRule starts it once per class, maps
+  // a free port and skips when Docker is absent.
+  testImplementation libs.testcontainers
 
   solrFullTgzSignature files("$buildDir/distributions/solr-${version}.tgz.asc") {
     builtBy ":solr:distribution:signFullBinaryTgz"
@@ -83,41 +88,43 @@ distributions {
       from(rootDir, {
         include "LICENSE.txt"
         include "NOTICE.txt"
+        include "CHANGELOG.md"
       })
 
       from(project(":solr").projectDir, {
         include "bin/**"
         include "licenses/**"
         exclude "licenses/README.committers.txt"
-        include "CHANGES.txt"
       })
 
       from(projectDir, {
         include "README.txt"
+        filter(ReplaceTokens, tokens: [
+            SOLR_DOC_URL: onlineDocUrl,
+            SOLR_CHANGES_URL: onlineChangesUrl,
+        ])
       })
 
-      from ('static/lib', {
+      from('static/lib', {
         into 'lib'
       })
 
-      from(configurations.example, {
-        into "example"
-      })
-
       from(configurations.server, {
+        exclude "solr/configsets/**"
         into "server"
       })
 
-      from(configurations.docs, {
-        into "docs"
+      from(configurations.server, {
+        include "solr/configsets/_default/**"
+        into "server"
       })
 
       from(configurations.docker, {
         into "docker"
         filesMatching([
             "scripts/**",
-        ]) { copy ->
-          copy.setMode(0755)
+        ]) {copy ->
+          copy.permissions { unix("0755") }
         }
       })
 
@@ -126,8 +133,8 @@ distributions {
           "**/*.sh",
           "**/bin/solr",
           "**/bin/systemd/solr.service",
-      ]) { copy ->
-        copy.setMode(0755)
+      ]) {copy ->
+        copy.permissions { unix("0755") }
       }
 
     }
@@ -138,25 +145,26 @@ distributions {
       // Build on-top of the slim distribution
       with(distributions.slim.getContents())
 
-      from(configurations.modules, {
-        into "modules"
+      from(configurations.server, {
+        include "solr/configsets/**"
+        exclude "solr/configsets/_default/**"
+        into "server"
       })
 
-      from(configurations.prometheusExporter, {
-        into "prometheus-exporter"
-        filesMatching([
-                "bin/*",
-        ]) { copy ->
-          copy.setMode(0755)
-        }
+      from(configurations.example, {
+        into "example"
+      })
+
+      from(configurations.modules, {
+        into "modules"
       })
 
       from(configurations.crossDcManager, {
         into "cross-dc-manager"
         filesMatching([
-                "bin/*",
-        ]) { copy ->
-          copy.setMode(0755)
+            "bin/*",
+        ]) {copy ->
+          copy.permissions { unix("0755") }
         }
       })
     }
@@ -227,88 +235,144 @@ artifacts {
   solrSlimTgz(slimDistTar)
 }
 
-task downloadBats(type: NpmTask) {
-  group = 'Build Dependency Download'
-  args = ["install", "https://github.com/bats-core/bats-core#v${libs.versions.bats.core.get()}",
-                     "https://github.com/bats-core/bats-assert#v${libs.versions.bats.assert.get()}",
-                     "https://github.com/bats-core/bats-file#v${libs.versions.bats.file.get()}",
-  ]
+tasks.register('runDev', JavaExec) {
+  group = 'application'
+  description = 'Starts Solr for local experimentation.  Does NOT use the bin/solr script.'
+  dependsOn 'devSlim'
 
-  inputs.files("${project.ext.nodeProjectDir}/package.json")
-  outputs.dir("${project.ext.nodeProjectDir}/node_modules/bats")
-  outputs.dir("${project.ext.nodeProjectDir}/node_modules/bats-support")
-  outputs.dir("${project.ext.nodeProjectDir}/node_modules/bats-assert")
-  outputs.dir("${project.ext.nodeProjectDir}/node_modules/bats-file")
-}
+  workingDir = file("$slimDevDir/server")
 
-task integrationTests(type: BatsTask) {
-  dependsOn installFullDist
-  dependsOn downloadBats
-
-  def integrationTestOutput = "$buildDir/test-output"
-  def solrHome = "$integrationTestOutput/solr-home"
-  def solrTestFailuresDir = "$integrationTestOutput/failure-snapshots"
-  var solrPort = Integer.parseInt((String) project.findProperty('bats.port') ?: System.getProperty("bats.port", "-1"))
-  while (solrPort > 64000 || solrPort < 0) { // We need room for +1000 for ZK
-    try (ServerSocket s = new ServerSocket(0)) {
-      solrPort = s.getLocalPort()
-    } catch (Exception e) {
-      println("WARN: Could not assign random port for Bats tests. Using default port 8983.")
-      solrPort = 8983
-    }
-  }
-
-  inputs.dir(distDir)
-  outputs.dir(integrationTestOutput)
+  // Intentionally not synchronizing the logic here with bin/solr; don't want the burden
 
   doFirst {
-    delete integrationTestOutput
-    mkdir integrationTestOutput
-    mkdir solrHome
-    mkdir solrTestFailuresDir
-
-    // TODO - if quiet then don't tee
-    standardOutput = new TeeOutputStream(System.out, new FileOutputStream("$integrationTestOutput/test-output.txt"))
-    println("Running BATS tests with Solr base port ${solrPort}")
+    println "To attach a debugger, at the CLI pass: --debug-jvm"
+    println "To pass JVM args, at the CLI pass: -PjvmArgs='--add-modules jdk.incubator.vector'"
+    println "To pass system properties, at the CLI pass: -Dsolr.port.listen=8983"
   }
 
-  environment SOLR_TIP: distDir.toString()
-  environment SOLR_HOME: solrHome
-  environment SOLR_PID_DIR: solrHome
-  environment SOLR_PORT: solrPort
-  environment SOLR2_PORT: solrPort + 1
-  environment SOLR3_PORT: solrPort + 2
-  environment ZK_PORT: solrPort + 1000
-  environment SOLR_EXPORTER_PORT: solrPort + 100
-  environment SOLR_LOGS_DIR: "$solrHome/logs"
-  environment TEST_OUTPUT_DIR: integrationTestOutput
-  environment TEST_FAILURE_DIR: solrTestFailuresDir
-  environment BATS_LIB_PREFIX: "$nodeProjectDir/node_modules"
+  maxHeapSize = project.findProperty('maxHeapSize') ?: '1G'
+
+  jvmArgs = [] // don't use defaults from our build that assume this is a typical build task
+  jvmArgs((project.findProperty('jvmArgs') ?: '').split())
+
+  systemProperty 'solr.host.advertise', '127.0.0.1'
+  systemProperty 'solr.port.listen', '8983'
+  systemProperty 'solr.install.dir', file("$workingDir/..")
+  systemProperty 'solr.logs.dir', file("$workingDir/logs")
+  systemProperty 'solr.zookeeper.server.enabled', 'true' // SolrCloud; embedded ZK
+
+  // Propagate CLI system properties (override defaults above)
+  systemProperties += gradle.startParameter.systemPropertiesArgs
+
+  classpath = files("$workingDir/start.jar")
+
+  args((project.findProperty('args') ?: '--module=http').split())
 }
 
-class BatsTask extends Exec {
-  @InputDirectory
-  String testDir = 'test'
+// CATS - Cross-platform Automated Testing System - the CLI suites built on the
+// org.apache.solr.cats harness and its Solr layer org.apache.solr.shell, both in
+// solr/test-framework. They need the unpacked distribution, so they are not part of 'check' and
+// the stock 'test' task is turned off.
+tasks.named('test') {
+  enabled = false
+}
 
-  @Input
-  var testFiles = []
+// Shared configuration for the CATS suites. outputName keeps each variant's SOLR_HOMEs, port-block
+// counter and failure snapshots apart. The picocli argument sets SOLR_PICOCLI to pick the CLI
+// implementation; null keeps bin/solr's default.
+def configureCatsTestTask(Test task, String outputName, String picocli) {
+  task.dependsOn installFullDist
 
-  @Option(option = "tests", description = "Sets test cases to be included")
-  public void setTestNamePatterns(List<String> tests) {
-    // TODO: bats --filter <regex>
-    tests.each { testFiles << "$testDir/$it" }
+  task.testClassesDirs = sourceSets.test.output.classesDirs
+  task.classpath = sourceSets.test.runtimeClasspath
+
+  // ExtractionTest is the one suite that wants Docker: it pulls a Tika image rather than building
+  // one, and skips when the daemon or the image is missing.
+
+  // Each class gets its own SOLR_HOME and port block (see SolrCatsHarnessEnv.forClass), so classes
+  // can run in parallel. Defaults to the build's tests.jvms, capped because the ceiling is memory
+  // not CPU: every fork may hold a Solr JVM plus embedded ZooKeeper. Override with
+  // -Pcats.tests.jvms.
+  // (availableProcessors() is not usable: the Gradle daemon runs with -XX:ActiveProcessorCount=1.)
+  task.maxParallelForks = (project.findProperty('cats.tests.jvms')
+      ?: Math.min(4, resolvedTestOption('tests.jvms') as Integer)) as Integer
+  task.timeout.set(java.time.Duration.ofMinutes(60))
+
+  def catsTestOutput = file("$buildDir/$outputName")
+  task.inputs.dir(distDir)
+  task.environment SOLR_TIP: distDir.toString()
+  task.systemProperty 'tests.jsclient.disabled', String.valueOf(!gradle.ext.withJsClient)
+  task.environment CATS_OUTPUT_DIR: catsTestOutput.toString()
+  if (picocli != null) {
+    task.environment SOLR_PICOCLI: picocli
   }
 
-  @Override
-  @TaskAction
-  protected void exec() {
-    executable "$project.ext.nodeProjectDir/node_modules/bats/bin/bats"
+  task.doFirst {
+    // Wiped per run, not per fork, so the port-block counter starts at zero and the last run's
+    // failure snapshots do not pile up.
+    // Nodes a killed run left behind are reaped by SolrCatsTestCase's pre-flight check instead,
+    // which matches on the command-line marker: reaping here would mean reading pid files, whose
+    // names the two scripts disagree about, or process command lines, which the Gradle daemon
+    // cannot read on Windows.
+    delete catsTestOutput
+    catsTestOutput.mkdirs()
+    // The harness spawns bin/solr and writes outside the test sandbox, neither of which the test
+    // security policy allows. Dropping the property is enough; nothing installs an SM later.
+    task.systemProperties.remove('java.security.manager')
+    logger.lifecycle("Running CATS with ${task.maxParallelForks} parallel fork(s)")
+  }
 
-    // Note: tests to run must be listed after all other arguments
-    // Additional debugging output: -x, --verbose-run
-    setArgs(['-T', '--print-output-on-failure', '--report-formatter', 'junit', '--output', "$project.buildDir/test-output"] + (testFiles.empty ? testDir : testFiles))
+  // Gradle buffers each fork's output and prints nothing but failures, so a CATS run looks hung for
+  // minutes at a time. One line per test. The class name is included because forks
+  // interleave, and skips are shown because most of them mean a missing Docker.
+  def marks = [SUCCESS: 'ok  ', SKIPPED: 'skip', FAILURE: 'FAIL']
+  task.afterTest { desc, result ->
+    // Locale.ROOT, or the decimal separator follows the randomized test locale ("0,9s" on nb-NO).
+    task.logger.lifecycle(String.format(Locale.ROOT, "%s %s.%s (%.1fs)",
+        marks[result.resultType.name()] ?: result.resultType.name(),
+        desc.className.substring(desc.className.lastIndexOf('.') + 1),
+        desc.name,
+        (result.endTime - result.startTime) / 1000.0d))
+  }
+}
 
+tasks.register('catsTests', Test) {
+  group = 'verification'
+  description = 'Runs the CATS bin/solr CLI suites against the unpacked distribution.'
+  configureCatsTestTask(it, 'cats-test-output', null)
+}
 
-    super.exec()
+tasks.register('catsTestsPicocli', Test) {
+  group = 'verification'
+  description = 'Runs the CATS suites against picocli, pinned rather than taken as the default.'
+  configureCatsTestTask(it, 'cats-test-output-picocli', 'true')
+}
+
+// Deprecated: delete along with commons-cli itself, once picocli is the only CLI in Solr 11. Until
+// then the two differ in some usage and error wording, so it is worth running the suites against
+// whichever bin/solr is not defaulting to.
+tasks.register('catsTestsCommonsCli', Test) {
+  group = 'verification'
+  description = 'Deprecated. Runs the CATS suites against the commons-cli implementation.'
+  configureCatsTestTask(it, 'cats-test-output-commons-cli', 'false')
+}
+
+// The name CI jobs (Jenkins Solr-TestIntegration-*) invoke.
+tasks.register('integrationTests') {
+  group = 'verification'
+  description = 'Alias for catsTests.'
+  dependsOn 'catsTests'
+}
+
+tasks.matching { it.name in ['assembleDist', 'releaseArtifacts'] }.configureEach {
+  doFirst {
+    def flagIsTrue = project.hasProperty('solr.ui.buildFromSource') &&
+        project.property('solr.ui.buildFromSource') == 'true'
+    if (!flagIsTrue) {
+      throw new GradleException(
+          "Release builds must set -Psolr.ui.buildFromSource=true so the Admin UI is " +
+              "built from the voted source tree, not pulled from nightlies.apache.org."
+      )
+    }
   }
 }

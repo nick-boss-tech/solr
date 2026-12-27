@@ -32,11 +32,12 @@ import org.apache.lucene.queries.function.ValueSource;
 import org.apache.lucene.search.BooleanClause.Occur;
 import org.apache.lucene.search.BooleanQuery;
 import org.apache.lucene.search.ConstantScoreQuery;
-import org.apache.lucene.search.DocValuesFieldExistsQuery;
+import org.apache.lucene.search.FieldExistsQuery;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.SortField;
 import org.apache.lucene.util.ResourceLoader;
 import org.apache.lucene.util.ResourceLoaderAware;
+import org.apache.lucene.util.Version;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrException.ErrorCode;
 import org.apache.solr.response.TextResponseWriter;
@@ -73,6 +74,13 @@ public class CurrencyFieldType extends FieldType implements SchemaAware, Resourc
   private ExchangeRateProvider provider;
 
   /**
+   * Whether the sub-fields get docValues. Older versions never wrote them, and Lucene rejects
+   * documents that add docValues to a field indexed without them, so this needs {@code
+   * luceneMatchVersion} 10.6 or later (SOLR-15358).
+   */
+  private boolean writeSubFieldDocValues;
+
+  /**
    * A wrapper around <code>Currency.getInstance</code> that returns null instead of throwing <code>
    * IllegalArgumentException</code> if the specified Currency does not exist in this JVM.
    *
@@ -101,6 +109,8 @@ public class CurrencyFieldType extends FieldType implements SchemaAware, Resourc
           getClass().getSimpleName() + " types can not be multiValued: " + this.typeName);
     }
     this.schema = schema;
+    this.writeSubFieldDocValues =
+        schema.getDefaultLuceneMatchVersion().onOrAfter(Version.LUCENE_10_6_0);
 
     this.defaultCurrency = args.get(PARAM_DEFAULT_CURRENCY);
     if (this.defaultCurrency == null) {
@@ -164,6 +174,13 @@ public class CurrencyFieldType extends FieldType implements SchemaAware, Resourc
   }
 
   @Override
+  public List<String> getSubFieldNames(SchemaField field) {
+    return List.of(
+        field.getName() + POLY_FIELD_SEPARATOR + fieldSuffixAmountRaw,
+        field.getName() + POLY_FIELD_SEPARATOR + fieldSuffixCurrency);
+  }
+
+  @Override
   public void checkSchemaField(final SchemaField field) throws SolrException {
     super.checkSchemaField(field);
     if (field.multiValued()) {
@@ -179,9 +196,15 @@ public class CurrencyFieldType extends FieldType implements SchemaAware, Resourc
 
     List<IndexableField> f = new ArrayList<>();
     SchemaField amountField = getAmountField(field);
-    f.add(amountField.createField(String.valueOf(value.getAmount())));
+    String amount = String.valueOf(value.getAmount());
     SchemaField currencyField = getCurrencyField(field);
-    f.add(currencyField.createField(value.getCurrencyCode()));
+    if (writeSubFieldDocValues) {
+      f.addAll(amountField.createFields(amount));
+      f.addAll(currencyField.createFields(value.getCurrencyCode()));
+    } else {
+      f.add(amountField.createField(amount));
+      f.add(currencyField.createField(value.getCurrencyCode()));
+    }
 
     if (field.stored()) {
       String storedValue = externalVal.toString().trim();
@@ -300,8 +323,8 @@ public class CurrencyFieldType extends FieldType implements SchemaAware, Resourc
    * values returned by this value source would represent the equivalent number of "cents" (ie:
    * value in dollars * 100) after converting each document's native currency to USD -- because the
    * default fractional digits for <code>USD</code> is "<code>2</code>". So for a document whose
-   * indexed value was currently equivalent to "<code>5.43,USD</code>" using the the exchange
-   * provider for this field, this ValueSource would return a value of "<code>543</code>"
+   * indexed value was currently equivalent to "<code>5.43,USD</code>" using the exchange provider
+   * for this field, this ValueSource would return a value of "<code>543</code>"
    *
    * @see #PARAM_DEFAULT_CURRENCY
    * @see #DEFAULT_DEFAULT_CURRENCY
@@ -323,8 +346,8 @@ public class CurrencyFieldType extends FieldType implements SchemaAware, Resourc
    * <p>For example: If the <code>targetCurrencyCode</code> param is set to <code>USD</code>, then
    * the values returned by this value source would represent the equivalent number of dollars after
    * converting each document's raw value to <code>USD</code>. So for a document whose indexed value
-   * was currently equivalent to "<code>5.43,USD</code>" using the the exchange provider for this
-   * field, this ValueSource would return a value of "<code>5.43</code>"
+   * was currently equivalent to "<code>5.43,USD</code>" using the exchange provider for this field,
+   * this ValueSource would return a value of "<code>5.43</code>"
    *
    * @param targetCurrencyCode The target currency for the resulting value source, if null the
    *     defaultCurrency for this field type will be used
@@ -387,7 +410,7 @@ public class CurrencyFieldType extends FieldType implements SchemaAware, Resourc
         (p1 != null) ? p1.getCurrencyCode() : (p2 != null) ? p2.getCurrencyCode() : defaultCurrency;
 
     // ValueSourceRangeFilter doesn't check exists(), so we have to
-    final Query docsWithValues = new DocValuesFieldExistsQuery(getAmountField(field).getName());
+    final Query docsWithValues = new FieldExistsQuery(getAmountField(field).getName());
     final Query vsRangeFilter =
         new ValueSourceRangeFilter(
             new RawCurrencyValueSource(field, currencyCode, parser),

@@ -16,17 +16,12 @@
  */
 package org.apache.solr.client.solrj.request;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import org.apache.solr.client.solrj.SolrRequest;
-import org.apache.solr.client.solrj.util.ClientUtils;
-import org.apache.solr.common.util.ContentStream;
 
 /**
  * A RequestWriter is used to write requests to Solr.
@@ -36,7 +31,7 @@ import org.apache.solr.common.util.ContentStream;
  *
  * @since solr 1.4
  */
-public class RequestWriter {
+public abstract class RequestWriter {
 
   public interface ContentWriter {
 
@@ -46,40 +41,38 @@ public class RequestWriter {
   }
 
   /**
-   * Use this to do a push writing instead of pull. If this method returns null {@link
-   * org.apache.solr.client.solrj.request.RequestWriter#getContentStreams(SolrRequest)} is invoked
-   * to do a pull write.
+   * A {@code multipart/form-data} body made of several named parts; build it from {@link
+   * #getParts}.
    */
-  public ContentWriter getContentWriter(SolrRequest<?> req) {
-    if (req instanceof UpdateRequest updateRequest) {
-      if (isEmpty(updateRequest)) return null;
-      return new ContentWriter() {
-        @Override
-        public void write(OutputStream os) throws IOException {
-          OutputStreamWriter writer = new OutputStreamWriter(os, StandardCharsets.UTF_8);
-          updateRequest.writeXML(writer);
-          writer.flush();
-        }
+  public interface MultipartContentWriter extends ContentWriter {
 
-        @Override
-        public String getContentType() {
-          return ClientUtils.TEXT_XML;
-        }
-      };
+    List<NamedPart> getParts();
+
+    @Override
+    default void write(OutputStream os) throws IOException {
+      throw new UnsupportedOperationException(
+          "Multipart content is written per-part via getParts(), not write(OutputStream)");
     }
-    return req.getContentWriter(ClientUtils.TEXT_XML);
+
+    @Override
+    default String getContentType() {
+      return "multipart/form-data";
+    }
   }
 
-  /**
-   * @deprecated Use {@link #getContentWriter(SolrRequest)}.
-   */
-  @Deprecated
-  public Collection<ContentStream> getContentStreams(SolrRequest<?> req) throws IOException {
-    if (req instanceof UpdateRequest) {
-      return null;
+  /** One named part of a {@link MultipartContentWriter}'s body. */
+  public static final class NamedPart {
+    public final String name;
+    public final ContentWriter writer;
+
+    public NamedPart(String name, ContentWriter writer) {
+      this.name = name;
+      this.writer = writer;
     }
-    return req.getContentStreams();
   }
+
+  /** To be implemented by subclasses to serialize update requests into the appropriate format. */
+  public abstract ContentWriter getContentWriter(SolrRequest<?> req);
 
   protected boolean isEmpty(UpdateRequest updateRequest) {
     return isNull(updateRequest.getDocuments())
@@ -88,18 +81,9 @@ public class RequestWriter {
         && updateRequest.getDocIterator() == null;
   }
 
-  public void write(SolrRequest<?> request, OutputStream os) throws IOException {
-    if (request instanceof UpdateRequest updateRequest) {
-      BufferedWriter writer =
-          new BufferedWriter(new OutputStreamWriter(os, StandardCharsets.UTF_8));
-      updateRequest.writeXML(writer);
-      writer.flush();
-    }
-  }
+  public abstract void write(SolrRequest<?> request, OutputStream os) throws IOException;
 
-  public String getUpdateContentType() {
-    return ClientUtils.TEXT_XML;
-  }
+  public abstract String getUpdateContentType();
 
   public static class StringPayloadContentWriter implements ContentWriter {
     public final String payload;

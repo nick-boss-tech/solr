@@ -16,7 +16,6 @@
  */
 package org.apache.solr.core;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.file.Path;
 import org.apache.lucene.store.Directory;
@@ -52,8 +51,8 @@ public class MockFSDirectoryFactory extends StandardDirectoryFactory {
   @Override
   public boolean isAbsolute(String path) {
     // TODO: kind of a hack - we don't know what the delegate is, so
-    // we treat it as file based since this works on most ephem impls
-    return new File(path).isAbsolute();
+    // we treat it as file based since this works on most ephemeral implementations
+    return Path.of(path).isAbsolute();
   }
 
   private Directory reduce(Directory dir) {

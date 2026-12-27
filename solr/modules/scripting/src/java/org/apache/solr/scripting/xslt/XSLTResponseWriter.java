@@ -33,8 +33,8 @@ import javax.xml.transform.stream.StreamSource;
 import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.request.SolrQueryRequest;
-import org.apache.solr.response.QueryResponseWriter;
 import org.apache.solr.response.SolrQueryResponse;
+import org.apache.solr.response.TextQueryResponseWriter;
 import org.apache.solr.response.XMLWriter;
 
 /**
@@ -44,7 +44,7 @@ import org.apache.solr.response.XMLWriter;
  * <p>QueryResponseWriter captures the output of the XMLWriter (in memory for now, not optimal
  * performance-wise), and applies an XSLT transform to it.
  */
-public class XSLTResponseWriter implements QueryResponseWriter {
+public class XSLTResponseWriter implements TextQueryResponseWriter {
   public static final String DEFAULT_CONTENT_TYPE = "application/xml";
 
   private Integer xsltCacheLifetimeSeconds = null;
@@ -57,7 +57,7 @@ public class XSLTResponseWriter implements QueryResponseWriter {
 
   @Override
   public String getContentType(SolrQueryRequest request, SolrQueryResponse response) {
-    Transformer t = null;
+    Transformer t;
     try {
       t = getTransformer(request);
     } catch (Exception e) {
@@ -66,16 +66,16 @@ public class XSLTResponseWriter implements QueryResponseWriter {
     }
 
     String mediaType = t.getOutputProperty("media-type");
-    if (mediaType == null || mediaType.length() == 0) {
+    if (mediaType == null || mediaType.isEmpty()) {
       // This did not happen in my tests, mediaTypeFromXslt is set to "text/xml"
-      // if the XSLT transform does not contain an xsl:output element. Not sure
+      // if the XSLT transform does not contain a xsl:output element. Not sure
       // if this is standard behavior or if it's just my JVM/libraries
       mediaType = DEFAULT_CONTENT_TYPE;
     }
 
     if (!mediaType.contains("charset")) {
       String encoding = t.getOutputProperty("encoding");
-      if (encoding == null || encoding.length() == 0) {
+      if (encoding == null || encoding.isEmpty()) {
         encoding = "UTF-8";
       }
       mediaType = mediaType + "; charset=" + encoding;

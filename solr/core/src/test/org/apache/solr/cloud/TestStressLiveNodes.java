@@ -17,6 +17,7 @@
 package org.apache.solr.cloud;
 
 import com.carrotsearch.randomizedtesting.annotations.ThreadLeakLingering;
+import com.carrotsearch.randomizedtesting.annotations.TimeoutSuite;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -26,6 +27,7 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.apache.lucene.tests.util.LuceneTestCase;
 import org.apache.lucene.tests.util.TestUtil;
+import org.apache.lucene.tests.util.TimeUnits;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.common.cloud.SolrZkClient;
 import org.apache.solr.common.cloud.ZkStateReader;
@@ -45,6 +47,8 @@ import org.slf4j.LoggerFactory;
  */
 @ThreadLeakLingering(linger = 10)
 @LuceneTestCase.Nightly
+// Takes longer with tests.nightly.
+@TimeoutSuite(millis = 45 * TimeUnits.MINUTE)
 public class TestStressLiveNodes extends SolrCloudTestCase {
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
@@ -66,7 +70,8 @@ public class TestStressLiveNodes extends SolrCloudTestCase {
     configureCluster(1).configure();
 
     CLOUD_CLIENT = cluster.getSolrClient();
-    CLOUD_CLIENT.connect(); // force connection even though we aren't sending any requests
+    // force the connection now, even though we aren't sending any requests
+    CLOUD_CLIENT.getClusterStateProvider().getLiveNodes();
 
     ZK_SERVER_ADDR = cluster.getZkServer().getZkAddress();
   }
@@ -93,7 +98,7 @@ public class TestStressLiveNodes extends SolrCloudTestCase {
     SolrZkClient client = newSolrZkClient();
     try {
       ArrayList<String> result =
-          new ArrayList<>(client.getChildren(ZkStateReader.LIVE_NODES_ZKNODE, null, true));
+          new ArrayList<>(client.getChildren(ZkStateReader.LIVE_NODES_ZKNODE, null));
       Collections.sort(result);
       return result;
     } finally {
@@ -255,7 +260,7 @@ public class TestStressLiveNodes extends SolrCloudTestCase {
       for (int i = 0; running && i < numNodesToAdd; i++) {
         final String nodePath = ZkStateReader.LIVE_NODES_ZKNODE + "/thrasher-" + id + "-" + i;
         try {
-          client.makePath(nodePath, CreateMode.EPHEMERAL, true);
+          client.makePath(nodePath, CreateMode.EPHEMERAL);
           numAdded++;
         } catch (Exception e) {
           log.error("failed to create: {}", nodePath, e);

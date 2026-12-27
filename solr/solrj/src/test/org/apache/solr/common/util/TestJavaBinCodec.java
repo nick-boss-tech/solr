@@ -19,11 +19,13 @@ package org.apache.solr.common.util;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
-import java.io.File;
-import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
 import java.lang.invoke.MethodHandles;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Date;
@@ -31,6 +33,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.concurrent.ConcurrentHashMap;
 import org.apache.lucene.tests.util.TestUtil;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.common.EnumFieldValue;
@@ -38,10 +41,8 @@ import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.SolrInputField;
-import org.apache.solr.util.ConcurrentLRUCache;
 import org.apache.solr.util.RTimer;
 import org.junit.Test;
-import org.noggit.CharArr;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -60,21 +61,100 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
   private static final String SOLRJ_DOCS_1 = "/solrj/docs1.xml";
   private static final String SOLRJ_DOCS_2 = "/solrj/sampleClusteringResponse.xml";
 
+  @Test
   public void testStrings() throws Exception {
     for (int i = 0; i < 10000 * RANDOM_MULTIPLIER; i++) {
-      String s = TestUtil.randomUnicodeString(random());
+      String s1 = TestUtil.randomUnicodeString(random());
+      String s2 = TestUtil.randomUnicodeString(random());
       try (JavaBinCodec jbcO = new JavaBinCodec();
           ByteArrayOutputStream os = new ByteArrayOutputStream()) {
-        jbcO.marshal(s, os);
-        try (JavaBinCodec jbcI = new JavaBinCodec();
+        jbcO.initWrite(os);
+        jbcO.writeVal(s1);
+        jbcO.writeVal(s2);
+        jbcO.daos.flush();
+        try (JavaBinCodec jbc1 = new JavaBinCodec();
             ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
-          Object o = jbcI.unmarshal(is);
-          assertEquals(s, o);
+          FastInputStream fis = jbc1.initRead(is);
+          Object o1 = jbc1.readVal(fis);
+          Object o2 = jbc1.readVal(fis);
+          assertEquals(s1, o1);
+          assertEquals(s2, o2);
         }
       }
     }
   }
 
+  @Test
+  public void testLongString() throws Exception {
+    String s = TestUtil.randomUnicodeString(random(), 65536 * 10);
+
+    try (JavaBinCodec jbcO = new JavaBinCodec();
+        ByteArrayOutputStream os = new ByteArrayOutputStream()) {
+      jbcO.marshal(s, os);
+      try (JavaBinCodec jbc1 = new JavaBinCodec();
+          ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
+        Object o = jbc1.unmarshal(is);
+        assertEquals(s, o);
+      }
+    }
+  }
+
+  /**
+   * Malformed input must not make the encoder loop forever. This test inserts an unpaired
+   * (malformed) surrogate in the middle of a string and runs it through marshal/unmarshal.
+   */
+  @Test
+  public void testUnpairedSurrogate() throws Exception {
+
+    // Cover both short and long strings (long string is encoded with a streaming CharsetEncoder)
+    int[] lengths = {100, 65536 * 10};
+    for (int length : lengths) {
+
+      // Put the lone surrogate either in the middle of the string or at the last position
+      // The last position corner case to make sure the encoder does not treat it as incomplete
+      int[] positions = {length / 2, length - 1};
+
+      for (int position : positions) {
+        doTestUnpairedSurrogate(length, position);
+      }
+    }
+  }
+
+  private void doTestUnpairedSurrogate(int length, int position) throws Exception {
+    char surrogate = '\uD800';
+    StringBuilder sb = new StringBuilder(TestUtil.randomSimpleString(random(), length, length));
+    sb.setCharAt(position, surrogate);
+    String s = sb.toString();
+
+    // Unpaired surrogates can't be encoded in UTF-8, expect the same replacement as the JDK
+    String expected = new String(s.getBytes(StandardCharsets.UTF_8), StandardCharsets.UTF_8);
+
+    ByteArrayOutputStream os = new ByteArrayOutputStream();
+    try (JavaBinCodec writer = new JavaBinCodec()) {
+      writer.marshal(s, os);
+    }
+    try (JavaBinCodec reader = new JavaBinCodec();
+        ByteArrayInputStream is = new ByteArrayInputStream(os.toByteArray())) {
+      Object result = reader.unmarshal(is);
+      assertEquals(expected, result);
+    }
+  }
+
+  @Test
+  public void testUtf8Length() {
+    String[] cases = {
+      "", "a", "é", "€", "😀", "\uD800", "\uDC00", "a\uD800", "\uDC00\uD800", "\uD800𐀀", "\uD800x"
+    };
+    for (String s : cases) {
+      assertEquals(s, s.getBytes(StandardCharsets.UTF_8).length, JavaBinCodec.utf8Length(s));
+    }
+    for (int i = 0; i < 1000; i++) {
+      String s = TestUtil.randomUnicodeString(random());
+      assertEquals(s, s.getBytes(StandardCharsets.UTF_8).length, JavaBinCodec.utf8Length(s));
+    }
+  }
+
+  @Test
   public void testReadAsCharSeq() throws Exception {
     List<Object> types = new ArrayList<>();
     SolrInputDocument idoc = new SolrInputDocument();
@@ -83,6 +163,18 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
     idoc.addField("enumf", new EnumFieldValue(1, "foo"));
     types.add(idoc);
     compareObjects((List) getObject(getBytes(types, true)), (List) types);
+  }
+
+  @Test
+  public void testReadMap() throws Exception {
+    Map<String, String> types = new HashMap<>();
+    types.put("1", "one");
+
+    byte[] bytes = getBytes(types, true);
+    Object result = getObjectWithMapAsNl(bytes, true);
+
+    assertTrue(result instanceof SimpleOrderedMap);
+    assertEquals("one", ((SimpleOrderedMap<?>) result).get("1"));
   }
 
   public static SolrDocument generateSolrDocumentWithChildDocs() {
@@ -161,11 +253,6 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
 
     types.add(new byte[] {1, 2, 3, 4, 5});
 
-    // TODO?
-    // List<String> list = new ArrayList<String>();
-    // list.add("one");
-    // types.add(list.iterator());
-
     types.add((byte) 15); // END
 
     SolrInputDocument idoc = new SolrInputDocument();
@@ -210,6 +297,7 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
                 return super.readIterator(fis);
               }
             }; ) {
+      javabin.readMapAsNamedList(false);
       @SuppressWarnings({"unchecked"})
       List<Object> unmarshalledObj = (List<Object>) javabin.unmarshal(is);
       List<Object> matchObj = generateAllDataTypes();
@@ -284,6 +372,7 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
         ByteArrayOutputStream os = new ByteArrayOutputStream()) {
 
       Object data = generateAllDataTypes();
+      javabin.readMapAsNamedList(false);
       javabin.marshal(data, os);
       byte[] newFormatBytes = os.toByteArray();
 
@@ -293,7 +382,7 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
         for (int i = 1;
             i < currentFormatBytes.length;
             i++) { // ignore the first byte. It is version information
-          assertEquals(newFormatBytes[i], currentFormatBytes[i]);
+          assertEquals("for i:" + i, newFormatBytes[i], currentFormatBytes[i]);
         }
       }
     }
@@ -382,6 +471,7 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
     try (InputStream is = getClass().getResourceAsStream(fileName)) {
       try (DataInputInputStream dis = new FastInputStream(is)) {
         try (JavaBinCodec javabin = new JavaBinCodec()) {
+          javabin.readMapAsNamedList(false);
           return javabin.readMapEntry(dis);
         }
       }
@@ -409,10 +499,16 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
     }
   }
 
-  private static Object getObject(byte[] bytes) throws IOException {
+  private static Object getObjectWithMapAsNl(byte[] bytes, boolean mapAsNamedList)
+      throws IOException {
     try (JavaBinCodec jbc = new JavaBinCodec()) {
+      jbc.readMapAsNamedList(mapAsNamedList);
       return jbc.unmarshal(new ByteArrayInputStream(bytes));
     }
+  }
+
+  private static Object getObject(byte[] bytes) throws IOException {
+    return getObjectWithMapAsNl(bytes, false);
   }
 
   @Test
@@ -463,7 +559,19 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
     assertNotSame(l1.get(1), l2.get(1));
 
     JavaBinCodec.StringCache stringCache =
-        new JavaBinCodec.StringCache(new MapBackedCache<>(new HashMap<>()));
+        new JavaBinCodec.StringCache() {
+          Map<StringBytes, String> cache = new HashMap<>();
+
+          @Override
+          protected String getFromCache(StringBytes b) {
+            return cache.get(b);
+          }
+
+          @Override
+          protected void putIntoCache(StringBytes b, String val) {
+            cache.put(b, val);
+          }
+        };
 
     try (JavaBinCodec c1 = new JavaBinCodec(null, stringCache);
         JavaBinCodec c2 = new JavaBinCodec(null, stringCache)) {
@@ -479,18 +587,28 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
     assertSame(l1.get(1), l2.get(1));
   }
 
+  @Test
+  public void testBufferSize() {
+    assertEquals(512, JavaBinCodec.getBufferSize(1));
+    assertEquals(512, JavaBinCodec.getBufferSize(200));
+    assertEquals(512, JavaBinCodec.getBufferSize(500));
+    assertEquals(512, JavaBinCodec.getBufferSize(512));
+    assertEquals(1024, JavaBinCodec.getBufferSize(513));
+    assertEquals(2048, JavaBinCodec.getBufferSize(1500));
+  }
+
   public void genBinaryFiles() throws IOException {
 
     Object data = generateAllDataTypes();
     byte[] out = getBytes(data);
-    FileOutputStream fs = new FileOutputStream(new File(BIN_FILE_LOCATION));
+    OutputStream fs = Files.newOutputStream(Path.of(BIN_FILE_LOCATION));
     BufferedOutputStream bos = new BufferedOutputStream(fs);
     bos.write(out);
     bos.close();
 
     // Binary file with child documents
     SolrDocument sdoc = generateSolrDocumentWithChildDocs();
-    fs = new FileOutputStream(new File(BIN_FILE_LOCATION_CHILD_DOCS));
+    fs = Files.newOutputStream(Path.of(BIN_FILE_LOCATION_CHILD_DOCS));
     bos = new BufferedOutputStream(fs);
     bos.write(getBytes(sdoc));
     bos.close();
@@ -498,21 +616,24 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
 
   private void testPerf() throws InterruptedException {
     final ArrayList<StringBytes> l = new ArrayList<>();
-    Cache<StringBytes, String> cache = null;
-    /* cache = new ConcurrentLRUCache<JavaBinCodec.StringBytes,String>(10000, 9000, 10000, 1000, false, true, null){
-      @Override
-      public String put(JavaBinCodec.StringBytes key, String val) {
-        l.add(key);
-        return super.put(key, val);
-      }
-    };*/
     Runtime.getRuntime().gc();
     printMem("before cache init");
 
-    Cache<StringBytes, String> cache1 = new MapBackedCache<>(new HashMap<>());
-    final JavaBinCodec.StringCache STRING_CACHE = new JavaBinCodec.StringCache(cache1);
+    final JavaBinCodec.StringCache STRING_CACHE =
+        new JavaBinCodec.StringCache() {
+          Map<StringBytes, String> cache = new HashMap<>();
 
-    //    STRING_CACHE = new JavaBinCodec.StringCache(cache);
+          @Override
+          protected String getFromCache(StringBytes b) {
+            return cache.get(b);
+          }
+
+          @Override
+          protected void putIntoCache(StringBytes b, String val) {
+            cache.put(b, val);
+          }
+        };
+
     byte[] bytes = new byte[0];
     StringBytes stringBytes = new StringBytes(null, 0, 0);
 
@@ -521,7 +642,7 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
       int end = s.length();
       int maxSize = end * 4;
       if (bytes == null || bytes.length < maxSize) bytes = new byte[maxSize];
-      int sz = ByteUtils.UTF16toUTF8(s, 0, end, bytes, 0);
+      int sz = s.getBytes(StandardCharsets.UTF_8).length;
       STRING_CACHE.get(stringBytes.reset(bytes, 0, sz));
     }
     printMem("after cache init");
@@ -549,12 +670,9 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
         THREADS,
         () -> {
           String a = null;
-          CharArr arr = new CharArr();
           for (int i = 0; i < ITERS; i++) {
             StringBytes sb = l.get(i % l.size());
-            arr.reset();
-            ByteUtils.UTF8toUTF16(sb.bytes, 0, sb.bytes.length, arr);
-            a = arr.toString();
+            a = new String(sb.bytes, StandardCharsets.UTF_8);
           }
         });
 
@@ -579,16 +697,6 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
 
     // Print free memory
     System.out.println("Free Memory:" + runtime.freeMemory() / mb);
-  }
-
-  public static void main(String[] args) throws IOException {
-    TestJavaBinCodec test = new TestJavaBinCodec();
-    test.genBinaryFiles();
-    //    try {
-    //      doDecodePerf(args);
-    //    } catch (Exception e) {
-    //      throw new RuntimeException(e);
-    //    }
   }
 
   // common-case ascii
@@ -639,14 +747,26 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
 
     int ret = 0;
     final RTimer timer = new RTimer();
-    ConcurrentLRUCache<StringBytes, String> underlyingCache =
-        cacheSz > 0
-            ? new ConcurrentLRUCache<>(
-                cacheSz, cacheSz - cacheSz / 10, cacheSz, cacheSz / 10, false, true, null)
-            : null; // the cache in the first version of the patch was
-    // 10000,9000,10000,1000,false,true,null
-    final JavaBinCodec.StringCache stringCache =
-        underlyingCache == null ? null : new JavaBinCodec.StringCache(underlyingCache);
+    final JavaBinCodec.StringCache stringCache;
+    if (cacheSz > 0) {
+      stringCache =
+          new JavaBinCodec.StringCache() {
+            private final Map<StringBytes, String> cache = new ConcurrentHashMap<>(cacheSz);
+
+            @Override
+            protected String getFromCache(StringBytes b) {
+              return cache.get(b);
+            }
+
+            @Override
+            protected void putIntoCache(StringBytes b, String val) {
+              cache.put(b, val);
+            }
+          };
+    } else {
+      stringCache = null;
+    }
+
     if (nThreads <= 0) {
       ret += doDecode(buffers, iter, stringCache);
     } else {
@@ -663,14 +783,6 @@ public class TestJavaBinCodec extends SolrTestCaseJ4 {
 
     long n = iter * Math.max(1, nThreads);
     System.out.println("ret=" + ret + " THROUGHPUT=" + (n * 1000 / timer.getTime()));
-    if (underlyingCache != null)
-      System.out.println(
-          "cache: hits="
-              + underlyingCache.getStats().getCumulativeHits()
-              + " lookups="
-              + underlyingCache.getStats().getCumulativeLookups()
-              + " size="
-              + underlyingCache.getStats().getCurrentSize());
   }
 
   public static int doDecode(byte[][] buffers, long iter, JavaBinCodec.StringCache stringCache)

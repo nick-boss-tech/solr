@@ -18,7 +18,7 @@
 package org.apache.solr.filestore;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
-import static org.apache.solr.handler.admin.api.ReplicationAPIBase.FILE_STREAM;
+import static org.apache.solr.common.SolrException.ErrorCode.BAD_REQUEST;
 import static org.apache.solr.response.RawResponseWriter.CONTENT;
 
 import jakarta.inject.Inject;
@@ -30,6 +30,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import org.apache.commons.codec.digest.DigestUtils;
 import org.apache.solr.api.JerseyResource;
@@ -39,15 +40,13 @@ import org.apache.solr.client.api.model.FileStoreEntryMetadata;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.client.api.model.UploadToFileStoreResponse;
 import org.apache.solr.common.SolrException;
-import org.apache.solr.common.params.CommonParams;
-import org.apache.solr.common.params.ModifiableSolrParams;
-import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.util.StrUtils;
+import org.apache.solr.common.util.SuppressForbidden;
+import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.jersey.PermissionName;
-import org.apache.solr.pkg.PackageAPI;
-import org.apache.solr.request.SolrQueryRequest;
+import org.apache.solr.pkg.PackageStore;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.security.PermissionNameProvider;
 import org.apache.solr.util.CryptoKeys;
@@ -64,18 +63,13 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
   static final String TMP_ZK_NODE = "/fileStoreWriteInProgress";
 
   private final CoreContainer coreContainer;
-  private final SolrQueryRequest req;
   private final SolrQueryResponse rsp;
   private final FileStore fileStore;
 
   @Inject
   public ClusterFileStore(
-      CoreContainer coreContainer,
-      DistribFileStore fileStore,
-      SolrQueryRequest req,
-      SolrQueryResponse rsp) {
+      CoreContainer coreContainer, DistribFileStore fileStore, SolrQueryResponse rsp) {
     this.coreContainer = coreContainer;
-    this.req = req;
     this.rsp = rsp;
     this.fileStore = fileStore;
   }
@@ -85,14 +79,14 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
   public UploadToFileStoreResponse uploadFile(
       String filePath, List<String> sig, InputStream requestBody) {
     final var response = instantiateJerseyResponse(UploadToFileStoreResponse.class);
-    if (!coreContainer.getPackageLoader().getPackageAPI().isEnabled()) {
-      throw new RuntimeException(PackageAPI.ERR_MSG);
+    if (!coreContainer.getPackageLoader().getPackageStore().isEnabled()) {
+      throw new RuntimeException(PackageStore.ERR_MSG);
     }
     try {
       coreContainer
           .getZkController()
           .getZkClient()
-          .create(TMP_ZK_NODE, "true".getBytes(UTF_8), CreateMode.EPHEMERAL, true);
+          .create(TMP_ZK_NODE, "true".getBytes(UTF_8), CreateMode.EPHEMERAL);
 
       if (requestBody == null)
         throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "no payload");
@@ -142,7 +136,7 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
       throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e.getMessage());
     } finally {
       try {
-        coreContainer.getZkController().getZkClient().delete(TMP_ZK_NODE, -1, true);
+        coreContainer.getZkController().getZkClient().delete(TMP_ZK_NODE, -1);
       } catch (Exception e) {
         log.error("Unexpected error  ", e);
       }
@@ -167,7 +161,7 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
           "Requested path [" + path + "] is a directory and has no returnable contents");
     }
 
-    attachFileToResponse(path, fileStore, req, rsp);
+    attachFileToResponse(path, fileStore, rsp);
     return response;
   }
 
@@ -181,11 +175,7 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
     return getMetadata(type, path, fileStore);
   }
 
-  public static void attachFileToResponse(
-      String path, FileStore fileStore, SolrQueryRequest req, SolrQueryResponse rsp) {
-    ModifiableSolrParams solrParams = new ModifiableSolrParams();
-    solrParams.add(CommonParams.WT, FILE_STREAM);
-    req.setParams(SolrParams.wrapDefaults(solrParams, req.getParams()));
+  public static void attachFileToResponse(String path, FileStore fileStore, SolrQueryResponse rsp) {
     rsp.add(
         CONTENT,
         (SolrCore.RawWriter)
@@ -207,6 +197,7 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
   }
 
   @SuppressWarnings("fallthrough")
+  @SuppressForbidden(reason = "singletonMap with null value is intentional")
   public static FileStoreDirectoryListingResponse getMetadata(
       FileStore.FileType type, String path, FileStore fileStore) {
     final var dirListingResponse = new FileStoreDirectoryListingResponse();
@@ -225,15 +216,16 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
         String parentPath = path.substring(0, path.lastIndexOf('/'));
         List<FileStore.FileDetails> l = fileStore.list(parentPath, s -> s.equals(fileName));
 
-        dirListingResponse.files =
-            Collections.singletonMap(path, l.isEmpty() ? null : convertToResponse(l.get(0)));
+        FileStoreEntryMetadata entry = l.isEmpty() ? null : convertToResponse(l.get(0));
+        dirListingResponse.files = Collections.singletonMap(path, entry);
         break;
       case DIRECTORY:
         final var directoryContents =
             fileStore.list(path, null).stream()
                 .map(details -> convertToResponse(details))
+                .filter(Objects::nonNull)
                 .collect(Collectors.toList());
-        dirListingResponse.files = Collections.singletonMap(path, directoryContents);
+        dirListingResponse.files = Map.of(path, directoryContents);
         break;
     }
 
@@ -251,10 +243,23 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
       return entryMetadata;
     }
 
-    entryMetadata.size = details.size();
-    entryMetadata.timestamp = details.getTimeStamp();
-    if (details.getMetaData() != null) {
-      details.getMetaData().toMap(entryMetadata.unknownProperties());
+    // Read metadata before the file's attributes: deletion removes the file before its metadata,
+    // so a concurrent delete is then detected below.
+    final var metaData = details.getMetaData();
+    long size = details.size();
+    if (size < 0) {
+      // File was deleted concurrently between listing and reading its attributes.
+      return null;
+    }
+    final var timestamp = details.getTimeStamp();
+    if (timestamp == null) {
+      // File was deleted concurrently between reading its size and timestamp.
+      return null;
+    }
+    entryMetadata.size = size;
+    entryMetadata.timestamp = timestamp;
+    if (metaData != null) {
+      Utils.convertToMap(metaData, entryMetadata.unknownProperties());
     }
 
     return entryMetadata;
@@ -266,7 +271,9 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
 
   private void doClusterDelete(String filePath) {
     FileStore.FileType type = fileStore.getType(filePath, true);
-    if (type == FileStore.FileType.NOFILE) {
+    // A registered file may have no copy on any live node; deleting it must still clear the
+    // registration.
+    if (type == FileStore.FileType.NOFILE && !isRegisteredInZk(filePath)) {
       throw new SolrException(
           SolrException.ErrorCode.BAD_REQUEST, "Path does not exist: " + filePath);
     }
@@ -275,17 +282,31 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
       coreContainer
           .getZkController()
           .getZkClient()
-          .create(TMP_ZK_NODE, "true".getBytes(UTF_8), CreateMode.EPHEMERAL, true);
+          .create(TMP_ZK_NODE, "true".getBytes(UTF_8), CreateMode.EPHEMERAL);
       fileStore.delete(filePath);
     } catch (Exception e) {
       log.error("Unknown error", e);
       throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e);
     } finally {
       try {
-        coreContainer.getZkController().getZkClient().delete(TMP_ZK_NODE, -1, true);
+        coreContainer.getZkController().getZkClient().delete(TMP_ZK_NODE, -1);
       } catch (Exception e) {
         log.error("Unexpected error  ", e);
       }
+    }
+  }
+
+  private boolean isRegisteredInZk(String filePath) {
+    try {
+      return coreContainer
+          .getZkController()
+          .getZkClient()
+          .exists(DistribFileStore.ZK_PACKAGESTORE + filePath);
+    } catch (KeeperException e) {
+      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e);
+    } catch (InterruptedException e) {
+      Thread.currentThread().interrupt();
+      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e);
     }
   }
 
@@ -301,12 +322,12 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
   @PermissionName(PermissionNameProvider.Name.FILESTORE_WRITE_PERM)
   public SolrJerseyResponse deleteFile(String filePath, Boolean localDelete) {
     final var response = instantiateJerseyResponse(SolrJerseyResponse.class);
-    if (!coreContainer.getPackageLoader().getPackageAPI().isEnabled()) {
-      throw new RuntimeException(PackageAPI.ERR_MSG);
+    if (!coreContainer.getPackageLoader().getPackageStore().isEnabled()) {
+      throw new RuntimeException(PackageStore.ERR_MSG);
     }
 
     validateName(filePath, true);
-    if (coreContainer.getPackageLoader().getPackageAPI().isJarInuse(filePath)) {
+    if (coreContainer.getPackageLoader().getPackageStore().isJarInuse(filePath)) {
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "jar in use, can't delete");
     }
     doDelete(filePath, localDelete);
@@ -320,6 +341,19 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
     if (path == null) {
       path = "";
     }
+
+    // Ensure 'getFrom' points to a node in this cluster
+    final var zkStateReader = coreContainer.getZkController().getZkStateReader();
+    if (StrUtils.isNotBlank(getFrom)
+        && !getFrom.equals("*")
+        && !zkStateReader.isNodeLive(getFrom)) {
+      throw new SolrException(
+          BAD_REQUEST,
+          "File store cannot fetch from source node ["
+              + getFrom
+              + "] as it does not appear in live-nodes");
+    }
+
     pullFileFromNode(coreContainer, fileStore, path, getFrom);
     return response;
   }
@@ -371,7 +405,7 @@ public class ClusterFileStore extends JerseyResource implements ClusterFileStore
       throw new SolrException(
           SolrException.ErrorCode.BAD_REQUEST, "File store does not have any keys");
     }
-    CryptoKeys cryptoKeys = null;
+    CryptoKeys cryptoKeys;
     try {
       cryptoKeys = new CryptoKeys(keys);
     } catch (Exception e) {

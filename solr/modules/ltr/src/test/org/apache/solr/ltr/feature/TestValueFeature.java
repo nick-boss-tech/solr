@@ -17,7 +17,7 @@
 package org.apache.solr.ltr.feature;
 
 import java.util.LinkedHashMap;
-import org.apache.solr.client.solrj.SolrQuery;
+import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.ltr.TestRerankBase;
 import org.apache.solr.ltr.model.LinearModel;
 import org.junit.After;
@@ -109,7 +109,7 @@ public class TestValueFeature extends TestRerankBase {
   }
 
   @Test
-  public void testValueFeatureExplictlyNotRequiredShouldReturnOkStatusCode() throws Exception {
+  public void testValueFeatureExplicitlyNotRequiredShouldReturnOkStatusCode() throws Exception {
     loadFeature(
         "c7", ValueFeature.class.getName(), "c7", "{\"value\":\"${val7}\",\"required\":false}");
     loadModel(

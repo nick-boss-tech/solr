@@ -24,30 +24,25 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.Properties;
 import java.util.function.Supplier;
 import org.apache.lucene.search.TotalHits.Relation;
-import org.apache.solr.client.solrj.ResponseParser;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.StreamingResponseCallback;
-import org.apache.solr.client.solrj.impl.BinaryRequestWriter;
-import org.apache.solr.client.solrj.impl.BinaryResponseParser;
-import org.apache.solr.client.solrj.impl.InputStreamResponseParser;
-import org.apache.solr.client.solrj.request.ContentStreamUpdateRequest;
+import org.apache.solr.client.solrj.request.JavaBinRequestWriter;
 import org.apache.solr.client.solrj.request.RequestWriter;
+import org.apache.solr.client.solrj.request.XMLRequestWriter;
+import org.apache.solr.client.solrj.response.InputStreamResponseParser;
+import org.apache.solr.client.solrj.response.JavaBinResponseParser;
+import org.apache.solr.client.solrj.response.ResponseParser;
+import org.apache.solr.client.solrj.response.StreamingResponseCallback;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.CommonParams;
-import org.apache.solr.common.params.MapSolrParams;
 import org.apache.solr.common.params.SolrParams;
-import org.apache.solr.common.util.ContentStream;
-import org.apache.solr.common.util.ContentStreamBase;
 import org.apache.solr.common.util.JavaBinCodec;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.Utils;
@@ -57,11 +52,14 @@ import org.apache.solr.core.SolrCore;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.request.SolrRequestHandler;
 import org.apache.solr.request.SolrRequestInfo;
-import org.apache.solr.response.BinaryResponseWriter;
-import org.apache.solr.response.QueryResponseWriterUtil;
+import org.apache.solr.response.DocsStreamer;
+import org.apache.solr.response.JavaBinResponseWriter;
 import org.apache.solr.response.ResultContext;
 import org.apache.solr.response.SolrQueryResponse;
+import org.apache.solr.schema.IndexSchema;
 import org.apache.solr.servlet.SolrRequestParsers;
+import org.apache.solr.util.ContentStream;
+import org.apache.solr.util.ContentStreamBase;
 
 /**
  * SolrClient that connects directly to a CoreContainer.
@@ -71,15 +69,14 @@ import org.apache.solr.servlet.SolrRequestParsers;
 public class EmbeddedSolrServer extends SolrClient {
 
   protected final CoreContainer coreContainer;
-  protected final String coreName;
   private final SolrRequestParsers _parser;
   private final RequestWriterSupplier supplier;
   private boolean containerIsLocal = false;
 
   @SuppressWarnings("ImmutableEnumChecker")
   public enum RequestWriterSupplier {
-    JavaBin(() -> new BinaryRequestWriter()),
-    XML(() -> new RequestWriter());
+    JavaBin(JavaBinRequestWriter::new),
+    XML(XMLRequestWriter::new);
 
     private final Supplier<RequestWriter> supplier;
 
@@ -147,7 +144,7 @@ public class EmbeddedSolrServer extends SolrClient {
       throw new NullPointerException("CoreContainer instance required");
     }
     this.coreContainer = coreContainer;
-    this.coreName = coreName;
+    this.defaultCollection = coreName;
     _parser = new SolrRequestParsers(null);
     this.supplier = supplier;
   }
@@ -170,7 +167,7 @@ public class EmbeddedSolrServer extends SolrClient {
         SolrQueryRequest req =
             _parser.buildRequestFrom(
                 null, getParams(request), getContentStreams(request), request.getUserPrincipal());
-        req.getContext().put("httpMethod", request.getMethod().name());
+        req.getContext().put("httpMethod", request.getMethod());
         req.getContext().put(PATH, path);
         SolrQueryResponse resp = new SolrQueryResponse();
         handler.handleRequest(req, resp);
@@ -184,7 +181,7 @@ public class EmbeddedSolrServer extends SolrClient {
     }
 
     if (coreName == null) {
-      coreName = this.coreName;
+      coreName = this.defaultCollection;
       if (coreName == null) {
         throw new SolrException(
             SolrException.ErrorCode.BAD_REQUEST,
@@ -223,7 +220,7 @@ public class EmbeddedSolrServer extends SolrClient {
               .buildRequestFrom(
                   core, params, getContentStreams(request), request.getUserPrincipal());
       req.getContext().put(PATH, path);
-      req.getContext().put("httpMethod", request.getMethod().name());
+      req.getContext().put("httpMethod", request.getMethod());
       SolrQueryResponse rsp = new SolrQueryResponse();
       SolrRequestInfo.setRequestInfo(new SolrRequestInfo(req, rsp));
 
@@ -246,15 +243,10 @@ public class EmbeddedSolrServer extends SolrClient {
     var params = request.getParams();
     var responseParser = request.getResponseParser();
     if (responseParser == null) {
-      responseParser = new BinaryResponseParser();
+      responseParser = new JavaBinResponseParser();
     }
-    var addParams =
-        new MapSolrParams(
-            Map.of(
-                CommonParams.WT,
-                responseParser.getWriterType(),
-                CommonParams.VERSION,
-                responseParser.getVersion()));
+    var addParams = SolrParams.of(CommonParams.WT, responseParser.getWriterType());
+    addParams = SolrParams.wrapDefaults(addParams, responseParser.getAdditionalRequestParams());
     return SolrParams.wrapDefaults(addParams, params);
   }
 
@@ -262,7 +254,7 @@ public class EmbeddedSolrServer extends SolrClient {
       SolrRequest<?> request, SolrQueryRequest req, SolrQueryResponse rsp) throws IOException {
     ResponseParser responseParser = request.getResponseParser();
     if (responseParser == null) {
-      responseParser = new BinaryResponseParser();
+      responseParser = new JavaBinResponseParser();
     }
     StreamingResponseCallback callback = request.getStreamingResponseCallback();
     // TODO refactor callback to be a special responseParser that we check for
@@ -276,15 +268,14 @@ public class EmbeddedSolrServer extends SolrClient {
         };
 
     if (callback == null) {
-      QueryResponseWriterUtil.writeQueryResponse(
-          byteBuffer, req.getResponseWriter(), req, rsp, null);
+      req.getResponseWriter().write(byteBuffer, req, rsp);
     } else {
       // mostly stream results to the callback; rest goes into the byteBuffer
-      if (!(responseParser instanceof BinaryResponseParser))
+      if (!(responseParser instanceof JavaBinResponseParser))
         throw new IllegalArgumentException(
             "Only javabin is supported when using a streaming response callback");
       var resolver =
-          new BinaryResponseWriter.Resolver(req, rsp.getReturnFields()) {
+          new JavaBinResponseWriter.Resolver(req, rsp.getReturnFields()) {
             @Override
             public void writeResults(ResultContext ctx, JavaBinCodec codec) throws IOException {
               // write an empty list...
@@ -301,7 +292,7 @@ public class EmbeddedSolrServer extends SolrClient {
           };
 
       // invoke callbacks, and writes the rest to byteBuffer
-      try (var javaBinCodec = createJavaBinCodec(callback, resolver)) {
+      try (var javaBinCodec = createJavaBinCodec(callback, resolver, req.getSchema())) {
         javaBinCodec.setWritableDocFields(resolver).marshal(rsp.getValues(), byteBuffer);
       }
     }
@@ -318,12 +309,16 @@ public class EmbeddedSolrServer extends SolrClient {
   /** A list of streams, non-null. */
   private List<ContentStream> getContentStreams(SolrRequest<?> request) throws IOException {
     if (request.getMethod() == SolrRequest.METHOD.GET) return List.of();
-    if (request instanceof ContentStreamUpdateRequest csur) {
-      final Collection<ContentStream> cs = csur.getContentStreams();
-      if (cs != null) return new ArrayList<>(cs);
-    }
 
     final RequestWriter.ContentWriter contentWriter = request.getContentWriter(null);
+
+    if (contentWriter instanceof RequestWriter.MultipartContentWriter multipartWriter) {
+      List<ContentStream> parts = new ArrayList<>();
+      for (RequestWriter.NamedPart part : multipartWriter.getParts()) {
+        parts.add(bufferedContentStream(part.name, part.writer));
+      }
+      return parts;
+    }
 
     String cType;
     final Utils.BAOS baos = new Utils.BAOS();
@@ -356,13 +351,40 @@ public class EmbeddedSolrServer extends SolrClient {
     return List.of();
   }
 
+  private static ContentStream bufferedContentStream(
+      String name, RequestWriter.ContentWriter writer) throws IOException {
+    final Utils.BAOS baos = new Utils.BAOS();
+    writer.write(baos);
+    final byte[] buf = baos.toByteArray();
+    return new ContentStreamBase() {
+      {
+        setName(name);
+      }
+
+      @Override
+      public InputStream getStream() throws IOException {
+        return new ByteArrayInputStream(buf);
+      }
+
+      @Override
+      public String getContentType() {
+        return writer.getContentType();
+      }
+    };
+  }
+
   private JavaBinCodec createJavaBinCodec(
-      final StreamingResponseCallback callback, final BinaryResponseWriter.Resolver resolver) {
+      final StreamingResponseCallback callback,
+      final JavaBinResponseWriter.Resolver resolver,
+      final IndexSchema schema) {
     return new JavaBinCodec(resolver) {
 
       @Override
       public void writeSolrDocument(SolrDocument doc) {
-        callback.streamSolrDocument(doc);
+        // The callback receives the document itself, so it bypasses the conversion the
+        // Resolver applies when a document is serialized. Convert stored fields here so
+        // streamed documents carry the same native types as query() results.
+        callback.streamSolrDocument(DocsStreamer.externalizeStoredValues(doc, schema));
         // super.writeSolrDocument( doc, fields );
       }
 

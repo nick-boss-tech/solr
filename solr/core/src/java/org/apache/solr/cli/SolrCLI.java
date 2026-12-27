@@ -17,6 +17,7 @@
 package org.apache.solr.cli;
 
 import com.google.common.annotations.VisibleForTesting;
+import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.net.URI;
 import java.net.URL;
@@ -24,6 +25,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Locale;
@@ -34,27 +36,102 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 import org.apache.commons.cli.CommandLine;
 import org.apache.commons.cli.DefaultParser;
-import org.apache.commons.cli.HelpFormatter;
 import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 import org.apache.commons.cli.ParseException;
+import org.apache.commons.cli.help.HelpFormatter;
+import org.apache.commons.cli.help.TableDefinition;
+import org.apache.commons.cli.help.TextHelpAppendable;
+import org.apache.solr.client.api.util.SolrVersion;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.request.ContentStreamUpdateRequest;
-import org.apache.solr.common.util.ContentStreamBase;
+import org.apache.solr.client.solrj.request.ContentWriterUpdateRequest;
+import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.SuppressForbidden;
 import org.apache.solr.util.configuration.SSLConfigurationsFactory;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /** Command-line utility for working with Solr. */
-public class SolrCLI implements CLIO {
+@SuppressWarnings("UnnecessarilyFullyQualified")
+@picocli.CommandLine.Command(
+    name = "solr",
+    version = "Client version: " + SolrVersion.LATEST_STRING,
+    synopsisHeading = "usage: bin/",
+    commandListHeading = "\nCommands:\n",
+    footer = {
+      "",
+      "SolrCloud example (embedded Zookeeper):",
+      "",
+      "  ./solr start",
+      "",
+      "Get help for a command by running 'bin/solr COMMAND --help'.",
+      "",
+      "For more help on how to use Solr, head to https://solr.apache.org/"
+    },
+    usageHelpAutoWidth = true,
+    usageHelpWidth = 120,
+    defaultValueProvider = CliDefaultValueProvider.class,
+    subcommands = {
+      StartCommand.class,
+      StopCommand.class,
+      RestartCommand.class,
+      StatusTool.class,
+      VersionTool.class,
+      ZkTool.class,
+      AuthTool.class,
+      CreateTool.class,
+      DeleteTool.class,
+      AssertTool.class,
+      ApiTool.class,
+      ClusterTool.class,
+      ConfigTool.class,
+      ExportTool.class,
+      HealthcheckTool.class,
+      PostTool.class,
+      PostLogsTool.class,
+      StreamTool.class,
+      SnapshotTool.class,
+      SnapshotCreateShim.class,
+      SnapshotDeleteShim.class,
+      SnapshotDescribeShim.class,
+      SnapshotExportShim.class,
+      SnapshotListShim.class,
+      RunExampleTool.class,
+      PackageTool.class
+    })
+public class SolrCLI implements CLIO, java.util.concurrent.Callable<Integer> {
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
+  @picocli.CommandLine.Mixin private HelpMixin helpMixin;
+
+  /**
+   * The commons-cli path maps both {@code -v} and {@code --version} to the version tool, so accept
+   * the same spellings here rather than picocli's {@code -V}-only standard option.
+   */
+  @picocli.CommandLine.Option(
+      names = {"-v", "-V", "--version"},
+      versionHelp = true,
+      description = "Print version information and exit.")
+  private boolean versionRequested;
+
+  @picocli.CommandLine.Spec private picocli.CommandLine.Model.CommandSpec spec;
+
+  /**
+   * Invoked by picocli when {@code bin/solr} is run without a subcommand. Prints usage and exits 2.
+   */
+  @Override
+  public Integer call() {
+    spec.commandLine().usage(spec.commandLine().getOut());
+    return 2;
+  }
+
+  @SuppressForbidden(reason = "SolrCLI is a CLI entry point; System.exit is required here")
   public static void exit(int exitStatus) {
     try {
       System.exit(exitStatus);
-    } catch (java.lang.SecurityException secExc) {
+    } catch (SecurityException secExc) {
       if (exitStatus != 0)
         throw new RuntimeException("SolrCLI failed to exit with status " + exitStatus);
     }
@@ -62,21 +139,113 @@ public class SolrCLI implements CLIO {
 
   /** Runs a tool. */
   public static void main(String[] args) throws Exception {
+    if (EnvUtils.getPropertyAsBool("solr.picocli", true)) {
+      SSLConfigurationsFactory.current().init();
+      picocli.CommandLine commandLine = new picocli.CommandLine(new SolrCLI());
+      propagateCommandSettings(commandLine);
+      exit(commandLine.execute(args));
+    } else {
+      exit(parseWithCommonsCli(args));
+    }
+  }
+
+  /**
+   * Truncates each option's description to its first line for interactive {@code --help} output.
+   * The remaining lines of the {@code description} array are reserved for the generated ref-guide.
+   * This customization is only installed on the interactive CLI command setup, so ref-guide
+   * generation, which runs the doc generator directly, still sees the full description.
+   */
+  @VisibleForTesting
+  static void installFirstLineOnlyHelpFactory(picocli.CommandLine cmd) {
+    cmd.setHelpFactory(
+        (spec, colorScheme) ->
+            new picocli.CommandLine.Help(spec, colorScheme) {
+              @Override
+              public picocli.CommandLine.Help.IOptionRenderer createDefaultOptionRenderer() {
+                picocli.CommandLine.Help.IOptionRenderer base = super.createDefaultOptionRenderer();
+                return (option, paramLabelRenderer, scheme) -> {
+                  picocli.CommandLine.Help.Ansi.Text[][] rows =
+                      base.render(option, paramLabelRenderer, scheme);
+                  return rows.length <= 1
+                      ? rows
+                      : new picocli.CommandLine.Help.Ansi.Text[][] {rows[0]};
+                };
+              }
+            });
+  }
+
+  /** Propagates common settings to all subcommands. */
+  private static void propagateCommandSettings(picocli.CommandLine cmd) {
+    installFirstLineOnlyHelpFactory(cmd);
+    for (picocli.CommandLine subcommand : cmd.getSubcommands().values()) {
+      subcommand.getCommandSpec().defaultValueProvider(cmd.getCommandSpec().defaultValueProvider());
+      subcommand.getCommandSpec().usageMessage().width(cmd.getCommandSpec().usageMessage().width());
+      subcommand
+          .getCommandSpec()
+          .usageMessage()
+          .autoWidth(cmd.getCommandSpec().usageMessage().autoWidth());
+      subcommand
+          .getCommandSpec()
+          .usageMessage()
+          .commandListHeading(cmd.getCommandSpec().usageMessage().commandListHeading());
+      subcommand
+          .getCommandSpec()
+          .usageMessage()
+          .synopsisHeading(cmd.getCommandSpec().usageMessage().synopsisHeading());
+      if (subcommand.getSubcommands().isEmpty()) {
+        subcommand
+            .getCommandSpec()
+            .usageMessage()
+            .footer(
+                "\nFor a full CLI reference, see https://solr.apache.org/guide/solr/latest/deployment-guide/cli/index.html");
+      }
+      propagateCommandSettings(subcommand);
+    }
+  }
+
+  /**
+   * Parses the command-line arguments passed by the user using Apache Commons CLI. This
+   *
+   * @param args the original command-line arguments
+   * @deprecated Please use picocli
+   */
+  @Deprecated(since = "10.1")
+  public static int parseWithCommonsCli(String[] args) throws Exception {
+    ToolRuntime runtime = new DefaultToolRuntime();
     final boolean hasNoCommand =
-        args == null || args.length == 0 || args[0] == null || args[0].trim().length() == 0;
+        args == null || args.length == 0 || args[0] == null || args[0].trim().isEmpty();
     final boolean isHelpCommand = !hasNoCommand && Arrays.asList("-h", "--help").contains(args[0]);
 
-    if (hasNoCommand || isHelpCommand) {
+    if (isHelpCommand) {
       printHelp();
-      exit(1);
+      runtime.exit(0);
+    }
+    if (hasNoCommand) {
+      printHelp();
+      runtime.exit(2);
+    }
+
+    boolean missingSubcommand = false;
+
+    if (args.length == 1 && "package".equals(args[0])) {
+      printToolHelp(new PackageTool(runtime));
+      return 2;
+    }
+    if ("snapshot".equals(args[0])
+        && (args.length == 1
+            || (args.length == 2 && Arrays.asList("-h", "--help").contains(args[1])))) {
+      print(
+          "Snapshot commands: snapshot-create, snapshot-list, snapshot-describe, "
+              + "snapshot-delete, snapshot-export");
+      print("Run 'solr COMMAND --help' for more information on a command.");
+      return args.length == 1 ? 2 : 0;
     }
 
     if (Arrays.asList("-v", "--version").contains(args[0])) {
-      // select the version tool to be run
+      // select the version tool to be run, printing the CLIENT version
       args = new String[] {"version"};
     }
-    if (Arrays.asList(
-            "upconfig", "downconfig", "cp", "rm", "mv", "ls", "mkroot", "linkconfig", "updateacls")
+    if (Arrays.asList("upconfig", "downconfig", "cp", "rm", "mv", "ls", "mkroot", "updateacls")
         .contains(args[0])) {
       // remap our arguments to invoke the zk short tool help
       args = new String[] {"zk-tool-help", "--print-zk-subcommand-usage", args[0]};
@@ -85,6 +254,7 @@ public class SolrCLI implements CLIO {
       if (args.length == 1) {
         // remap our arguments to invoke the ZK tool help.
         args = new String[] {"zk-tool-help", "--print-long-zk-usage"};
+        missingSubcommand = true;
       } else if (args.length == 2) {
         if (Arrays.asList("-h", "--help").contains(args[1])) {
           // remap our arguments to invoke the ZK tool help.
@@ -111,27 +281,36 @@ public class SolrCLI implements CLIO {
 
     Tool tool = null;
     try {
-      tool = findTool(args);
+      tool = findTool(args, runtime);
     } catch (IllegalArgumentException iae) {
       CLIO.err(iae.getMessage());
-      System.exit(1);
+      runtime.exit(1);
     }
     CommandLine cli = parseCmdLine(tool, args);
-    System.exit(tool.runTool(cli));
+    int status = tool.runTool(cli);
+    if (missingSubcommand) {
+      runtime.exit(2);
+    }
+    return status;
   }
 
-  public static Tool findTool(String[] args) throws Exception {
+  public static Tool findTool(String[] args, ToolRuntime runtime) throws Exception {
     String toolType = args[0].trim().toLowerCase(Locale.ROOT);
-    return newTool(toolType);
+    return newTool(toolType, runtime);
   }
 
-  public static CommandLine parseCmdLine(Tool tool, String[] args) {
+  /**
+   * @deprecated Part of the commons-cli code path, which picocli replaces. Picocli parses the
+   *     command line itself.
+   */
+  @Deprecated
+  public static CommandLine parseCmdLine(Tool tool, String[] args) throws IOException {
     // the parser doesn't like -D props
     List<String> toolArgList = new ArrayList<>();
     List<String> dashDList = new ArrayList<>();
     for (int a = 1; a < args.length; a++) {
       String arg = args[a];
-      if (arg.startsWith("-D")) {
+      if (!args[a - 1].equals("--jvm-opts") && arg.startsWith("-D")) {
         dashDList.add(arg);
       } else {
         toolArgList.add(arg);
@@ -140,13 +319,13 @@ public class SolrCLI implements CLIO {
     String[] toolArgs = toolArgList.toArray(new String[0]);
 
     // process command-line args to configure this application
-    CommandLine cli = processCommandLineArgs(tool, toolArgs);
+    org.apache.commons.cli.CommandLine cli = processCommandLineArgs(tool, toolArgs);
 
     List<String> argList = cli.getArgList();
     argList.addAll(dashDList);
 
     // for SSL support, try to accommodate relative paths set for SSL store props
-    String solrInstallDir = System.getProperty("solr.install.dir");
+    String solrInstallDir = EnvUtils.getProperty("solr.install.dir");
     if (solrInstallDir != null) {
       checkSslStoreSysProp(solrInstallDir, "keyStore");
       checkSslStoreSysProp(solrInstallDir, "trustStore");
@@ -157,7 +336,7 @@ public class SolrCLI implements CLIO {
 
   protected static void checkSslStoreSysProp(String solrInstallDir, String key) {
     String sysProp = "javax.net.ssl." + key;
-    String keyStore = System.getProperty(sysProp);
+    String keyStore = EnvUtils.getProperty(sysProp);
     if (keyStore == null) return;
 
     Path keyStoreFile = Path.of(keyStore);
@@ -179,38 +358,42 @@ public class SolrCLI implements CLIO {
   }
 
   // Creates an instance of the requested tool, using classpath scanning if necessary
-  private static Tool newTool(String toolType) throws Exception {
-    if ("healthcheck".equals(toolType)) return new HealthcheckTool();
-    else if ("status".equals(toolType)) return new StatusTool();
-    else if ("api".equals(toolType)) return new ApiTool();
-    else if ("create".equals(toolType)) return new CreateTool();
-    else if ("delete".equals(toolType)) return new DeleteTool();
-    else if ("config".equals(toolType)) return new ConfigTool();
-    else if ("run_example".equals(toolType)) return new RunExampleTool();
-    else if ("upconfig".equals(toolType)) return new ConfigSetUploadTool();
-    else if ("downconfig".equals(toolType)) return new ConfigSetDownloadTool();
-    else if ("zk-tool-help".equals(toolType)) return new ZkToolHelp();
-    else if ("rm".equals(toolType)) return new ZkRmTool();
-    else if ("mv".equals(toolType)) return new ZkMvTool();
-    else if ("cp".equals(toolType)) return new ZkCpTool();
-    else if ("ls".equals(toolType)) return new ZkLsTool();
-    else if ("cluster".equals(toolType)) return new ClusterTool();
-    else if ("updateacls".equals(toolType)) return new UpdateACLTool();
-    else if ("linkconfig".equals(toolType)) return new LinkConfigTool();
-    else if ("mkroot".equals(toolType)) return new ZkMkrootTool();
-    else if ("assert".equals(toolType)) return new AssertTool();
-    else if ("auth".equals(toolType)) return new AuthTool();
-    else if ("export".equals(toolType)) return new ExportTool();
-    else if ("package".equals(toolType)) return new PackageTool();
-    else if ("post".equals(toolType)) return new PostTool();
-    else if ("postlogs".equals(toolType)) return new PostLogsTool();
-    else if ("version".equals(toolType)) return new VersionTool();
-    else if ("stream".equals(toolType)) return new StreamTool();
-    else if ("snapshot-create".equals(toolType)) return new SnapshotCreateTool();
-    else if ("snapshot-delete".equals(toolType)) return new SnapshotDeleteTool();
-    else if ("snapshot-list".equals(toolType)) return new SnapshotListTool();
-    else if ("snapshot-describe".equals(toolType)) return new SnapshotDescribeTool();
-    else if ("snapshot-export".equals(toolType)) return new SnapshotExportTool();
+  /**
+   * @deprecated Part of the commons-cli code path, which picocli replaces. Picocli instantiates
+   *     subcommands itself.
+   */
+  @Deprecated
+  private static Tool newTool(String toolType, ToolRuntime runtime) throws Exception {
+    if ("healthcheck".equals(toolType)) return new HealthcheckTool(runtime);
+    else if ("status".equals(toolType)) return new StatusTool(runtime);
+    else if ("api".equals(toolType)) return new ApiTool(runtime);
+    else if ("create".equals(toolType)) return new CreateTool(runtime);
+    else if ("delete".equals(toolType)) return new DeleteTool(runtime);
+    else if ("config".equals(toolType)) return new ConfigTool(runtime);
+    else if ("run_example".equals(toolType)) return new RunExampleTool(runtime);
+    else if ("upconfig".equals(toolType)) return new ConfigSetUploadTool(runtime);
+    else if ("downconfig".equals(toolType)) return new ConfigSetDownloadTool(runtime);
+    else if ("zk-tool-help".equals(toolType)) return new ZkToolHelp(runtime);
+    else if ("rm".equals(toolType)) return new ZkRmTool(runtime);
+    else if ("mv".equals(toolType)) return new ZkMvTool(runtime);
+    else if ("cp".equals(toolType)) return new ZkCpTool(runtime);
+    else if ("ls".equals(toolType)) return new ZkLsTool(runtime);
+    else if ("cluster".equals(toolType)) return new ClusterTool(runtime);
+    else if ("updateacls".equals(toolType)) return new UpdateACLTool(runtime);
+    else if ("mkroot".equals(toolType)) return new ZkMkrootTool(runtime);
+    else if ("assert".equals(toolType)) return new AssertTool(runtime);
+    else if ("auth".equals(toolType)) return new AuthTool(runtime);
+    else if ("export".equals(toolType)) return new ExportTool(runtime);
+    else if ("package".equals(toolType)) return new PackageTool(runtime);
+    else if ("post".equals(toolType)) return new PostTool(runtime);
+    else if ("postlogs".equals(toolType)) return new PostLogsTool(runtime);
+    else if ("version".equals(toolType)) return new VersionTool(runtime);
+    else if ("stream".equals(toolType)) return new StreamTool(runtime);
+    else if ("snapshot-create".equals(toolType)) return new SnapshotCreateTool(runtime);
+    else if ("snapshot-delete".equals(toolType)) return new SnapshotDeleteTool(runtime);
+    else if ("snapshot-list".equals(toolType)) return new SnapshotListTool(runtime);
+    else if ("snapshot-describe".equals(toolType)) return new SnapshotDescribeTool(runtime);
+    else if ("snapshot-export".equals(toolType)) return new SnapshotExportTool(runtime);
 
     // If you add a built-in tool to this class, add it here to avoid
     // classpath scanning
@@ -232,7 +415,7 @@ public class SolrCLI implements CLIO {
    * CLI option.
    */
   public static String getOptionWithDeprecatedAndDefault(
-      CommandLine cli, Option opt, Option deprecated, String def) {
+      org.apache.commons.cli.CommandLine cli, Option opt, Option deprecated, String def) {
     String val = cli.getOptionValue(opt);
     if (val == null) {
       val = cli.getOptionValue(deprecated);
@@ -242,6 +425,10 @@ public class SolrCLI implements CLIO {
 
   // TODO: SOLR-17429 - remove the custom logic when Commons CLI is upgraded and
   // makes stderr the default, or makes Option.toDeprecatedString() public.
+  /**
+   * @deprecated Part of the commons-cli code path, which picocli replaces.
+   */
+  @Deprecated
   private static void deprecatedHandlerStdErr(Option o) {
     // Deprecated options without a description act as "stealth" options
     if (o.isDeprecated() && !o.getDeprecated().getDescription().isBlank()) {
@@ -255,16 +442,23 @@ public class SolrCLI implements CLIO {
     }
   }
 
-  /** Parses the command-line arguments passed by the user. */
-  public static CommandLine processCommandLineArgs(Tool tool, String[] args) {
+  /**
+   * Parses the command-line arguments passed by the user.
+   *
+   * @deprecated Part of the commons-cli code path, which picocli replaces. Picocli parses the
+   *     command line itself.
+   */
+  @Deprecated
+  public static CommandLine processCommandLineArgs(Tool tool, String[] args) throws IOException {
     Options options = tool.getOptions();
+    ToolRuntime runtime = tool.getRuntime();
 
-    CommandLine cli = null;
+    org.apache.commons.cli.CommandLine cli = null;
     try {
       cli =
           DefaultParser.builder()
               .setDeprecatedHandler(SolrCLI::deprecatedHandlerStdErr)
-              .build()
+              .get()
               .parse(options, args);
     } catch (ParseException exp) {
       // Check if we passed in a help argument with a non parsing set of arguments.
@@ -280,23 +474,29 @@ public class SolrCLI implements CLIO {
       if (!hasHelpArg) {
         CLIO.err("Failed to parse command-line arguments due to: " + exp.getMessage() + "\n");
         printToolHelp(tool);
-        exit(1);
+        runtime.exit(1);
       } else {
         printToolHelp(tool);
-        exit(0);
+        runtime.exit(0);
       }
     }
 
     if (cli.hasOption(CommonCLIOptions.HELP_OPTION)) {
       printToolHelp(tool);
-      exit(0);
+      runtime.exit(0);
     }
 
     return cli;
   }
 
-  /** Prints tool help for a given tool */
-  public static void printToolHelp(Tool tool) {
+  /**
+   * Prints tool help for a given tool.
+   *
+   * @deprecated Part of the commons-cli code path, which picocli replaces. Picocli renders usage
+   *     help from the command's annotations.
+   */
+  @Deprecated
+  public static void printToolHelp(Tool tool) throws IOException {
     HelpFormatter formatter = getFormatter();
     Options nonDeprecatedOptions = new Options();
 
@@ -314,13 +514,53 @@ public class SolrCLI implements CLIO {
         autoGenerateUsage);
   }
 
+  /**
+   * @deprecated Part of the commons-cli code path, which picocli replaces. Picocli renders usage
+   *     help from the command's annotations.
+   */
+  @Deprecated
+  @SuppressForbidden(reason = "System.out for formatting")
   public static HelpFormatter getFormatter() {
-    HelpFormatter formatter = HelpFormatter.builder().get();
-    formatter.setWidth(120);
+    TextHelpAppendable helpAppendable =
+        new TextHelpAppendable(System.out) {
+          @Override
+          public void appendTable(TableDefinition table) throws IOException {
+            if (table == null) {
+              return;
+            }
+            // Create a new TableDefinition with empty headers to suppress the header row
+            List<String> emptyHeaders = Collections.nCopies(table.headers().size(), "");
+            TableDefinition noHeaderTable =
+                TableDefinition.from(
+                    table.caption(), table.columnTextStyles(), emptyHeaders, table.rows());
+            super.appendTable(noHeaderTable);
+          }
+
+          @Override
+          public void appendParagraph(CharSequence paragraph) throws IOException {
+            String text = paragraph.toString().stripTrailing();
+            if (!text.isEmpty()) {
+              super.append(text);
+              super.append("\n");
+            }
+          }
+        };
+    helpAppendable.setMaxWidth(120);
+    helpAppendable.setIndent(0);
+    helpAppendable.setLeftPad(0);
+    HelpFormatter formatter =
+        HelpFormatter.builder().setHelpAppendable(helpAppendable).setShowSince(false).get();
+    formatter.setSyntaxPrefix("usage:");
     return formatter;
   }
 
-  /** Scans Jar files on the classpath for Tool implementations to activate. */
+  /**
+   * Scans Jar files on the classpath for Tool implementations to activate.
+   *
+   * @deprecated Picocli resolves subcommands from the {@code @Command(subcommands = ...)}
+   *     declaration on {@link SolrCLI}, so no classpath scanning is needed.
+   */
+  @Deprecated
   private static List<Class<? extends Tool>> findToolClassesInPackage(String packageName) {
     List<Class<? extends Tool>> toolClasses = new ArrayList<>();
     try {
@@ -344,6 +584,10 @@ public class SolrCLI implements CLIO {
     return toolClasses;
   }
 
+  /**
+   * @deprecated Part of the commons-cli code path, which picocli replaces.
+   */
+  @Deprecated
   private static Set<String> findClasses(String path, String packageName) throws Exception {
     Set<String> classes = new TreeSet<>();
     if (path.startsWith("file:") && path.contains("!")) {
@@ -371,10 +615,8 @@ public class SolrCLI implements CLIO {
 
   public static NamedList<Object> postJsonToSolr(
       SolrClient solrClient, String updatePath, String jsonBody) throws Exception {
-    ContentStreamBase.StringStream contentStream = new ContentStreamBase.StringStream(jsonBody);
-    contentStream.setContentType(JSON_CONTENT_TYPE);
-    ContentStreamUpdateRequest req = new ContentStreamUpdateRequest(updatePath);
-    req.addContentStream(contentStream);
+    ContentWriterUpdateRequest req = new ContentWriterUpdateRequest(updatePath);
+    req.addContentWithType(jsonBody, JSON_CONTENT_TYPE);
     return solrClient.request(req);
   }
 
@@ -402,6 +644,11 @@ public class SolrCLI implements CLIO {
         numSeconds);
   }
 
+  /**
+   * @deprecated Part of the commons-cli code path, which picocli replaces. Picocli renders the
+   *     top-level usage help from annotations.
+   */
+  @Deprecated
   private static void printHelp() {
 
     print("Usage: solr COMMAND OPTIONS");
@@ -411,20 +658,24 @@ public class SolrCLI implements CLIO {
     print(
         "                                zk ls, zk cp, zk rm , zk mv, zk mkroot, zk upconfig, zk downconfig,");
     print(
-        "                                snapshot-create, snapshot-list, snapshot-delete, snapshot-export, snapshot-prepare-export");
+        "                                snapshot-create, snapshot-list, snapshot-delete, snapshot-export");
     print("");
-    print("  Standalone server example (start Solr running in the background on port 8984):");
+    print("  Start Solr in SolrCloud mode on default port 8983:");
     print("");
-    printGreen("    ./solr start -p 8984");
+    printGreen("    ./solr start");
     print("");
     print(
-        "  SolrCloud example (start Solr running in SolrCloud mode using localhost:2181 to connect to Zookeeper, with 1g max heap size and remote Java debug options enabled):");
+        "  Start Solr in SolrCloud mode using an external Zookeeper at localhost:2181, with 1g max heap size and remote Java debug options enabled:");
     print("");
     printGreen(
         "    ./solr start -m 1g -z localhost:2181 --jvm-opts \"-Xdebug -Xrunjdwp:transport=dt_socket,server=y,suspend=n,address=1044\"");
     print("");
     print(
         "  Omit '-z localhost:2181' from the above command if you have defined ZK_HOST in solr.in.sh.");
+    print("");
+    print("  Start Solr in User Managed (aka Standalone) mode:");
+    print("");
+    printGreen("    ./solr start --user-managed");
     print("");
     print("Global Options:");
     print("  -v,  --version           Print version information and quit");
@@ -450,10 +701,8 @@ public class SolrCLI implements CLIO {
   }
 
   public static void print(String color, Object message) {
-    String RESET = "\u001B[0m";
-
     if (color != null) {
-      CLIO.out(color + message + RESET);
+      CLIO.out(color + message + CLIUtils.RESET);
     } else {
       CLIO.out(String.valueOf(message));
     }

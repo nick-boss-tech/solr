@@ -19,6 +19,7 @@ package org.apache.solr.handler.sql;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Properties;
+import java.util.function.BooleanSupplier;
 import org.apache.calcite.jdbc.CalciteConnection;
 import org.apache.calcite.jdbc.Driver;
 import org.apache.calcite.runtime.Hook;
@@ -26,6 +27,7 @@ import org.apache.calcite.schema.SchemaPlus;
 import org.apache.calcite.sql.fun.SqlStdOperatorTable;
 import org.apache.calcite.sql2rel.SqlToRelConverter;
 import org.apache.calcite.util.Holder;
+import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.io.SolrClientCache;
 import org.apache.solr.handler.sql.functions.ArrayContainsAll;
 import org.apache.solr.handler.sql.functions.ArrayContainsAny;
@@ -41,6 +43,7 @@ public class CalciteSolrDriver extends Driver {
   public static CalciteSolrDriver INSTANCE = new CalciteSolrDriver();
 
   private SolrClientCache solrClientCache;
+  private BooleanSupplier authorizationEnabled = () -> true;
 
   private CalciteSolrDriver() {
     super();
@@ -74,8 +77,8 @@ public class CalciteSolrDriver extends Driver {
     Hook.SQL2REL_CONVERTER_CONFIG_BUILDER.addThread(CalciteSolrDriver::subQueryThreshold);
 
     // disable Calcite's simplify (see SOLR-16009) as it erases some query
-    // constructs that are still meaningful to Solr (such as AND'd filters on the same field,
-    // which works for multi-valued fields in Solr but looks like nonsense to Calcite.
+    // constructs that are still meaningful to Solr (such as AND'd filters on the same field),
+    // which works for multivalued fields in Solr but looks like nonsense to Calcite.
     Hook.REL_BUILDER_SIMPLIFY.addThread(CalciteSolrDriver::relBuilderSimplify);
 
     Connection connection = super.connect(url, info);
@@ -87,7 +90,9 @@ public class CalciteSolrDriver extends Driver {
     if (schemaName == null) {
       throw new SQLException("zk must be set");
     }
-    final SolrSchema solrSchema = new SolrSchema(info, solrClientCache);
+    var solrConnection = CloudSolrClient.CloudSolrClientConnection.parse(schemaName);
+    final SolrSchema solrSchema =
+        new SolrSchema(info, solrClientCache, solrConnection, authorizationEnabled);
     rootSchema.add(schemaName, solrSchema);
 
     registerUDFs();
@@ -97,7 +102,14 @@ public class CalciteSolrDriver extends Driver {
     return calciteConnection;
   }
 
+  @SuppressWarnings("deprecation")
   private void registerUDFs() {
+    // register() is deprecated in favour of SqlOperatorTables.of/chain, but Calcite's JDBC stack
+    // builds the validator's operator table via CalcitePrepareImpl.createSqlValidator (private
+    // static), leaving no protected hook to chain a custom SqlOperatorTable without subclassing
+    // private inner classes. Mutating the global SqlStdOperatorTable singleton is the only viable
+    // injection point available through the public API today.
+    // See https://issues.apache.org/jira/browse/CALCITE-7730
     final SqlStdOperatorTable stdOpTab = SqlStdOperatorTable.instance();
     stdOpTab.register(new ArrayContainsAll());
     stdOpTab.register(new ArrayContainsAny());
@@ -105,5 +117,10 @@ public class CalciteSolrDriver extends Driver {
 
   public void setSolrClientCache(SolrClientCache solrClientCache) {
     this.solrClientCache = solrClientCache;
+  }
+
+  /** Tells whether an authorization plugin is configured, so tables can be shown without one. */
+  public void setAuthorizationEnabled(BooleanSupplier authorizationEnabled) {
+    this.authorizationEnabled = authorizationEnabled;
   }
 }

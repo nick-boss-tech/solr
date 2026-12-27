@@ -23,6 +23,11 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.lang.invoke.MethodHandles;
 import java.nio.ByteBuffer;
+import java.nio.CharBuffer;
+import java.nio.charset.CharsetEncoder;
+import java.nio.charset.CoderResult;
+import java.nio.charset.CodingErrorAction;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,14 +45,12 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.LongAccumulator;
 import java.util.concurrent.atomic.LongAdder;
 import java.util.function.BiConsumer;
-import java.util.function.Function;
 import java.util.function.Predicate;
 import org.apache.solr.client.api.util.ReflectWritable;
 import org.apache.solr.common.ConditionalKeyMapWriter;
 import org.apache.solr.common.EnumFieldValue;
 import org.apache.solr.common.IteratorWriter;
 import org.apache.solr.common.IteratorWriter.ItemWriter;
-import org.apache.solr.common.MapSerializable;
 import org.apache.solr.common.MapWriter;
 import org.apache.solr.common.PushWriter;
 import org.apache.solr.common.SolrDocument;
@@ -55,7 +58,6 @@ import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.SolrInputField;
 import org.apache.solr.common.params.CommonParams;
-import org.noggit.CharArr;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -113,9 +115,13 @@ public class JavaBinCodec implements PushWriter {
       NAMED_LST = (byte) (6 << 5), // NamedList
       EXTERN_STRING = (byte) (7 << 5);
 
+  private static final int MIN_UTF8_SIZE_FOR_ARRAY_GROW_STRATEGY = 512;
   private static final int MAX_UTF8_SIZE_FOR_ARRAY_GROW_STRATEGY = 65536;
 
-  private static byte VERSION = 2;
+  /** Maximum number of UTF8 bytes per UTF16 character. */
+  private static final int MAX_UTF8_BYTES_PER_CHAR = 3;
+
+  private static final byte VERSION = 2;
   private final ObjectResolver resolver;
   protected FastOutputStream daos;
   private StringCache stringCache;
@@ -123,6 +129,9 @@ public class JavaBinCodec implements PushWriter {
   private boolean alreadyMarshalled;
   private boolean alreadyUnmarshalled;
   protected boolean readStringAsCharSeq = false;
+
+  private boolean readMapAsNamedList =
+      EnvUtils.getPropertyAsBool("solr.solrj.javabin.readMapAsNamedList", false);
 
   public JavaBinCodec() {
     resolver = null;
@@ -356,7 +365,7 @@ public class JavaBinCodec implements PushWriter {
     throw new RuntimeException("Unknown type " + tagByte);
   }
 
-  @SuppressWarnings({"unchecked", "rawtypes"})
+  @SuppressWarnings({"rawtypes"})
   public boolean writeKnownType(Object val) throws IOException {
     if (writePrimitive(val)) return true;
     if (val instanceof NamedList) {
@@ -422,11 +431,6 @@ public class JavaBinCodec implements PushWriter {
     }
     if (val instanceof Map.Entry) {
       writeMapEntry((Map.Entry) val);
-      return true;
-    }
-    if (val instanceof MapSerializable) {
-      // todo find a better way to reuse the map more efficiently
-      writeMap(((MapSerializable) val).toMap(new NamedList().asShallowMap()));
       return true;
     }
     if (val instanceof AtomicInteger) {
@@ -828,6 +832,8 @@ public class JavaBinCodec implements PushWriter {
     }
   }
 
+  @SuppressWarnings(
+      "ReferenceEquality") // END_OBJ is a unique sentinel; identity check is intentional
   public Map<Object, Object> readMapIter(DataInputInputStream dis) throws IOException {
     Map<Object, Object> m = newMap(-1);
     for (; ; ) {
@@ -848,9 +854,14 @@ public class JavaBinCodec implements PushWriter {
     return size < 0 ? new LinkedHashMap<>() : CollectionUtil.newLinkedHashMap(size);
   }
 
-  public Map<Object, Object> readMap(DataInputInputStream dis) throws IOException {
+  public Map<?, Object> readMap(DataInputInputStream dis) throws IOException {
     int sz = readVInt(dis);
-    return readMap(dis, sz);
+
+    if (readMapAsNamedList) {
+      return readMapAsSimpleOrderedMapForStringKeys(dis, sz);
+    } else {
+      return readMap(dis, sz);
+    }
   }
 
   protected Map<Object, Object> readMap(DataInputInputStream dis, int sz) throws IOException {
@@ -861,6 +872,17 @@ public class JavaBinCodec implements PushWriter {
       m.put(key, val);
     }
     return m;
+  }
+
+  protected Map<?, Object> readMapAsSimpleOrderedMapForStringKeys(DataInputInputStream dis, int sz)
+      throws IOException {
+    SimpleOrderedMap<Object> entries = new SimpleOrderedMap<>(sz);
+    for (int i = 0; i < sz; i++) {
+      Object key = readVal(dis);
+      Object val = readVal(dis);
+      entries.add((String) key, val); // using NL.add() since key won't repeat
+    }
+    return entries;
   }
 
   public final ItemWriter itemWriter =
@@ -917,6 +939,8 @@ public class JavaBinCodec implements PushWriter {
     writeTag(END);
   }
 
+  @SuppressWarnings(
+      "ReferenceEquality") // END_OBJ is a unique sentinel; identity check is intentional
   public List<Object> readIterator(DataInputInputStream fis) throws IOException {
     ArrayList<Object> l = new ArrayList<>();
     while (true) {
@@ -1050,24 +1074,85 @@ public class JavaBinCodec implements PushWriter {
       return;
     }
     int end = s.length();
-    int maxSize = end * ByteUtils.MAX_UTF8_BYTES_PER_CHAR;
+    int maxSize = end * MAX_UTF8_BYTES_PER_CHAR;
 
     if (maxSize <= MAX_UTF8_SIZE_FOR_ARRAY_GROW_STRATEGY) {
-      if (bytes == null || bytes.length < maxSize) bytes = new byte[maxSize];
-      int sz = ByteUtils.UTF16toUTF8(s, 0, end, bytes, 0);
-      writeTag(STR, sz);
-      daos.write(bytes, 0, sz);
+      byte[] utf8 = s.toString().getBytes(StandardCharsets.UTF_8);
+      writeTag(STR, utf8.length);
+      daos.write(utf8);
     } else {
       // double pass logic for large strings, see SOLR-7971
-      int sz = ByteUtils.calcUTF16toUTF8Length(s, 0, end);
-      writeTag(STR, sz);
+      CharBuffer cb = CharBuffer.wrap(s);
+      CharsetEncoder encoder = utf8Encoder.reset();
       if (bytes == null || bytes.length < 8192) bytes = new byte[8192];
-      ByteUtils.writeUTF16toUTF8(s, 0, end, daos, bytes);
+      ByteBuffer scratch = ByteBuffer.wrap(bytes);
+
+      // first pass: count UTF-8 bytes
+      int sz = utf8Length(s);
+      writeTag(STR, sz);
+
+      // second pass: stream-encode into daos
+      int written = 0;
+      CoderResult result;
+      do {
+        // The whole input is in the char buffer, so we always pass endOfInput=true and keep
+        // encoding until there is no more overflow of the scratch buffer.
+        // Without it, a string that ends in a lone high surrogate hangs
+        scratch.clear();
+        result = encoder.encode(cb, scratch, true);
+        if (scratch.position() > 0) {
+          daos.write(bytes, 0, scratch.position());
+          written += scratch.position();
+        }
+      } while (result.isOverflow());
+      scratch.clear();
+      encoder.flush(scratch);
+      if (scratch.position() > 0) {
+        daos.write(bytes, 0, scratch.position());
+        written += scratch.position();
+      }
+      if (written != sz) { // would corrupt the stream
+        throw new IllegalStateException(
+            "UTF-8 length mismatch: computed " + sz + " but wrote " + written);
+      }
     }
   }
 
+  /**
+   * Number of bytes to encode {@code s} as UTF-8, consistent with {@link String#getBytes} and a
+   * replacing {@link CharsetEncoder}: an unpaired surrogate becomes a 1-byte '?'.
+   */
+  static int utf8Length(CharSequence s) {
+    final int end = s.length();
+    int res = 0;
+    for (int i = 0; i < end; i++) {
+      final char c = s.charAt(i);
+      if (c < 0x80) {
+        res++;
+      } else if (c < 0x800) {
+        res += 2;
+      } else if (!Character.isSurrogate(c)) {
+        res += 3;
+      } else if (Character.isHighSurrogate(c)
+          && i + 1 < end
+          && Character.isLowSurrogate(s.charAt(i + 1))) {
+        res += 4;
+        i++;
+      } else {
+        res++; // replaced with '?'
+      }
+    }
+    return res;
+  }
+
   byte[] bytes;
-  CharArr arr = new CharArr();
+  // For large strings. Replace malformed input (unpaired surrogates) as String.getBytes() does.
+  // Otherwise, the encoder reports an error without consuming the input.
+  private final CharsetEncoder utf8Encoder =
+      StandardCharsets.UTF_8
+          .newEncoder()
+          .onMalformedInput(CodingErrorAction.REPLACE)
+          .onUnmappableCharacter(CodingErrorAction.REPLACE);
   private StringBytes bytesRef = new StringBytes(bytes, 0, 0);
 
   public CharSequence readStr(DataInputInputStream dis) throws IOException {
@@ -1086,20 +1171,42 @@ public class JavaBinCodec implements PushWriter {
 
   private CharSequence _readStr(DataInputInputStream dis, StringCache stringCache, int sz)
       throws IOException {
-    if (bytes == null || bytes.length < sz) bytes = new byte[sz];
+    if (bytes == null || bytes.length < sz) {
+      int bufferSize = getBufferSize(sz);
+      bytes = new byte[bufferSize];
+    }
     dis.readFully(bytes, 0, sz);
     if (stringCache != null) {
       return stringCache.get(bytesRef.reset(bytes, 0, sz));
     } else {
-      arr.reset();
-      ByteUtils.UTF8toUTF16(bytes, 0, sz, arr);
-      return arr.toString();
+      return new String(bytes, 0, sz, StandardCharsets.UTF_8);
+    }
+  }
+
+  /**
+   * Compute the buffer size for given required size. This returns the next power of 2 that is
+   * greater than or equal to the given size.
+   *
+   * <p>This is a trade-off so we don't start with a useless too big buffer, but we don't do too
+   * many allocations.
+   */
+  static int getBufferSize(int required) {
+
+    if (required < MIN_UTF8_SIZE_FOR_ARRAY_GROW_STRATEGY) {
+      return MIN_UTF8_SIZE_FOR_ARRAY_GROW_STRATEGY;
+    }
+
+    int oneBit = Integer.highestOneBit(required);
+
+    if (oneBit == required) {
+      return oneBit;
+    } else {
+      return oneBit << 1;
     }
   }
 
   /////////// code to optimize reading UTF8
   static final int MAX_UTF8_SZ = 1024 * 64; // too big strings can cause too much memory allocation
-  private Function<ByteArrayUtf8CharSequence, String> stringProvider;
   private BytesBlock bytesBlock;
 
   protected CharSequence readUtf8(DataInputInputStream dis) throws IOException {
@@ -1110,7 +1217,6 @@ public class JavaBinCodec implements PushWriter {
   protected CharSequence readUtf8(DataInputInputStream dis, int sz) throws IOException {
     ByteArrayUtf8CharSequence result = new ByteArrayUtf8CharSequence(null, 0, 0);
     if (dis.readDirectUtf8(result, sz)) {
-      result.stringProvider = getStringProvider();
       return result;
     }
 
@@ -1120,27 +1226,7 @@ public class JavaBinCodec implements PushWriter {
     dis.readFully(block.getBuf(), block.getStartPos(), sz);
 
     result.reset(block.getBuf(), block.getStartPos(), sz, null);
-    result.stringProvider = getStringProvider();
     return result;
-  }
-
-  private Function<ByteArrayUtf8CharSequence, String> getStringProvider() {
-    if (stringProvider == null) {
-      stringProvider =
-          new Function<>() {
-            final CharArr charArr = new CharArr(8);
-
-            @Override
-            public String apply(ByteArrayUtf8CharSequence butf8cs) {
-              synchronized (charArr) {
-                charArr.reset();
-                ByteUtils.UTF8toUTF16(butf8cs.buf, butf8cs.offset(), butf8cs.size(), charArr);
-                return charArr.toString();
-              }
-            }
-          };
-    }
-    return this.stringProvider;
   }
 
   public void writeInt(int val) throws IOException {
@@ -1194,6 +1280,8 @@ public class JavaBinCodec implements PushWriter {
     daos.writeFloat(val);
   }
 
+  @SuppressWarnings(
+      "ReferenceEquality") // END_OBJ is a unique sentinel; identity check is intentional
   public boolean writePrimitive(Object val) throws IOException {
     if (val == null) {
       daos.writeByte(NULL);
@@ -1207,16 +1295,16 @@ public class JavaBinCodec implements PushWriter {
     } else if (val instanceof Number) {
 
       if (val instanceof Integer) {
-        writeInt(((Integer) val).intValue());
+        writeInt((Integer) val);
         return true;
       } else if (val instanceof Long) {
-        writeLong(((Long) val).longValue());
+        writeLong((Long) val);
         return true;
       } else if (val instanceof Float) {
-        writeFloat(((Float) val).floatValue());
+        writeFloat((Float) val);
         return true;
       } else if (val instanceof Double) {
-        writeDouble(((Double) val).doubleValue());
+        writeDouble((Double) val);
         return true;
       } else if (val instanceof Byte) {
         daos.writeByte(BYTE);
@@ -1407,33 +1495,42 @@ public class JavaBinCodec implements PushWriter {
     boolean wantsAllFields();
   }
 
-  public static class StringCache {
-    private final Cache<StringBytes, String> cache;
-
-    public StringCache(Cache<StringBytes, String> cache) {
-      this.cache = cache;
-    }
-
+  /**
+   * @lucene.internal
+   */
+  public abstract static class StringCache {
     public String get(StringBytes b) {
-      String result = cache.get(b);
+      String result = getFromCache(b);
       if (result == null) {
         // make a copy because the buffer received may be changed later by the caller
         StringBytes copy =
             new StringBytes(
                 Arrays.copyOfRange(b.bytes, b.offset, b.offset + b.length), 0, b.length);
-        CharArr arr = new CharArr();
-        ByteUtils.UTF8toUTF16(b.bytes, b.offset, b.length, arr);
-        result = arr.toString();
-        cache.put(copy, result);
+        result = new String(b.bytes, b.offset, b.length, StandardCharsets.UTF_8);
+        putIntoCache(copy, result);
       }
       return result;
     }
+
+    protected abstract String getFromCache(StringBytes b);
+
+    protected abstract void putIntoCache(StringBytes b, String val);
   }
 
   @Override
   public void close() throws IOException {
-    if (daos != null) {
+    // marshal() already flushes in its own finally block, so skip the redundant flush.
+    // Flushing again after a marshal failure would re-throw the same exception from the broken
+    // stream, causing "Self-suppression not permitted" in the caller's try-with-resources.
+    if (daos != null && !alreadyMarshalled) {
       daos.flushBuffer();
     }
+  }
+
+  /**
+   * If set, Maps will be deserialized as {@link SimpleOrderedMap} instead of {@link LinkedHashMap}
+   */
+  public void readMapAsNamedList(boolean readMapAsNamedList) {
+    this.readMapAsNamedList = readMapAsNamedList;
   }
 }

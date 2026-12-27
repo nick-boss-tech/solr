@@ -17,7 +17,7 @@
 package org.apache.solr.ltr;
 
 import java.io.IOException;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -56,7 +56,7 @@ import org.junit.Test;
 public class TestLTRScoringQuery extends SolrTestCase {
 
   public static final SolrResourceLoader solrResourceLoader =
-      new SolrResourceLoader(Paths.get("").toAbsolutePath());
+      new SolrResourceLoader(Path.of("").toAbsolutePath());
 
   private IndexSearcher getSearcher(IndexReader r) {
     final IndexSearcher searcher = newSearcher(r, false, false);
@@ -66,7 +66,7 @@ public class TestLTRScoringQuery extends SolrTestCase {
   private static List<Feature> makeFeatures(int[] featureIds) {
     final List<Feature> features = new ArrayList<>();
     for (final int i : featureIds) {
-      Map<String, Object> params = new HashMap<String, Object>();
+      Map<String, Object> params = new HashMap<>();
       params.put("value", i);
       final Feature f =
           Feature.getInstance(solrResourceLoader, ValueFeature.class.getName(), "f" + i, params);
@@ -79,7 +79,7 @@ public class TestLTRScoringQuery extends SolrTestCase {
   private static List<Feature> makeFilterFeatures(int[] featureIds) {
     final List<Feature> features = new ArrayList<>();
     for (final int i : featureIds) {
-      Map<String, Object> params = new HashMap<String, Object>();
+      Map<String, Object> params = new HashMap<>();
       params.put("value", i);
       final Feature f =
           Feature.getInstance(solrResourceLoader, ValueFeature.class.getName(), "f" + i, params);
@@ -116,8 +116,7 @@ public class TestLTRScoringQuery extends SolrTestCase {
   public void testLTRScoringQueryEquality() throws ModelException {
     final List<Feature> features = makeFeatures(new int[] {0, 1, 2});
     final List<Normalizer> norms =
-        new ArrayList<Normalizer>(
-            Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+        new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
     final List<Feature> allFeatures = makeFeatures(new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9});
     final Map<String, Object> modelParams = TestLinearModel.makeFeatureWeights(features);
 
@@ -192,15 +191,14 @@ public class TestLTRScoringQuery extends SolrTestCase {
     final IndexSearcher searcher = getSearcher(r);
     // first run the standard query
     final TopDocs hits = searcher.search(bqBuilder.build(), 10);
-    assertEquals(2, hits.totalHits.value);
+    assertEquals(2, hits.totalHits.value());
     assertEquals("0", searcher.storedFields().document(hits.scoreDocs[0].doc).get("id"));
     assertEquals("1", searcher.storedFields().document(hits.scoreDocs[1].doc).get("id"));
 
     List<Feature> features = makeFeatures(new int[] {0, 1, 2});
     final List<Feature> allFeatures = makeFeatures(new int[] {0, 1, 2, 3, 4, 5, 6, 7, 8, 9});
     List<Normalizer> norms =
-        new ArrayList<Normalizer>(
-            Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+        new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
     LTRScoringModel ltrScoringModel =
         TestLinearModel.createLinearModel(
             "test",
@@ -219,7 +217,7 @@ public class TestLTRScoringQuery extends SolrTestCase {
     }
     int[] posVals = new int[] {0, 1, 2};
     int pos = 0;
-    for (LTRScoringQuery.FeatureInfo fInfo : modelWeight.getFeaturesInfo()) {
+    for (LTRScoringQuery.FeatureInfo fInfo : modelWeight.getAllFeaturesInStore()) {
       if (fInfo == null) {
         continue;
       }
@@ -230,9 +228,7 @@ public class TestLTRScoringQuery extends SolrTestCase {
 
     final int[] mixPositions = new int[] {8, 2, 4, 9, 0};
     features = makeFeatures(mixPositions);
-    norms =
-        new ArrayList<Normalizer>(
-            Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+    norms = new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
     ltrScoringModel =
         TestLinearModel.createLinearModel(
             "test",
@@ -254,9 +250,7 @@ public class TestLTRScoringQuery extends SolrTestCase {
         new ModelException("no features declared for model test");
     final int[] noPositions = new int[] {};
     features = makeFeatures(noPositions);
-    norms =
-        new ArrayList<Normalizer>(
-            Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
+    norms = new ArrayList<>(Collections.nCopies(features.size(), IdentityNormalizer.INSTANCE));
     try {
       ltrScoringModel =
           TestLinearModel.createLinearModel(
@@ -292,7 +286,7 @@ public class TestLTRScoringQuery extends SolrTestCase {
           @Override
           protected void validate() throws NormalizerException {}
         };
-    norms = new ArrayList<Normalizer>(Collections.nCopies(features.size(), norm));
+    norms = new ArrayList<>(Collections.nCopies(features.size(), norm));
     final LTRScoringModel normMeta =
         TestLinearModel.createLinearModel(
             "test",

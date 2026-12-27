@@ -149,6 +149,14 @@ public class Replica extends ZkNodeProps implements MapWriter {
       this.numReplicasPropertyName = numReplicasPropertyName;
     }
 
+    /**
+     * Whether a replica of this type can serve RealTimeGet (RTG), i.e. the latest data including
+     * uncommitted updates. That is an {@link #NRT} replica or the shard leader.
+     */
+    public boolean isRtgCapable(boolean isLeader) {
+      return this == NRT || isLeader;
+    }
+
     public static Type get(String name) {
       return StrUtils.isNullOrEmpty(name) ? NRT : Type.valueOf(name.toUpperCase(Locale.ROOT));
     }
@@ -168,10 +176,9 @@ public class Replica extends ZkNodeProps implements MapWriter {
   public final String core;
   public final Type type;
   public final String shard, collection;
+  private final State state;
+  private String baseUrl, coreUrl; // Derived values
   private AtomicReference<PerReplicaStates> perReplicaStatesRef;
-
-  // mutable
-  private State state;
 
   void setPerReplicaStatesRef(AtomicReference<PerReplicaStates> perReplicaStatesRef) {
     this.perReplicaStatesRef = perReplicaStatesRef;
@@ -237,9 +244,7 @@ public class Replica extends ZkNodeProps implements MapWriter {
     this.propMap.putAll(details);
     type =
         Replica.Type.valueOf(String.valueOf(propMap.getOrDefault(ReplicaStateProps.TYPE, "NRT")));
-    if (state == null)
-      state =
-          State.getState(String.valueOf(propMap.getOrDefault(ReplicaStateProps.STATE, "active")));
+    state = State.getState(String.valueOf(propMap.getOrDefault(ReplicaStateProps.STATE, "active")));
     validate();
   }
 
@@ -254,8 +259,9 @@ public class Replica extends ZkNodeProps implements MapWriter {
     }
     Objects.requireNonNull(this.node, "'node' must not be null");
 
-    String baseUrl = (String) propMap.get(ReplicaStateProps.BASE_URL);
+    baseUrl = (String) propMap.get(ReplicaStateProps.BASE_URL);
     Objects.requireNonNull(baseUrl, "'base_url' must not be null");
+    coreUrl = ZkCoreNodeProps.getCoreUrl(baseUrl, core);
 
     // make sure all declared props are in the propMap
     propMap.put(ReplicaStateProps.NODE_NAME, node);
@@ -293,20 +299,26 @@ public class Replica extends ZkNodeProps implements MapWriter {
     return Objects.hash(name);
   }
 
-  /** Also known as coreNodeName. */
+  /**
+   * The replica's name in cluster state, unique within its collection, e.g. {@code core_node3}.
+   * Also known as coreNodeName. Not to be confused with {@link #getCoreName()}.
+   */
   public String getName() {
     return name;
   }
 
   public String getCoreUrl() {
-    return ZkCoreNodeProps.getCoreUrl(getBaseUrl(), core);
+    return coreUrl;
   }
 
   public String getBaseUrl() {
-    return getStr(ReplicaStateProps.BASE_URL);
+    return baseUrl;
   }
 
-  /** SolrCore name. */
+  /**
+   * The SolrCore name, unique within its node, e.g. {@code techproducts_shard1_replica_n1}. Not to
+   * be confused with {@link #getName()}.
+   */
   public String getCoreName() {
     return core;
   }
@@ -327,12 +339,6 @@ public class Replica extends ZkNodeProps implements MapWriter {
       }
     }
     return state;
-  }
-
-  @Deprecated
-  public void setState(State state) {
-    this.state = state;
-    propMap.put(ReplicaStateProps.STATE, this.state.toString());
   }
 
   public boolean isActive(Set<String> liveNodes) {
@@ -386,9 +392,9 @@ public class Replica extends ZkNodeProps implements MapWriter {
   }
 
   public Replica copyWith(State state) {
-    Replica r = new Replica(name, propMap, collection, shard);
-    r.setState(state);
-    return r;
+    Map<String, Object> newProps = new LinkedHashMap<>(propMap);
+    newProps.put(ReplicaStateProps.STATE, state.toString());
+    return new Replica(name, newProps, collection, shard);
   }
 
   public PerReplicaStates.State getReplicaState() {

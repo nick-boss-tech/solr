@@ -19,8 +19,11 @@ package org.apache.solr.update.processor;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map.Entry;
 import java.util.Set;
 import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.CharsRefBuilder;
@@ -128,7 +131,7 @@ public class TolerantUpdateProcessor extends UpdateRequestProcessor {
     assert !DistribPhase.FROMLEADER.equals(distribPhase);
 
     this.zkController = this.req.getCoreContainer().getZkController();
-    this.uniqueKeyField = this.req.getCore().getLatestSchema().getUniqueKeyField();
+    this.uniqueKeyField = this.req.getSchema().getUniqueKeyField();
     assert null != uniqueKeyField : "Factory didn't enforce uniqueKey field?";
   }
 
@@ -232,7 +235,12 @@ public class TolerantUpdateProcessor extends UpdateRequestProcessor {
       firstErrTracker.caught(duae);
 
       // adjust our stats based on each of the distributed errors
+      // Errors from one failed stream share an exception; count it once.
+      Set<Exception> aggregatedExceptions = Collections.newSetFromMap(new IdentityHashMap<>());
       for (SolrError error : duae.errors) {
+        if (!aggregatedExceptions.add(error.e)) {
+          continue;
+        }
         // we can't trust the req info from the Error, because multiple original requests might have
         // been lumped together
         //
@@ -249,10 +257,10 @@ public class TolerantUpdateProcessor extends UpdateRequestProcessor {
           continue;
         }
 
-        for (int i = 0; i < remoteErrMetadata.size(); i++) {
+        for (Entry<String, String> errEntry : remoteErrMetadata) {
           ToleratedUpdateError err =
               ToleratedUpdateError.parseMetadataIfToleratedUpdateError(
-                  remoteErrMetadata.getName(i), remoteErrMetadata.getVal(i));
+                  errEntry.getKey(), errEntry.getValue());
           if (null == err) {
             // some metadata unrelated to this update processor
             continue;

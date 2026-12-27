@@ -77,7 +77,7 @@ The default is `false`.
 === ramPerThreadHardLimitMB
 
 Sets the maximum memory (defined in megabytes) consumption per thread triggering a forced flush if exceeded.
-The given value must be greater than `0` and less than `2048` MB (2GB).
+The given value must be greater than `0`.
 
 [source,xml]
 ----
@@ -85,6 +85,22 @@ The given value must be greater than `0` and less than `2048` MB (2GB).
 ----
 
 NOTE: This is an expert level parameter as it triggers forced flush even if `ramBufferSizeMB` has not been exceeded.
+
+WARNING: Values greater than 2048 MB (2GB) will bypass Lucene's built-in limit using reflection. This is an advanced feature that should only be used by experienced administrators who understand the memory implications.
+
+=== maxDocValuesOverlays
+
+Controls how xref:indexing-guide:partial-document-updates.adoc#in-place-updates[in-place updates] are written.
+By default (`0`), an in-place update of a field rewrites that field's whole doc-values column in every segment that holds an updated document.
+A positive value makes Lucene write only the updated documents, as a sparse overlay that is read on top of the column; a field keeps at most this many overlays per segment before Lucene folds them into one, and a merge writes the column whole again.
+
+[source,xml]
+----
+<maxDocValuesOverlays>4</maxDocValuesOverlays>
+----
+
+This lowers the bytes written, and copied to replicas, by each commit of frequent in-place updates to a few documents of a large segment.
+The cost is on reads of those fields (sorting, faceting, function queries) until the overlays are folded or merged.
 
 == Merging Index Segments
 
@@ -96,7 +112,7 @@ Defines how merging segments is done.
 
 The default in Solr is to use `TieredMergePolicy`, which merges segments of approximately equal size, subject to an allowed number of segments per tier.
 
-Other policies available are the `LogByteSizeMergePolicy` and `LogDocMergePolicy`.
+Other policies available are the `LogByteSizeMergePolicy`, `LogDocMergePolicy` and `MergeOnFlushMergePolicy`.
 For more information on these policies, please see {lucene-javadocs}/core/org/apache/lucene/index/MergePolicy.html[the MergePolicy javadocs].
 
 [source,xml]
@@ -134,6 +150,9 @@ Having fewer segments in the index generally accelerates searches, because there
 It also can also result in fewer physical files on disk.
 But to keep the number of segments low, merges will occur more often, which can add load to the system and slow down updates to the index.
 
+`MergeOnFlushMergePolicy` allows users to ensure that all segments are larger than a specified `smallSegmentThresholdMB` option (default `100`).
+When using this merge policy, all segments smaller than the given threshold will be merged during a commit.
+
 Conversely, keeping more segments can accelerate indexing, because merges happen less often, making an update is less likely to trigger a merge.
 But searches become more computationally expensive and will likely be slower, because search terms must be looked up in more index segments.
 Faster index updates also means shorter commit turnaround times, which means more timely search results.
@@ -141,7 +160,7 @@ Faster index updates also means shorter commit turnaround times, which means mor
 === Controlling Deleted Document Percentages
 
 When a document is deleted or updated, the document is marked as deleted but it not removed from the index until the segment is merged.
-There are two parameters that can can be adjusted when using the default `TieredMergePolicy` that influence the number of deleted documents in an index.
+There are two parameters that can be adjusted when using the default `TieredMergePolicy` that influence the number of deleted documents in an index.
 
 `forceMergeDeletesPctAllowed`::
 +
@@ -166,7 +185,7 @@ Valid settings are between 20% and 50%.
 
 === Customizing Merge Policies
 
-If the configuration options for the built-in merge policies do not fully suit your use case, you can customize them either by creating a custom merge policy factory that you specify in your configuration, or by configuring a {solr-javadocs}/core/org/apache/solr/index/WrapperMergePolicyFactory.html[merge policy wrapper] which uses a `wrapped.prefix` configuration option to control how the factory it wraps will be configured:
+If the configuration options for the built-in merge policies do not fully suit your use case, you can customize them either by creating a custom merge policy factory that you specify in your configuration, or by configuring a {solr-core-javadocs}/org/apache/solr/index/WrapperMergePolicyFactory.html[merge policy wrapper] which uses a `wrapped.prefix` configuration option to control how the factory it wraps will be configured:
 
 [source,xml]
 ----
@@ -179,7 +198,7 @@ If the configuration options for the built-in merge policies do not fully suit y
 </mergePolicyFactory>
 ----
 
-The example above shows Solr's {solr-javadocs}/core/org/apache/solr/index/SortingMergePolicyFactory.html[`SortingMergePolicyFactory`] being configured to sort documents in merged segments by `"timestamp desc"`, and wrapped around a `TieredMergePolicyFactory` configured to use the values `maxMergeAtOnce=10` and `segmentsPerTier=10` via the `inner` prefix defined by `SortingMergePolicyFactory` 's `wrapped.prefix` option.
+The example above shows Solr's {solr-core-javadocs}/org/apache/solr/index/SortingMergePolicyFactory.html[`SortingMergePolicyFactory`] being configured to sort documents in merged segments by `"timestamp desc"`, and wrapped around a `TieredMergePolicyFactory` configured to use the values `maxMergeAtOnce=10` and `segmentsPerTier=10` via the `inner` prefix defined by `SortingMergePolicyFactory` 's `wrapped.prefix` option.
 For more information on using `SortingMergePolicyFactory`, see xref:query-guide:common-query-parameters.adoc#segmentterminateearly-parameter[the segmentTerminateEarly parameter].
 
 === mergeScheduler
@@ -221,7 +240,7 @@ This must be less than `maxMergeCount`.
 |===
 +
 A Boolean value (`true` or `false`) to explicitly control I/O throttling.
-By default throttling is enabled and the CMS will limit I/O throughput when merging to leave other (search, indexing) some room.
+By default throttling is disabled and the CMS will not limit I/O throughput when merging to leave other (search, indexing) some room.
 
 .Example: Dynamic defaults
 [source,xml]
@@ -285,7 +304,7 @@ The LockFactory options specify the locking implementation to use.
 
 The set of valid lock type options depends on the xref:index-location-format.adoc[DirectoryFactory] you have configured.
 
-The values listed below are are supported by `StandardDirectoryFactory` (the default):
+The values listed below are supported by `StandardDirectoryFactory` (the default):
 
 * `native` (default) uses `NativeFSLockFactory` to specify native OS file locking.
 If a second Solr process attempts to access the directory, it will fail.

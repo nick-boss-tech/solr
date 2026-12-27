@@ -19,7 +19,6 @@ package org.apache.solr.core;
 import static org.apache.solr.core.FileSystemConfigSetService.METADATA_FILE;
 import static org.hamcrest.Matchers.hasItem;
 
-import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -71,10 +70,7 @@ public class TestFileSystemConfigSetService extends SolrTestCaseJ4 {
 
     // Each of these will fail "quietly" as ConfigSetService opts to log warnings but otherwise not
     // surface validation errors to enable bulk uploading
-    final var invalidFilePaths =
-        List.of(
-            ".." + File.separator + "escapePath",
-            "foo" + File.separator + ".." + File.separator + ".." + File.separator + "bar");
+    final var invalidFilePaths = List.of("../escapePath", "foo/../../bar");
     for (String invalidFilePath : invalidFilePaths) {
       fileSystemConfigSetService.uploadFileToConfig(configName, invalidFilePath, testdata, true);
       assertFalse(Files.exists(specificConfigSetBase.resolve(invalidFilePath)));
@@ -94,10 +90,9 @@ public class TestFileSystemConfigSetService extends SolrTestCaseJ4 {
     fileSystemConfigSetService.uploadFileToConfig(configName, "testfile", testdata, true);
 
     // metadata is stored in .metadata.json
-    fileSystemConfigSetService.setConfigMetadataWithTrust(
-        configName, new HashMap<>(Map.of("key1", "val1")));
+    fileSystemConfigSetService.setConfigMetadata(configName, new HashMap<>(Map.of("key1", "val1")));
     Map<String, Object> metadata = fileSystemConfigSetService.getConfigMetadata(configName);
-    assertEquals("{key1=val1, trusted=true}", metadata.toString());
+    assertEquals("{key1=val1}", metadata.toString());
 
     List<String> allConfigFiles = fileSystemConfigSetService.getAllConfigFiles(configName);
     assertEquals("[schema.xml, solrconfig.xml, testfile]", allConfigFiles.toString());
@@ -135,6 +130,26 @@ public class TestFileSystemConfigSetService extends SolrTestCaseJ4 {
 
     assertFalse(fileSystemConfigSetService.checkConfigExists(configName));
     assertFalse(fileSystemConfigSetService.checkConfigExists("copytestconfig"));
+  }
+
+  @Test
+  public void testGetAllConfigFilesUsesForwardSlashesForDirectories() throws IOException {
+    String configName = "nestedconfig";
+    fileSystemConfigSetService.uploadFileToConfig(
+        configName, "subdir/file.txt", "a\nthe".getBytes(StandardCharsets.UTF_8), true);
+
+    assertEquals(
+        List.of("subdir/", "subdir/file.txt"),
+        fileSystemConfigSetService.getAllConfigFiles(configName));
+
+    // A single directory name contains no separator, so the case above cannot show the
+    // conversion; a nested directory is what produces a separator inside the returned name.
+    fileSystemConfigSetService.uploadFileToConfig(
+        configName, "subdir/nested/deep.txt", "deep".getBytes(StandardCharsets.UTF_8), true);
+
+    assertEquals(
+        List.of("subdir/", "subdir/file.txt", "subdir/nested/", "subdir/nested/deep.txt"),
+        fileSystemConfigSetService.getAllConfigFiles(configName));
   }
 
   private static List<String> getFileList(Path confDir) throws IOException {

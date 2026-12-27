@@ -21,8 +21,8 @@ import static org.apache.solr.common.cloud.Replica.State.DOWN;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.EnumSet;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -41,6 +41,7 @@ import org.apache.solr.common.cloud.Slice;
 import org.apache.solr.common.cloud.ZkNodeProps;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.cloud.ZkStateReaderAccessor;
+import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.core.ZkContainer;
 import org.apache.solr.embedded.JettySolrRunner;
@@ -59,16 +60,11 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
   @Override
   public void setUp() throws Exception {
     super.setUp();
-    System.setProperty("solr.zkclienttimeout", "45000");
+    System.setProperty("solr.zookeeper.client.timeout", "45000");
     System.setProperty("distribUpdateSoTimeout", "15000");
 
     // these tests need to be isolated, so we don't share the minicluster
-    configureCluster(4)
-        .addConfig("conf", configset("cloud-minimal"))
-        .useOtherCollectionConfigSetExecution()
-        // Some tests (this one) use "the other" cluster Collection API execution strategy to
-        // increase coverage
-        .configure();
+    configureCluster(4).addConfig("conf", configset("cloud-minimal")).configure();
   }
 
   @After
@@ -97,7 +93,7 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
             shard, (r) -> (r.getState() == Replica.State.ACTIVE && !r.equals(shard.getLeader())));
 
     final var coreStatus = getCoreStatus(replica);
-    Path dataDir = Paths.get(coreStatus.dataDir);
+    Path dataDir = Path.of(coreStatus.dataDir);
 
     Exception e =
         expectThrows(
@@ -164,8 +160,8 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
 
     // Confirm that the instance and data directory exist
     final var coreStatus = getCoreStatus(leader);
-    assertTrue("Instance directory doesn't exist", Files.exists(Paths.get(coreStatus.instanceDir)));
-    assertTrue("DataDirectory doesn't exist", Files.exists(Paths.get(coreStatus.dataDir)));
+    assertTrue("Instance directory doesn't exist", Files.exists(Path.of(coreStatus.instanceDir)));
+    assertTrue("DataDirectory doesn't exist", Files.exists(Path.of(coreStatus.dataDir)));
 
     CollectionAdminRequest.deleteReplica(collectionName, "shard1", leader.getName())
         .process(cluster.getSolrClient());
@@ -175,8 +171,8 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
     assertNotEquals(leader, newLeader);
 
     // Confirm that the instance and data directory were deleted by default
-    assertFalse("Instance directory still exists", Files.exists(Paths.get(coreStatus.instanceDir)));
-    assertFalse("DataDirectory still exists", Files.exists(Paths.get(coreStatus.dataDir)));
+    assertFalse("Instance directory still exists", Files.exists(Path.of(coreStatus.instanceDir)));
+    assertFalse("DataDirectory still exists", Files.exists(Path.of(coreStatus.dataDir)));
   }
 
   @Test
@@ -188,10 +184,17 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
         .process(cluster.getSolrClient());
     waitForState("Expected a single shard with three replicas", collectionName, clusterShape(1, 3));
 
-    CollectionAdminRequest.deleteReplicasFromShard(collectionName, "shard1", 2)
-        .process(cluster.getSolrClient());
+    NamedList<Object> response =
+        CollectionAdminRequest.deleteReplicasFromShard(collectionName, "shard1", 2)
+            .process(cluster.getSolrClient())
+            .getResponse();
     waitForState(
         "Expected a single shard with a single replica", collectionName, clusterShape(1, 1));
+    assertNull("unexpected failure in " + response, response.get("failure"));
+    assertEquals(
+        "one entry per deleted replica in " + response,
+        2,
+        ((Map<?, ?>) response.get("success")).size());
 
     SolrException e =
         expectThrows(
@@ -222,6 +225,28 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
     CollectionAdminRequest.deleteReplicasFromAllShards(collectionName, 1)
         .process(cluster.getSolrClient());
     waitForState("Expected two shards with one replica each", collectionName, clusterShape(2, 2));
+  }
+
+  @Test
+  public void deleteReplicaByCountFollowsAliases() throws Exception {
+    final String collectionName = "deleteByCountAlias";
+    final String aliasName = "deleteByCountAliasName";
+    CollectionAdminRequest.createCollection(collectionName, "conf", 2, 3)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collectionName, 2, 6);
+    CollectionAdminRequest.createAlias(aliasName, collectionName).process(cluster.getSolrClient());
+
+    CollectionAdminRequest.DeleteReplica forShard =
+        CollectionAdminRequest.deleteReplicasFromShard(aliasName, "shard1", 1);
+    forShard.setFollowAliases(true);
+    forShard.process(cluster.getSolrClient());
+    waitForState("Expected one replica deleted from shard1", collectionName, clusterShape(2, 5));
+
+    CollectionAdminRequest.DeleteReplica forAllShards =
+        CollectionAdminRequest.deleteReplicasFromAllShards(aliasName, 1);
+    forAllShards.setFollowAliases(true);
+    forAllShards.process(cluster.getSolrClient());
+    waitForState("Expected one replica deleted per shard", collectionName, clusterShape(2, 3));
   }
 
   @Test
@@ -492,7 +517,7 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
 
   /**
    * see SOLR-16848 working around a timing issue where the callback will be faster than the
-   * dispatchFilter's init
+   * SolrServlet's init
    */
   private void waitForJettyInit(JettySolrRunner replica1Jetty, String replica1JettyNodeName)
       throws InterruptedException {
@@ -544,7 +569,7 @@ public class DeleteReplicaTest extends SolrCloudTestCase {
     waitForState(
         "Waiting for single replica in state",
         collectionName,
-        collectionState -> collectionState.getReplicas().size() == 1);
+        collectionState -> collectionState.replicaStream().count() == 1);
   }
 
   /**

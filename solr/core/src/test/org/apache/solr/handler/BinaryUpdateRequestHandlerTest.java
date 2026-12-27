@@ -18,18 +18,18 @@ package org.apache.solr.handler;
 
 import java.io.ByteArrayOutputStream;
 import org.apache.solr.SolrTestCaseJ4;
-import org.apache.solr.client.solrj.impl.BinaryRequestWriter;
+import org.apache.solr.client.solrj.request.JavaBinRequestWriter;
 import org.apache.solr.client.solrj.request.RequestWriter;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.params.UpdateParams;
-import org.apache.solr.common.util.ContentStreamBase;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.handler.loader.ContentStreamLoader;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.update.AddUpdateCommand;
 import org.apache.solr.update.processor.BufferingRequestProcessor;
+import org.apache.solr.util.ContentStreamBase;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -49,7 +49,7 @@ public class BinaryUpdateRequestHandlerTest extends SolrTestCaseJ4 {
     ureq.setParam(UpdateParams.COMMIT_WITHIN, "100");
     ureq.setParam(UpdateParams.OVERWRITE, Boolean.toString(false));
 
-    BinaryRequestWriter brw = new BinaryRequestWriter();
+    JavaBinRequestWriter brw = new JavaBinRequestWriter();
     BufferingRequestProcessor p = new BufferingRequestProcessor(null);
     SolrQueryResponse rsp = new SolrQueryResponse();
     try (SolrQueryRequest req = req();

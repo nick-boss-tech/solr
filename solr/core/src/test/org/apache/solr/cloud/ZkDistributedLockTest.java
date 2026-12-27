@@ -17,11 +17,18 @@
 
 package org.apache.solr.cloud;
 
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.SolrZkClient;
 import org.apache.solr.common.params.CollectionParams;
+import org.apache.zookeeper.CreateMode;
+import org.apache.zookeeper.KeeperException;
 import org.junit.Test;
 
 public class ZkDistributedLockTest extends SolrTestCaseJ4 {
@@ -71,21 +78,262 @@ public class ZkDistributedLockTest extends SolrTestCaseJ4 {
     }
   }
 
+  /**
+   * Lock directories must be ZooKeeper container nodes so they get removed once empty, and a lock
+   * must still be obtainable after its directory was removed.
+   */
+  @Test
+  public void testLockDirsAreContainers() throws Exception {
+    ZkTestServer server = new ZkTestServer(createTempDir("zkData"));
+    try {
+      server.run();
+      try (SolrZkClient zkClient =
+          new SolrZkClient.Builder()
+              .withUrl(server.getZkHost())
+              .withTimeout(TIMEOUT, TimeUnit.MILLISECONDS)
+              .build()) {
+        String collRoot = "/lockTestCollectionRoot";
+        DistributedCollectionLockFactory collLockFactory =
+            new ZkDistributedCollectionLockFactory(zkClient, collRoot);
+        DistributedLock replicaLock =
+            collLockFactory.createLock(
+                true,
+                CollectionParams.LockLevel.REPLICA,
+                COLLECTION_NAME,
+                SHARD_NAME,
+                REPLICA_NAME,
+                null);
+        replicaLock.release();
+        DistributedLock shardLock =
+            collLockFactory.createLock(
+                true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null, null);
+        shardLock.release();
+        DistributedLock collLock =
+            collLockFactory.createLock(
+                true, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null, null);
+        collLock.release();
+        assertLockDirsAreContainers(server, replicaLock, collRoot);
+        assertLockDirsAreContainers(server, shardLock, collRoot);
+        assertLockDirsAreContainers(server, collLock, collRoot);
+
+        String configSetRoot = "/lockTestConfigSetRoot";
+        DistributedConfigSetLockFactory configSetLockFactory =
+            new ZkDistributedConfigSetLockFactory(zkClient, configSetRoot);
+        DistributedLock configSetLock = configSetLockFactory.createLock(true, CONFIG_SET_NAME);
+        configSetLock.release();
+        assertLockDirsAreContainers(server, configSetLock, configSetRoot);
+
+        // Simulate ZooKeeper removing the empty containers
+        zkClient.clean(parent(parent(collLock.getLockId())));
+        DistributedLock lock =
+            collLockFactory.createLock(
+                true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null, null);
+        assertTrue(lock.isAcquired());
+        lock.release();
+      }
+    } finally {
+      server.shutdown();
+    }
+  }
+
+  /** Lock dirs left as persistent nodes by older versions get removed, live locks are kept. */
+  @Test
+  public void testDeleteEmptyLockDirs() throws Exception {
+    ZkTestServer server = new ZkTestServer(createTempDir("zkData"));
+    try {
+      server.run();
+      try (SolrZkClient zkClient =
+          new SolrZkClient.Builder()
+              .withUrl(server.getZkAddress())
+              .withTimeout(TIMEOUT, TimeUnit.MILLISECONDS)
+              .build()) {
+        String root = "/lockTestCollectionRoot";
+        ZkDistributedCollectionLockFactory factory =
+            new ZkDistributedCollectionLockFactory(zkClient, root);
+        String collLockDir =
+            lockDir(
+                factory.createLock(
+                    true,
+                    CollectionParams.LockLevel.COLLECTION,
+                    COLLECTION_NAME,
+                    null,
+                    null,
+                    null));
+        String replicaLockDir =
+            lockDir(
+                factory.createLock(
+                    true,
+                    CollectionParams.LockLevel.REPLICA,
+                    COLLECTION_NAME,
+                    SHARD_NAME,
+                    REPLICA_NAME,
+                    null));
+        String shardLockDir =
+            lockDir(
+                factory.createLock(
+                    true,
+                    CollectionParams.LockLevel.SHARD,
+                    COLLECTION_NAME,
+                    SHARD_NAME,
+                    null,
+                    null));
+        String otherCollLockDir =
+            lockDir(
+                factory.createLock(
+                    true, CollectionParams.LockLevel.COLLECTION, "otherColl", null, null, null));
+        String coll = parent(collLockDir);
+        zkClient.clean(root);
+        for (String dir : List.of(collLockDir, shardLockDir, replicaLockDir, otherCollLockDir)) {
+          zkClient.makePath(dir, false);
+        }
+
+        DistributedLock shardLock =
+            factory.createLock(
+                true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null, null);
+
+        factory.deleteEmptyLockDirs(COLLECTION_NAME);
+        assertFalse(zkClient.exists(collLockDir));
+        assertFalse(zkClient.exists(replicaLockDir));
+        assertTrue(zkClient.exists(shardLock.getLockId()));
+        assertTrue(shardLock.isAcquired());
+
+        shardLock.release();
+        factory.deleteEmptyLockDirs(COLLECTION_NAME);
+        assertFalse(zkClient.exists(coll));
+        assertTrue(zkClient.exists(otherCollLockDir));
+      }
+    } finally {
+      server.shutdown();
+    }
+  }
+
+  /** A parent lock dir removed while the lock path is being created must not fail the lock. */
+  @Test
+  public void testParentRemovedWhileCreatingLockPath() throws Exception {
+    ZkTestServer server = new ZkTestServer(createTempDir("zkData"));
+    try {
+      server.run();
+      String root = "/lockTestCollectionRoot";
+      AtomicReference<String> shardLockDir = new AtomicReference<>();
+      AtomicBoolean removed = new AtomicBoolean();
+      try (SolrZkClient zkClient =
+          new SolrZkClient(
+              new SolrZkClient.Builder()
+                  .withUrl(server.getZkAddress())
+                  .withTimeout(TIMEOUT, TimeUnit.MILLISECONDS)) {
+            @Override
+            public String create(String path, byte[] data, CreateMode createMode)
+                throws KeeperException, InterruptedException {
+              if (path.equals(shardLockDir.get()) && removed.compareAndSet(false, true)) {
+                delete(parent(path), -1);
+              }
+              return super.create(path, data, createMode);
+            }
+          }) {
+        ZkDistributedCollectionLockFactory factory =
+            new ZkDistributedCollectionLockFactory(zkClient, root);
+        shardLockDir.set(
+            lockDir(
+                factory.createLock(
+                    true,
+                    CollectionParams.LockLevel.SHARD,
+                    COLLECTION_NAME,
+                    SHARD_NAME,
+                    null,
+                    null)));
+        zkClient.clean(root);
+
+        DistributedLock lock =
+            factory.createLock(
+                true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null, null);
+        assertTrue(removed.get());
+        assertTrue(lock.isAcquired());
+        lock.release();
+      }
+    } finally {
+      server.shutdown();
+    }
+  }
+
+  /** Lock creation gives up once the lock dir keeps disappearing on every attempt. */
+  @Test
+  public void testLockCreationGivesUpAfterMaxAttempts() throws Exception {
+    ZkTestServer server = new ZkTestServer(createTempDir("zkData"));
+    try {
+      server.run();
+      AtomicInteger lockNodeCreates = new AtomicInteger();
+      try (SolrZkClient zkClient =
+          new SolrZkClient(
+              new SolrZkClient.Builder()
+                  .withUrl(server.getZkAddress())
+                  .withTimeout(TIMEOUT, TimeUnit.MILLISECONDS)) {
+            @Override
+            public String create(String path, byte[] data, CreateMode createMode)
+                throws KeeperException, InterruptedException {
+              if (createMode == CreateMode.EPHEMERAL_SEQUENTIAL
+                  && lockNodeCreates.incrementAndGet()
+                      <= ZkDistributedLockFactory.MAX_CREATE_ATTEMPTS) {
+                throw new KeeperException.NoNodeException(path);
+              }
+              return super.create(path, data, createMode);
+            }
+          }) {
+        ZkDistributedCollectionLockFactory factory =
+            new ZkDistributedCollectionLockFactory(zkClient, "/lockTestCollectionRoot");
+        SolrException e =
+            expectThrows(
+                SolrException.class,
+                () ->
+                    factory.createLock(
+                        true,
+                        CollectionParams.LockLevel.COLLECTION,
+                        COLLECTION_NAME,
+                        null,
+                        null,
+                        null));
+        assertTrue(e.getCause() instanceof KeeperException.NoNodeException);
+        assertEquals(ZkDistributedLockFactory.MAX_CREATE_ATTEMPTS, lockNodeCreates.get());
+      }
+    } finally {
+      server.shutdown();
+    }
+  }
+
+  /** Asserts every node between the lock and {@code root} is a container. */
+  private static void assertLockDirsAreContainers(
+      ZkTestServer server, DistributedLock lock, String root) {
+    for (String dir = parent(lock.getLockId()); !dir.equals(root); dir = parent(dir)) {
+      assertTrue(
+          dir + " should be a container node",
+          server.getZKDatabase().getDataTree().getContainers().contains(dir));
+    }
+  }
+
+  /** Releases the lock and returns the dir it was created in. */
+  private static String lockDir(DistributedLock lock) {
+    lock.release();
+    return parent(lock.getLockId());
+  }
+
+  private static String parent(String path) {
+    return path.substring(0, path.lastIndexOf('/'));
+  }
+
   private void monothreadedCollectionTests(DistributedCollectionLockFactory factory) {
     // Collection level locks
     DistributedLock collRL1 =
         factory.createLock(
-            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null);
+            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null, null);
     assertTrue("collRL1 should have been acquired", collRL1.isAcquired());
 
     DistributedLock collRL2 =
         factory.createLock(
-            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null);
+            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null, null);
     assertTrue("collRL1 should have been acquired", collRL2.isAcquired());
 
     DistributedLock collWL3 =
         factory.createLock(
-            true, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null);
+            true, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null, null);
     assertFalse(
         "collWL3 should not have been acquired, due to collRL1 and collRL2", collWL3.isAcquired());
 
@@ -100,7 +348,7 @@ public class ZkDistributedLockTest extends SolrTestCaseJ4 {
 
     DistributedLock collRL4 =
         factory.createLock(
-            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null);
+            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null, null);
     assertFalse(
         "collRL4 should not have been acquired, due to collWL3 locking the collection",
         collRL4.isAcquired());
@@ -110,14 +358,14 @@ public class ZkDistributedLockTest extends SolrTestCaseJ4 {
     // should see no impact.
     DistributedLock shardWL5 =
         factory.createLock(
-            true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null);
+            true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null, null);
     assertTrue(
         "shardWL5 should have been acquired, there is no lock on that shard",
         shardWL5.isAcquired());
 
     DistributedLock shardWL6 =
         factory.createLock(
-            true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null);
+            true, CollectionParams.LockLevel.SHARD, COLLECTION_NAME, SHARD_NAME, null, null);
     assertFalse(
         "shardWL6 should not have been acquired, shardWL5 is locking that shard",
         shardWL6.isAcquired());
@@ -125,12 +373,22 @@ public class ZkDistributedLockTest extends SolrTestCaseJ4 {
     // Get a lock on a Replica. Again this is independent of collection or shard level
     DistributedLock replicaRL7 =
         factory.createLock(
-            false, CollectionParams.LockLevel.REPLICA, COLLECTION_NAME, SHARD_NAME, REPLICA_NAME);
+            false,
+            CollectionParams.LockLevel.REPLICA,
+            COLLECTION_NAME,
+            SHARD_NAME,
+            REPLICA_NAME,
+            null);
     assertTrue("replicaRL7 should have been acquired", replicaRL7.isAcquired());
 
     DistributedLock replicaWL8 =
         factory.createLock(
-            true, CollectionParams.LockLevel.REPLICA, COLLECTION_NAME, SHARD_NAME, REPLICA_NAME);
+            true,
+            CollectionParams.LockLevel.REPLICA,
+            COLLECTION_NAME,
+            SHARD_NAME,
+            REPLICA_NAME,
+            null);
     assertFalse(
         "replicaWL8 should not have been acquired, replicaRL7 is read locking that replica",
         replicaWL8.isAcquired());
@@ -164,13 +422,13 @@ public class ZkDistributedLockTest extends SolrTestCaseJ4 {
     // Acquiring right away a read lock
     DistributedLock readLock =
         factory.createLock(
-            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null);
+            false, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null, null);
     assertTrue("readLock should have been acquired", readLock.isAcquired());
 
     // And now creating a write lock, that can't be acquired just yet, because of the read lock
     DistributedLock writeLock =
         factory.createLock(
-            true, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null);
+            true, CollectionParams.LockLevel.COLLECTION, COLLECTION_NAME, null, null, null);
     assertFalse("writeLock should not have been acquired", writeLock.isAcquired());
 
     // Wait for acquisition of the write lock on another thread (and be notified via a latch)

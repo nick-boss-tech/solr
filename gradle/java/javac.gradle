@@ -17,10 +17,20 @@
 
 // Configure Java project defaults.
 
+// Projects that compile free of deprecation warnings and so can keep -Xlint:deprecation on.
+// Everywhere else javac prints an unsuppressable "uses or overrides a deprecated API" note
+// instead; move a project here once its warnings are gone.
+def deprecationLintProjects = [
+    ":solr:api",
+    ":solr:solrj",
+]
+
 allprojects {
   plugins.withType(JavaPlugin) {
-    sourceCompatibility = project.minJavaVersion
-    targetCompatibility = project.minJavaVersion
+    java {
+      sourceCompatibility = project.minJavaVersion
+      targetCompatibility = project.minJavaVersion
+    }
     // Use 'release' flag instead of 'source' and 'target'
     tasks.withType(JavaCompile) {
       compileTestJava {
@@ -36,30 +46,32 @@ allprojects {
     tasks.withType(JavaCompile) {
       options.encoding = "UTF-8"
       options.compilerArgs += [
-        "-Xlint:-deprecation",
-        "-Xlint:-serial",
-        "-Xlint:cast",
-        "-Xlint:classfile",
-        "-Xlint:dep-ann",
-        "-Xlint:divzero",
-        "-Xlint:empty",
-        "-Xlint:fallthrough",
-        "-Xlint:finally",
-        "-Xlint:options",
-        "-Xlint:overrides",
-        "-Xlint:processing",
-        "-Xlint:rawtypes",
-        "-Xlint:static",
-        "-Xlint:try",
-        "-Xlint:unchecked",
-        "-Xlint:varargs",
-        "-Xdoclint:all/protected",
-        "-Xdoclint:-missing",
-        "-Xdoclint:-accessibility",
-        "-Xlint:synchronization",
-        "-Xlint:text-blocks",
-        "-proc:none",  // proc:none was added because of LOG4J2-1925 / JDK-8186647
-        "-Xlint:removal"
+          deprecationLintProjects.contains(project.path) ? "-Xlint:deprecation" : "-Xlint:-deprecation",
+          "-Xlint:-serial",
+          "-Xlint:cast",
+          "-Xlint:classfile",
+          "-Xlint:dep-ann",
+          "-Xlint:divzero",
+          "-Xlint:empty",
+          "-Xlint:fallthrough",
+          "-Xlint:finally",
+          "-Xlint:options",
+          "-Xlint:overrides",
+          "-Xlint:processing",
+          "-Xlint:rawtypes",
+          "-Xlint:static",
+          "-Xlint:try",
+          "-Xlint:unchecked",
+          "-Xlint:varargs",
+          "-Xdoclint:all/protected",
+          "-Xdoclint:-missing",
+          "-Xdoclint:-accessibility",
+          "-Xlint:synchronization",
+          "-Xlint:text-blocks",
+          "-proc:none",  // proc:none was added because of LOG4J2-1925 / JDK-8186647
+          "-Xlint:removal",
+          "-Xlint:lossy-conversions",
+          "--should-stop=ifError=FLOW" // error-prone 2.41
       ]
 
       if (propertyOrDefault("javac.failOnWarnings", true).toBoolean()) {
@@ -72,7 +84,7 @@ allprojects {
 configure(project(":solr:benchmark")) {
   plugins.withType(JavaPlugin) {
     tasks.named('compileJava').configure {
-      options.compilerArgs -= [ "-Werror", "-proc:none" ]
+      options.compilerArgs -= ["-Werror", "-proc:none"]
       options.compilerArgs += "-Xlint:none"
     }
   }

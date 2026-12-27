@@ -35,18 +35,17 @@ The default `solr.xml` file is found in `$SOLR_TIP/server/solr/solr.xml` and loo
   <int name="maxBooleanClauses">${solr.max.booleanClauses:1024}</int>
   <str name="sharedLib">${solr.sharedLib:}</str>
   <str name="modules">${solr.modules:}</str>
-  <str name="allowPaths">${solr.allowPaths:}</str>
-  <str name="allowUrls">${solr.allowUrls:}</str>
+  <str name="allowPaths">${solr.security.allow.paths:}</str>
+  <str name="allowUrls">${solr.security.allow.urls:}</str>
+  <str name="allowZkHosts">${solr.security.allow.zk.hosts:}</str>
   <str name="hideStackTrace">${solr.hideStackTrace:false}</str>
 
   <solrcloud>
 
-    <str name="host">${host:}</str>
+    <str name="host">${solr.host.advertise:}</str>
     <int name="hostPort">${solr.port.advertise:0}</int>
 
-    <bool name="genericCoreNodeNames">${genericCoreNodeNames:true}</bool>
-
-    <int name="zkClientTimeout">${zkClientTimeout:30000}</int>
+    <int name="zkClientTimeout">${solr.zookeeper.client.timeout:30000}</int>
     <int name="distribUpdateSoTimeout">${distribUpdateSoTimeout:600000}</int>
     <int name="distribUpdateConnTimeout">${distribUpdateConnTimeout:60000}</int>
     <str name="zkCredentialsProvider">${zkCredentialsProvider:org.apache.solr.common.cloud.DefaultZkCredentialsProvider}</str>
@@ -65,16 +64,12 @@ The default `solr.xml` file is found in `$SOLR_TIP/server/solr/solr.xml` and loo
     <int name="connTimeout">${connTimeout:60000}</int>
   </shardHandlerFactory>
 
-  <metrics enabled="${metricsEnabled:true}">
-    <!--reporter name="jmx_metrics" group="core" class="org.apache.solr.metrics.reporters.SolrJmxReporter"/-->
-  </metrics>
-
 </solr>
 ----
 
 As you can see, the discovery Solr configuration is "SolrCloud friendly".
 However, the presence of the `<solrcloud>` element does _not_ mean that the Solr instance is running in SolrCloud mode.
-Unless the `-DzkHost` or `-DzkRun` are specified at startup time, this section is ignored.
+Unless the `-DzkHost` or `-Dsolr.zookeeper.server.enabled=true` are specified at startup time, this section is ignored.
 
 == Solr.xml Parameters
 
@@ -84,6 +79,7 @@ Unless the `-DzkHost` or `-DzkRun` are specified at startup time, this section i
 There are no attributes that you can specify in the `<solr>` tag, which is the root element of `solr.xml`.
 The tables below list the child nodes of each XML element in `solr.xml`.
 
+[[configsetservice]]
 `configSetService`::
 +
 [%autowidth,frame=none]
@@ -96,7 +92,19 @@ This attribute does not need to be set.
 If used, this attribute should be set to the FQN (Fully qualified name) of a class that inherits from `ConfigSetService`, and you must provide a constructor with one parameter of type `org.apache.solr.core.CoreContainer`.
 For example, `<str name="configSetService">com.myorg.CustomConfigSetService</str>`.
 +
-If this attribute isn't set, Solr uses the default `configSetService`, with zookeeper aware of `org.apache.solr.cloud.ZkConfigSetService`, without zookeeper aware of `org.apache.solr.core.FileSystemConfigSetService`.
+The default is `org.apache.solr.cloud.ZkConfigSetService` in SolrCloud or `org.apache.solr.core.FileSystemConfigSetService` otherwise.
+The latter also works in SolrCloud; see xref:config-sets.adoc#configsets-on-the-file-system[Configsets on the File System].
+
+[[configsetbasedir]]
+`configSetBaseDir`::
++
+[%autowidth,frame=none]
+|===
+|Optional |Default: `$SOLR_HOME/configsets`
+|===
++
+The directory under which configsets can be found when using `FileSystemConfigSetService`.
+It isn't used by the SolrCloud default, `ZkConfigSetService`.
 
 `adminHandler`::
 +
@@ -223,15 +231,6 @@ If used, this attribute should be set to the FQN (fully qualified name) of a cla
 This service is used when Solr is starting to prioritize which cores should be loaded first.
 For example, `<str name="coresLocator">com.myorg.CustomCoresLocator</str>` would configure a custom core sorter.
 
-`managementPath`::
-+
-[%autowidth,frame=none]
-|===
-|Optional |Default: none
-|===
-+
-Currently non-operational.
-
 `sharedLib`::
 +
 [%autowidth,frame=none]
@@ -285,8 +284,26 @@ When running Solr as a user-managed cluster and using the `shards` parameter, a 
 +
 In SolrCloud mode, the allow-list is automatically configured to include all live nodes in the cluster.
 +
-The allow-list can also be configured with the `solr.allowUrls` system property in `solr.in.sh` / `solr.in.cmd`.
-If you need to disable this feature for backwards compatibility, you can set the system property `solr.disable.allowUrls=true`.
+The allow-list can also be configured with the `solr.security.allow.urls` system property in `solr.in.sh` / `solr.in.cmd`.
+If you need to disable this feature for backwards compatibility, you can set the system property `solr.security.allow.urls.enabled=false`.
+
+[#allow-zk-hosts]
+`allowZkHosts`::
++
+[%autowidth,frame=none]
+|===
+|Optional |Default: none
+|===
++
+Comma-separated list of ZooKeeper connection strings of other SolrCloud clusters that may be passed as a `zkHost` (or ZooKeeper-based `solrConnection`) parameter to features that fetch data from another cluster, such as cross-collection join and streaming expressions.
+The local SolrCloud ZooKeeper ensemble is always allowed and need not be listed.
+Solr in standalone (non-SolrCloud) mode does not allow any `zkHost`.
++
+Matching is character-for-character against the full connection string -- e.g. `zk1:2181,zk2:2181,zk3:2181/solr` is a different value from `zk1:2181,zk2:2181,zk3:2181` or from the same hosts in a different order.
+The local ensemble's value includes any chroot suffix configured at startup: if Solr was started with `-DzkHost=zk1:2181/solr`, then `zkHost="zk1:2181/solr"` is allowed but `zkHost="zk1:2181"` is not unless listed.
+A value that is not allowed is rejected with an error mentioning `allowZkHosts`.
++
+The allow-list can also be configured with the `solr.security.allow.zk.hosts` system property in `solr.in.sh` / `solr.in.cmd`.
 
 `hideStackTrace`::
 +
@@ -307,25 +324,6 @@ When this attribute is set to `true`, Solr will not return any stack traces in t
 This attribute, when set to `true`, ensures that the multiple cores pointing to the same Schema resource file will be referring to the same IndexSchema Object.
 Sharing the IndexSchema Object makes loading the core faster.
 If you use this feature, make sure that no core-specific property is used in your Schema file.
-
-`transientCacheSize`::
-+
-[%autowidth,frame=none]
-|===
-|Optional |Default: none
-|===
-+
-*Deprecated as of 9.2.*
-Defines how many Solr cores with `transient=true` that can be loaded before unloading an unused core for one that is needed.
-
-`configSetBaseDir`::
-+
-[%autowidth,frame=none]
-|===
-|Optional |Default: `$SOLR_HOME/configsets`
-|===
-+
-The directory under which configsets for Solr cores can be found.
 
 [[global-maxbooleanclauses]]
 `maxBooleanClauses`::
@@ -367,7 +365,7 @@ By default, Solr will hide all basicAuth, AWS, ZK or SSL secret sysProps. It wil
 === The <solrcloud> Element
 
 This element defines several parameters that relate so SolrCloud.
-This section is ignored unless the Solr instance is started with either `-DzkRun` or `-DzkHost`
+This section is ignored unless the Solr instance is started with either `-Dsolr.zookeeper.server.enabled=TRUE` or `-DzkHost`
 
 `distribUpdateConnTimeout`::
 +
@@ -409,7 +407,7 @@ For example, if the Solr node is running behind a proxy or in a cloud environmen
 `hostPort` is the port that the Solr instance wants other nodes to contact it at.
 +
 In the default `solr.xml` file, this is set to `${solr.port.advertise:0}`.
-If no port is passed via the `solr.xml` (i.e., `0`), then Solr will default to the port that jetty is listening on, defined by `${jetty.port}`.
+If no port is passed via the `solr.xml` (i.e., `0`), then Solr will default to the port that jetty is listening on, defined by `${solr.port.listen}`.
 
 `leaderVoteWait`::
 +
@@ -449,16 +447,6 @@ It is used with SolrCloud.
 |===
 +
 In SolrCloud mode, the URL of the ZooKeeper host that Solr should use for cluster state information.
-
-`genericCoreNodeNames`::
-+
-[%autowidth,frame=none]
-|===
-|Optional |Default: none
-|===
-+
-If `true`, node names are not based on the address of the node, but on a generic name that identifies the core.
-When a different machine takes over serving that core things will be much easier to understand.
 
 `zkCredentialsProvider`, `zkACLProvider` & `zkCredentialsInjector`::
 +
@@ -557,7 +545,7 @@ Custom shard handlers are also supported and should be referenced in `solr.xml` 
 
 Sub-elements of `<shardHandlerFactory>` may vary in the case of custom shard handlers, but both `HttpShardHandlerFactory` and `ParallelShardHandlerFactory` support the following configuration options:
 
-`socketTimeout`::
+[[sockettimeout]]`socketTimeout`::
 +
 [%autowidth,frame=none]
 |===
@@ -566,6 +554,9 @@ Sub-elements of `<shardHandlerFactory>` may vary in the case of custom shard han
 +
 The read timeout for intra-cluster query and administrative requests.
 The default is the same as the `distribUpdateSoTimeout` specified in the `<solrcloud>` section.
++
+It is recommended to set this value to be larger than any xref:query-guide:common-query-parameters.adoc#timeallowed-parameter[`timeAllowed`] query parameter used to allow  xref:query-guide:common-query-parameters.adoc#timeallowed-parameter[`timeAllowed`]  to gracefully finish the request processing and return partial results before the coordinator gives up on the request.
+
 
 `connTimeout`::
 +
@@ -584,7 +575,8 @@ Defaults to the `distribUpdateConnTimeout` specified in the `<solrcloud>` sectio
 |Optional |Default: none
 |===
 +
-The URL scheme to be used in distributed search.
+The URL scheme to be used in distributed search and other inter-node communication.
+Note: this is obsoleted by the `solr.ssl.enabled` boolean system property.
 
 `maxConnectionsPerHost`::
 +
@@ -705,13 +697,6 @@ The `name` attribute is required and must be unique for each `clusterSingleton`.
 
 The `class` attribute should be set to the FQN (fully qualified name) of a class that extends `ClusterSingleton`.
 Sub-elements are specific to the implementation, `value1` is provided as an example here.
-
-=== The <metrics> Element
-
-The `<metrics>` element in `solr.xml` allows you to customize the metrics reported by Solr.
-You can define system properties that should not be returned, or define custom suppliers and reporters.
-
-If you would like to customize the metrics for your installation, see the xref:deployment-guide:metrics-reporting.adoc#metrics-configuration[Metrics Configuration] section.
 
 === The <caches> Element
 

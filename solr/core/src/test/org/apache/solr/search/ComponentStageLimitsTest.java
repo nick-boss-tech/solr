@@ -42,7 +42,7 @@ public class ComponentStageLimitsTest extends SolrCloudTestCase {
 
   private static Path createConfigSet() throws Exception {
     Path configSet = createTempDir();
-    copyMinConf(configSet.toFile());
+    copyMinConf(configSet);
     // insert an expensive search component
     Path solrConfig = configSet.resolve("conf/solrconfig.xml");
     Files.writeString(
@@ -90,7 +90,6 @@ public class ComponentStageLimitsTest extends SolrCloudTestCase {
   @AfterClass
   public static void tearDownClass() {
     TestInjection.cpuTimerDelayInjectedNS = null;
-    systemClearPropertySolrTestsMergePolicyFactory();
   }
 
   @Test

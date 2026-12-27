@@ -31,7 +31,6 @@ import java.lang.reflect.Modifier;
 import java.lang.reflect.ParameterizedType;
 import java.lang.reflect.Type;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -199,15 +198,19 @@ public class ContainerPluginsRegistry implements ClusterPropertiesListener, MapW
       if (e.getValue() == Diff.REMOVED) {
         ApiInfo apiInfo = currentPlugins.remove(e.getKey());
         if (apiInfo == null) continue;
-        listeners.forEach(listener -> listener.deleted(apiInfo));
-        for (ApiHolder holder : apiInfo.holders) {
-          Api old =
-              containerApiBag.unregister(
-                  holder.api.getEndPoint().method()[0],
-                  getActualPath(apiInfo, holder.api.getEndPoint().path()[0]));
-          if (old instanceof Closeable) {
-            closeWhileHandlingException((Closeable) old);
+        try {
+          listeners.forEach(listener -> listener.deleted(apiInfo));
+          for (ApiHolder holder : apiInfo.holders) {
+            Api old =
+                containerApiBag.unregister(
+                    holder.api.getEndPoint().method()[0],
+                    getActualPath(apiInfo, holder.api.getEndPoint().path()[0]));
+            if (old instanceof Closeable) {
+              closeWhileHandlingException((Closeable) old);
+            }
           }
+        } finally {
+          closeInstance(apiInfo);
         }
       } else {
         // ADDED or UPDATED
@@ -222,6 +225,7 @@ public class ContainerPluginsRegistry implements ClusterPropertiesListener, MapW
           apiInfo.init();
         } catch (Exception exp) {
           log.error("Cannot install apiInfo ", exp);
+          closeInstance(apiInfo);
           continue;
         }
         if (e.getValue() == Diff.ADDED) {
@@ -240,24 +244,31 @@ public class ContainerPluginsRegistry implements ClusterPropertiesListener, MapW
             containerApiBag.register(holder, getTemplateVars(apiInfo.info));
           }
           final ApiInfo apiInfoFinal = apiInfo;
-          listeners.forEach(listener -> listener.modified(old, apiInfoFinal));
-          if (old != null) {
-            // this is an update of the plugin. But, it is possible that
-            // some paths are remved in the newer version of the plugin
-            for (ApiHolder oldHolder : old.holders) {
-              if (apiInfo.get(oldHolder.api.getEndPoint()) == null) {
-                // there was a path in the old plugin which is not present in the new one
-                containerApiBag.unregister(
-                    oldHolder.getMethod(), getActualPath(old, oldHolder.getPath()));
+          try {
+            listeners.forEach(listener -> listener.modified(old, apiInfoFinal));
+            if (old != null) {
+              // this is an update of the plugin. But, it is possible that
+              // some paths are remved in the newer version of the plugin
+              for (ApiHolder oldHolder : old.holders) {
+                if (apiInfo.get(oldHolder.api.getEndPoint()) == null) {
+                  // there was a path in the old plugin which is not present in the new one
+                  containerApiBag.unregister(
+                      oldHolder.getMethod(), getActualPath(old, oldHolder.getPath()));
+                }
               }
             }
-            if (old instanceof Closeable) {
-              // close the old instance of the plugin
-              closeWhileHandlingException((Closeable) old);
-            }
+          } finally {
+            // close the old instance of the plugin
+            closeInstance(old);
           }
         }
       }
+    }
+  }
+
+  private static void closeInstance(ApiInfo apiInfo) {
+    if (apiInfo != null && apiInfo.instance instanceof Closeable closeable) {
+      closeWhileHandlingException(closeable);
     }
   }
 
@@ -335,7 +346,7 @@ public class ContainerPluginsRegistry implements ClusterPropertiesListener, MapW
             coreContainer.getPackageLoader().getPackageVersion(pkg, info.version);
         if (ver.isEmpty()) {
           // may be we are a bit early. Do a refresh and try again
-          coreContainer.getPackageLoader().getPackageAPI().refreshPackages(null);
+          coreContainer.getPackageLoader().getPackageStore().refreshPackages(null);
           ver = coreContainer.getPackageLoader().getPackageVersion(pkg, info.version);
         }
         if (ver.isEmpty()) {
@@ -424,7 +435,7 @@ public class ContainerPluginsRegistry implements ClusterPropertiesListener, MapW
         throw new RuntimeException("Must have a no-arg constructor or CoreContainer constructor ");
       }
       Map<String, Object> config =
-          (Map<String, Object>) holder.original.getOrDefault("config", Collections.emptyMap());
+          (Map<String, Object>) holder.original.getOrDefault("config", Map.of());
       configure(instance, config, holder.meta);
       if (instance instanceof ResourceLoaderAware) {
         try {

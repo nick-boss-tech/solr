@@ -16,13 +16,14 @@
  */
 package org.apache.solr.cloud;
 
-import java.io.IOException;
-import org.apache.solr.client.solrj.SolrServerException;
+import java.util.Map;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.Slice;
 import org.apache.solr.common.cloud.Slice.State;
+import org.apache.solr.common.cloud.ZkStateReader;
+import org.apache.solr.common.util.NamedList;
 import org.apache.solr.util.FileUtils;
 import org.junit.After;
 import org.junit.Before;
@@ -54,6 +55,8 @@ public class DeleteShardTest extends SolrCloudTestCase {
     DocCollection state = getCollectionState(collection);
     assertEquals(State.ACTIVE, state.getSlice("shard1").getState());
     assertEquals(State.ACTIVE, state.getSlice("shard2").getState());
+    assertShardMetadata(collection, "shard1", true);
+    assertShardMetadata(collection, "shard2", true);
 
     // Can't delete an ACTIVE shard
     expectThrows(
@@ -67,15 +70,45 @@ public class DeleteShardTest extends SolrCloudTestCase {
     // Can delete an INACTIVE shard
     CollectionAdminRequest.deleteShard(collection, "shard1").process(cluster.getSolrClient());
     waitForState("Expected 'shard1' to be removed", collection, c -> c.getSlice("shard1") == null);
+    assertShardMetadata(collection, "shard1", false);
 
     // Can delete a shard under construction
     setSliceState(collection, "shard2", Slice.State.CONSTRUCTION);
     CollectionAdminRequest.deleteShard(collection, "shard2").process(cluster.getSolrClient());
     waitForState("Expected 'shard2' to be removed", collection, c -> c.getSlice("shard2") == null);
+    assertShardMetadata(collection, "shard2", false);
   }
 
   @Test
-  public void testDirectoryCleanupAfterDeleteShard() throws IOException, SolrServerException {
+  public void deleteShardReportsEachReplicaOnce() throws Exception {
+    final String collection = "deleteShardTwoReplicas";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 2);
+    setSliceState(collection, "shard1", Slice.State.INACTIVE);
+
+    NamedList<Object> response =
+        CollectionAdminRequest.deleteShard(collection, "shard1")
+            .process(cluster.getSolrClient())
+            .getResponse();
+    waitForState("Expected 'shard1' to be removed", collection, c -> c.getSlice("shard1") == null);
+
+    assertNull("unexpected failure in " + response, response.get("failure"));
+    assertEquals("one success entry in " + response, 1, countEntries(response, "success"));
+    Map<?, ?> success = (Map<?, ?>) response.get("success");
+    assertEquals("one entry per deleted replica in " + success, 2, success.size());
+  }
+
+  private static int countEntries(NamedList<?> list, String key) {
+    int count = 0;
+    for (Map.Entry<String, ?> entry : list) {
+      if (key.equals(entry.getKey())) count++;
+    }
+    return count;
+  }
+
+  @Test
+  public void testDirectoryCleanupAfterDeleteShard() throws Exception {
 
     final String collection = "deleteshard_test";
     CollectionAdminRequest.createCollectionWithImplicitRouter(collection, "conf", "a,b,c", 1)
@@ -113,8 +146,8 @@ public class DeleteShardTest extends SolrCloudTestCase {
     waitForState("Expected 'b' to be removed", collection, c -> c.getSlice("b") == null);
 
     assertEquals(1, getCollectionState(collection).getActiveSlices().size());
-    assertTrue("Instance directory still exists", FileUtils.fileExists(coreStatus.instanceDir));
-    assertTrue("Data directory still exists", FileUtils.fileExists(coreStatus.dataDir));
+    assertTrue("Instance directory not deleted", FileUtils.fileExists(coreStatus.instanceDir));
+    assertTrue("Data directory not deleted", FileUtils.fileExists(coreStatus.dataDir));
   }
 
   private void setSliceState(String collectionName, String shardId, Slice.State state)
@@ -124,5 +157,25 @@ public class DeleteShardTest extends SolrCloudTestCase {
         "Expected shard " + shardId + " to be in state " + state,
         collectionName,
         c -> c.getSlice(shardId).getState() == state);
+  }
+
+  /** Check whether shard metadata exist in Zookeeper. */
+  private void assertShardMetadata(String collection, String sliceId, boolean shouldExist)
+      throws Exception {
+    String collectionRoot = ZkStateReader.COLLECTIONS_ZKNODE + "/" + collection;
+
+    String leaderElectPath = collectionRoot + "/leader_elect/" + sliceId;
+    assertEquals(shouldExist, cluster.getZkClient().exists(leaderElectPath));
+
+    String leaderPath = collectionRoot + "/leaders/" + sliceId;
+    assertEquals(shouldExist, cluster.getZkClient().exists(leaderPath));
+
+    String termPath = collectionRoot + "/terms/" + sliceId;
+    assertEquals(shouldExist, cluster.getZkClient().exists(termPath));
+
+    // Check if the shard name is present in any node under the collection root.
+    // This way, new/unexpected stuff could be detected.
+    String layout = cluster.getZkClient().listZnode(collectionRoot, true);
+    assertEquals(shouldExist, layout.contains(sliceId));
   }
 }

@@ -77,7 +77,7 @@ public abstract class TabularResponseWriter extends TextResponseWriter {
         fields.addAll(explicitReqFields);
       }
 
-      if (returnFields.wantsScore()) {
+      if (returnFields.returnsScore()) {
         fields.add("score");
       } else {
         fields.remove("score");
@@ -137,6 +137,9 @@ public abstract class TabularResponseWriter extends TextResponseWriter {
 
   @Override
   public void writeArray(String name, Iterator<?> val, boolean raw) throws IOException {}
+
+  @Override
+  public void writeArray(String name, Iterator<?> val, int size, boolean raw) throws IOException {}
 
   @Override
   public void writeDate(String name, Date val) throws IOException {

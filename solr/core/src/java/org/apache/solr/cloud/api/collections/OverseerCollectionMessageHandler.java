@@ -21,6 +21,8 @@ import static org.apache.solr.cloud.api.collections.CollectionHandlingUtils.logF
 import static org.apache.solr.common.cloud.ZkStateReader.COLLECTION_PROP;
 import static org.apache.solr.common.cloud.ZkStateReader.REPLICA_PROP;
 import static org.apache.solr.common.cloud.ZkStateReader.SHARD_ID_PROP;
+import static org.apache.solr.common.params.CollectionAdminParams.CALLING_LOCK_ID_HEADER;
+import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
 import static org.apache.solr.common.params.CommonParams.NAME;
 
 import java.io.IOException;
@@ -44,6 +46,7 @@ import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.params.CollectionParams.CollectionAction;
 import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.handler.component.HttpShardHandlerFactory;
@@ -112,7 +115,7 @@ public class OverseerCollectionMessageHandler implements OverseerMessageHandler,
   }
 
   @Override
-  public OverseerSolrResponse processMessage(ZkNodeProps message, String operation) {
+  public OverseerSolrResponse processMessage(ZkNodeProps message, String operation, Lock lock) {
     // sometimes overseer messages have the collection name in 'name' field, not 'collection'
     MDCLoggingContext.setCollection(
         message.getStr(COLLECTION_PROP) != null
@@ -122,12 +125,17 @@ public class OverseerCollectionMessageHandler implements OverseerMessageHandler,
     MDCLoggingContext.setReplica(message.getStr(REPLICA_PROP));
     log.debug("OverseerCollectionMessageHandler.processMessage : {} , {}", operation, message);
 
-    NamedList<Object> results = new NamedList<>();
+    NamedList<Object> results = new SimpleOrderedMap<>();
     try {
       CollectionAction action = getCollectionAction(operation);
       CollApiCmds.CollectionApiCommand command = commandMapper.getActionCommand(action);
       if (command != null) {
-        command.call(cloudManager.getClusterState(), message, results);
+        AdminCmdContext adminCmdContext =
+            new AdminCmdContext(action, message.getStr(ASYNC))
+                .withLockId(lock.id())
+                .withCallingLockId(message.getStr(CALLING_LOCK_ID_HEADER))
+                .withClusterState(cloudManager.getClusterState());
+        command.call(adminCmdContext, message, results);
       } else {
         throw new SolrException(ErrorCode.BAD_REQUEST, "Unknown operation:" + operation);
       }
@@ -179,7 +187,7 @@ public class OverseerCollectionMessageHandler implements OverseerMessageHandler,
    *     because it happens that a lock got released).
    */
   @Override
-  public Lock lockTask(ZkNodeProps message, long batchSessionId) {
+  public Lock lockTask(ZkNodeProps message, long batchSessionId, String callingLockId) {
     if (sessionId != batchSessionId) {
       // this is always called in the same thread.
       // Each batch is supposed to have a new taskBatch
@@ -191,9 +199,11 @@ public class OverseerCollectionMessageHandler implements OverseerMessageHandler,
     return lockSession.lock(
         getCollectionAction(message.getStr(Overseer.QUEUE_OPERATION)),
         Arrays.asList(
-            getTaskKey(message),
+            CollectionHandlingUtils.lockCollectionName(
+                message, getTaskKey(message), zkStateReader.getAliases()),
             message.getStr(ZkStateReader.SHARD_ID_PROP),
-            message.getStr(ZkStateReader.REPLICA_PROP)));
+            message.getStr(ZkStateReader.REPLICA_PROP)),
+        callingLockId);
   }
 
   @Override

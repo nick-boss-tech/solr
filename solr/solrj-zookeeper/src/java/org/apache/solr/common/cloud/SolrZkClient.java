@@ -30,7 +30,6 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
-import java.util.concurrent.atomic.LongAdder;
 import java.util.function.BiFunction;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -48,17 +47,13 @@ import org.apache.curator.retry.ExponentialBackoffRetry;
 import org.apache.curator.utils.ZKPaths;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.impl.SolrZkClientTimeout;
-import org.apache.solr.common.MapWriter;
 import org.apache.solr.common.SolrException;
-import org.apache.solr.common.annotation.JsonProperty;
 import org.apache.solr.common.util.Compressor;
 import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.IOUtils;
 import org.apache.solr.common.util.ObjectReleaseTracker;
-import org.apache.solr.common.util.ReflectMapWriter;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.apache.solr.common.util.StrUtils;
-import org.apache.solr.common.util.ZLibCompressor;
 import org.apache.zookeeper.CreateMode;
 import org.apache.zookeeper.KeeperException;
 import org.apache.zookeeper.KeeperException.NoNodeException;
@@ -84,23 +79,18 @@ public class SolrZkClient implements Closeable {
   private ExecutorService curatorSafeServiceExecutor;
   private CuratorFramework client;
 
-  private final ZkMetrics metrics = new ZkMetrics();
+  private static final SolrZKMetricsListener metricsListener = new SolrZKMetricsListener();
 
   private Compressor compressor;
   private int minStateByteLenForCompression;
 
-  // Allow method reference to return a reference to a functional interface (Mapwriter),
-  // rather than a reference to a ZkMetrics object
-  @SuppressWarnings("UnnecessaryMethodReference")
-  public MapWriter getMetrics() {
-    return metrics::writeMap;
+  // The metrics collector is shared across all SolrZkClient objects
+  public SolrZKMetricsListener getMetrics() {
+    return metricsListener;
   }
 
   private final ExecutorService zkCallbackExecutor =
       ExecutorUtil.newMDCAwareCachedThreadPool(new SolrNamedThreadFactory("zkCallback"));
-  private final ExecutorService zkConnectionListenerCallbackExecutor =
-      ExecutorUtil.newMDCAwareSingleThreadExecutor(
-          new SolrNamedThreadFactory("zkConnectionListenerCallback"));
 
   private volatile boolean isClosed = false;
   private int zkClientTimeout;
@@ -122,8 +112,6 @@ public class SolrZkClient implements Closeable {
         builder.zkClientConnectTimeout,
         builder.zkCredentialsProvider,
         builder.aclProvider,
-        builder.onReconnect,
-        builder.onDisconnect,
         builder.higherLevelIsClosed,
         builder.minStateByteLenForCompression,
         builder.compressor,
@@ -137,8 +125,6 @@ public class SolrZkClient implements Closeable {
       int clientConnectTimeout,
       ZkCredentialsProvider zkCredentialsProvider,
       ACLProvider aclProvider,
-      final OnReconnect onReconnect,
-      OnDisconnect onDisconnect,
       IsClosed higherLevelIsClosed,
       int minStateByteLenForCompression,
       Compressor compressor,
@@ -202,17 +188,14 @@ public class SolrZkClient implements Closeable {
             .authorization(zkCredentialsProvider.getCredentials())
             .retryPolicy(retryPolicy)
             .runSafeService(curatorSafeServiceExecutor)
+            .compressionProvider(
+                new SolrZkCompressionProvider(compressor, minStateByteLenForCompression))
+            .enableCompression()
             .build();
-    if (onReconnect != null) {
-      client
-          .getConnectionStateListenable()
-          .addListener(onReconnect, zkConnectionListenerCallbackExecutor);
-    }
-    if (onDisconnect != null) {
-      client
-          .getConnectionStateListenable()
-          .addListener(onDisconnect, zkConnectionListenerCallbackExecutor);
-    }
+    // This will collect metrics for foreground curator commands
+    client.getZookeeperClient().setTracerDriver(metricsListener);
+    // This will collect metrics for background curator commands
+    client.getCuratorListenable().addListener(metricsListener);
     client.start();
     try {
       if (!client.blockUntilConnected(clientConnectTimeout, TimeUnit.MILLISECONDS)) {
@@ -231,18 +214,6 @@ public class SolrZkClient implements Closeable {
     }
 
     assert ObjectReleaseTracker.track(this);
-    if (aclProvider == null) {
-      this.aclProvider = useDefaultCredsAndACLs ? createACLProvider() : new DefaultZkACLProvider();
-    } else {
-      this.aclProvider = aclProvider;
-    }
-
-    if (compressor == null) {
-      this.compressor = new ZLibCompressor();
-    } else {
-      this.compressor = compressor;
-    }
-    this.minStateByteLenForCompression = minStateByteLenForCompression;
   }
 
   public CuratorFramework getCuratorFramework() {
@@ -346,19 +317,17 @@ public class SolrZkClient implements Closeable {
     return client.getZookeeperClient().isConnected();
   }
 
-  public void delete(final String path, final int version, boolean retryOnConnLoss)
+  public void delete(final String path, final int version)
       throws InterruptedException, KeeperException {
     runWithCorrectThrows(
         "deleting znode", () -> client.delete().withVersion(version).forPath(path));
-    metrics.deletes.increment();
   }
 
   /**
    * Wraps the watcher so that it doesn't fire off ZK's event queue. In order to guarantee that a
    * watch object will only be triggered once for a given notification, users need to wrap their
-   * watcher using this method before calling {@link #exists(String, org.apache.zookeeper.Watcher,
-   * boolean)} or {@link #getData(String, org.apache.zookeeper.Watcher,
-   * org.apache.zookeeper.data.Stat, boolean)}.
+   * watcher using this method before calling {@link #exists(String, org.apache.zookeeper.Watcher)}
+   * or {@link #getData(String, org.apache.zookeeper.Watcher, org.apache.zookeeper.data.Stat)}.
    */
   public Watcher wrapWatcher(final Watcher watcher) {
     if (watcher == null || watcher instanceof ProcessWatchWithExecutor) return watcher;
@@ -379,43 +348,34 @@ public class SolrZkClient implements Closeable {
    * @throws InterruptedException If the server transaction is interrupted.
    * @throws IllegalArgumentException if an invalid path is specified
    */
-  public Stat exists(final String path, final Watcher watcher, boolean retryOnConnLoss)
+  public Stat exists(final String path, final Watcher watcher)
       throws KeeperException, InterruptedException {
     Stat result =
         runWithCorrectThrows(
             "checking exists",
             () -> client.checkExists().usingWatcher(wrapWatcher(watcher)).forPath(path));
-    metrics.existsChecks.increment();
     return result;
   }
 
   /** Returns true if path exists */
-  public Boolean exists(final String path, boolean retryOnConnLoss)
-      throws KeeperException, InterruptedException {
+  public Boolean exists(final String path) throws KeeperException, InterruptedException {
     Boolean result =
         runWithCorrectThrows("checking exists", () -> client.checkExists().forPath(path) != null);
-    metrics.existsChecks.increment();
     return result;
   }
 
   /** Returns children of the node at the path */
-  public List<String> getChildren(final String path, final Watcher watcher, boolean retryOnConnLoss)
+  public List<String> getChildren(final String path, final Watcher watcher)
       throws KeeperException, InterruptedException {
     List<String> result =
         runWithCorrectThrows(
             "getting children",
             () -> client.getChildren().usingWatcher(wrapWatcher(watcher)).forPath(path));
-
-    metrics.childFetches.increment();
-    if (result != null) {
-      metrics.cumulativeChildrenFetched.add(result.size());
-    }
     return result;
   }
 
   /** Returns children of the node at the path */
-  public List<String> getChildren(
-      final String path, final Watcher watcher, Stat stat, boolean retryOnConnLoss)
+  public List<String> getChildren(final String path, final Watcher watcher, Stat stat)
       throws KeeperException, InterruptedException {
     List<String> result =
         runWithCorrectThrows(
@@ -426,17 +386,11 @@ public class SolrZkClient implements Closeable {
                     .storingStatIn(stat)
                     .usingWatcher(wrapWatcher(watcher))
                     .forPath(path));
-
-    metrics.childFetches.increment();
-    if (result != null) {
-      metrics.cumulativeChildrenFetched.add(result.size());
-    }
     return result;
   }
 
   /** Returns node's data */
-  public byte[] getData(
-      final String path, final Watcher watcher, final Stat stat, boolean retryOnConnLoss)
+  public byte[] getData(final String path, final Watcher watcher, final Stat stat)
       throws KeeperException, InterruptedException {
     byte[] result =
         runWithCorrectThrows(
@@ -447,46 +401,21 @@ public class SolrZkClient implements Closeable {
                     .storingStatIn(stat)
                     .usingWatcher(wrapWatcher(watcher))
                     .forPath(path));
-    if (compressor.isCompressedBytes(result)) {
-      log.debug("Zookeeper data at path {} is compressed", path);
-      try {
-        result = compressor.decompressBytes(result);
-      } catch (Exception e) {
-        throw new SolrException(
-            SolrException.ErrorCode.SERVER_ERROR,
-            String.format(
-                Locale.ROOT, "Unable to decompress data at path: %s from zookeeper", path),
-            e);
-      }
-    }
-    metrics.reads.increment();
-    if (result != null) {
-      metrics.bytesRead.add(result.length);
-    }
     return result;
   }
 
-  public NodeData getNode(final String path, Watcher watcher, boolean retryOnConnLoss)
+  public NodeData getNode(final String path, Watcher watcher)
       throws KeeperException, InterruptedException {
     Stat stat = new Stat();
-    return new NodeData(stat, getData(path, watcher, stat, retryOnConnLoss));
+    return new NodeData(stat, getData(path, watcher, stat));
   }
 
   /** Returns node's state */
-  public Stat setData(final String path, byte data[], final int version, boolean retryOnConnLoss)
+  public Stat setData(final String path, final byte[] data, final int version)
       throws KeeperException, InterruptedException {
-    if (SolrZkClient.shouldCompressData(data, path, minStateByteLenForCompression)) {
-      // state.json should be compressed before being put to ZK
-      data = compressor.compressBytes(data);
-    }
-    final byte[] finalData = data;
     Stat result =
         runWithCorrectThrows(
-            "setting data", () -> client.setData().withVersion(version).forPath(path, finalData));
-    metrics.writes.increment();
-    if (data != null) {
-      metrics.bytesWritten.add(data.length);
-    }
+            "setting data", () -> client.setData().withVersion(version).forPath(path, data));
     return result;
   }
 
@@ -502,14 +431,14 @@ public class SolrZkClient implements Closeable {
       byte[] zkData = null;
       Stat s = new Stat();
       try {
-        if (exists(path, true)) {
-          zkData = getData(path, null, s, true);
+        if (exists(path)) {
+          zkData = getData(path, null, s);
           modified = editor.apply(s, zkData);
           if (modified == null) {
             // no change , no need to persist
             return;
           }
-          setData(path, modified, s.getVersion(), true);
+          setData(path, modified, s.getVersion());
           break;
         } else {
           modified = editor.apply(s, null);
@@ -517,7 +446,7 @@ public class SolrZkClient implements Closeable {
             // no change , no need to persist
             return;
           }
-          create(path, modified, CreateMode.PERSISTENT, true);
+          create(path, modified, CreateMode.PERSISTENT);
           break;
         }
       } catch (KeeperException.BadVersionException | KeeperException.NodeExistsException e) {
@@ -527,16 +456,11 @@ public class SolrZkClient implements Closeable {
   }
 
   /** Returns path of created node */
-  public String create(
-      final String path, final byte[] data, final CreateMode createMode, boolean retryOnConnLoss)
+  public String create(final String path, final byte[] data, final CreateMode createMode)
       throws KeeperException, InterruptedException {
     String result =
         runWithCorrectThrows(
             "creating znode", () -> client.create().withMode(createMode).forPath(path, data));
-    metrics.writes.increment();
-    if (data != null) {
-      metrics.bytesWritten.add(data.length);
-    }
     return result;
   }
 
@@ -545,21 +469,12 @@ public class SolrZkClient implements Closeable {
    *
    * @param stat Output argument that captures created node details
    */
-  public String create(
-      final String path,
-      final byte[] data,
-      final CreateMode createMode,
-      boolean retryOnConnLoss,
-      Stat stat)
+  public String create(final String path, final byte[] data, final CreateMode createMode, Stat stat)
       throws KeeperException, InterruptedException {
     String result =
         runWithCorrectThrows(
             "creating znode",
             () -> client.create().storingStatIn(stat).withMode(createMode).forPath(path, data));
-    metrics.writes.increment();
-    if (data != null) {
-      metrics.bytesWritten.add(data.length);
-    }
     return result;
   }
 
@@ -569,29 +484,35 @@ public class SolrZkClient implements Closeable {
    * <p>e.g. If <code>path=/solr/group/node</code> and none of the nodes, solr, group, node exist,
    * each will be created.
    */
-  public void makePath(String path, boolean retryOnConnLoss)
-      throws KeeperException, InterruptedException {
-    makePath(path, null, CreateMode.PERSISTENT, retryOnConnLoss);
+  public void makePath(String path) throws KeeperException, InterruptedException {
+    makePath(path, null, CreateMode.PERSISTENT);
   }
 
-  public void makePath(String path, boolean failOnExists, boolean retryOnConnLoss)
+  public void makePath(String path, boolean failOnExists)
       throws KeeperException, InterruptedException {
-    makePath(path, null, CreateMode.PERSISTENT, null, failOnExists, retryOnConnLoss, 0);
+    makePath(path, null, CreateMode.PERSISTENT, null, failOnExists, 0);
   }
 
-  public void makePath(String path, byte[] data, boolean failOnExists, boolean retryOnConnLoss)
+  /**
+   * Creates the path in ZooKeeper, creating each node as necessary.
+   *
+   * @param data to set on the last zkNode
+   * @param failOnExists if {@code true}, fail if the last zkNode already exists; if {@code false},
+   *     an existing zkNode's data is overwritten instead, making this a safe create-or-update
+   */
+  public void makePath(String path, byte[] data, boolean failOnExists)
+      throws KeeperException, InterruptedException {
+    makePath(path, data, CreateMode.PERSISTENT, null, failOnExists, 0);
+  }
+
+  public void makePath(String path, Path data)
       throws IOException, KeeperException, InterruptedException {
-    makePath(path, data, CreateMode.PERSISTENT, null, failOnExists, retryOnConnLoss, 0);
+    makePath(path, Files.readAllBytes(data));
   }
 
-  public void makePath(String path, Path data, boolean retryOnConnLoss)
-      throws IOException, KeeperException, InterruptedException {
-    makePath(path, Files.readAllBytes(data), retryOnConnLoss);
-  }
-
-  public void makePath(String path, CreateMode createMode, boolean retryOnConnLoss)
+  public void makePath(String path, CreateMode createMode)
       throws KeeperException, InterruptedException {
-    makePath(path, null, createMode, retryOnConnLoss);
+    makePath(path, null, createMode);
   }
 
   /**
@@ -599,9 +520,8 @@ public class SolrZkClient implements Closeable {
    *
    * @param data to set on the last zkNode
    */
-  public void makePath(String path, byte[] data, boolean retryOnConnLoss)
-      throws KeeperException, InterruptedException {
-    makePath(path, data, CreateMode.PERSISTENT, retryOnConnLoss);
+  public void makePath(String path, byte[] data) throws KeeperException, InterruptedException {
+    makePath(path, data, CreateMode.PERSISTENT);
   }
 
   /**
@@ -612,9 +532,22 @@ public class SolrZkClient implements Closeable {
    *
    * @param data to set on the last zkNode
    */
-  public void makePath(String path, byte[] data, CreateMode createMode, boolean retryOnConnLoss)
+  public void makePath(String path, byte[] data, CreateMode createMode)
       throws KeeperException, InterruptedException {
-    makePath(path, data, createMode, null, retryOnConnLoss);
+    makePath(path, data, createMode, null);
+  }
+
+  /**
+   * Creates the path in ZooKeeper, creating each node as necessary.
+   *
+   * <p>e.g. If <code>path=/solr/group/node</code> and none of the nodes, solr, group, node exist,
+   * each will be created.
+   *
+   * @param data to set on the last zkNode
+   */
+  public void makePath(String path, byte[] data, CreateMode createMode, Watcher watcher)
+      throws KeeperException, InterruptedException {
+    makePath(path, data, createMode, watcher, true, 0);
   }
 
   /**
@@ -626,28 +559,9 @@ public class SolrZkClient implements Closeable {
    * @param data to set on the last zkNode
    */
   public void makePath(
-      String path, byte[] data, CreateMode createMode, Watcher watcher, boolean retryOnConnLoss)
+      String path, byte[] data, CreateMode createMode, Watcher watcher, boolean failOnExists)
       throws KeeperException, InterruptedException {
-    makePath(path, data, createMode, watcher, true, retryOnConnLoss, 0);
-  }
-
-  /**
-   * Creates the path in ZooKeeper, creating each node as necessary.
-   *
-   * <p>e.g. If <code>path=/solr/group/node</code> and none of the nodes, solr, group, node exist,
-   * each will be created.
-   *
-   * @param data to set on the last zkNode
-   */
-  public void makePath(
-      String path,
-      byte[] data,
-      CreateMode createMode,
-      Watcher watcher,
-      boolean failOnExists,
-      boolean retryOnConnLoss)
-      throws KeeperException, InterruptedException {
-    makePath(path, data, createMode, watcher, failOnExists, retryOnConnLoss, 0);
+    makePath(path, data, createMode, watcher, failOnExists, 0);
   }
 
   /**
@@ -658,8 +572,6 @@ public class SolrZkClient implements Closeable {
    *
    * <p>skipPathParts will force the call to fail if the first skipPathParts do not exist already.
    *
-   * <p>Note: retryOnConnLoss is no longer respected at all and is ignored
-   *
    * <p>Note: if failOnExists == false then we will always overwrite the existing data with the
    * given data
    */
@@ -669,23 +581,12 @@ public class SolrZkClient implements Closeable {
       CreateMode createMode,
       Watcher watcher,
       boolean failOnExists,
-      boolean retryOnConnLoss,
       int skipPathParts)
       throws KeeperException, InterruptedException {
     log.debug("makePath: {}", path);
     var createBuilder = client.create();
     if (!failOnExists) {
       createBuilder.orSetData();
-    }
-
-    if (SolrZkClient.shouldCompressData(data, path, minStateByteLenForCompression)) {
-      // state.json should be compressed before being put to ZK
-      data = compressor.compressBytes(data);
-    }
-
-    metrics.writes.increment();
-    if (data != null) {
-      metrics.bytesWritten.add(data.length);
     }
 
     if (path.startsWith("/")) {
@@ -737,7 +638,7 @@ public class SolrZkClient implements Closeable {
           } catch (KeeperException.NodeExistsException e) {
             // There can be a race exception when this is called in parallel
             if (!failOnExists) {
-              setData(finalPath, finalData, true);
+              setData(finalPath, finalData);
             } else {
               throw e;
             }
@@ -746,10 +647,9 @@ public class SolrZkClient implements Closeable {
         });
   }
 
-  public void makePath(
-      String zkPath, CreateMode createMode, Watcher watcher, boolean retryOnConnLoss)
+  public void makePath(String zkPath, CreateMode createMode, Watcher watcher)
       throws KeeperException, InterruptedException {
-    makePath(zkPath, null, createMode, watcher, retryOnConnLoss);
+    makePath(zkPath, null, createMode, watcher);
   }
 
   /**
@@ -795,7 +695,7 @@ public class SolrZkClient implements Closeable {
   public void ensureExists(
       final String path, final byte[] data, CreateMode createMode, int skipPathParts)
       throws KeeperException, InterruptedException {
-    if (exists(path, true)) {
+    if (exists(path)) {
       return;
     }
     try {
@@ -808,20 +708,23 @@ public class SolrZkClient implements Closeable {
           throw new KeeperException.NoNodeException(path);
         }
         String startingPath = path.substring(0, endingIndex);
-        if (!exists(startingPath, true)) {
+        if (!exists(startingPath)) {
           throw new KeeperException.NoNodeException(startingPath);
         }
       }
-      makePath(path, data, createMode, null, true, true, skipPathParts);
+      makePath(path, data, createMode, null, true, skipPathParts);
     } catch (KeeperException.NodeExistsException ignored) {
       // it's okay if another beats us creating the node
     }
   }
 
-  /** Write data to ZooKeeper. */
-  public Stat setData(String path, byte[] data, boolean retryOnConnLoss)
-      throws KeeperException, InterruptedException {
-    return setData(path, data, -1, retryOnConnLoss);
+  /**
+   * Write data to ZooKeeper. The node at {@code path} must already exist; throws {@link
+   * NoNodeException} otherwise. Use {@link #makePath(String, byte[], boolean) makePath(path, data,
+   * false)} instead if the node may not exist yet.
+   */
+  public Stat setData(String path, byte[] data) throws KeeperException, InterruptedException {
+    return setData(path, data, -1);
   }
 
   /**
@@ -830,12 +733,12 @@ public class SolrZkClient implements Closeable {
    * @param path path to upload file to e.g. /solr/conf/solrconfig.xml
    * @param source a filepath to read data from
    */
-  public Stat setData(String path, Path source, boolean retryOnConnLoss)
+  public Stat setData(String path, Path source)
       throws IOException, KeeperException, InterruptedException {
     if (log.isDebugEnabled()) {
       log.debug("Write to ZooKeeper: {} to {}", source.toAbsolutePath(), path);
     }
-    return setData(path, Files.readAllBytes(source), retryOnConnLoss);
+    return setData(path, Files.readAllBytes(source));
   }
 
   /**
@@ -876,18 +779,14 @@ public class SolrZkClient implements Closeable {
                             .map(op -> op.buildWithoutThrows(client.transactionOp()))
                             .collect(Collectors.toList())));
 
-    metrics.multiOps.increment();
-    if (result != null) {
-      metrics.cumulativeMultiOps.add(result.size());
-    }
     return result;
   }
 
   /** Fills string with printout of current ZooKeeper layout. */
   public void printLayout(String path, int indent, StringBuilder string)
       throws KeeperException, InterruptedException {
-    byte[] data = getData(path, null, null, true);
-    List<String> children = getChildren(path, null, true);
+    byte[] data = getData(path, null, null);
+    List<String> children = getChildren(path, null);
     StringBuilder dent = new StringBuilder();
     dent.append(" ".repeat(Math.max(0, indent)));
     string.append(dent).append(path).append(" (").append(children.size()).append(")").append(NEWL);
@@ -966,12 +865,6 @@ public class SolrZkClient implements Closeable {
     } catch (Exception e) {
       log.error("Error shutting down zkCallbackExecutor", e);
     }
-
-    try {
-      ExecutorUtil.shutdownAndAwaitTermination(zkConnectionListenerCallbackExecutor);
-    } catch (Exception e) {
-      log.error("Error shutting down zkConnManagerCallbackExecutor", e);
-    }
   }
 
   /**
@@ -1045,8 +938,7 @@ public class SolrZkClient implements Closeable {
   /**
    * @return the ACLs on a single node in ZooKeeper.
    */
-  public List<ACL> getACL(String path, Stat stat, boolean retryOnConnLoss)
-      throws KeeperException, InterruptedException {
+  public List<ACL> getACL(String path, Stat stat) throws KeeperException, InterruptedException {
     return runWithCorrectThrows(
         "getting acls", () -> client.getACL().storingStatIn(stat).forPath(path));
   }
@@ -1121,7 +1013,7 @@ public class SolrZkClient implements Closeable {
   }
 
   public String listZnode(String path, Boolean recurse)
-      throws KeeperException, InterruptedException, SolrServerException {
+      throws KeeperException, InterruptedException {
     return ZkMaintenanceUtils.listZnode(this, path, recurse);
   }
 
@@ -1175,7 +1067,8 @@ public class SolrZkClient implements Closeable {
       try {
         zkCallbackExecutor.execute(
             () -> {
-              metrics.watchesFired.increment();
+              // Curator still does not have a way of counting fired watches natively
+              metricsListener.watchesFired.increment();
               watcher.process(event);
             });
       } catch (RejectedExecutionException e) {
@@ -1206,44 +1099,6 @@ public class SolrZkClient implements Closeable {
     }
   }
 
-  // all fields of this class are public because ReflectMapWriter requires them to be.
-  // however the object itself is private and only this class can modify it
-  public static class ZkMetrics implements ReflectMapWriter {
-    @JsonProperty public final LongAdder watchesFired = new LongAdder();
-    @JsonProperty public final LongAdder reads = new LongAdder();
-    @JsonProperty public final LongAdder writes = new LongAdder();
-    @JsonProperty public final LongAdder bytesRead = new LongAdder();
-    @JsonProperty public final LongAdder bytesWritten = new LongAdder();
-
-    @JsonProperty public final LongAdder multiOps = new LongAdder();
-
-    @JsonProperty public final LongAdder cumulativeMultiOps = new LongAdder();
-
-    @JsonProperty public final LongAdder childFetches = new LongAdder();
-
-    @JsonProperty public final LongAdder cumulativeChildrenFetched = new LongAdder();
-
-    @JsonProperty public final LongAdder existsChecks = new LongAdder();
-
-    @JsonProperty public final LongAdder deletes = new LongAdder();
-
-    @Override
-    public void writeMap(EntryWriter ew) throws IOException {
-      ReflectMapWriter.super.writeMap(
-          new EntryWriter() {
-            @Override
-            public EntryWriter put(CharSequence k, Object v) throws IOException {
-              if (v instanceof LongAdder) {
-                ew.put(k, ((LongAdder) v).longValue());
-              } else {
-                ew.put(k, v);
-              }
-              return this;
-            }
-          });
-    }
-  }
-
   public static class NodeData {
 
     public final Stat stat;
@@ -1259,8 +1114,6 @@ public class SolrZkClient implements Closeable {
     public String zkServerAddress;
     public int zkClientTimeout = SolrZkClientTimeout.DEFAULT_ZK_CLIENT_TIMEOUT;
     public int zkClientConnectTimeout = SolrZkClientTimeout.DEFAULT_ZK_CONNECT_TIMEOUT;
-    public OnReconnect onReconnect;
-    public OnDisconnect onDisconnect;
     public ZkCredentialsProvider zkCredentialsProvider;
     public ACLProvider aclProvider;
     public IsClosed higherLevelIsClosed;
@@ -1311,16 +1164,6 @@ public class SolrZkClient implements Closeable {
       return this;
     }
 
-    public Builder withReconnectListener(OnReconnect onReconnect) {
-      this.onReconnect = onReconnect;
-      return this;
-    }
-
-    public Builder withDisconnectListener(OnDisconnect onDisconnect) {
-      this.onDisconnect = onDisconnect;
-      return this;
-    }
-
     public Builder withZkCredentialsProvider(ZkCredentialsProvider zkCredentialsProvider) {
       this.zkCredentialsProvider = zkCredentialsProvider;
       return this;
@@ -1355,15 +1198,5 @@ public class SolrZkClient implements Closeable {
     public SolrZkClient build() {
       return new SolrZkClient(this);
     }
-  }
-
-  static boolean shouldCompressData(byte[] data, String path, int minStateByteLenForCompression) {
-    if (path.endsWith("state.json")
-        && minStateByteLenForCompression > -1
-        && data.length > minStateByteLenForCompression) {
-      // state.json should be compressed before being put to ZK
-      return true;
-    }
-    return false;
   }
 }

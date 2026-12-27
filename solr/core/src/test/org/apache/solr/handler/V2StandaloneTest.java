@@ -17,7 +17,6 @@
 
 package org.apache.solr.handler;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import org.apache.commons.io.file.PathUtils;
 import org.apache.solr.SolrTestCaseJ4;
@@ -32,24 +31,22 @@ public class V2StandaloneTest extends SolrTestCaseJ4 {
 
   @Test
   public void testWelcomeMessage() throws Exception {
-    Path solrHomeTmp = createTempDir().toAbsolutePath();
+    Path solrHomeTmp = createTempDir();
     PathUtils.copyDirectory(
-        Path.of(TEST_HOME(), "configsets/minimal/conf"), solrHomeTmp.resolve("conf"));
-    Files.copy(Path.of(TEST_HOME(), "solr.xml"), solrHomeTmp.resolve("solr.xml"));
+        TEST_HOME().resolve("configsets/minimal/conf"), solrHomeTmp.resolve("conf"));
 
     JettySolrRunner jetty =
-        new JettySolrRunner(solrHomeTmp.toAbsolutePath().toString(), JettyConfig.builder().build());
+        new JettySolrRunner(solrHomeTmp.toString(), JettyConfig.builder().build());
     jetty.start();
 
-    try (SolrClient client = getHttpSolrClient(buildUrl(jetty.getLocalPort()))) {
-      NamedList<?> res = client.request(new V2Request.Builder("/").build());
-      NamedList<?> header = (NamedList<?>) res.get("responseHeader");
-      assertEquals(0, header.get("status"));
+    SolrClient client = jetty.getSolrClient();
+    NamedList<?> res = client.request(new V2Request.Builder("/").build());
+    NamedList<?> header = (NamedList<?>) res.get("responseHeader");
+    assertEquals(0, header.get("status"));
 
-      res = client.request(new V2Request.Builder("/_introspect").build());
-      header = (NamedList<?>) res.get("responseHeader");
-      assertEquals(0, header.get("status"));
-    }
+    res = client.request(new V2Request.Builder("/_introspect").build());
+    header = (NamedList<?>) res.get("responseHeader");
+    assertEquals(0, header.get("status"));
 
     jetty.stop();
   }

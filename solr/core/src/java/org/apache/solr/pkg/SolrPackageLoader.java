@@ -24,7 +24,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -40,7 +39,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import org.apache.solr.common.MapWriter;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.core.CoreContainer;
-import org.apache.solr.core.SolrCore;
 import org.apache.solr.core.SolrResourceLoader;
 import org.apache.solr.filestore.FileStoreUtils;
 import org.slf4j.Logger;
@@ -54,9 +52,9 @@ public class SolrPackageLoader implements Closeable {
   private final CoreContainer coreContainer;
   private final Map<String, SolrPackage> packageClassLoaders = new ConcurrentHashMap<>();
 
-  private PackageAPI.Packages myCopy = new PackageAPI.Packages();
+  private PackageStore.Packages myCopy = new PackageStore.Packages();
 
-  private PackageAPI packageAPI;
+  private PackageStore packageStore;
 
   public Optional<SolrPackage.Version> getPackageVersion(String pkg, String version) {
     SolrPackage p = packageClassLoaders.get(pkg);
@@ -66,12 +64,12 @@ public class SolrPackageLoader implements Closeable {
 
   public SolrPackageLoader(CoreContainer coreContainer) {
     this.coreContainer = coreContainer;
-    packageAPI = new PackageAPI(coreContainer, this);
+    packageStore = new PackageStore(coreContainer, this);
     refreshPackageConf();
   }
 
-  public PackageAPI getPackageAPI() {
-    return packageAPI;
+  public PackageStore getPackageStore() {
+    return packageStore;
   }
 
   public SolrPackage getPackage(String key) {
@@ -79,17 +77,18 @@ public class SolrPackageLoader implements Closeable {
   }
 
   public Map<String, SolrPackage> getPackages() {
-    return Collections.emptyMap();
+    return Map.of();
   }
 
-  public void refreshPackageConf() {
-    log.debug(
-        "{} updated to version {}", ZkStateReader.SOLR_PKGS_PATH, packageAPI.pkgs.znodeVersion);
+  public synchronized void refreshPackageConf() {
+    // One snapshot for both the diff and myCopy; pkgs may be replaced concurrently
+    final PackageStore.Packages snapshot = packageStore.pkgs;
+    log.debug("{} updated to version {}", ZkStateReader.SOLR_PKGS_PATH, snapshot.znodeVersion);
 
     List<SolrPackage> updated = new ArrayList<>();
-    Map<String, List<PackageAPI.PkgVersion>> modified = getModified(myCopy, packageAPI.pkgs);
+    Map<String, List<PackageStore.PkgVersion>> modified = getModified(myCopy, snapshot);
 
-    for (Map.Entry<String, List<PackageAPI.PkgVersion>> e : modified.entrySet()) {
+    for (Map.Entry<String, List<PackageStore.PkgVersion>> e : modified.entrySet()) {
       if (e.getValue() != null) {
         SolrPackage p = packageClassLoaders.get(e.getKey());
         if (e.getValue() != null && p == null) {
@@ -107,17 +106,15 @@ public class SolrPackageLoader implements Closeable {
         }
       }
     }
-    for (SolrCore core : coreContainer.getCores()) {
-      core.getPackageListeners().packagesUpdated(updated);
-    }
-    myCopy = packageAPI.pkgs;
+    coreContainer.forEachLoadedCore(core -> core.getPackageListeners().packagesUpdated(updated));
+    myCopy = snapshot;
   }
 
-  public Map<String, List<PackageAPI.PkgVersion>> getModified(
-      PackageAPI.Packages old, PackageAPI.Packages newPkgs) {
-    Map<String, List<PackageAPI.PkgVersion>> changed = new HashMap<>();
-    for (Map.Entry<String, List<PackageAPI.PkgVersion>> e : newPkgs.packages.entrySet()) {
-      List<PackageAPI.PkgVersion> versions = old.packages.get(e.getKey());
+  public Map<String, List<PackageStore.PkgVersion>> getModified(
+      PackageStore.Packages old, PackageStore.Packages newPkgs) {
+    Map<String, List<PackageStore.PkgVersion>> changed = new HashMap<>();
+    for (Map.Entry<String, List<PackageStore.PkgVersion>> e : newPkgs.packages.entrySet()) {
+      List<PackageStore.PkgVersion> versions = old.packages.get(e.getKey());
       if (versions != null) {
         if (!Objects.equals(e.getValue(), versions)) {
           if (log.isInfoEnabled()) {
@@ -135,7 +132,7 @@ public class SolrPackageLoader implements Closeable {
     // some packages are deleted altogether
     for (String s : old.packages.keySet()) {
       if (!newPkgs.packages.keySet().contains(s)) {
-        log.info("Package: {} is removed althogether", s);
+        log.info("Package: {} is removed altogether", s);
         changed.put(s, null);
       }
     }
@@ -143,13 +140,11 @@ public class SolrPackageLoader implements Closeable {
     return changed;
   }
 
-  public void notifyListeners(String pkg) {
+  public synchronized void notifyListeners(String pkg) {
     SolrPackage p = packageClassLoaders.get(pkg);
     if (p != null) {
-      List<SolrPackage> l = Collections.singletonList(p);
-      for (SolrCore core : coreContainer.getCores()) {
-        core.getPackageListeners().packagesUpdated(l);
-      }
+      List<SolrPackage> l = List.of(p);
+      coreContainer.forEachLoadedCore(core -> core.getPackageListeners().packagesUpdated(l));
     }
   }
 
@@ -173,8 +168,8 @@ public class SolrPackageLoader implements Closeable {
       return myVersions.keySet();
     }
 
-    private synchronized void updateVersions(List<PackageAPI.PkgVersion> modified) {
-      for (PackageAPI.PkgVersion v : modified) {
+    private synchronized void updateVersions(List<PackageStore.PkgVersion> modified) {
+      for (PackageStore.PkgVersion v : modified) {
         Version version = myVersions.get(v.version);
         if (version == null) {
           log.info(
@@ -195,7 +190,7 @@ public class SolrPackageLoader implements Closeable {
       }
 
       Set<String> newVersions = new HashSet<>();
-      for (PackageAPI.PkgVersion v : modified) {
+      for (PackageStore.PkgVersion v : modified) {
         newVersions.add(v.version);
       }
       for (String s : new HashSet<>(myVersions.keySet())) {
@@ -259,7 +254,7 @@ public class SolrPackageLoader implements Closeable {
       private final SolrPackage parent;
       private SolrResourceLoader loader;
 
-      private final PackageAPI.PkgVersion version;
+      private final PackageStore.PkgVersion version;
 
       @Override
       public void writeMap(EntryWriter ew) throws IOException {
@@ -267,7 +262,7 @@ public class SolrPackageLoader implements Closeable {
         version.writeMap(ew);
       }
 
-      Version(SolrPackage parent, PackageAPI.PkgVersion v) {
+      Version(SolrPackage parent, PackageStore.PkgVersion v) {
         this.parent = parent;
         this.version = v;
         List<Path> paths = new ArrayList<>();
@@ -286,7 +281,7 @@ public class SolrPackageLoader implements Closeable {
             new PackageResourceLoader(
                 "PACKAGE_LOADER: " + parent.name() + ":" + version,
                 paths,
-                Paths.get(coreContainer.getSolrHome()),
+                coreContainer.getSolrHome(),
                 coreContainer.getResourceLoader().getClassLoader());
       }
 
@@ -294,7 +289,7 @@ public class SolrPackageLoader implements Closeable {
         return version.version;
       }
 
-      public PackageAPI.PkgVersion getPkgVersion() {
+      public PackageStore.PkgVersion getPkgVersion() {
         return version.copy();
       }
 
@@ -331,7 +326,7 @@ public class SolrPackageLoader implements Closeable {
     @Override
     public <T> boolean addToCoreAware(T obj) {
       // do not do anything
-      // this class is not aware of a SolrCore and it is totally not tied to
+      // this class is not aware of a SolrCore, and it is totally not tied to
       // the lifecycle of SolrCore. So, this returns 'false' & it should be
       // taken care of by the caller
       return false;

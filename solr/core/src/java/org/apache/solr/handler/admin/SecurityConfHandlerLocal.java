@@ -23,12 +23,12 @@ import java.io.OutputStream;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.Collections;
+import java.util.List;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.util.CommandOperation;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.CoreContainer;
+import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -37,10 +37,23 @@ import org.slf4j.LoggerFactory;
 public class SecurityConfHandlerLocal extends SecurityConfHandler {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   protected Path securityJsonPath;
+  private final Object securityJsonLock = new Object();
 
   public SecurityConfHandlerLocal(CoreContainer coreContainer) {
     super(coreContainer);
-    securityJsonPath = Paths.get(coreContainer.getSolrHome()).resolve("security.json");
+    securityJsonPath = coreContainer.getSolrHome().resolve("security.json");
+  }
+
+  /**
+   * Serializes edits, since a local file has no versioned write to detect concurrent edits the way
+   * ZooKeeper does. Reads take the same lock so they never see a partially written file.
+   */
+  @Override
+  public List<CommandOperation> editSecurityConfig(
+      SolrQueryRequest req, String key, List<CommandOperation> ops) throws IOException {
+    synchronized (securityJsonLock) {
+      return super.editSecurityConfig(req, key, ops);
+    }
   }
 
   /**
@@ -52,17 +65,19 @@ public class SecurityConfHandlerLocal extends SecurityConfHandler {
    */
   @Override
   public SecurityConfig getSecurityConfig(boolean getFresh) {
-    if (Files.exists(securityJsonPath)) {
-      try (InputStream securityJsonIs = Files.newInputStream(securityJsonPath)) {
-        return new SecurityConfig().setData(securityJsonIs);
-      } catch (Exception e) {
-        throw new SolrException(
-            SolrException.ErrorCode.SERVER_ERROR,
-            "Failed opening existing security.json file: " + securityJsonPath,
-            e);
+    synchronized (securityJsonLock) {
+      if (Files.exists(securityJsonPath)) {
+        try (InputStream securityJsonIs = Files.newInputStream(securityJsonPath)) {
+          return new SecurityConfig().setData(securityJsonIs);
+        } catch (Exception e) {
+          throw new SolrException(
+              SolrException.ErrorCode.SERVER_ERROR,
+              "Failed opening existing security.json file: " + securityJsonPath,
+              e);
+        }
       }
+      return new SecurityConfig();
     }
-    return new SecurityConfig();
   }
 
   @Override
@@ -70,7 +85,7 @@ public class SecurityConfHandlerLocal extends SecurityConfHandler {
     SecurityConfig props = getSecurityConfig(false);
     Object o = props.getData().get(key);
     if (o == null) {
-      rsp.add(CommandOperation.ERR_MSGS, Collections.singletonList("No " + key + " configured"));
+      rsp.add(CommandOperation.ERR_MSGS, List.of("No " + key + " configured"));
     } else {
       rsp.add(key + ".enabled", getPlugin(key) != null);
       rsp.add(key, o);

@@ -28,34 +28,37 @@ import org.apache.lucene.search.BooleanClause.Occur;
 import org.apache.lucene.search.BooleanQuery;
 import org.apache.lucene.search.DocIdSet;
 import org.apache.lucene.search.DocIdSetIterator;
-import org.apache.lucene.search.DocValuesFieldExistsQuery;
 import org.apache.lucene.search.Explanation;
+import org.apache.lucene.search.FieldExistsQuery;
 import org.apache.lucene.search.IndexSearcher;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.QueryVisitor;
 import org.apache.lucene.search.ScoreMode;
 import org.apache.lucene.search.Scorer;
+import org.apache.lucene.search.ScorerSupplier;
 import org.apache.lucene.search.Weight;
 import org.apache.lucene.search.WildcardQuery;
 import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.BytesRefHash;
 import org.apache.lucene.util.FixedBitSet;
+import org.apache.lucene.util.automaton.Automata;
 import org.apache.lucene.util.automaton.Automaton;
-import org.apache.lucene.util.automaton.DaciukMihovAutomatonBuilder;
 import org.apache.solr.schema.SchemaField;
 import org.apache.solr.search.BitDocSet;
 import org.apache.solr.search.DocSet;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.search.SolrSearcherRequirer;
+import org.apache.solr.util.SolrDefaultScorerSupplier;
 
 /**
  * GraphQuery - search for nodes and traverse edges in an index.
  *
  * <p>Params: fromField = the field that contains the node id toField = the field that contains the
- * edge ids traversalFilter = a query that can be applied for each hop in the graph. maxDepth = the
- * max depth to traverse. (start nodes is depth=1) onlyLeafNodes = only return documents that have
- * no edge id values. returnRoot = if false, the documents matching the initial query will not be
- * returned.
+ * edge ids traversalFilter = a query that can be applied for each hop in the graph. expandFilter =
+ * a query restricting which collected nodes have their edges followed (nodes not matching it are
+ * still returned, but not expanded). maxDepth = the max depth to traverse. (start nodes is depth=1)
+ * onlyLeafNodes = only return documents that have no edge id values. returnRoot = if false, the
+ * documents matching the initial query will not be returned.
  *
  * @lucene.experimental
  */
@@ -72,6 +75,12 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
 
   /** A query to apply while traversing the graph to filter out edges */
   private Query traversalFilter;
+
+  /**
+   * A query restricting which collected nodes have their edges looked up for the next hop. Nodes
+   * that do not match are still collected, but are not expanded. Null means all nodes are expanded.
+   */
+  private Query expandFilter;
 
   /** The max depth to traverse the graph, -1 means no limit. */
   private int maxDepth = -1;
@@ -130,6 +139,9 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
         .append(']');
     if (traversalFilter != null) {
       sb.append(" [TraversalFilter: ").append(traversalFilter.toString()).append(']');
+    }
+    if (expandFilter != null) {
+      sb.append(" [ExpandFilter: ").append(expandFilter.toString()).append(']');
     }
     sb.append("[maxDepth=").append(maxDepth).append(']');
     sb.append("[returnRoot=").append(returnRoot).append(']');
@@ -191,6 +203,8 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
       Query frontierQuery = q;
       // Find all documents in this graph that are leaf nodes to speed traversal
       DocSet leafNodes = resolveLeafNodes();
+      // Find all documents whose edges may be followed, if restricted by an expand filter
+      DocSet expandNodes = expandFilter == null ? null : fromSearcher.getDocSet(expandFilter);
       // Start the breadth first graph traversal.
 
       do {
@@ -209,9 +223,9 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
           GraphEdgeCollector graphResultCollector =
               collectSchemaField.getType().isPointField()
                   ? new GraphPointsCollector(
-                      collectSchemaField, new BitDocSet(resultBits), leafNodes)
+                      collectSchemaField, new BitDocSet(resultBits), leafNodes, expandNodes)
                   : new GraphEdgeCollector.GraphTermsCollector(
-                      collectSchemaField, new BitDocSet(resultBits), leafNodes);
+                      collectSchemaField, new BitDocSet(resultBits), leafNodes, expandNodes);
 
           fromSet = new BitDocSet(new FixedBitSet(capacity));
           graphResultCollector.setCollectDocs(fromSet.getBits());
@@ -257,7 +271,7 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
       BooleanQuery.Builder leafNodeQuery = new BooleanQuery.Builder();
       Query edgeQuery =
           collectSchemaField.hasDocValues()
-              ? new DocValuesFieldExistsQuery(field)
+              ? new FieldExistsQuery(field)
               : new WildcardQuery(new Term(field, "*"));
       leafNodeQuery.add(edgeQuery, Occur.MUST_NOT);
       DocSet leafNodes = fromSearcher.getDocSet(leafNodeQuery.build());
@@ -273,19 +287,20 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
         termBytesHash.get(i, ref);
         terms.add(ref);
       }
-      final Automaton a = DaciukMihovAutomatonBuilder.build(terms);
+      final Automaton a = Automata.makeStringUnion(terms);
       return a;
     }
 
     @Override
-    public Scorer scorer(LeafReaderContext context) throws IOException {
+    public ScorerSupplier scorerSupplier(LeafReaderContext context) throws IOException {
       if (resultSet == null) {
         resultSet = getDocSet();
       }
       DocIdSetIterator disi = resultSet.iterator(context);
       // create a scrorer on the result set, if results from right query are empty, use empty
       // iterator.
-      return new GraphScorer(this, disi == null ? DocIdSetIterator.empty() : disi, 1);
+      return new SolrDefaultScorerSupplier(
+          new GraphScorer(this, disi == null ? DocIdSetIterator.empty() : disi, 1));
     }
 
     @Override
@@ -301,7 +316,7 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
 
     // graph query scorer constructor with iterator
     public GraphScorer(Weight w, DocIdSetIterator iter, float score) throws IOException {
-      super(w);
+      super();
       this.iter = iter == null ? DocIdSet.EMPTY.iterator() : iter;
       this.score = score;
     }
@@ -338,6 +353,18 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
 
   public void setTraversalFilter(Query traversalFilter) {
     this.traversalFilter = traversalFilter;
+  }
+
+  /**
+   * @return The query restricting which collected nodes have their edges followed, or null if all
+   *     collected nodes are expanded.
+   */
+  public Query getExpandFilter() {
+    return expandFilter;
+  }
+
+  public void setExpandFilter(Query expandFilter) {
+    this.expandFilter = expandFilter;
   }
 
   public Query getQ() {
@@ -427,6 +454,7 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
     result = prime * result + (returnRoot ? 1231 : 1237);
     result = prime * result + Objects.hashCode(toField);
     result = prime * result + Objects.hashCode(traversalFilter);
+    result = prime * result + Objects.hashCode(expandFilter);
     result = prime * result + (useAutn ? 1231 : 1237);
     return result;
   }
@@ -444,7 +472,8 @@ public class GraphQuery extends Query implements SolrSearcherRequirer {
         && useAutn == other.useAutn
         && Objects.equals(q, other.q)
         && Objects.equals(toField, other.toField)
-        && Objects.equals(traversalFilter, other.traversalFilter);
+        && Objects.equals(traversalFilter, other.traversalFilter)
+        && Objects.equals(expandFilter, other.expandFilter);
   }
 
   @Override

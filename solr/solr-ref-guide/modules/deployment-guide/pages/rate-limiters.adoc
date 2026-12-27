@@ -28,7 +28,7 @@ There is future work planned to have finer grained execution here (https://issue
 
 The rate-limiting bucket of a request is determined by the value of the unique `Solr-Request-Type` HTTP header of
 that request. Requests with no `Solr-Request-Type` header will be accepted and processed with no rate-limiting.
-`"Slot borrowing" and "guaranteed slots" are defined with respect to the specified rate-limiting bucket.
+"Slot borrowing" and "guaranteed slots" are defined with respect to the specified rate-limiting bucket.
 
 NOTE: currently there is only one `Solr-Request-Type` value recognized for rate-limiting: the literal
 string value `QUERY`. So only requests that specify header `Solr-Request-Type: QUERY` will be rate-limited (and
@@ -46,7 +46,7 @@ The current implementation has a query rate limiter which can free up resources 
 The default rate limiter is search rate limiter.
 Accordingly, it can be configured using the following command:
 
- curl -X POST -H 'Content-type:application/json' -d '{
+ curl 'http://localhost:8983/api/cluster' -H 'Content-type:application/json' -d '{
    "set-ratelimiter": {
      "enabled": true,
      "guaranteedSlots":5,
@@ -54,7 +54,7 @@ Accordingly, it can be configured using the following command:
      "slotBorrowingEnabled":true,
      "slotAcquisitionTimeoutInMS":70
    }
- }' http://localhost:8983/api/cluster
+ }'
 
 === Enable Query Rate Limiter
 Controls enabling of query rate limiter.

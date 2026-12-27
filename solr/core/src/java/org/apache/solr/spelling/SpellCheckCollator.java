@@ -32,14 +32,12 @@ import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.params.SolrParams;
 import org.apache.solr.common.params.SpellingParams;
 import org.apache.solr.common.util.NamedList;
+import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.handler.component.QueryComponent;
 import org.apache.solr.handler.component.ResponseBuilder;
 import org.apache.solr.handler.component.SearchComponent;
-import org.apache.solr.request.LocalSolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
-import org.apache.solr.search.EarlyTerminatingCollectorException;
 import org.apache.solr.search.QueryLimits;
-import org.apache.solr.search.SolrIndexSearcher;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -98,7 +96,7 @@ public class SpellCheckCollator {
     while (tryNo < maxTries && collNo < maxCollations && possibilityIter.hasNext()) {
 
       if (queryLimits.maybeExitWithPartialResults("SpellCheck collator")) {
-        return List.of();
+        return collations;
       }
 
       PossibilityIterator.RankedSpellPossibility possibility = possibilityIter.next();
@@ -126,6 +124,9 @@ public class SpellCheckCollator {
         params.set(CommonParams.Q, collationQueryStr);
         params.remove(CommonParams.START);
         params.set(CommonParams.ROWS, "" + docCollectionLimit);
+        if (docCollectionLimit > 0) {
+          params.set(CommonParams.MAX_HITS_ALLOWED, docCollectionLimit);
+        }
         // we don't want any stored fields
         params.set(CommonParams.FL, ID);
         // we'll sort by doc id to ensure no scoring is done.
@@ -148,35 +149,27 @@ public class SpellCheckCollator {
         // creating a request here... make sure to close it!
         ResponseBuilder checkResponse =
             new ResponseBuilder(
-                new LocalSolrQueryRequest(ultimateResponse.req.getCore(), params),
+                ultimateResponse.req.subRequest(params),
                 new SolrQueryResponse(),
                 Arrays.asList(queryComponent));
         checkResponse.setQparser(ultimateResponse.getQparser());
         checkResponse.setFilters(ultimateResponse.getFilters());
         checkResponse.setQueryString(collationQueryStr);
         checkResponse.components = Arrays.asList(queryComponent);
+        checkResponse.rsp.addResponseHeader(new SimpleOrderedMap<>());
 
         try {
           queryComponent.prepare(checkResponse);
-          if (docCollectionLimit > 0) {
-            int f = checkResponse.getFieldFlags();
-            checkResponse.setFieldFlags(f |= SolrIndexSearcher.TERMINATE_EARLY);
-          }
           queryComponent.process(checkResponse);
-          hits = ((Number) checkResponse.rsp.getToLog().get("hits")).longValue();
-        } catch (EarlyTerminatingCollectorException etce) {
-          assert (docCollectionLimit > 0);
-          assert 0 < etce.getNumberScanned();
-          assert 0 < etce.getNumberCollected();
-
-          if (etce.getNumberScanned() == maxDocId) {
-            hits = etce.getNumberCollected();
-          } else {
-            hits =
-                (long)
-                    (((float) (maxDocId * etce.getNumberCollected()))
-                        / (float) etce.getNumberScanned());
-          }
+          hits =
+              ((Number)
+                      checkResponse
+                          .rsp
+                          .getResponseHeader()
+                          .getOrDefault(
+                              SolrQueryResponse.RESPONSE_HEADER_APPROXIMATE_TOTAL_HITS_KEY,
+                              checkResponse.rsp.getToLog().get("hits")))
+                  .longValue();
         } catch (Exception e) {
           log.warn(
               "Exception trying to re-query to check if a spell check possibility would return any hits.",
@@ -218,10 +211,10 @@ public class SpellCheckCollator {
     String corr = "";
     for (int i = 0; i < corrections.size(); i++) {
       SpellCheckCorrection correction = corrections.get(i);
-      Token tok = correction.getOriginal();
+      SpellCheckToken tok = correction.getOriginal();
       // we are replacing the query in order, but injected terms might cause
       // illegal offsets due to previous replacements.
-      if (tok.getPositionIncrement() == 0) continue;
+      if (tok.positionIncrement() == 0) continue;
       corr = correction.getCorrection();
       boolean addParenthesis = false;
       Character requiredOrProhibited = null;
@@ -240,7 +233,7 @@ public class SpellCheckCollator {
             requiredOrProhibited = previousChar;
           }
           bump++;
-        } else if ((tok.getFlags() & QueryConverter.TERM_IN_BOOLEAN_QUERY_FLAG)
+        } else if ((tok.flags() & QueryConverter.TERM_IN_BOOLEAN_QUERY_FLAG)
             == QueryConverter.TERM_IN_BOOLEAN_QUERY_FLAG) {
           addParenthesis = true;
           corrSb.insert(indexOfSpace + bump, "AND ");

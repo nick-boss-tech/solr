@@ -21,18 +21,18 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.List;
+import java.util.Set;
 import org.apache.lucene.tests.analysis.MockTokenizer;
 import org.apache.solr.client.solrj.request.DocumentAnalysisRequest;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.SolrInputField;
 import org.apache.solr.common.params.ModifiableSolrParams;
-import org.apache.solr.common.util.ContentStream;
-import org.apache.solr.common.util.ContentStreamBase;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.request.SolrQueryRequestBase;
+import org.apache.solr.util.ContentStream;
+import org.apache.solr.util.ContentStreamBase;
 import org.junit.Before;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -83,7 +83,7 @@ public class DocumentAnalysisRequestHandlerTest extends AnalysisRequestHandlerTe
         new SolrQueryRequestBase(h.getCore(), params) {
           @Override
           public Iterable<ContentStream> getContentStreams() {
-            return Collections.singleton(cs);
+            return Set.of(cs);
           }
         };
 
@@ -154,7 +154,7 @@ public class DocumentAnalysisRequestHandlerTest extends AnalysisRequestHandlerTe
         new SolrQueryRequestBase(h.getCore(), params) {
           @Override
           public Iterable<ContentStream> getContentStreams() {
-            return Collections.singleton(cs);
+            return Set.of(cs);
           }
         };
 
@@ -187,7 +187,7 @@ public class DocumentAnalysisRequestHandlerTest extends AnalysisRequestHandlerTe
         new SolrQueryRequestBase(h.getCore(), params) {
           @Override
           public Iterable<ContentStream> getContentStreams() {
-            return Collections.singleton(cs);
+            return Set.of(cs);
           }
         };
 

@@ -16,19 +16,23 @@
  */
 package org.apache.solr.client.solrj.response;
 
+import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.io.Reader;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.time.Instant;
 import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import org.apache.lucene.tests.util.TestRuleLimitSysouts.Limit;
+import org.apache.lucene.util.SuppressForbidden;
 import org.apache.solr.SolrTestCase;
-import org.apache.solr.client.solrj.impl.XMLResponseParser;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SimpleOrderedMap;
@@ -46,7 +50,7 @@ public class QueryResponseTest extends SolrTestCase {
   public void testRangeFacets() throws Exception {
     XMLResponseParser parser = new XMLResponseParser();
     NamedList<Object> response = null;
-    try (SolrResourceLoader loader = new SolrResourceLoader(Paths.get("").toAbsolutePath());
+    try (SolrResourceLoader loader = new SolrResourceLoader(Path.of("").toAbsolutePath());
         InputStream is = loader.openResource("solrj/sampleRangeFacetResponse.xml")) {
       assertNotNull(is);
 
@@ -55,7 +59,7 @@ public class QueryResponseTest extends SolrTestCase {
       }
     }
 
-    QueryResponse qr = new QueryResponse(response, null);
+    QueryResponse qr = new QueryResponse(response);
     assertNotNull(qr);
 
     int counter = 0;
@@ -111,7 +115,7 @@ public class QueryResponseTest extends SolrTestCase {
   public void testGroupResponse() throws Exception {
     XMLResponseParser parser = new XMLResponseParser();
     NamedList<Object> response = null;
-    try (SolrResourceLoader loader = new SolrResourceLoader(Paths.get("").toAbsolutePath());
+    try (SolrResourceLoader loader = new SolrResourceLoader(Path.of("").toAbsolutePath());
         InputStream is = loader.openResource("solrj/sampleGroupResponse.xml")) {
       assertNotNull(is);
       try (Reader in = new InputStreamReader(is, StandardCharsets.UTF_8)) {
@@ -119,7 +123,7 @@ public class QueryResponseTest extends SolrTestCase {
       }
     }
 
-    QueryResponse qr = new QueryResponse(response, null);
+    QueryResponse qr = new QueryResponse(response);
     assertNotNull(qr);
     GroupResponse groupResponse = qr.getGroupResponse();
     assertNotNull(groupResponse);
@@ -217,7 +221,7 @@ public class QueryResponseTest extends SolrTestCase {
     XMLResponseParser parser = new XMLResponseParser();
     NamedList<Object> response = null;
 
-    try (SolrResourceLoader loader = new SolrResourceLoader(Paths.get("").toAbsolutePath());
+    try (SolrResourceLoader loader = new SolrResourceLoader(Path.of("").toAbsolutePath());
         InputStream is = loader.openResource("solrj/sampleSimpleGroupResponse.xml")) {
       assertNotNull(is);
       try (Reader in = new InputStreamReader(is, StandardCharsets.UTF_8)) {
@@ -225,7 +229,7 @@ public class QueryResponseTest extends SolrTestCase {
       }
     }
 
-    QueryResponse qr = new QueryResponse(response, null);
+    QueryResponse qr = new QueryResponse(response);
     assertNotNull(qr);
     GroupResponse groupResponse = qr.getGroupResponse();
     assertNotNull(groupResponse);
@@ -260,14 +264,14 @@ public class QueryResponseTest extends SolrTestCase {
   @Test
   public void testIntervalFacetsResponse() throws Exception {
     XMLResponseParser parser = new XMLResponseParser();
-    try (SolrResourceLoader loader = new SolrResourceLoader(Paths.get("").toAbsolutePath())) {
+    try (SolrResourceLoader loader = new SolrResourceLoader(Path.of("").toAbsolutePath())) {
       InputStream is = loader.openResource("solrj/sampleIntervalFacetsResponse.xml");
       assertNotNull(is);
       Reader in = new InputStreamReader(is, StandardCharsets.UTF_8);
       NamedList<Object> response = parser.processResponse(in);
       in.close();
 
-      QueryResponse qr = new QueryResponse(response, null);
+      QueryResponse qr = new QueryResponse(response);
       assertNotNull(qr);
       assertNotNull(qr.getIntervalFacets());
       assertEquals(2, qr.getIntervalFacets().size());
@@ -303,7 +307,7 @@ public class QueryResponseTest extends SolrTestCase {
     XMLResponseParser parser = new XMLResponseParser();
     NamedList<Object> response;
 
-    try (SolrResourceLoader loader = new SolrResourceLoader(Paths.get("").toAbsolutePath());
+    try (SolrResourceLoader loader = new SolrResourceLoader(Path.of("").toAbsolutePath());
         InputStream is = loader.openResource("solrj/sampleDebugResponse.xml")) {
       assertNotNull(is);
       try (Reader in = new InputStreamReader(is, StandardCharsets.UTF_8)) {
@@ -311,7 +315,7 @@ public class QueryResponseTest extends SolrTestCase {
       }
     }
 
-    QueryResponse qr = new QueryResponse(response, null);
+    QueryResponse qr = new QueryResponse(response);
     assertNotNull(qr);
 
     Map<String, Object> explainMap = qr.getExplainMap();
@@ -320,5 +324,40 @@ public class QueryResponseTest extends SolrTestCase {
     Object[] values = explainMap.values().toArray();
     assertTrue(values[0] instanceof SimpleOrderedMap);
     assertTrue(values[1] instanceof SimpleOrderedMap);
+  }
+
+  @Test
+  @SuppressForbidden(
+      reason = "testing a same-version Java serialization round-trip on locally generated data")
+  public void testQueryResponseSerialization() throws Exception {
+    XMLResponseParser parser = new XMLResponseParser();
+    NamedList<Object> response;
+    try (SolrResourceLoader loader = new SolrResourceLoader(Path.of("").toAbsolutePath());
+        InputStream is = loader.openResource("solrj/sampleDebugResponse.xml")) {
+      assertNotNull(is);
+      try (Reader in = new InputStreamReader(is, StandardCharsets.UTF_8)) {
+        response = parser.processResponse(in);
+      }
+    }
+
+    QueryResponse qr = new QueryResponse(response);
+    // Guard against a vacuous pass: the fixture must be non-trivial for the
+    // round-trip comparison below to mean anything.
+    assertEquals(2, qr.getResults().getNumFound());
+
+    ByteArrayOutputStream baos = new ByteArrayOutputStream();
+    try (ObjectOutputStream out = new ObjectOutputStream(baos)) {
+      out.writeObject(qr);
+    }
+
+    QueryResponse deserialized;
+    try (ObjectInputStream ois =
+        new ObjectInputStream(new ByteArrayInputStream(baos.toByteArray()))) {
+      deserialized = (QueryResponse) ois.readObject();
+    }
+
+    // QueryResponse implements no equals(), so compare the underlying response rendering
+    // instead: a single structural comparison replacing field-by-field assertions.
+    assertEquals(qr.getResponse().toString(), deserialized.getResponse().toString());
   }
 }

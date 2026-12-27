@@ -29,7 +29,6 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
 import java.io.OutputStreamWriter;
-import java.io.PrintStream;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -37,7 +36,6 @@ import java.nio.file.Path;
 import java.time.Instant;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
@@ -57,17 +55,16 @@ import org.apache.commons.cli.Option;
 import org.apache.commons.cli.Options;
 import org.apache.lucene.util.SuppressForbidden;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.StreamingResponseCallback;
-import org.apache.solr.client.solrj.impl.CloudHttp2SolrClient;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.impl.ClusterStateProvider;
-import org.apache.solr.client.solrj.impl.Http2SolrClient;
-import org.apache.solr.client.solrj.impl.StreamingBinaryResponseParser;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.QueryRequest;
+import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.response.StreamingJavaBinResponseParser;
+import org.apache.solr.client.solrj.response.StreamingResponseCallback;
 import org.apache.solr.common.SolrDocument;
 import org.apache.solr.common.SolrDocumentList;
 import org.apache.solr.common.cloud.DocCollection;
@@ -87,16 +84,35 @@ import org.noggit.CharArr;
 import org.noggit.JSONWriter;
 
 /** Supports export command in the bin/solr script. */
+@SuppressWarnings("UnnecessarilyFullyQualified")
+@picocli.CommandLine.Command(
+    name = "export",
+    description = "Exports documents from a collection to a local file.",
+    footerHeading = "%nExamples:%n",
+    footer = {
+      "  # Export a collection's documents to gettingstarted.json",
+      "  bin/solr export -c gettingstarted --solr-url http://localhost:8983"
+    })
 public class ExportTool extends ToolBase {
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option COLLECTION_NAME_OPTION =
       Option.builder("c")
           .longOpt("name")
           .hasArg()
           .argName("NAME")
           .desc("Name of the collection.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option OUTPUT_OPTION =
       Option.builder()
           .longOpt("output")
@@ -104,42 +120,151 @@ public class ExportTool extends ToolBase {
           .argName("PATH")
           .desc(
               "Path to output the exported data, and optionally the file name, defaults to 'collection-name'.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option FORMAT_OPTION =
       Option.builder()
           .longOpt("format")
           .hasArg()
           .argName("FORMAT")
           .desc("Output format for exported docs (json, jsonl or javabin), defaulting to json.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option COMPRESS_OPTION =
-      Option.builder().longOpt("compress").desc("Compress the output. Defaults to false.").build();
+      Option.builder().longOpt("compress").desc("Compress the output. Defaults to false.").get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option LIMIT_OPTION =
       Option.builder()
           .longOpt("limit")
           .hasArg()
           .argName("#")
           .desc("Maximum number of docs to download. Default is 100, use -1 for all docs.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option QUERY_OPTION =
       Option.builder()
           .longOpt("query")
           .hasArg()
           .argName("QUERY")
           .desc("A custom query, default is '*:*'.")
-          .build();
+          .get();
 
+  /**
+   * @deprecated Only used by the commons-cli parser; the picocli path declares this as an annotated
+   *     field.
+   */
+  @Deprecated
   private static final Option FIELDS_OPTION =
       Option.builder()
           .longOpt("fields")
           .hasArg()
           .argName("FIELDA,FIELDB")
           .desc("Comma separated list of fields to export. By default all fields are fetched.")
-          .build();
+          .get();
+
+  /** Parameters for the export command, independent of the command line parser. */
+  record ExportParams(
+      String url,
+      String credentials,
+      String query,
+      String output,
+      String format,
+      boolean compress,
+      String fields,
+      String limit) {}
+
+  // --- picocli fields ---
+  // The connection group is mandatory (multiplicity "1"): the commons-cli path throws
+  // IllegalArgumentException when no connection target is given, so ArgGroup enforces the same
+  // requirement declaratively.
+
+  @picocli.CommandLine.ArgGroup(exclusive = true, multiplicity = "1")
+  private ConnectionOptions connectionOptions;
+
+  @picocli.CommandLine.Mixin private CredentialsOptions credentialsOptions;
+
+  @picocli.CommandLine.Option(
+      names = {"-c", "--name"},
+      required = true,
+      paramLabel = "NAME",
+      description = "Name of the collection.")
+  private String nameOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--output",
+      paramLabel = "PATH",
+      description =
+          "Path to output the exported data, and optionally the file name, defaults to"
+              + " 'collection-name'.")
+  private String outputOpt;
+
+  /** The values of {@code --format}; each constant is spelled as it is on the command line. */
+  enum Format {
+    json,
+    jsonl,
+    javabin
+  }
+
+  @picocli.CommandLine.Option(
+      names = "--format",
+      paramLabel = "FORMAT",
+      description =
+          "Output format for exported docs (${COMPLETION-CANDIDATES}), defaulting to json."
+              + " A jsonl export can be posted back to /update/ndjson.")
+  private Format formatOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--compress",
+      description = "Compress the output. Defaults to false.")
+  private boolean compressOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--limit",
+      defaultValue = "100",
+      paramLabel = "#",
+      description = "Maximum number of docs to download. Default is 100, use -1 for all docs.")
+  private long limitOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--query",
+      defaultValue = "*:*",
+      paramLabel = "QUERY",
+      description = "A custom query, default is '*:*'.")
+  private String queryOpt;
+
+  @picocli.CommandLine.Option(
+      names = "--fields",
+      paramLabel = "FIELDA,FIELDB",
+      description = "Comma separated list of fields to export. By default all fields are fetched.")
+  private String fieldsOpt;
+
+  public ExportTool() {
+    this(new DefaultToolRuntime());
+  }
+
+  public ExportTool(ToolRuntime runtime) {
+    super(runtime);
+  }
 
   @Override
   public String getName() {
@@ -156,11 +281,13 @@ public class ExportTool extends ToolBase {
         .addOption(LIMIT_OPTION)
         .addOption(QUERY_OPTION)
         .addOption(FIELDS_OPTION)
-        .addOption(CommonCLIOptions.SOLR_URL_OPTION)
-        .addOption(CommonCLIOptions.CREDENTIALS_OPTION);
+        .addOption(CommonCLIOptions.CREDENTIALS_OPTION)
+        .addOptionGroup(getConnectionOptions());
   }
 
   public abstract static class Info {
+    final ToolRuntime runtime;
+
     String baseurl;
     String credentials;
     String format;
@@ -172,12 +299,12 @@ public class ExportTool extends ToolBase {
     long limit = 100;
     AtomicLong docsWritten = new AtomicLong(0);
     int bufferSize = 1024 * 1024;
-    PrintStream output;
     String uniqueKey;
     CloudSolrClient solrClient;
     DocsSink sink;
 
-    public Info(String url, String credentials) {
+    public Info(ToolRuntime runtime, String url, String credentials) {
+      this.runtime = runtime;
       setUrl(url);
       setCredentials(credentials);
       setOutFormat(null, "jsonl", false);
@@ -214,45 +341,45 @@ public class ExportTool extends ToolBase {
       } else if (Files.isDirectory(Path.of(this.out))) {
         this.out = this.out + "/" + coll;
       }
-      this.out = this.out + '.' + this.format;
-      if (compress) {
+      if (!hasExtension(this.out)) {
+        this.out = this.out + '.' + this.format;
+      }
+      if (compress & !this.out.endsWith(".gz")) {
         this.out = this.out + ".gz";
       }
     }
 
+    public static boolean hasExtension(String filename) {
+      return filename.contains(".json")
+          || filename.contains(".jsonl")
+          || filename.contains(".javabin");
+    }
+
     DocsSink getSink() {
-      DocsSink docSink = null;
-      switch (format) {
-        case JAVABIN:
-          docSink = new JavabinSink(this);
-          break;
-        case JSON:
-          docSink = new JsonSink(this);
-          break;
-        case "jsonl":
-          docSink = new JsonWithLinesSink(this);
-          break;
-      }
-      return docSink;
+      return switch (format) {
+        case JAVABIN -> new JavabinSink(this);
+        case JSON -> new JsonSink(this);
+        case "jsonl" -> new JsonWithLinesSink(this);
+        default -> null;
+      };
     }
 
     abstract void exportDocs() throws Exception;
 
     void fetchUniqueKey() throws SolrServerException, IOException {
-      Http2SolrClient.Builder builder =
-          new Http2SolrClient.Builder().withOptionalBasicAuthCredentials(credentials);
+      var builder = new HttpJettySolrClient.Builder().withOptionalBasicAuthCredentials(credentials);
 
       solrClient =
-          new CloudHttp2SolrClient.Builder(Collections.singletonList(baseurl))
-              .withInternalClientBuilder(builder)
-              .build();
+          new CloudSolrClient.Builder(List.of(baseurl)).withHttpClientBuilder(builder).build();
       NamedList<Object> response =
           solrClient.request(
               new GenericSolrRequest(
                       SolrRequest.METHOD.GET,
                       "/schema/uniquekey",
-                      SolrParams.of("collection", coll))
-                  .setRequiresCollection(true));
+                      SolrRequest.SolrRequestType.ADMIN,
+                      SolrParams.of())
+                  .setRequiresCollection(true),
+              coll);
       uniqueKey = (String) response.get("uniqueKey");
     }
 
@@ -277,35 +404,88 @@ public class ExportTool extends ToolBase {
 
   @Override
   public void runImpl(CommandLine cli) throws Exception {
-    String url = null;
-    if (cli.hasOption(CommonCLIOptions.SOLR_URL_OPTION)) {
+    String url;
+    if (CLIUtils.hasConnectionOption(cli)) {
       if (!cli.hasOption(COLLECTION_NAME_OPTION)) {
         throw new IllegalArgumentException(
-            "Must specify -c / --name parameter with --solr-url to post documents.");
+            "Must specify -c / --name parameter with a connection target to export documents.");
       }
       url = CLIUtils.normalizeSolrUrl(cli) + "/solr/" + cli.getOptionValue(COLLECTION_NAME_OPTION);
 
     } else {
-      // think about support --zk-host someday.
-      throw new IllegalArgumentException("Must specify --solr-url.");
+      throw new IllegalArgumentException(
+          "Must specify a connection target via -s/--solr-connection, --solr-url, or --zk-host.");
     }
-    String credentials = cli.getOptionValue(CommonCLIOptions.CREDENTIALS_OPTION);
-    Info info = new MultiThreadedRunner(url, credentials);
-    info.query = cli.getOptionValue(QUERY_OPTION, "*:*");
+    ExportParams params =
+        new ExportParams(
+            url,
+            cli.getOptionValue(CommonCLIOptions.CREDENTIALS_OPTION),
+            cli.getOptionValue(QUERY_OPTION, "*:*"),
+            cli.getOptionValue(OUTPUT_OPTION),
+            cli.getOptionValue(FORMAT_OPTION),
+            cli.hasOption(COMPRESS_OPTION),
+            cli.getOptionValue(FIELDS_OPTION),
+            cli.getOptionValue(LIMIT_OPTION, "100"));
+    export(params);
+  }
 
-    info.setOutFormat(
-        cli.getOptionValue(OUTPUT_OPTION),
-        cli.getOptionValue(FORMAT_OPTION),
-        cli.hasOption(COMPRESS_OPTION));
-    info.fields = cli.getOptionValue(FIELDS_OPTION);
-    info.setLimit(cli.getOptionValue(LIMIT_OPTION, "100"));
-    info.output = super.stdout;
+  void export(ExportParams params) throws Exception {
+    Info info = new MultiThreadedRunner(runtime, params.url(), params.credentials());
+    info.query = params.query();
+    info.setOutFormat(params.output(), params.format(), params.compress());
+    info.fields = params.fields();
+    info.setLimit(params.limit());
     info.exportDocs();
   }
 
   abstract static class DocsSink {
     Info info;
     OutputStream fos;
+
+    /** Process a SolrDocument into a Map, handling special fields and date conversion. */
+    protected Map<String, Object> processDocument(SolrDocument doc) {
+      Map<String, Object> m = CollectionUtil.newLinkedHashMap(doc.size());
+      doc.forEach(
+          (s, field) -> {
+            if (s.equals("_version_") || s.equals("_roor_")) return;
+            if (field instanceof List) {
+              if (((List<?>) field).size() == 1) {
+                field = ((List<?>) field).getFirst();
+              }
+            }
+            field = constructDateStr(field);
+            if (field instanceof List<?> list) {
+              if (hasDate(list)) {
+                ArrayList<Object> listCopy = new ArrayList<>(list.size());
+                for (Object o : list) listCopy.add(constructDateStr(o));
+                field = listCopy;
+              }
+            }
+            m.put(s, field);
+          });
+      return m;
+    }
+
+    /** Check if a list contains any Date objects */
+    protected boolean hasDate(List<?> list) {
+      boolean hasDate = false;
+      for (Object o : list) {
+        if (o instanceof Date) {
+          hasDate = true;
+          break;
+        }
+      }
+      return hasDate;
+    }
+
+    /** Convert Date objects to ISO formatted strings */
+    protected Object constructDateStr(Object field) {
+      if (field instanceof Date) {
+        field =
+            DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochMilli(((Date) field).getTime()));
+      }
+      return field;
+    }
 
     abstract void start() throws IOException;
 
@@ -352,48 +532,11 @@ public class ExportTool extends ToolBase {
     @Override
     public synchronized void accept(SolrDocument doc) throws IOException {
       charArr.reset();
-      Map<String, Object> m = CollectionUtil.newLinkedHashMap(doc.size());
-      doc.forEach(
-          (s, field) -> {
-            if (s.equals("_version_") || s.equals("_roor_")) return;
-            if (field instanceof List) {
-              if (((List<?>) field).size() == 1) {
-                field = ((List<?>) field).get(0);
-              }
-            }
-            field = constructDateStr(field);
-            if (field instanceof List<?> list) {
-              if (hasdate(list)) {
-                ArrayList<Object> listCopy = new ArrayList<>(list.size());
-                for (Object o : list) listCopy.add(constructDateStr(o));
-                field = listCopy;
-              }
-            }
-            m.put(s, field);
-          });
+      Map<String, Object> m = processDocument(doc);
       jsonWriter.write(m);
       writer.write(charArr.getArray(), charArr.getStart(), charArr.getEnd());
       writer.append('\n');
       super.accept(doc);
-    }
-
-    private boolean hasdate(List<?> list) {
-      boolean hasDate = false;
-      for (Object o : list) {
-        if (o instanceof Date) {
-          hasDate = true;
-          break;
-        }
-      }
-      return hasDate;
-    }
-
-    private Object constructDateStr(Object field) {
-      if (field instanceof Date) {
-        field =
-            DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochMilli(((Date) field).getTime()));
-      }
-      return field;
     }
   }
 
@@ -431,25 +574,7 @@ public class ExportTool extends ToolBase {
     @Override
     public synchronized void accept(SolrDocument doc) throws IOException {
       charArr.reset();
-      Map<String, Object> m = CollectionUtil.newLinkedHashMap(doc.size());
-      doc.forEach(
-          (s, field) -> {
-            if (s.equals("_version_") || s.equals("_roor_")) return;
-            if (field instanceof List) {
-              if (((List<?>) field).size() == 1) {
-                field = ((List<?>) field).get(0);
-              }
-            }
-            field = constructDateStr(field);
-            if (field instanceof List<?> list) {
-              if (hasdate(list)) {
-                ArrayList<Object> listCopy = new ArrayList<>(list.size());
-                for (Object o : list) listCopy.add(constructDateStr(o));
-                field = listCopy;
-              }
-            }
-            m.put(s, field);
-          });
+      Map<String, Object> m = processDocument(doc);
       if (firstDoc) {
         firstDoc = false;
       } else {
@@ -459,25 +584,6 @@ public class ExportTool extends ToolBase {
       writer.write(charArr.getArray(), charArr.getStart(), charArr.getEnd());
       writer.append('\n');
       super.accept(doc);
-    }
-
-    private boolean hasdate(List<?> list) {
-      boolean hasDate = false;
-      for (Object o : list) {
-        if (o instanceof Date) {
-          hasDate = true;
-          break;
-        }
-      }
-      return hasDate;
-    }
-
-    private Object constructDateStr(Object field) {
-      if (field instanceof Date) {
-        field =
-            DateTimeFormatter.ISO_INSTANT.format(Instant.ofEpochMilli(((Date) field).getTime()));
-      }
-      return field;
     }
   }
 
@@ -548,8 +654,8 @@ public class ExportTool extends ToolBase {
     private final long startTime;
 
     @SuppressForbidden(reason = "Need to print out time")
-    public MultiThreadedRunner(String url, String credentials) {
-      super(url, credentials);
+    public MultiThreadedRunner(ToolRuntime runtime, String url, String credentials) {
+      super(runtime, url, credentials);
       startTime = System.currentTimeMillis();
     }
 
@@ -572,9 +678,7 @@ public class ExportTool extends ToolBase {
       try {
         addConsumer(consumerlatch);
         addProducers(m);
-        if (output != null) {
-          output.println("Number of shards : " + corehandlers.size());
-        }
+        runtime.println("Number of shards : " + corehandlers.size());
         CountDownLatch producerLatch = new CountDownLatch(corehandlers.size());
         corehandlers.forEach(
             (s, coreHandler) ->
@@ -583,7 +687,7 @@ public class ExportTool extends ToolBase {
                       try {
                         coreHandler.exportDocsFromCore();
                       } catch (Exception e) {
-                        if (output != null) output.println("Error exporting docs from : " + s);
+                        runtime.println("Error exporting docs from : " + s);
                       }
                       producerLatch.countDown();
                     }));
@@ -623,6 +727,8 @@ public class ExportTool extends ToolBase {
       }
     }
 
+    @SuppressWarnings(
+        "ReferenceEquality") // EOFDOC is a unique sentinel; identity check is intentional
     private void addConsumer(CountDownLatch consumerlatch) {
       consumerThreadpool.execute(
           () -> {
@@ -631,7 +737,7 @@ public class ExportTool extends ToolBase {
               try {
                 doc = queue.poll(30, TimeUnit.SECONDS);
               } catch (InterruptedException e) {
-                if (output != null) output.println("Consumer interrupted");
+                runtime.println("Consumer interrupted");
                 failed = true;
                 break;
               }
@@ -642,7 +748,7 @@ public class ExportTool extends ToolBase {
                 }
                 sink.accept(doc);
               } catch (Exception e) {
-                if (output != null) output.println("Failed to write to file " + e.getMessage());
+                runtime.println("Failed to write to file " + e.getMessage());
                 failed = true;
               }
             }
@@ -659,7 +765,7 @@ public class ExportTool extends ToolBase {
         this.replica = replica;
       }
 
-      boolean exportDocsFromCore() throws IOException, SolrServerException {
+      void exportDocsFromCore() throws IOException, SolrServerException {
         // reference the replica's node URL, not the baseUrl in scope, which could be anywhere
         try (SolrClient client = CLIUtils.getSolrClient(replica.getBaseUrl(), credentials)) {
           expectedDocs = getDocCount(replica.getCoreName(), client, query);
@@ -678,14 +784,14 @@ public class ExportTool extends ToolBase {
                   receivedDocs.incrementAndGet();
                 } catch (InterruptedException e) {
                   failed = true;
-                  if (output != null) output.println("Failed to write docs from" + e.getMessage());
+                  runtime.println("Failed to write docs from" + e.getMessage());
                 }
               };
-          StreamingBinaryResponseParser responseParser =
-              new StreamingBinaryResponseParser(getStreamer(wrapper));
+          StreamingJavaBinResponseParser responseParser =
+              new StreamingJavaBinResponseParser(getStreamer(wrapper));
           while (true) {
-            if (failed) return false;
-            if (docsWritten.get() > limit) return true;
+            if (failed) return;
+            if (docsWritten.get() > limit) return;
             params.set(CursorMarkParams.CURSOR_MARK_PARAM, cursorMark);
             request = new QueryRequest(params);
             request.setResponseParser(responseParser);
@@ -693,34 +799,29 @@ public class ExportTool extends ToolBase {
               NamedList<Object> rsp = client.request(request, replica.getCoreName());
               String nextCursorMark = (String) rsp.get(CursorMarkParams.CURSOR_MARK_NEXT);
               if (nextCursorMark == null || Objects.equals(cursorMark, nextCursorMark)) {
-                if (output != null) {
-                  output.println(
-                      StrUtils.formatString(
-                          "\nExport complete from shard {0}, core {1}, docs received: {2}",
-                          replica.getShard(), replica.getCoreName(), receivedDocs.get()));
-                }
+                runtime.println(
+                    StrUtils.formatString(
+                        "\nExport complete from shard {0}, core {1}, docs received: {2}",
+                        replica.getShard(), replica.getCoreName(), receivedDocs.get()));
                 if (expectedDocs != receivedDocs.get()) {
-                  if (output != null) {
-                    output.println(
-                        StrUtils.formatString(
-                            "Could not download all docs from core {0}, docs expected: {1}, received: {2}",
-                            replica.getCoreName(), expectedDocs, receivedDocs.get()));
-                    return false;
-                  }
+                  runtime.println(
+                      StrUtils.formatString(
+                          "Could not download all docs from core {0}, docs expected: {1}, received: {2}",
+                          replica.getCoreName(), expectedDocs, receivedDocs.get()));
+                  return;
                 }
-                return true;
+                return;
               }
               cursorMark = nextCursorMark;
-              if (output != null) output.print(".");
+              runtime.print(".");
             } catch (SolrServerException e) {
-              if (output != null)
-                output.println(
-                    "Error reading from server "
-                        + replica.getBaseUrl()
-                        + "/"
-                        + replica.getCoreName());
+              runtime.println(
+                  "Error reading from server "
+                      + replica.getBaseUrl()
+                      + "/"
+                      + replica.getCoreName());
               failed = true;
-              return false;
+              return;
             }
           }
         }
@@ -737,5 +838,32 @@ public class ExportTool extends ToolBase {
     NamedList<Object> res = client.request(request, coreName);
     SolrDocumentList sdl = (SolrDocumentList) res.get("response");
     return sdl.getNumFound();
+  }
+
+  @Override
+  public int callTool() throws Exception {
+    String url = resolveSolrUrl(credentialsOptions.credentials) + "/solr/" + nameOpt;
+    ExportParams params =
+        new ExportParams(
+            url,
+            credentialsOptions.credentials,
+            queryOpt,
+            outputOpt,
+            formatOpt == null ? null : formatOpt.name(),
+            compressOpt,
+            fieldsOpt,
+            String.valueOf(limitOpt));
+    export(params);
+    return 0;
+  }
+
+  private String resolveSolrUrl(String credentials) throws Exception {
+    String solrUrlArg = connectionOptions.effectiveSolrUrl();
+    if (solrUrlArg != null) {
+      return CLIUtils.normalizeSolrUrl(solrUrlArg);
+    }
+    return CLIUtils.solrUrlFromConnection(
+        CloudSolrClient.CloudSolrClientConnection.parse(connectionOptions.effectiveZkHost()),
+        credentials);
   }
 }

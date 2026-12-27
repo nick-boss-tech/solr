@@ -17,12 +17,18 @@
 
 package org.apache.solr.handler.admin.api;
 
+import static org.apache.solr.common.params.CollectionAdminParams.CALLING_LOCK_ID_HEADER;
 import static org.apache.solr.handler.admin.CollectionsHandler.DEFAULT_COLLECTION_OP_TIMEOUT;
 
+import jakarta.inject.Inject;
+import jakarta.inject.Named;
 import java.util.Map;
 import org.apache.solr.api.JerseyResource;
+import org.apache.solr.client.api.model.AsyncJerseyResponse;
+import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.client.api.model.SubResponseAccumulatingJerseyResponse;
 import org.apache.solr.client.solrj.SolrResponse;
+import org.apache.solr.cloud.api.collections.AdminCmdContext;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.ZkNodeProps;
@@ -41,6 +47,10 @@ public abstract class AdminAPIBase extends JerseyResource {
   protected final SolrQueryRequest solrQueryRequest;
   protected final SolrQueryResponse solrQueryResponse;
 
+  @Inject
+  @Named(CALLING_LOCK_ID_HEADER)
+  protected String callingLockId;
+
   public AdminAPIBase(
       CoreContainer coreContainer,
       SolrQueryRequest solrQueryRequest,
@@ -48,6 +58,9 @@ public abstract class AdminAPIBase extends JerseyResource {
     this.coreContainer = coreContainer;
     this.solrQueryRequest = solrQueryRequest;
     this.solrQueryResponse = solrQueryResponse;
+    if (solrQueryRequest != null) {
+      callingLockId = (String) solrQueryRequest.getContext().get(CALLING_LOCK_ID_HEADER);
+    }
   }
 
   protected CoreContainer fetchAndValidateZooKeeperAwareCoreContainer() {
@@ -70,11 +83,7 @@ public abstract class AdminAPIBase extends JerseyResource {
   }
 
   private String resolveAlias(String aliasName) {
-    return coreContainer
-        .getZkController()
-        .getZkStateReader()
-        .getAliases()
-        .resolveSimpleAlias(aliasName);
+    return coreContainer.getAliases().resolveSimpleAlias(aliasName);
   }
 
   public static void validateZooKeeperAwareCoreContainer(CoreContainer coreContainer) {
@@ -92,18 +101,12 @@ public abstract class AdminAPIBase extends JerseyResource {
 
   protected String resolveCollectionName(String collName, boolean followAliases) {
     final String collectionName =
-        followAliases
-            ? coreContainer
-                .getZkController()
-                .getZkStateReader()
-                .getAliases()
-                .resolveSimpleAlias(collName)
-            : collName;
+        followAliases ? coreContainer.getAliases().resolveSimpleAlias(collName) : collName;
 
     final ClusterState clusterState = coreContainer.getZkController().getClusterState();
     if (!clusterState.hasCollection(collectionName)) {
       throw new SolrException(
-          SolrException.ErrorCode.BAD_REQUEST,
+          SolrException.ErrorCode.NOT_FOUND,
           "Collection '" + collectionName + "' does not exist, no action taken.");
     }
 
@@ -124,22 +127,87 @@ public abstract class AdminAPIBase extends JerseyResource {
     solrQueryResponse.setHttpCaching(false);
   }
 
+  protected SolrResponse submitRemoteMessageAndHandleException(
+      SolrJerseyResponse response, AdminCmdContext adminCmdContext, ZkNodeProps remoteMessage)
+      throws Exception {
+    return submitRemoteMessageAndHandleException(
+        response, adminCmdContext, remoteMessage, DEFAULT_COLLECTION_OP_TIMEOUT);
+  }
+
+  protected SolrResponse submitRemoteMessageAndHandleException(
+      SolrJerseyResponse response,
+      AdminCmdContext adminCmdContext,
+      ZkNodeProps remoteMessage,
+      long timeoutMs)
+      throws Exception {
+    final SolrResponse remoteResponse =
+        CollectionsHandler.submitCollectionApiCommand(
+            coreContainer.getZkController(), adminCmdContext, remoteMessage, timeoutMs);
+    if (remoteResponse.getException() != null) {
+      throw remoteResponse.getException();
+    }
+    return remoteResponse;
+  }
+
+  protected SolrResponse submitRemoteMessageAndHandleException(
+      SolrJerseyResponse response,
+      CollectionParams.CollectionAction action,
+      ZkNodeProps remoteMessage)
+      throws Exception {
+    return submitRemoteMessageAndHandleException(
+        response, new AdminCmdContext(action, null, callingLockId), remoteMessage);
+  }
+
+  protected SolrResponse submitRemoteMessageAndHandleAsync(
+      AsyncJerseyResponse response,
+      CollectionParams.CollectionAction action,
+      ZkNodeProps remoteMessage,
+      String asyncId)
+      throws Exception {
+    return submitRemoteMessageAndHandleAsync(
+        response, action, remoteMessage, asyncId, DEFAULT_COLLECTION_OP_TIMEOUT);
+  }
+
+  protected SolrResponse submitRemoteMessageAndHandleAsync(
+      AsyncJerseyResponse response,
+      CollectionParams.CollectionAction action,
+      ZkNodeProps remoteMessage,
+      String asyncId,
+      long timeoutMs)
+      throws Exception {
+    var remoteResponse =
+        submitRemoteMessageAndHandleException(
+            response,
+            new AdminCmdContext(action, asyncId, callingLockId),
+            remoteMessage,
+            timeoutMs);
+
+    if (asyncId != null) {
+      response.requestId = asyncId;
+    }
+
+    return remoteResponse;
+  }
+
   protected SolrResponse submitRemoteMessageAndHandleResponse(
       SubResponseAccumulatingJerseyResponse response,
       CollectionParams.CollectionAction action,
       ZkNodeProps remoteMessage,
       String asyncId)
       throws Exception {
-    final SolrResponse remoteResponse =
-        CollectionsHandler.submitCollectionApiCommand(
-            coreContainer,
-            coreContainer.getDistributedCollectionCommandRunner(),
-            remoteMessage,
-            action,
-            DEFAULT_COLLECTION_OP_TIMEOUT);
-    if (remoteResponse.getException() != null) {
-      throw remoteResponse.getException();
-    }
+    return submitRemoteMessageAndHandleResponse(
+        response, action, remoteMessage, asyncId, DEFAULT_COLLECTION_OP_TIMEOUT);
+  }
+
+  protected SolrResponse submitRemoteMessageAndHandleResponse(
+      SubResponseAccumulatingJerseyResponse response,
+      CollectionParams.CollectionAction action,
+      ZkNodeProps remoteMessage,
+      String asyncId,
+      long timeoutMs)
+      throws Exception {
+    var remoteResponse =
+        submitRemoteMessageAndHandleAsync(response, action, remoteMessage, asyncId, timeoutMs);
 
     if (asyncId != null) {
       response.requestId = asyncId;
@@ -148,30 +216,9 @@ public abstract class AdminAPIBase extends JerseyResource {
     // Values fetched from remoteResponse may be null
     response.successfulSubResponsesByNodeName = remoteResponse.getResponse().get("success");
     response.failedSubResponsesByNodeName = remoteResponse.getResponse().get("failure");
+    response.warning = (String) remoteResponse.getResponse().get("warning");
 
     return remoteResponse;
-  }
-
-  protected void processRemoteResponse(
-      SubResponseAccumulatingJerseyResponse responseToUser,
-      SolrResponse remoteResponse,
-      String asyncId)
-      throws Exception {
-    if (remoteResponse.getException() != null) {
-      throw remoteResponse.getException();
-    }
-
-    if (asyncId != null) {
-      responseToUser.requestId = asyncId;
-      return;
-    }
-
-    // Values fetched from remoteResponse may be null
-    responseToUser.successfulSubResponsesByNodeName = remoteResponse.getResponse().get("success");
-    responseToUser.failedSubResponsesByNodeName = remoteResponse.getResponse().get("failure");
-    if (remoteResponse.getResponse().get("warning") instanceof String) {
-      responseToUser.warning = (String) remoteResponse.getResponse().get("warning");
-    }
   }
 
   protected static void insertIfNotNull(Map<String, Object> destination, String key, Object value) {

@@ -20,7 +20,7 @@ import static org.apache.solr.security.PermissionNameProvider.Name.COLL_EDIT_PER
 
 import jakarta.inject.Inject;
 import java.net.URI;
-import java.nio.file.Paths;
+import java.nio.file.Path;
 import java.util.Optional;
 import org.apache.solr.client.api.endpoint.CreateCoreBackupApi;
 import org.apache.solr.client.api.model.CreateCoreBackupRequestBody;
@@ -78,7 +78,7 @@ public class CreateCoreBackup extends CoreAdminAPIBase implements CreateCoreBack
 
             if (Boolean.TRUE.equals(backupCoreRequestBody.incremental)) {
               if ("file".equals(locationUri.getScheme())) {
-                core.getCoreContainer().assertPathAllowed(Paths.get(locationUri));
+                core.getCoreContainer().assertPathAllowed(Path.of(locationUri));
               }
               ensureRequiredParameterProvided("shardBackupId", backupCoreRequestBody.shardBackupId);
               final ShardBackupId shardBackupId =
@@ -111,7 +111,10 @@ public class CreateCoreBackup extends CoreAdminAPIBase implements CreateCoreBack
               // already
               // exist here if triggered via a collection backup on a shared file system. Otherwise,
               // perhaps the FS location isn't shared -- we want an error.
-              if (!snapShooter.getBackupRepository().exists(snapShooter.getLocation())) {
+              // A repository that can't hold empty directories, such as S3, has no location until
+              // the first file is written to it, so a missing one is accepted there.
+              if (!snapShooter.getBackupRepository().exists(snapShooter.getLocation())
+                  && snapShooter.getBackupRepository().supportsEmptyDirectories()) {
                 throw new SolrException(
                     SolrException.ErrorCode.BAD_REQUEST,
                     "Directory to contain snapshots doesn't exist: "

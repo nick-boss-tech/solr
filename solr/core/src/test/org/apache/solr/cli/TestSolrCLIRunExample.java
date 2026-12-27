@@ -17,33 +17,30 @@
 package org.apache.solr.cli;
 
 import java.io.ByteArrayInputStream;
-import java.io.ByteArrayOutputStream;
 import java.io.Closeable;
-import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.PrintStream;
 import java.lang.invoke.MethodHandles;
 import java.net.ServerSocket;
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.TimeUnit;
 import org.apache.commons.exec.CommandLine;
 import org.apache.commons.exec.DefaultExecutor;
 import org.apache.commons.exec.ExecuteResultHandler;
 import org.apache.lucene.tests.util.LuceneTestCase;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
+import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.cloud.MiniSolrCloudCluster;
 import org.apache.solr.common.SolrInputDocument;
@@ -51,7 +48,6 @@ import org.apache.solr.embedded.JettyConfig;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.util.ExternalPaths;
 import org.junit.After;
-import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 import org.slf4j.Logger;
@@ -61,45 +57,39 @@ import org.slf4j.LoggerFactory;
 @SolrTestCaseJ4.SuppressSSL(bugUrl = "https://issues.apache.org/jira/browse/SOLR-5776")
 public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
 
+  /** Runs the tool. Overridden by the picocli variant of this test. */
+  protected int runTool(RunExampleTool tool, String[] args) throws Exception {
+    return tool.runTool(SolrCLI.processCommandLineArgs(tool, args));
+  }
+
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   @BeforeClass
   public static void beforeClass() {
     assumeFalse(
         "FIXME: This test does not work with whitespace in CWD (https://issues.apache.org/jira/browse/SOLR-8877)",
-        Paths.get(".").toAbsolutePath().toString().contains(" "));
+        Path.of(".").toAbsolutePath().toString().contains(" "));
     // to be true
     System.setProperty("solr.directoryFactory", "solr.NRTCachingDirectoryFactory");
-  }
-
-  @AfterClass
-  public static void cleanupDirectoryFactory() {
-    System.clearProperty("solr.directoryFactory");
   }
 
   /**
    * Overrides the call to exec bin/solr to start Solr nodes to start them using the Solr
    * test-framework instead of the script, since the script depends on a full build.
    */
+  @SuppressWarnings("deprecation") // Using DefaultExecutor for test mocking purposes
   private static class RunExampleExecutor extends DefaultExecutor implements Closeable {
 
-    private PrintStream stdout;
     private final List<CommandLine> commandsExecuted = new ArrayList<>();
     private MiniSolrCloudCluster solrCloudCluster;
     private JettySolrRunner standaloneSolr;
-
-    RunExampleExecutor(PrintStream stdout) {
-      super();
-      this.stdout = stdout;
-    }
 
     /**
      * Override the call to execute a command asynchronously to occur synchronously during a unit
      * test.
      */
     @Override
-    public void execute(
-        org.apache.commons.exec.CommandLine cmd, Map<String, String> env, ExecuteResultHandler erh)
+    public void execute(CommandLine cmd, Map<String, String> env, ExecuteResultHandler erh)
         throws IOException {
       int code = execute(cmd);
       if (code != 0)
@@ -107,94 +97,85 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
     }
 
     @Override
-    public int execute(org.apache.commons.exec.CommandLine cmd) throws IOException {
+    public int execute(CommandLine cmd) throws IOException {
+      String exe = cmd.getExecutable();
+      assert (exe.endsWith("solr") || exe.endsWith("solr.cmd"));
+
       // collect the commands as they are executed for analysis by the test
       commandsExecuted.add(cmd);
 
-      String exe = cmd.getExecutable();
-      if (exe.endsWith("solr")) {
-        String[] args = cmd.getArguments();
-        if ("start".equals(args[0])) {
-          if (hasFlag("--user-managed", args)) {
-            return startStandaloneSolr(args);
-          }
+      String[] args = cmd.getArguments();
+      if ("start".equals(args[0])) {
+        if (hasFlag("--user-managed", args)) {
+          return startStandaloneSolr(args);
+        }
 
-          String solrHomeDir = getArg("--solr-home", args);
-          int port = Integer.parseInt(getArg("-p", args));
-          Path solrXmlPath = Paths.get(solrHomeDir).resolve("solr.xml");
-          if (!Files.exists(solrXmlPath)) {
-            String solrServerDir = getArg("--server-dir", args);
-            solrXmlPath = Paths.get(solrServerDir).resolve("solr").resolve("solr.xml");
-          }
-          String solrxml = Files.readString(solrXmlPath, Charset.defaultCharset());
+        String solrHomeDir = getArg("--solr-home", args);
+        int port = Integer.parseInt(getArg("-p", args));
+        Path solrXmlPath = Path.of(solrHomeDir).resolve("solr.xml");
+        if (!Files.exists(solrXmlPath)) {
+          String solrServerDir = getArg("--server-dir", args);
+          solrXmlPath = Path.of(solrServerDir).resolve("solr").resolve("solr.xml");
+        }
+        String solrxml = Files.readString(solrXmlPath, Charset.defaultCharset());
 
-          JettyConfig jettyConfig = JettyConfig.builder().setPort(port).build();
-          try {
-            if (solrCloudCluster == null) {
-              Path logDir = createTempDir("solr_logs");
-              System.setProperty("solr.log.dir", logDir.toString());
-              System.setProperty("host", "localhost");
-              System.setProperty("jetty.port", String.valueOf(port));
-              solrCloudCluster = new MiniSolrCloudCluster(1, createTempDir(), solrxml, jettyConfig);
-            } else {
-              // another member of this cluster -- not supported yet, due to how
-              // MiniSolrCloudCluster works
-              throw new IllegalArgumentException(
-                  "Only launching one SolrCloud node is supported by this test!");
-            }
-          } catch (Exception e) {
-            if (e instanceof RuntimeException) {
-              throw (RuntimeException) e;
-            } else {
-              throw new RuntimeException(e);
-            }
-          }
-        } else if ("stop".equals(args[0])) {
-
-          int port = Integer.parseInt(getArg("-p", args));
-
-          // stop the requested node
-          if (standaloneSolr != null) {
-            int localPort = standaloneSolr.getLocalPort();
-            if (port == localPort) {
-              try {
-                standaloneSolr.stop();
-                log.info("Stopped standalone Solr instance running on port {}", port);
-              } catch (Exception e) {
-                if (e instanceof RuntimeException) {
-                  throw (RuntimeException) e;
-                } else {
-                  throw new RuntimeException(e);
-                }
-              }
-            } else {
-              throw new IllegalArgumentException("No Solr is running on port " + port);
-            }
+        JettyConfig jettyConfig = JettyConfig.builder().setPort(port).build();
+        try {
+          if (solrCloudCluster == null) {
+            Path logDir = createTempDir("solr_logs");
+            System.setProperty("solr.log.dir", logDir.toString());
+            System.setProperty("solr.host.advertise", "localhost");
+            System.setProperty("solr.port.listen", String.valueOf(port));
+            solrCloudCluster = new MiniSolrCloudCluster(1, createTempDir(), solrxml, jettyConfig);
           } else {
-            if (solrCloudCluster != null) {
-              try {
-                solrCloudCluster.shutdown();
-                log.info("Stopped SolrCloud test cluster");
-              } catch (Exception e) {
-                if (e instanceof RuntimeException) {
-                  throw (RuntimeException) e;
-                } else {
-                  throw new RuntimeException(e);
-                }
-              }
-            } else {
-              throw new IllegalArgumentException("No Solr nodes found to stop!");
-            }
+            // another member of this cluster -- not supported yet, due to how
+            // MiniSolrCloudCluster works
+            throw new IllegalArgumentException(
+                "Only launching one SolrCloud node is supported by this test!");
+          }
+        } catch (Exception e) {
+          if (e instanceof RuntimeException) {
+            throw (RuntimeException) e;
+          } else {
+            throw new RuntimeException(e);
           }
         }
-      } else {
-        String cmdLine = joinArgs(cmd.getArguments());
-        log.info("Executing command: {}", cmdLine);
-        try {
-          return super.execute(cmd);
-        } catch (Exception exc) {
-          log.error("Execute command [{}] failed due to: {}", cmdLine, exc, exc);
-          throw exc;
+      } else if ("stop".equals(args[0])) {
+
+        int port = Integer.parseInt(getArg("-p", args));
+
+        // stop the requested node
+        if (standaloneSolr != null) {
+          int localPort = standaloneSolr.getLocalPort();
+          if (port == localPort) {
+            try {
+              standaloneSolr.stop();
+              log.info("Stopped standalone Solr instance running on port {}", port);
+            } catch (Exception e) {
+              if (e instanceof RuntimeException) {
+                throw (RuntimeException) e;
+              } else {
+                throw new RuntimeException(e);
+              }
+            }
+          } else {
+            throw new IllegalArgumentException("No Solr is running on port " + port);
+          }
+        } else {
+          if (solrCloudCluster != null) {
+            try {
+              solrCloudCluster.shutdown();
+              log.info("Stopped SolrCloud test cluster");
+            } catch (Exception e) {
+              if (e instanceof RuntimeException) {
+                throw (RuntimeException) e;
+              } else {
+                throw new RuntimeException(e);
+              }
+            }
+          } else {
+            throw new IllegalArgumentException("No Solr nodes found to stop!");
+          }
         }
       }
 
@@ -229,28 +210,26 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
 
       int port = Integer.parseInt(getArg("-p", args));
 
-      File solrHomeDir = new File(getArg("--solr-home", args));
+      Path solrHomeDir = Path.of(getArg("--solr-home", args));
 
-      System.setProperty("host", "localhost");
-      System.setProperty("jetty.port", String.valueOf(port));
-      System.setProperty("solr.log.dir", createTempDir("solr_logs").toString());
+      System.setProperty("solr.host.advertise", "localhost");
+      System.setProperty("solr.port.listen", String.valueOf(port));
+      System.setProperty("solr.logs.dir", createTempDir("solr_logs").toString());
 
-      standaloneSolr = new JettySolrRunner(solrHomeDir.getAbsolutePath(), port);
+      standaloneSolr = new JettySolrRunner(solrHomeDir.toString(), port);
       Thread bg =
-          new Thread() {
-            @Override
-            public void run() {
-              try {
-                standaloneSolr.start();
-              } catch (Exception e) {
-                if (e instanceof RuntimeException) {
-                  throw (RuntimeException) e;
-                } else {
-                  throw new RuntimeException(e);
+          new Thread(
+              () -> {
+                try {
+                  standaloneSolr.start();
+                } catch (Exception e) {
+                  if (e instanceof RuntimeException) {
+                    throw (RuntimeException) e;
+                  } else {
+                    throw new RuntimeException(e);
+                  }
                 }
-              }
-            }
-          };
+              });
       bg.start();
 
       return 0;
@@ -270,7 +249,7 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
           "Missing required arg "
               + arg
               + " needed to execute command: "
-              + commandsExecuted.get(commandsExecuted.size() - 1));
+              + commandsExecuted.getLast());
     }
 
     protected boolean hasFlag(String flag, String[] args) {
@@ -338,21 +317,17 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
   protected void testExample(String exampleName) throws Exception {
     // Occasionally we want to test in User Managed mode, not the default SolrCloud mode.
     String testStandaloneMode = LuceneTestCase.rarely() ? "--user-managed" : "";
-    File defaultSolrHomeDir = new File(ExternalPaths.SERVER_HOME);
-    if (!defaultSolrHomeDir.isDirectory()) {
-      fail(defaultSolrHomeDir.getAbsolutePath() + " not found and is required to run this test!");
+    Path defaultSolrHomeDir = ExternalPaths.SERVER_HOME;
+    if (!Files.isDirectory(defaultSolrHomeDir)) {
+      fail(defaultSolrHomeDir + " not found and is required to run this test!");
     }
 
-    Path tmpDir = createTempDir();
-    File testSolrHomeDir = tmpDir.toFile();
-    File solrServerDir = defaultSolrHomeDir.getParentFile();
+    Path testSolrHomeDir = createTempDir();
+    Path solrServerDir = defaultSolrHomeDir.getParent();
 
     for (int pass = 0; pass < 2; pass++) {
       // need a port to start the example server on
-      int bindPort = -1;
-      try (ServerSocket socket = new ServerSocket(0)) {
-        bindPort = socket.getLocalPort();
-      }
+      int bindPort = pickFreePort();
 
       log.info("Selected port {} to start {} example Solr instance on ...", bindPort, exampleName);
 
@@ -361,32 +336,29 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
             "-e",
             exampleName,
             "--server-dir",
-            solrServerDir.getAbsolutePath(),
+            solrServerDir.toString(),
             "--solr-home",
-            testSolrHomeDir.getAbsolutePath(),
+            testSolrHomeDir.toString(),
             "-p",
             String.valueOf(bindPort),
             testStandaloneMode
           };
 
       // capture tool output to stdout
-      ByteArrayOutputStream baos = new ByteArrayOutputStream();
-      PrintStream stdoutSim = new PrintStream(baos, true, StandardCharsets.UTF_8.name());
+      CLITestHelper.TestingRuntime runtime = new CLITestHelper.TestingRuntime(true);
 
-      RunExampleExecutor executor = new RunExampleExecutor(stdoutSim);
+      RunExampleExecutor executor = new RunExampleExecutor();
       closeables.add(executor);
 
-      RunExampleTool tool = new RunExampleTool(executor, System.in, stdoutSim);
+      RunExampleTool tool = new RunExampleTool(executor, System.in, runtime);
       try {
-        int status = tool.runTool(SolrCLI.processCommandLineArgs(tool, toolArgs));
+        int status = runTool(tool, toolArgs);
 
         if (status == -1) {
           // maybe it's the port, try again
-          try (ServerSocket socket = new ServerSocket(0)) {
-            bindPort = socket.getLocalPort();
-          }
+          bindPort = pickFreePort();
           Thread.sleep(100);
-          status = tool.runTool(SolrCLI.processCommandLineArgs(tool, toolArgs));
+          status = runTool(tool, toolArgs);
         }
 
         assertEquals("it should be ok " + tool + " " + Arrays.toString(toolArgs), 0, status);
@@ -394,18 +366,20 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
         log.error(
             "RunExampleTool failed due to: {}; stdout from tool prior to failure: {}",
             e,
-            baos.toString(StandardCharsets.UTF_8.name())); // nowarn
+            runtime.getOutput()); // nowarn
         throw e;
       }
 
-      String toolOutput = baos.toString(StandardCharsets.UTF_8.name());
+      String toolOutput = runtime.getOutput();
 
       // dump all the output written by the SolrCLI commands to stdout
       // System.out.println("\n\n"+toolOutput+"\n\n");
 
       if ("techproducts".equals(exampleName)) {
         try (SolrClient solrClient =
-            getHttpSolrClient("http://localhost:" + bindPort + "/solr", exampleName)) {
+            new HttpJettySolrClient.Builder("http://localhost:" + bindPort + "/solr")
+                .withDefaultCollection(exampleName)
+                .build()) {
           SolrQuery query = new SolrQuery("*:*");
           QueryResponse qr = solrClient.query(query);
           long numFound = qr.getResults().getNumFound();
@@ -413,11 +387,7 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
             // brief wait in case of timing issue in getting the new docs committed
             log.warn(
                 "Going to wait for 1 second before re-trying query for techproduct example docs ...");
-            try {
-              Thread.sleep(1000);
-            } catch (InterruptedException ignore) {
-              Thread.interrupted();
-            }
+            TimeUnit.MILLISECONDS.sleep(1000);
             numFound = solrClient.query(query).getResults().getNumFound();
           }
           assertEquals(
@@ -433,37 +403,34 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
       }
 
       // stop the test instance
-      executor.execute(org.apache.commons.exec.CommandLine.parse("bin/solr stop -p " + bindPort));
+      executor.execute(CommandLine.parse("bin/solr stop -p " + bindPort));
     }
   }
 
   /**
    * Tests the interactive SolrCloud example; we cannot test the non-interactive because we need
-   * control over the port and can only test with one node since the test relies on setting the host
-   * and jetty.port system properties, i.e. there is no test coverage for the --no-prompt option.
+   * control over the port and can only test with one node since the test relies on setting the
+   * solr.host.advertise and solr.port.listen system properties, i.e. there is no test coverage for
+   * the --no-prompt option.
    */
   @Test
   public void testInteractiveSolrCloudExample() throws Exception {
-    File solrHomeDir = new File(ExternalPaths.SERVER_HOME);
-    if (!solrHomeDir.isDirectory())
-      fail(solrHomeDir.getAbsolutePath() + " not found and is required to run this test!");
+    Path solrHomeDir = ExternalPaths.SERVER_HOME;
+    if (!Files.isDirectory(solrHomeDir))
+      fail(solrHomeDir + " not found and is required to run this test!");
 
-    Path tmpDir = createTempDir();
-    File solrExampleDir = tmpDir.toFile();
+    Path solrExampleDir = createTempDir();
 
-    File solrServerDir = solrHomeDir.getParentFile();
+    Path solrServerDir = solrHomeDir.getParent();
 
     String[] toolArgs =
         new String[] {
           "--example", "cloud",
-          "--server-dir", solrServerDir.getAbsolutePath(),
-          "--example-dir", solrExampleDir.getAbsolutePath()
+          "--server-dir", solrServerDir.toString(),
+          "--example-dir", solrExampleDir.toString()
         };
 
-    int bindPort = -1;
-    try (ServerSocket socket = new ServerSocket(0)) {
-      bindPort = socket.getLocalPort();
-    }
+    int bindPort = pickFreePort();
 
     String collectionName = "testCloudExamplePrompt";
 
@@ -475,25 +442,24 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
     InputStream userInputSim = new ByteArrayInputStream(userInput.getBytes(StandardCharsets.UTF_8));
 
     // capture tool output to stdout
-    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    PrintStream stdoutSim = new PrintStream(baos, true, StandardCharsets.UTF_8.name());
+    CLITestHelper.TestingRuntime runtime = new CLITestHelper.TestingRuntime(true);
 
-    RunExampleExecutor executor = new RunExampleExecutor(stdoutSim);
+    RunExampleExecutor executor = new RunExampleExecutor();
     closeables.add(executor);
 
-    RunExampleTool tool = new RunExampleTool(executor, userInputSim, stdoutSim);
+    RunExampleTool tool = new RunExampleTool(executor, userInputSim, runtime);
     try {
-      tool.runTool(SolrCLI.processCommandLineArgs(tool, toolArgs));
+      runTool(tool, toolArgs);
     } catch (Exception e) {
       System.err.println(
           "RunExampleTool failed due to: "
               + e
               + "; stdout from tool prior to failure: "
-              + baos.toString(StandardCharsets.UTF_8.name()));
+              + runtime.getOutput());
       throw e;
     }
 
-    String toolOutput = baos.toString(StandardCharsets.UTF_8.name());
+    String toolOutput = runtime.getOutput();
 
     // verify Solr is running on the expected port and verify the collection exists
     String solrUrl = "http://localhost:" + bindPort + "/solr";
@@ -510,8 +476,7 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
     // index some docs - to verify all is good for both shards
     try (CloudSolrClient cloudClient =
         new RandomizingCloudSolrClientBuilder(
-                Collections.singletonList(executor.solrCloudCluster.getZkServer().getZkAddress()),
-                Optional.empty())
+                List.of(executor.solrCloudCluster.getZkServer().getZkAddress()), Optional.empty())
             .withDefaultCollection(collectionName)
             .build()) {
 
@@ -536,16 +501,13 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
       }
     }
 
-    File node1SolrHome = new File(solrExampleDir, "cloud/node1/solr");
-    if (!node1SolrHome.isDirectory()) {
-      fail(
-          node1SolrHome.getAbsolutePath()
-              + " not found! run cloud example failed; tool output: "
-              + toolOutput);
+    Path node1SolrHome = solrExampleDir.resolve("cloud/node1/solr");
+    if (!Files.isDirectory(node1SolrHome)) {
+      fail(node1SolrHome + " not found! run cloud example failed; tool output: " + toolOutput);
     }
 
     // delete the collection
-    DeleteTool deleteTool = new DeleteTool(stdoutSim);
+    DeleteTool deleteTool = new DeleteTool(runtime);
     String[] deleteArgs = new String[] {"--name", collectionName, "--solr-url", solrUrl};
     deleteTool.runTool(SolrCLI.processCommandLineArgs(deleteTool, deleteArgs));
 
@@ -553,47 +515,260 @@ public class TestSolrCLIRunExample extends SolrTestCaseJ4 {
     // System.out.println(toolOutput);
 
     // stop the test instance
-    executor.execute(org.apache.commons.exec.CommandLine.parse("bin/solr stop -p " + bindPort));
+    executor.execute(CommandLine.parse("bin/solr stop -p " + bindPort));
+  }
+
+  /**
+   * Test the --script-inputs option that allows providing all prompt values as a comma-separated
+   * string without requiring interactive input.
+   */
+  @Test
+  public void testSolrCloudExampleWithScriptInputs() throws Exception {
+    Path solrHomeDir = ExternalPaths.SERVER_HOME;
+    if (!Files.isDirectory(solrHomeDir))
+      fail(solrHomeDir + " not found and is required to run this test!");
+
+    Path solrExampleDir = createTempDir();
+    Path solrServerDir = solrHomeDir.getParent();
+
+    int bindPort = pickFreePort();
+
+    String collectionName = "testCloudExampleWithScriptInputs";
+
+    // Provide all prompt values via --script-inputs option:
+    // numNodes, port1, collectionName, numShards, replicationFactor, configName
+    String scriptInputsValue = "1," + bindPort + ",\"" + collectionName + "\",2,2,_default";
+
+    String[] toolArgs =
+        new String[] {
+          "--example",
+          "cloud",
+          "--server-dir",
+          solrServerDir.toString(),
+          "--example-dir",
+          solrExampleDir.toString(),
+          "--script-inputs",
+          scriptInputsValue
+        };
+
+    // capture tool output to stdout
+    CLITestHelper.TestingRuntime runtime = new CLITestHelper.TestingRuntime(true);
+
+    RunExampleExecutor executor = new RunExampleExecutor();
+    closeables.add(executor);
+
+    RunExampleTool tool = new RunExampleTool(executor, System.in, runtime);
+    try {
+      runTool(tool, toolArgs);
+    } catch (Exception e) {
+      System.err.println(
+          "RunExampleTool failed due to: "
+              + e
+              + "; stdout from tool prior to failure: "
+              + runtime.getOutput());
+      throw e;
+    }
+
+    String toolOutput = runtime.getOutput();
+
+    // verify Solr is running on the expected port and verify the collection exists
+    String solrUrl = "http://localhost:" + bindPort + "/solr";
+    if (!CLIUtils.safeCheckCollectionExists(solrUrl, collectionName, null)) {
+      fail(
+          "After running Solr cloud example with --script-inputs, test collection '"
+              + collectionName
+              + "' not found in Solr at: "
+              + solrUrl
+              + "; tool output: "
+              + toolOutput);
+    }
+
+    // verify the collection was created with the specified parameters
+    try (CloudSolrClient cloudClient =
+        new RandomizingCloudSolrClientBuilder(
+                List.of(executor.solrCloudCluster.getZkServer().getZkAddress()), Optional.empty())
+            .withDefaultCollection(collectionName)
+            .build()) {
+
+      // index some test docs to verify the collection works
+      int numDocs = 5;
+      for (int d = 0; d < numDocs; d++) {
+        SolrInputDocument doc = new SolrInputDocument();
+        doc.setField("id", "doc" + d);
+        doc.setField("test_s", "prompts");
+        cloudClient.add(doc);
+      }
+      cloudClient.commit();
+
+      QueryResponse qr = cloudClient.query(new SolrQuery("test_s:prompts"));
+      assertEquals(
+          "Expected "
+              + numDocs
+              + " docs in the "
+              + collectionName
+              + " collection created via --prompts",
+          numDocs,
+          qr.getResults().getNumFound());
+    }
+
+    // Verify output contains the prompts values
+    assertTrue(
+        "Tool output should contain the collection name", toolOutput.contains(collectionName));
+
+    // delete the collection
+    DeleteTool deleteTool = new DeleteTool(runtime);
+    String[] deleteArgs = new String[] {"--name", collectionName, "--solr-url", solrUrl};
+    deleteTool.runTool(SolrCLI.processCommandLineArgs(deleteTool, deleteArgs));
+
+    // stop the test instance
+    executor.execute(CommandLine.parse("bin/solr stop -p " + bindPort));
   }
 
   @Test
   public void testFailExecuteScript() throws Exception {
-    File solrHomeDir = new File(ExternalPaths.SERVER_HOME);
-    if (!solrHomeDir.isDirectory())
-      fail(solrHomeDir.getAbsolutePath() + " not found and is required to run this test!");
+    Path solrHomeDir = ExternalPaths.SERVER_HOME;
+    if (!Files.isDirectory(solrHomeDir))
+      fail(solrHomeDir + " not found and is required to run this test!");
 
-    Path tmpDir = createTempDir();
-    File solrExampleDir = tmpDir.toFile();
-    File solrServerDir = solrHomeDir.getParentFile();
+    Path solrExampleDir = createTempDir();
+    Path solrServerDir = solrHomeDir.getParent();
 
     // need a port to start the example server on
-    int bindPort = -1;
-    try (ServerSocket socket = new ServerSocket(0)) {
-      bindPort = socket.getLocalPort();
-    }
+    int bindPort = pickFreePort();
 
-    File toExecute = new File(tmpDir.toString(), "failExecuteScript");
-    assertTrue(
-        "Should have been able to create file '" + toExecute.getAbsolutePath() + "' ",
-        toExecute.createNewFile());
+    Path toExecute = Path.of(solrExampleDir.toString(), "failExecuteScript");
+    try {
+      Files.createFile(toExecute);
+    } catch (IOException e) {
+      throw new IOException("Should have been able to create file '" + toExecute + "' ");
+    }
 
     String[] toolArgs =
         new String[] {
           "-e", "techproducts",
-          "--server-dir", solrServerDir.getAbsolutePath(),
-          "--example-dir", solrExampleDir.getAbsolutePath(),
+          "--server-dir", solrServerDir.toString(),
+          "--example-dir", solrExampleDir.toString(),
           "-p", String.valueOf(bindPort),
-          "--script", toExecute.getAbsolutePath()
+          "--script", toExecute.toString(),
         };
-
-    // capture tool output to stdout
-    ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    PrintStream stdoutSim = new PrintStream(baos, true, StandardCharsets.UTF_8.name());
 
     DefaultExecutor executor = DefaultExecutor.builder().get();
 
-    RunExampleTool tool = new RunExampleTool(executor, System.in, stdoutSim);
-    int code = tool.runTool(SolrCLI.processCommandLineArgs(tool, toolArgs));
+    ToolRuntime runtime = new CLITestHelper.TestingRuntime(false);
+    RunExampleTool tool = new RunExampleTool(executor, System.in, runtime);
+    int code = runTool(tool, toolArgs);
     assertEquals("Execution should have failed with return code 1", 1, code);
+  }
+
+  @Test
+  public void testMissingDefaultExampleDirectoryExplainsSlimDistribution() throws Exception {
+    Path solrServerDir = createTestServerDir();
+    RunExampleTool tool =
+        new RunExampleTool(null, System.in, new CLITestHelper.TestingRuntime(false));
+
+    IllegalArgumentException exception =
+        expectThrows(
+            IllegalArgumentException.class,
+            () -> tool.initDirs(solrServerDir.toString(), null, null, null, "techproducts"));
+
+    assertEquals(
+        "The default example directory does not exist or is not a directory. "
+            + "This is expected when using the slim Solr distribution, which does not include "
+            + "examples. Use the full Solr distribution to run examples, or check that your "
+            + "full installation is complete.",
+        exception.getMessage());
+  }
+
+  @Test
+  public void testMissingDefaultExampleDirectoryExplainsSlimDistributionForFilms()
+      throws Exception {
+    Path solrServerDir = createTestServerDir();
+    String[] toolArgs =
+        new String[] {"--example", "films", "--server-dir", solrServerDir.toString()};
+    RunExampleTool tool =
+        new RunExampleTool(null, System.in, new CLITestHelper.TestingRuntime(false));
+
+    IllegalArgumentException exception =
+        expectThrows(
+            IllegalArgumentException.class,
+            () -> tool.runImpl(SolrCLI.processCommandLineArgs(tool, toolArgs)));
+
+    assertEquals(
+        "The default example directory does not exist or is not a directory. "
+            + "This is expected when using the slim Solr distribution, which does not include "
+            + "examples. Use the full Solr distribution to run examples, or check that your "
+            + "full installation is complete.",
+        exception.getMessage());
+  }
+
+  @Test
+  public void testExplicitMissingExampleDirectoryRemainsInvalid() throws Exception {
+    Path solrServerDir = createTestServerDir();
+    Path missingExampleDir = solrServerDir.getParent().resolve("custom-example");
+    RunExampleTool tool =
+        new RunExampleTool(null, System.in, new CLITestHelper.TestingRuntime(false));
+
+    IllegalArgumentException exception =
+        expectThrows(
+            IllegalArgumentException.class,
+            () ->
+                tool.initDirs(
+                    solrServerDir.toString(),
+                    null,
+                    missingExampleDir.toString(),
+                    null,
+                    "techproducts"));
+
+    assertTrue(
+        exception.getMessage(),
+        exception.getMessage().startsWith("Value of --example-dir option is invalid! "));
+    assertTrue(exception.getMessage().contains(missingExampleDir.toAbsolutePath().toString()));
+  }
+
+  @Test
+  public void testUnsupportedExampleWithExampleDirectoryPresent() throws Exception {
+    Path solrServerDir = createTestServerDir();
+    Path exampleDir = Files.createDirectory(solrServerDir.getParent().resolve("example"));
+    Path solrHomeDir = createTempDir();
+    String unsupportedExample = "not-an-example";
+    String[] toolArgs =
+        new String[] {
+          "--example", unsupportedExample,
+          "--server-dir", solrServerDir.toString(),
+          "--solr-home", solrHomeDir.toString()
+        };
+    RunExampleTool tool =
+        new RunExampleTool(null, System.in, new CLITestHelper.TestingRuntime(false));
+
+    IllegalArgumentException exception =
+        expectThrows(
+            IllegalArgumentException.class,
+            () -> tool.runImpl(SolrCLI.processCommandLineArgs(tool, toolArgs)));
+
+    assertEquals(
+        "Unsupported example "
+            + unsupportedExample
+            + "! Please choose one of: cloud, secure, schemaless, techproducts, or films",
+        exception.getMessage());
+  }
+
+  private Path createTestServerDir() throws IOException {
+    Path installDir = createTempDir();
+    Path serverDir = Files.createDirectory(installDir.resolve("server"));
+    Path solrScript = installDir.resolve("bin").resolve(CLIUtils.isWindows() ? "solr.cmd" : "solr");
+    Files.createDirectories(solrScript.getParent());
+    Files.createFile(solrScript);
+    return serverDir;
+  }
+
+  /** Picks a free port, staying under 64536 so port + 1000 (embedded ZooKeeper) stays valid. */
+  private static int pickFreePort() throws IOException {
+    int port;
+    do {
+      try (ServerSocket socket = new ServerSocket(0)) {
+        port = socket.getLocalPort();
+      }
+    } while (port > 64535);
+    return port;
   }
 }

@@ -17,6 +17,7 @@
 
 package org.apache.solr.cloud.api.collections;
 
+import static org.apache.solr.client.solrj.response.InputStreamResponseParser.STREAM_KEY;
 import static org.apache.solr.common.cloud.ZkStateReader.COLLECTION_PROP;
 import static org.apache.solr.common.cloud.ZkStateReader.REPLICA_TYPE;
 import static org.apache.solr.common.cloud.ZkStateReader.SHARD_ID_PROP;
@@ -24,28 +25,26 @@ import static org.apache.solr.common.params.CollectionAdminParams.FOLLOW_ALIASES
 import static org.apache.solr.common.params.CollectionParams.CollectionAction.ADDREPLICA;
 import static org.apache.solr.common.params.CollectionParams.CollectionAction.CREATESHARD;
 import static org.apache.solr.common.params.CollectionParams.CollectionAction.DELETESHARD;
-import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
 import static org.apache.solr.common.params.CommonAdminParams.NUM_SUB_SHARDS;
 
+import java.io.InputStream;
 import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Set;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
-import org.apache.solr.client.solrj.SolrRequest;
-import org.apache.solr.client.solrj.SolrResponse;
 import org.apache.solr.client.solrj.cloud.DistribStateManager;
 import org.apache.solr.client.solrj.cloud.SolrCloudManager;
 import org.apache.solr.client.solrj.cloud.VersionedData;
+import org.apache.solr.client.solrj.impl.NodeValueFetcher;
 import org.apache.solr.client.solrj.request.CoreAdminRequest;
-import org.apache.solr.client.solrj.request.GenericSolrRequest;
+import org.apache.solr.client.solrj.request.MetricsRequest;
+import org.apache.solr.client.solrj.response.InputStreamResponseParser;
 import org.apache.solr.cloud.DistributedClusterStateUpdater;
 import org.apache.solr.cloud.Overseer;
 import org.apache.solr.cloud.api.collections.CollectionHandlingUtils.ShardRequestTracker;
@@ -70,6 +69,7 @@ import org.apache.solr.common.params.CommonAdminParams;
 import org.apache.solr.common.params.CommonParams;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
+import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.common.util.Utils;
@@ -92,7 +92,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
   private static final int DEFAULT_NUM_SUB_SHARDS = 2;
 
   public static final String SHARDSPLIT_CHECKDISKSPACE_ENABLED =
-      "solr.shardSplit.checkDiskSpace.enabled";
+      "solr.cloud.shardsplit.checkdiskspace.enabled";
 
   private final CollectionCommandContext ccc;
 
@@ -101,9 +101,9 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
   }
 
   @Override
-  public void call(ClusterState state, ZkNodeProps message, NamedList<Object> results)
+  public void call(AdminCmdContext adminCmdContext, ZkNodeProps message, NamedList<Object> results)
       throws Exception {
-    split(state, message, results);
+    split(adminCmdContext, message, results);
   }
 
   /**
@@ -131,10 +131,9 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
    * <p>There is a shard split doc (dev-docs/shard-split/shard-split.adoc) on how shard split works;
    * illustrated with diagrams.
    */
-  public boolean split(ClusterState clusterState, ZkNodeProps message, NamedList<Object> results)
+  public boolean split(
+      AdminCmdContext adminCmdContext, ZkNodeProps message, NamedList<Object> results)
       throws Exception {
-    final String asyncId = message.getStr(ASYNC);
-
     boolean waitForFinalState = message.getBool(CommonAdminParams.WAIT_FOR_FINAL_STATE, false);
     String methodStr =
         message.getStr(
@@ -163,8 +162,8 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
     zkStateReader.forceUpdateCollection(collectionName);
     AtomicReference<String> slice = new AtomicReference<>();
     slice.set(message.getStr(ZkStateReader.SHARD_ID_PROP));
-    Set<String> offlineSlices = new HashSet<>();
     RTimerTree timings = new RTimerTree();
+    ClusterState clusterState = zkStateReader.getClusterState();
 
     String splitKey = message.getStr("split.key");
     DocCollection collection = clusterState.getCollection(collectionName);
@@ -193,8 +192,8 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
 
     RTimerTree t;
     if (ccc.getCoreContainer().getNodeConfig().getMetricsConfig().isEnabled()) {
-      // check disk space for shard split
-      if (Boolean.parseBoolean(System.getProperty(SHARDSPLIT_CHECKDISKSPACE_ENABLED, "true"))) {
+      // check disk space before shard split
+      if (EnvUtils.getPropertyAsBool(SHARDSPLIT_CHECKDISKSPACE_ENABLED, true)) {
         // 1. verify that there is enough space on disk to create sub-shards
         log.debug(
             "SplitShardCmd: verify that there is enough space on disk to create sub-shards for slice: {}",
@@ -210,10 +209,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
     Stat leaderZnodeStat =
         zkStateReader
             .getZkClient()
-            .exists(
-                ZkStateReader.LIVE_NODES_ZKNODE + "/" + parentShardLeader.getNodeName(),
-                null,
-                true);
+            .exists(ZkStateReader.LIVE_NODES_ZKNODE + "/" + parentShardLeader.getNodeName(), null);
     if (leaderZnodeStat == null) {
       // we just got to know the leader but its live node is gone already!
       throw new SolrException(
@@ -278,9 +274,8 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
 
         {
           final ShardRequestTracker shardRequestTracker =
-              CollectionHandlingUtils.syncRequestTracker(ccc);
-          shardRequestTracker.sendShardRequest(
-              parentShardLeader.getNodeName(), params, shardHandler);
+              CollectionHandlingUtils.syncRequestTracker(adminCmdContext, ccc);
+          shardRequestTracker.sendShardRequest(parentShardLeader, params, shardHandler);
           SimpleOrderedMap<Object> getRangesResults = new SimpleOrderedMap<>();
           String msgOnError = "SPLITSHARD failed to invoke SPLIT.getRanges core admin command";
           shardRequestTracker.processResponses(getRangesResults, shardHandler, true, msgOnError);
@@ -288,9 +283,9 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
           // Extract the recommended splits from the shard response (if it exists)
           // example response:
           // getRangesResults={success={127.0.0.1:62086_solr={responseHeader={status=0,QTime=1},ranges=10-20,3a-3f}}}
-          NamedList<?> successes = (NamedList<?>) getRangesResults.get("success");
-          if (successes != null && successes.size() > 0) {
-            NamedList<?> shardRsp = (NamedList<?>) successes.getVal(0);
+          Map<?, ?> successes = (Map<?, ?>) getRangesResults.get("success");
+          if (successes != null && !successes.isEmpty()) {
+            NamedList<?> shardRsp = (NamedList<?>) successes.values().iterator().next();
             String splits = (String) shardRsp.get(CoreAdminParams.RANGES);
             if (splits != null) {
               log.info(
@@ -341,7 +336,13 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
             propMap.put(SHARD_ID_PROP, subSlice);
             ZkNodeProps m = new ZkNodeProps(propMap);
             try {
-              new DeleteShardCmd(ccc).call(clusterState, m, new NamedList<>());
+              new DeleteShardCmd(ccc)
+                  .call(
+                      adminCmdContext
+                          .subRequestContext(DELETESHARD, null)
+                          .withClusterState(clusterState),
+                      m,
+                      new SimpleOrderedMap<>());
             } catch (Exception e) {
               throw new SolrException(
                   SolrException.ErrorCode.SERVER_ERROR,
@@ -419,17 +420,17 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
             propMap.put(key, message.getStr(key));
           }
         }
-        // add async param
-        if (asyncId != null) {
-          propMap.put(ASYNC, asyncId);
-        }
         new AddReplicaCmd(ccc)
-            .addReplica(clusterState, new ZkNodeProps((MapWriter) propMap), results, null);
+            .addReplica(
+                adminCmdContext.subRequestContext(ADDREPLICA).withClusterState(clusterState),
+                new ZkNodeProps((MapWriter) propMap),
+                results,
+                null);
       }
 
       {
         final ShardRequestTracker syncRequestTracker =
-            CollectionHandlingUtils.syncRequestTracker(ccc);
+            CollectionHandlingUtils.syncRequestTracker(adminCmdContext, ccc);
         String msgOnError = "SPLITSHARD failed to create subshard leaders";
         syncRequestTracker.processResponses(results, shardHandler, true, msgOnError);
         handleFailureOnAsyncRequest(results, msgOnError);
@@ -440,7 +441,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       t = timings.sub("waitForSubSliceLeadersAlive");
       {
         final ShardRequestTracker shardRequestTracker =
-            CollectionHandlingUtils.asyncRequestTracker(asyncId, ccc);
+            CollectionHandlingUtils.asyncRequestTracker(adminCmdContext, ccc);
         for (String subShardName : subShardNames) {
           // wait for parent leader to acknowledge the sub-shard core
           log.debug(
@@ -457,7 +458,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
           cmd.setOnlyIfLeader(true);
 
           ModifiableSolrParams p = new ModifiableSolrParams(cmd.getParams());
-          shardRequestTracker.sendShardRequest(nodeName, p, shardHandler);
+          shardRequestTracker.sendShardRequest(nodeName, subShardName, p, shardHandler);
         }
 
         String msgOnError = "SPLITSHARD timed out waiting for subshard leaders to come up";
@@ -495,8 +496,8 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       t = timings.sub("splitParentCore");
       {
         final ShardRequestTracker shardRequestTracker =
-            CollectionHandlingUtils.asyncRequestTracker(asyncId, ccc);
-        shardRequestTracker.sendShardRequest(parentShardLeader.getNodeName(), params, shardHandler);
+            CollectionHandlingUtils.asyncRequestTracker(adminCmdContext, ccc);
+        shardRequestTracker.sendShardRequest(parentShardLeader, params, shardHandler);
 
         String msgOnError = "SPLITSHARD failed to invoke SPLIT core admin command";
         shardRequestTracker.processResponses(results, shardHandler, true, msgOnError);
@@ -512,7 +513,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       t = timings.sub("applyBufferedUpdates");
       {
         final ShardRequestTracker shardRequestTracker =
-            CollectionHandlingUtils.asyncRequestTracker(asyncId, ccc);
+            CollectionHandlingUtils.asyncRequestTracker(adminCmdContext, ccc);
 
         for (int i = 0; i < subShardNames.size(); i++) {
           String subShardName = subShardNames.get(i);
@@ -525,7 +526,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
               CoreAdminParams.CoreAdminAction.REQUESTAPPLYUPDATES.toString());
           params.set(CoreAdminParams.NAME, subShardName);
 
-          shardRequestTracker.sendShardRequest(nodeName, params, shardHandler);
+          shardRequestTracker.sendShardRequest(nodeName, subShardName, params, shardHandler);
         }
 
         String msgOnError =
@@ -630,10 +631,6 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
             propMap.put(key, message.getStr(key));
           }
         }
-        // add async param
-        if (asyncId != null) {
-          propMap.put(ASYNC, asyncId);
-        }
         // special flag param to instruct addReplica not to create the replica in cluster state
         // again
         propMap.put(CollectionHandlingUtils.SKIP_CREATE_REPLICA_IN_CLUSTER_STATE, "true");
@@ -659,9 +656,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
           zkStateReader
               .getZkClient()
               .exists(
-                  ZkStateReader.LIVE_NODES_ZKNODE + "/" + parentShardLeader.getNodeName(),
-                  null,
-                  true);
+                  ZkStateReader.LIVE_NODES_ZKNODE + "/" + parentShardLeader.getNodeName(), null);
       if (leaderZnodeStat == null || ephemeralOwner != leaderZnodeStat.getEphemeralOwner()) {
         // put sub-shards in recovery_failed state
 
@@ -716,7 +711,11 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
         // state switch as per SOLR-13945 so that sub shards don't come up empty, momentarily, after
         // being marked active)
         t = timings.sub("finalCommit");
-        CollectionHandlingUtils.commit(results, slice.get(), parentShardLeader);
+        CollectionHandlingUtils.commit(
+            ccc.getCoreContainer().getUpdateShardHandler().getUpdateOnlyHttpClient(),
+            results,
+            slice.get(),
+            parentShardLeader);
         t.stop();
         // switch sub shard states to 'active'
         log.info("Replication factor is 1 so switching shard states");
@@ -776,14 +775,19 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       t = timings.sub("createCoresForReplicas");
       // 11. now actually create replica cores on sub shard nodes
       for (Map<String, Object> replica : replicas) {
-        new AddReplicaCmd(ccc).addReplica(clusterState, new ZkNodeProps(replica), results, null);
+        new AddReplicaCmd(ccc)
+            .addReplica(
+                adminCmdContext.subRequestContext(ADDREPLICA).withClusterState(clusterState),
+                new ZkNodeProps(replica),
+                results,
+                null);
       }
 
       assert TestInjection.injectSplitFailureAfterReplicaCreation();
 
       {
         final ShardRequestTracker syncRequestTracker =
-            CollectionHandlingUtils.syncRequestTracker(ccc);
+            CollectionHandlingUtils.syncRequestTracker(adminCmdContext, ccc);
         String msgOnError = "SPLITSHARD failed to create subshard replicas";
         syncRequestTracker.processResponses(results, shardHandler, true, msgOnError);
         handleFailureOnAsyncRequest(results, msgOnError);
@@ -796,7 +800,11 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       // when the sub-shard replicas come up
       if (repFactor > 1) {
         t = timings.sub("finalCommit");
-        CollectionHandlingUtils.commit(results, slice.get(), parentShardLeader);
+        CollectionHandlingUtils.commit(
+            ccc.getCoreContainer().getUpdateShardHandler().getUpdateOnlyHttpClient(),
+            results,
+            slice.get(),
+            parentShardLeader);
         t.stop();
       }
 
@@ -819,7 +827,7 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
     } finally {
       if (!success) {
         cleanupAfterFailure(
-            zkStateReader, collectionName, parentSlice.getName(), subSlices, offlineSlices);
+            adminCmdContext, zkStateReader, collectionName, parentSlice.getName(), subSlices);
         unlockForSplit(ccc.getSolrCloudManager(), collectionName, parentSlice.getName());
       }
     }
@@ -844,40 +852,69 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       SolrIndexSplitter.SplitMethod method,
       SolrCloudManager cloudManager)
       throws Exception {
-
     // check that enough disk space is available on the parent leader node
     // otherwise the actual index splitting will always fail
 
-    String replicaName = Utils.parseMetricsReplicaName(collection, parentShardLeader.getCoreName());
-    String indexSizeMetricName =
-        "solr.core." + collection + "." + shard + "." + replicaName + ":INDEX.sizeInBytes";
-    String freeDiskSpaceMetricName = "solr.node:CONTAINER.fs.usableSpace";
+    String indexSizeMetric = "solr_core_index_size_megabytes";
+    String freeDiskSpaceMetric = "solr_disk_space_megabytes";
+    String coreLabel =
+        collection
+            + "_"
+            + shard
+            + "_"
+            + Utils.parseMetricsReplicaName(collection, parentShardLeader.getCoreName());
 
     ModifiableSolrParams params =
-        new ModifiableSolrParams()
-            .add("key", indexSizeMetricName)
-            .add("key", freeDiskSpaceMetricName);
-    SolrResponse rsp =
-        new GenericSolrRequest(SolrRequest.METHOD.GET, "/admin/metrics", params)
-            .process(cloudManager.getSolrClient());
+        new ModifiableSolrParams().add("name", indexSizeMetric).add("name", freeDiskSpaceMetric);
 
-    Number size = (Number) rsp.getResponse().findRecursive("metrics", indexSizeMetricName);
-    if (size == null) {
-      log.warn("cannot verify information for parent shard leader");
-      return;
+    var req = new MetricsRequest(params);
+    req.setResponseParser(new InputStreamResponseParser("prometheus"));
+
+    var cloudClient = cloudManager.getSolrClient();
+    var httpClient = cloudClient.getHttpClient();
+
+    NamedList<Object> resp =
+        httpClient.requestWithBaseUrl(parentShardLeader.getBaseUrl(), req, null);
+    InputStreamResponseParser.checkHttpStatus(resp);
+
+    var indexSizeRef = new AtomicReference<Double>(-1.0);
+    var freeSizeRef = new AtomicReference<Double>(-1.0);
+    try (InputStream prometheusStream = (InputStream) resp.get(STREAM_KEY);
+        var lines = NodeValueFetcher.Metrics.prometheusMetricStream(prometheusStream)) {
+
+      lines
+          .filter(line -> !line.isBlank() && !line.startsWith("#"))
+          .forEach(
+              line -> {
+                if (line.contains(indexSizeMetric) && line.contains(coreLabel)) {
+                  indexSizeRef.set(NodeValueFetcher.Metrics.extractPrometheusValue(line));
+                } else if (line.contains(freeDiskSpaceMetric) && line.contains("usable_space")) {
+                  freeSizeRef.set(NodeValueFetcher.Metrics.extractPrometheusValue(line));
+                }
+              });
     }
-    double indexSize = size.doubleValue();
 
-    Number freeSize = (Number) rsp.getResponse().findRecursive("metrics", freeDiskSpaceMetricName);
-    if (freeSize == null) {
-      log.warn("missing node disk space information for parent shard leader");
-      return;
+    double indexSize = indexSizeRef.get();
+    double freeSize = freeSizeRef.get();
+
+    if (indexSize == -1.0) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "cannot verify index size information for parent shard leader on node "
+              + parentShardLeader.getNodeName());
+    }
+
+    if (freeSize == -1.0) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR,
+          "missing node disk space information for parent shard leader on node "
+              + parentShardLeader.getNodeName());
     }
 
     // 100% more for REWRITE, 5% more for LINK
     double neededSpace =
         method == SolrIndexSplitter.SplitMethod.REWRITE ? 2.0 * indexSize : 1.05 * indexSize;
-    if (freeSize.doubleValue() < neededSpace) {
+    if (freeSize < neededSpace) {
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
           "not enough free disk space to perform index split on node "
@@ -890,11 +927,11 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
   }
 
   private void cleanupAfterFailure(
+      AdminCmdContext adminCmdContext,
       ZkStateReader zkStateReader,
       String collectionName,
       String parentShard,
-      List<String> subSlices,
-      Set<String> offlineSlices) {
+      List<String> subSlices) {
     log.info("Cleaning up after a failed split of {}/{}", collectionName, parentShard);
     // get the latest state
     try {
@@ -914,48 +951,8 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       return;
     }
 
-    // If parent is inactive and all sub shards are active, then rolling back
-    // to make the parent active again will cause data loss.
-    if (coll.getSlice(parentShard).getState() == Slice.State.INACTIVE) {
-      boolean allSubSlicesActive = true;
-      for (String sub : subSlices) {
-        if (coll.getSlice(sub).getState() != Slice.State.ACTIVE) {
-          allSubSlicesActive = false;
-          break;
-        }
-      }
-      if (allSubSlicesActive) {
-        return;
-      }
-    }
-
-    // set already created sub shards states to CONSTRUCTION - this prevents them
-    // from entering into RECOVERY or ACTIVE (SOLR-9455)
-    final Map<String, Object> propMap = new HashMap<>();
-    boolean sendUpdateState = false;
-    propMap.put(Overseer.QUEUE_OPERATION, OverseerAction.UPDATESHARDSTATE.toLower());
-    propMap.put(ZkStateReader.COLLECTION_PROP, collectionName);
-    for (Slice s : coll.getSlices()) {
-      if (!subSlices.contains(s.getName())) {
-        continue;
-      }
-      propMap.put(s.getName(), Slice.State.CONSTRUCTION.toString());
-      sendUpdateState = true;
-    }
-
-    // if parent is inactive activate it again
-    Slice parentSlice = coll.getSlice(parentShard);
-    if (parentSlice.getState() == Slice.State.INACTIVE) {
-      sendUpdateState = true;
-      propMap.put(parentShard, Slice.State.ACTIVE.toString());
-    }
-    // plus any other previously deactivated slices
-    for (String sliceName : offlineSlices) {
-      propMap.put(sliceName, Slice.State.ACTIVE.toString());
-      sendUpdateState = true;
-    }
-
-    if (sendUpdateState) {
+    Map<String, Object> propMap = buildCleanupShardStateUpdates(coll, parentShard, subSlices);
+    if (propMap != null) {
       try {
         ZkNodeProps m = new ZkNodeProps(propMap);
         if (ccc.getDistributedClusterStateUpdater().isDistributedStateUpdate()) {
@@ -991,7 +988,11 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
       props.put(SHARD_ID_PROP, subSlice);
       ZkNodeProps m = new ZkNodeProps(props);
       try {
-        new DeleteShardCmd(ccc).call(clusterState, m, new NamedList<Object>());
+        new DeleteShardCmd(ccc)
+            .call(
+                adminCmdContext.subRequestContext(DELETESHARD, null).withClusterState(clusterState),
+                m,
+                new SimpleOrderedMap<>());
       } catch (Exception e) {
         log.warn(
             "Cleanup failed after failed split of {}/{} : (deleting existing sub shard{})",
@@ -1001,6 +1002,44 @@ public class SplitShardCmd implements CollApiCmds.CollectionApiCommand {
             e);
       }
     }
+  }
+
+  /**
+   * Returns the changes needed to undo a failed split, or {@code null} if the split has already
+   * finished. When it returns changes, they set the parent shard to {@code ACTIVE}, even if the
+   * cluster state has changed since it was read.
+   */
+  static Map<String, Object> buildCleanupShardStateUpdates(
+      DocCollection coll, String parentShard, List<String> subSlices) {
+    // If parent is inactive and all sub shards are active, then rolling back
+    // to make the parent active again will cause data loss.
+    if (coll.getSlice(parentShard).getState() == Slice.State.INACTIVE) {
+      boolean allSubSlicesActive = true;
+      for (String sub : subSlices) {
+        if (coll.getSlice(sub).getState() != Slice.State.ACTIVE) {
+          allSubSlicesActive = false;
+          break;
+        }
+      }
+      if (allSubSlicesActive) {
+        return null;
+      }
+    }
+
+    // set already created sub shards states to CONSTRUCTION - this prevents them
+    // from entering into RECOVERY or ACTIVE (SOLR-9455)
+    final Map<String, Object> propMap = new HashMap<>();
+    propMap.put(Overseer.QUEUE_OPERATION, OverseerAction.UPDATESHARDSTATE.toLower());
+    propMap.put(ZkStateReader.COLLECTION_PROP, coll.getName());
+    for (Slice s : coll.getSlices()) {
+      if (!subSlices.contains(s.getName())) {
+        continue;
+      }
+      propMap.put(s.getName(), Slice.State.CONSTRUCTION.toString());
+    }
+    // Always pin parent ACTIVE; a stale snapshot can miss an in-flight INACTIVE switch.
+    propMap.put(parentShard, Slice.State.ACTIVE.toString());
+    return propMap;
   }
 
   public static Slice getParentSlice(

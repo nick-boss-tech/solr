@@ -16,19 +16,21 @@
  */
 package org.apache.solr.cli;
 
-import static org.apache.solr.servlet.SolrDispatchFilter.SOLR_INSTALL_DIR_ATTRIBUTE;
+import static org.apache.solr.servlet.CoreContainerProvider.SOLR_INSTALL_DIR;
 
-import java.io.BufferedReader;
+import com.sun.jna.platform.win32.COM.COMUtils;
+import com.sun.jna.platform.win32.COM.WbemcliUtil.WmiQuery;
+import com.sun.jna.platform.win32.COM.WbemcliUtil.WmiResult;
+import com.sun.jna.platform.win32.Ole32;
 import java.io.IOException;
-import java.io.InputStreamReader;
 import java.lang.invoke.MethodHandles;
-import java.nio.charset.StandardCharsets;
+import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -50,28 +52,45 @@ public class SolrProcessManager {
   private final Map<Integer, SolrProcess> portProcessMap;
   private final Path pidDir;
   private static final Pattern pidFilePattern = Pattern.compile("^solr-([0-9]+)\\.(pid|port)$");
-  // Set this to true during testing to allow the SolrProcessManager to find only mock Solr
-  // processes
-  public static boolean enableTestingMode = false;
+
+  /**
+   * System property ({@code solr.process.scan.marker}, or the {@code SOLR_PROCESS_SCAN_MARKER}
+   * environment variable) restricting process discovery to Solr nodes whose command line contains
+   * the given string. Unset by default, in which case every Solr node on the host is discovered.
+   *
+   * <p>For automated tests: discovery is host-wide by nature, so without this a test asserting on
+   * the set of running nodes also sees a developer's own Solr or another suite sharing a CI
+   * machine. A harness sets this to a value unique to itself and starts its nodes carrying the same
+   * marker, via {@code SOLR_OPTS_INTERNAL}.
+   *
+   * <p>While it is set, a PID file belonging to a node without the marker counts as stale and is
+   * removed by {@link #scanSolrPidFiles()}. A marker therefore scopes a PID directory, not just a
+   * scan: whoever sets one must also point its nodes at a PID directory of their own, as the CATS
+   * harness does with {@code SOLR_PID_DIR}. Nodes that share a PID directory must share the marker,
+   * or run with none, or a live node outside the marker loses its PID file.
+   */
+  public static final String PROCESS_SCAN_MARKER = "solr.process.scan.marker";
+
+  private static final Map<Long, String> pidToWindowsCommandLineMap = new HashMap<>();
 
   public SolrProcessManager() {
+    if (Constants.WINDOWS) {
+      pidToWindowsCommandLineMap.putAll(commandLinesWindows());
+    }
+
+    String scanMarker = EnvUtils.getProperty(PROCESS_SCAN_MARKER);
     pidProcessMap =
         ProcessHandle.allProcesses()
             .filter(p -> p.info().command().orElse("").contains("java"))
-            .filter(p -> commandLine(p).orElse("").contains("-Djetty.port="))
-            .filter(
-                p -> !enableTestingMode || commandLine(p).orElse("").contains("-DmockSolr=true"))
-            .collect(
-                Collectors.toUnmodifiableMap(
-                    ProcessHandle::pid,
-                    ph ->
-                        new SolrProcess(
-                            ph.pid(), parsePortFromProcess(ph).orElseThrow(), isProcessSsl(ph))));
+            .filter(p -> commandLine(p).orElse("").contains("-Dsolr.port.listen="))
+            .filter(p -> scanMarker == null || commandLine(p).orElse("").contains(scanMarker))
+            .flatMap(ph -> toSolrProcess(ph).stream())
+            .collect(Collectors.toUnmodifiableMap(SolrProcess::pid, p -> p));
     portProcessMap =
         pidProcessMap.values().stream().collect(Collectors.toUnmodifiableMap(p -> p.port, p -> p));
-    String solrInstallDir = EnvUtils.getProperty(SOLR_INSTALL_DIR_ATTRIBUTE);
+    String solrInstallDir = EnvUtils.getProperty(SOLR_INSTALL_DIR);
     pidDir =
-        Paths.get(
+        Path.of(
             EnvUtils.getProperty(
                 "solr.pid.dir",
                 solrInstallDir != null
@@ -106,19 +125,22 @@ public class SolrProcessManager {
    * @return a list of SolrProcesses for each running Solr instance
    */
   public Collection<SolrProcess> scanSolrPidFiles() throws IOException {
+    if (!Files.isDirectory(pidDir)) {
+      return List.of();
+    }
     List<SolrProcess> processes = new ArrayList<>();
     try (Stream<Path> pidFiles =
         Files.list(pidDir)
             .filter(p -> pidFilePattern.matcher(p.getFileName().toString()).matches())) {
-      for (Path p : pidFiles.collect(Collectors.toList())) {
+      for (Path p : pidFiles.toList()) {
         Optional<SolrProcess> process;
         if (p.toString().endsWith(".port")) {
           // On Windows, the file is a 'PORT' file containing the port number.
-          Integer port = Integer.valueOf(Files.readAllLines(p).get(0));
+          Integer port = Integer.valueOf(Files.readAllLines(p).getFirst());
           process = processForPort(port);
         } else {
           // On Linux, the file is a 'PID' file containing the process ID.
-          Long pid = Long.valueOf(Files.readAllLines(p).get(0));
+          Long pid = Long.valueOf(Files.readAllLines(p).getFirst());
           process = getProcessForPid(pid);
         }
         if (process.isPresent()) {
@@ -136,105 +158,114 @@ public class SolrProcessManager {
     return pidProcessMap.values();
   }
 
-  private Optional<Integer> parsePortFromProcess(ProcessHandle ph) {
-    Optional<String> portStr =
-        arguments(ph).stream()
-            .filter(a -> a.contains("-Djetty.port="))
-            .map(s -> s.split("=")[1])
-            .findFirst();
-    return portStr.isPresent() ? portStr.map(Integer::parseInt) : Optional.empty();
-  }
-
-  private boolean isProcessSsl(ProcessHandle ph) {
-    return arguments(ph).stream()
-        .anyMatch(
-            arg -> List.of("--module=https", "--module=ssl", "--module=ssl-reload").contains(arg));
+  /** Empty if the listen port can't be determined, e.g. the process just exited. */
+  private static Optional<SolrProcess> toSolrProcess(ProcessHandle ph) {
+    List<String> args = arguments(ph);
+    boolean isHttps =
+        args.stream()
+            .anyMatch(
+                arg ->
+                    List.of("--module=https", "--module=ssl", "--module=ssl-reload").contains(arg));
+    String scanMarker =
+        args.stream()
+            .filter(a -> a.startsWith("-D" + PROCESS_SCAN_MARKER + "="))
+            .findFirst()
+            .map(a -> a.substring(a.indexOf('=') + 1))
+            .orElse(null);
+    return args.stream()
+        .filter(a -> a.startsWith("-Dsolr.port.listen="))
+        .findFirst()
+        .map(a -> Integer.parseInt(a.substring(a.indexOf('=') + 1)))
+        .map(port -> new SolrProcess(ph.pid(), port, isHttps, scanMarker));
   }
 
   /**
-   * Gets the command line of a process as a string. This is a workaround for the fact that
-   * ProcessHandle.info().command() is not (yet) implemented on Windows.
+   * Gets the command line of a process as a string. For Windows, we need to fetch command lines
+   * from WMI (see {@link #commandLinesWindows()}).
    *
    * @param ph the process handle
    * @return the command line of the process
    */
   private static Optional<String> commandLine(ProcessHandle ph) {
-    if (!Constants.WINDOWS) {
+    if (Constants.LINUX) {
+      return Optional.of(String.join(" ", arguments(ph)));
+    } else if (!Constants.WINDOWS) {
       return ph.info().commandLine();
     } else {
-      long desiredProcessid = ph.pid();
-      try {
-        Process process =
-            new ProcessBuilder(
-                    "wmic",
-                    "process",
-                    "where",
-                    "ProcessID=" + desiredProcessid,
-                    "get",
-                    "commandline",
-                    "/format:list")
-                .redirectErrorStream(true)
-                .start();
-        try (InputStreamReader inputStreamReader =
-                new InputStreamReader(process.getInputStream(), StandardCharsets.UTF_8);
-            BufferedReader reader = new BufferedReader(inputStreamReader)) {
-          while (true) {
-            String line = reader.readLine();
-            if (line == null) {
-              return Optional.empty();
-            }
-            if (!line.startsWith("CommandLine=")) {
-              continue;
-            }
-            return Optional.of(line.substring("CommandLine=".length()));
-          }
-        }
-      } catch (IOException e) {
-        throw new SolrException(
-            SolrException.ErrorCode.SERVER_ERROR,
-            "Error getting command line for process " + desiredProcessid,
-            e);
-      }
+      return Optional.ofNullable(pidToWindowsCommandLineMap.get(ph.pid()));
     }
   }
 
   /**
-   * Gets the arguments of a process as a list of strings. With workaround for Windows.
+   * WMI columns to select from {@code Win32_Process}. The enum constant names are used verbatim as
+   * the WQL {@code SELECT} column names (WQL is case-insensitive).
+   */
+  enum ProcessProperty {
+    PROCESSID,
+    COMMANDLINE
+  }
+
+  /**
+   * Gets the command lines of all java processes on Windows by querying WMI ({@code Win32_Process})
+   * through JNA. This avoids spawning an external PowerShell process.
+   *
+   * @return a map of process IDs to command lines
+   */
+  private static Map<Long, String> commandLinesWindows() {
+    COMUtils.checkRC(Ole32.INSTANCE.CoInitializeEx(null, Ole32.COINIT_MULTITHREADED));
+    try {
+      // Filter to java processes in the WQL query itself; LIKE is case-insensitive in WMI, so this
+      // matches processes named e.g. "java.exe" while letting WMI do the filtering.
+      WmiResult<ProcessProperty> result =
+          new WmiQuery<>("Win32_Process WHERE Name LIKE '%java%'", ProcessProperty.class).execute();
+      Map<Long, String> pidToCommandLine = new HashMap<>();
+      for (int i = 0; i < result.getResultCount(); i++) {
+        Object commandLine = result.getValue(ProcessProperty.COMMANDLINE, i);
+        Object processId = result.getValue(ProcessProperty.PROCESSID, i);
+        // CommandLine can be null if the current user cannot read it for that process
+        if (commandLine != null && processId != null) {
+          pidToCommandLine.put(((Number) processId).longValue(), commandLine.toString());
+        }
+      }
+      return pidToCommandLine;
+    } catch (RuntimeException e) {
+      throw new SolrException(
+          SolrException.ErrorCode.SERVER_ERROR, "Error getting command lines for Windows", e);
+    } finally {
+      Ole32.INSTANCE.CoUninitialize();
+    }
+  }
+
+  /**
+   * Gets the arguments of a process as a list of strings. With workarounds for Windows and Linux.
+   * On Linux, {@code ProcessHandle.Info} truncates long command lines (and then reports no
+   * arguments), so {@code /proc} is read instead.
    *
    * @param ph the process handle
    * @return the arguments of the process
    */
   private static List<String> arguments(ProcessHandle ph) {
-    if (!Constants.WINDOWS) {
+    if (Constants.LINUX) {
+      try {
+        byte[] cmdline = Files.readAllBytes(Path.of("/proc", Long.toString(ph.pid()), "cmdline"));
+        return Arrays.asList(new String(cmdline, Charset.defaultCharset()).split("\0"));
+      } catch (IOException e) {
+        return List.of(); // the process exited
+      }
+    } else if (!Constants.WINDOWS) {
       return Arrays.asList(ph.info().arguments().orElse(new String[] {}));
     } else {
       return Arrays.asList(commandLine(ph).orElse("").split("\\s+"));
     }
   }
 
-  /** Represents a running Solr process */
-  public static class SolrProcess {
-    private final long pid;
-    private final int port;
-    private final boolean isHttps;
-
-    public SolrProcess(long pid, int port, boolean isHttps) {
-      this.pid = pid;
-      this.port = port;
-      this.isHttps = isHttps;
-    }
-
-    public long getPid() {
-      return pid;
-    }
-
-    public int getPort() {
-      return port;
-    }
-
-    public boolean isHttps() {
-      return isHttps;
-    }
+  /**
+   * Represents a running Solr process.
+   *
+   * @param scanMarker the value of its {@code -Dsolr.process.scan.marker} argument, or null if it
+   *     has none
+   */
+  public record SolrProcess(long pid, int port, boolean isHttps, String scanMarker) {
 
     public String getLocalUrl() {
       return String.format(Locale.ROOT, "%s://localhost:%s/solr", isHttps ? "https" : "http", port);

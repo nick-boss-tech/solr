@@ -16,33 +16,24 @@
  */
 package org.apache.solr.core;
 
-import static org.apache.solr.common.util.Utils.fromJSONString;
-
 import java.util.Map;
+import java.util.Set;
+import org.apache.lucene.search.CollectionStatistics;
+import org.apache.lucene.search.TermStatistics;
+import org.apache.lucene.search.similarities.Similarity;
 import org.apache.solr.SolrTestCaseJ4;
-import org.apache.solr.metrics.MetricsMap;
-import org.apache.solr.metrics.SolrMetricManager;
-import org.apache.solr.response.SolrQueryResponse;
+import org.apache.solr.schema.SimilarityFactory;
+import org.apache.solr.search.CallerSpecificQueryLimit;
+import org.apache.solr.util.QueryLimitsTestInjectionRule;
+import org.apache.solr.util.TestInjection;
+import org.junit.After;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-/**
- * Test that checks that long-running queries are exited by Solr using the SolrQueryTimeoutImpl
- * implementation.
- */
 public class ExitableDirectoryReaderTest extends SolrTestCaseJ4 {
-
   static final int NUM_DOCS = 100;
   static final String assertionString = "/response/numFound==" + NUM_DOCS;
   static final String failureAssertionString = "/responseHeader/partialResults==true]";
-  static final String longTimeout = "10000";
-  static final String sleep = "2";
-
-  @BeforeClass
-  public static void beforeClass() throws Exception {
-    initCore("solrconfig-delaying-component.xml", "schema_latest.xml");
-    createIndex();
-  }
 
   public static void createIndex() {
     for (int i = 0; i < NUM_DOCS; i++) {
@@ -59,167 +50,164 @@ public class ExitableDirectoryReaderTest extends SolrTestCaseJ4 {
     assertU(commit());
   }
 
+  @BeforeClass
+  public static void beforeClass() throws Exception {
+    QueryLimitsTestInjectionRule.disable();
+  }
+
+  @After
+  public void tearDownCore() {
+    deleteCore();
+    TestInjection.reset();
+  }
+
   @Test
-  public void testPrefixQuery() throws Exception {
+  public void testExitableDirectoryReader() throws Exception {
+    initCore("solrconfig-delaying-component.xml", "schema_latest.xml");
+    createIndex();
+
+    // create a limit that will not trip but will report calls to shouldExit()
+    // NOTE: we need to use the inner class name to capture the calls
+    String callerExpr = "ExitableTermsEnum:-1";
+    CallerSpecificQueryLimit queryLimit = new CallerSpecificQueryLimit(Set.of(callerExpr));
+    TestInjection.queryTimeout = queryLimit;
     String q = "name:a*";
-    assertJQ(req("q", q, "timeAllowed", "1", "sleep", sleep), failureAssertionString);
+    assertJQ(req("q", q), assertionString);
+    Map<String, Integer> callCounts = queryLimit.getCallerMatcher().getCallCounts();
+    assertTrue(
+        "there should be some calls from ExitableTermsEnum: " + callCounts,
+        callCounts.get(callerExpr) > 0);
 
-    // do the same query and test for both success, and that the number of documents matched (i.e.
-    // make sure no partial results were cached)
-    assertJQ(req("q", q, "timeAllowed", longTimeout), assertionString);
-
-    // this time we should get a query cache hit and hopefully no exception?  this may change in the
-    // future if time checks are put into other places.
-
-    // 2024-4-15: it did change..., and now this fails with 1 or 2 ms and passes with 3ms... I see
-    // no way this won't be terribly brittle. Maybe TestInjection of some sort to bring this back?
-
-    // assertJQ(req("q", q, "timeAllowed", "2", "sleep", sleep), assertionString);
-
-    // The idea that the request won't time out due to caching is a flawed test methodology,
-    // It relies on the test running quickly and not stalling. The above test should possibly
-    // be doing something along the lines of this (but we lack api for it)
-    //
-    //    SolrCores solrCores = ExitableDirectoryReaderTest.h.getCoreContainer().solrCores;
-    //    List<SolrCore> cores = solrCores.getCores();
-    //    for (SolrCore core : cores) {
-    //      if (<<< find the right core >>> ) {
-    //        ((SolrCache)core.getSearcher().get().<<<check cache for a key like name:a* >>>
-    //      }
-    //    }
-
-    // now do the same for the filter cache
-    // 2024-4-15: this still passes probably because *:* is so fast, but it still worries me
-    assertJQ(req("q", "*:*", "fq", q, "timeAllowed", "1", "sleep", sleep), failureAssertionString);
-
-    // make sure that the result succeeds this time, and that a bad filter wasn't cached
-    assertJQ(req("q", "*:*", "fq", q, "timeAllowed", longTimeout), assertionString);
-
-    // test that Long.MAX_VALUE works
-    assertJQ(req("q", "name:b*", "timeAllowed", Long.toString(Long.MAX_VALUE)), assertionString);
-
-    // negative timeAllowed should disable timeouts.
-    assertJQ(req("q", "name:c*", "timeAllowed", "-7"), assertionString);
+    // check that the limits are tripped in ExitableDirectoryReader if it's in use
+    int maxCount = random().nextInt(10) + 1;
+    callerExpr = "ExitableTermsEnum:" + maxCount;
+    queryLimit = new CallerSpecificQueryLimit(Set.of(callerExpr));
+    TestInjection.queryTimeout = queryLimit;
+    // avoid using the cache
+    q = "name:b*";
+    assertJQ(req("q", q), failureAssertionString);
+    callCounts = queryLimit.getCallerMatcher().getCallCounts();
+    assertTrue(
+        "there should be at least " + maxCount + " calls from ExitableTermsEnum: " + callCounts,
+        callCounts.get(callerExpr) >= maxCount);
   }
 
-  // There are lots of assumptions about how/when cache entries should be changed in this method.
-  // The simple case above shows the root problem without the confusion. testFilterSimpleCase should
-  // be removed once it is running and this test should be un-ignored and the assumptions verified.
-  // With all the weirdness, I'm not going to vouch for this test. Feel free to change it.
-  @Test
-  public void testCacheAssumptions() throws Exception {
-    String fq = "name:d*";
-    SolrCore core = h.getCore();
-    MetricsMap filterCacheStats =
-        (MetricsMap)
-            ((SolrMetricManager.GaugeWrapper<?>)
-                    core.getCoreMetricManager()
-                        .getRegistry()
-                        .getMetrics()
-                        .get("CACHE.searcher.filterCache"))
-                .getGauge();
-    long fqInserts = (long) filterCacheStats.getValue().get("inserts");
-
-    MetricsMap queryCacheStats =
-        (MetricsMap)
-            ((SolrMetricManager.GaugeWrapper<?>)
-                    core.getCoreMetricManager()
-                        .getRegistry()
-                        .getMetrics()
-                        .get("CACHE.searcher.queryResultCache"))
-                .getGauge();
-    long qrInserts = (long) queryCacheStats.getValue().get("inserts");
-
-    // This gets 0 docs back. Use 10000 instead of 1 for timeAllowed, and it gets 100 back and the
-    // for loop below succeeds.
-    String response =
-        JQ(req("q", "*:*", "fq", fq, "indent", "true", "timeAllowed", "1", "sleep", sleep));
-    Map<?, ?> res = (Map<?, ?>) fromJSONString(response);
-    Map<?, ?> body = (Map<?, ?>) (res.get("response"));
-    assertTrue("Should have fewer docs than " + NUM_DOCS, (long) (body.get("numFound")) < NUM_DOCS);
-
-    Map<?, ?> header = (Map<?, ?>) (res.get("responseHeader"));
-    assertTrue(
-        "Should have partial results",
-        (Boolean) (header.get(SolrQueryResponse.RESPONSE_HEADER_PARTIAL_RESULTS_KEY)));
-
-    assertEquals(
-        "Should NOT have inserted partial results in the cache!",
-        (long) queryCacheStats.getValue().get("inserts"),
-        qrInserts);
-
-    assertEquals(
-        "Should NOT have another insert",
-        fqInserts,
-        (long) filterCacheStats.getValue().get("inserts"));
-
-    // At the end of all this, we should have no hits in the queryResultCache.
-    response = JQ(req("q", "*:*", "fq", fq, "indent", "true", "timeAllowed", longTimeout));
-
-    // Check that we did insert this one.
-    assertEquals("Hits should still be 0", (long) filterCacheStats.getValue().get("hits"), 0L);
-    assertEquals(
-        "Inserts should be bumped",
-        (long) filterCacheStats.getValue().get("inserts"),
-        fqInserts + 1);
-
-    res = (Map<?, ?>) fromJSONString(response);
-    body = (Map<?, ?>) (res.get("response"));
-
-    assertEquals("Should have exactly " + NUM_DOCS, (long) (body.get("numFound")), NUM_DOCS);
-    header = (Map<?, ?>) (res.get("responseHeader"));
-    assertNull(
-        "Should NOT have partial results",
-        header.get(SolrQueryResponse.RESPONSE_HEADER_PARTIAL_RESULTS_KEY));
+  /** Indexes docs with num_i equal to the id, in two segments: ids 0-49, then ids 50-99. */
+  private static void createTwoSegmentIndex() {
+    for (int i = 0; i < NUM_DOCS; i++) {
+      assertU(adoc("id", Integer.toString(i), "num_i", Integer.toString(i)));
+      if (i == NUM_DOCS / 2 - 1) {
+        assertU(commit());
+      }
+    }
+    assertU(commit());
   }
 
-  // When looking at a problem raised on the user's list I ran across this anomaly with timeAllowed
-  // This tests for the second query NOT returning partial results, along with some other
+  /**
+   * Without a reranker, a limit reached while the main query reads doc values returns partial
+   * results with no documents: QueryComponent drops the documents collected before the limit.
+   */
   @Test
-  public void testQueryResults() throws Exception {
-    String q = "name:e*";
-    SolrCore core = h.getCore();
-    MetricsMap queryCacheStats =
-        (MetricsMap)
-            ((SolrMetricManager.GaugeWrapper<?>)
-                    core.getCoreMetricManager()
-                        .getRegistry()
-                        .getMetrics()
-                        .get("CACHE.searcher.queryResultCache"))
-                .getGauge();
-    Map<String, Object> nl = queryCacheStats.getValue();
-    long inserts = (long) nl.get("inserts");
+  public void testDocValuesLimitWhileCollecting() throws Exception {
+    initCore("solrconfig-delaying-component.xml", "schema_latest.xml");
+    createTwoSegmentIndex();
+    String[] params = {"q", "{!cache=false}*:*", "sort", "num_i desc", "fl", "id", "rows", "5"};
+    assertJQ(req(params), assertionString, "/response/docs/[0]/id=='99'");
 
-    String response = JQ(req("q", q, "indent", "true", "timeAllowed", "1", "sleep", sleep));
+    // the doc values check in the first segment passes; the one in the second segment trips
+    CallerSpecificQueryLimit queryLimit =
+        new CallerSpecificQueryLimit(Set.of("ExitableFilterAtomicReader:1"));
+    TestInjection.queryTimeout = queryLimit;
+    assertJQ(req(params), "/responseHeader/partialResults==true", "/response/numFound==0");
+    assertFalse(
+        "the limit should have tripped in ExitableDirectoryReader",
+        queryLimit.getCallerMatcher().getTrippedBy().isEmpty());
 
-    // The queryResultCache should NOT get an entry here.
-    nl = queryCacheStats.getValue();
-    assertEquals("Should NOT have inserted partial results!", inserts, (long) nl.get("inserts"));
+    assertJQ(
+        req(params, "partialResults", "false"),
+        "/responseHeader/partialResults=='omitted'",
+        "/response/numFound==0");
+  }
 
-    Map<?, ?> res = (Map<?, ?>) fromJSONString(response);
-    Map<?, ?> body = (Map<?, ?>) (res.get("response"));
-    Map<?, ?> header = (Map<?, ?>) (res.get("responseHeader"));
+  /**
+   * A limit reached while the rerank query reads doc values returns partial results with no
+   * documents, as without a reranker, instead of an error.
+   */
+  @Test
+  public void testDocValuesLimitWhileReRanking() throws Exception {
+    initCore("solrconfig-delaying-component.xml", "schema_latest.xml");
+    createTwoSegmentIndex();
+    // the main query reads no doc values, so only the rerank query reaches the limit
+    CallerSpecificQueryLimit queryLimit =
+        new CallerSpecificQueryLimit(Set.of("ExitableFilterAtomicReader"));
+    TestInjection.queryTimeout = queryLimit;
+    String[] params = {
+      "q", "*:*",
+      "rq", "{!rerank reRankQuery=$rqq reRankDocs=10}",
+      "rqq", "{!func}field(num_i)",
+      "fl", "id",
+      "rows", "5"
+    };
+    assertJQ(req(params), "/responseHeader/partialResults==true", "/response/numFound==0");
+    assertFalse(
+        "the limit should have tripped in ExitableDirectoryReader",
+        queryLimit.getCallerMatcher().getTrippedBy().isEmpty());
 
-    assertTrue("Should have fewer docs than " + NUM_DOCS, (long) (body.get("numFound")) < NUM_DOCS);
-    assertTrue(
-        "Should have partial results",
-        (Boolean) (header.get(SolrQueryResponse.RESPONSE_HEADER_PARTIAL_RESULTS_KEY)));
+    assertJQ(
+        req(params, "partialResults", "false"),
+        "/responseHeader/partialResults=='omitted'",
+        "/response/numFound==0");
+  }
 
-    response = JQ(req("q", q, "indent", "true", "timeAllowed", longTimeout));
+  /**
+   * Checks that a custom {@link Similarity} configured on the core is honored when scoring with
+   * query limits enabled (Regression test for SOLR-18305).
+   */
+  @Test
+  public void testCustomSimilarity() throws Exception {
+    System.setProperty("solr.similarity", DummySimilarityFactory.class.getName());
+    initCore("solrconfig-minimal.xml", "schema-tiny.xml");
 
-    // Check that we did insert this one.
-    Map<String, Object> nl2 = queryCacheStats.getValue();
-    assertEquals("Hits should still be 0", (long) nl.get("hits"), (long) nl2.get("hits"));
-    assertTrue("Inserts should be bumped", inserts < (long) nl2.get("inserts"));
+    assertU(adoc("id", "1", "aaa_t", "a1"));
+    assertU(commit());
 
-    res = (Map<?, ?>) fromJSONString(response);
-    body = (Map<?, ?>) (res.get("response"));
-    header = (Map<?, ?>) (res.get("responseHeader"));
+    // Check the dummy similarity is used as expected with no query limits.
+    // The returned doc has score 42.0, in both the result and the debug explanation plan.
+    String q = "aaa_t:a1";
+    assertQ(
+        req("q", q, "fl", "id,score", "debug", "results"),
+        "//result[@numFound = '1']",
+        "//result/doc[1]/float[@name='score'][.='42.0']",
+        "//lst[@name='debug']/lst[@name='explain']/str[@name='1'][contains(text(),'DummySimilarity')]",
+        "//lst[@name='debug']/lst[@name='explain']/str[@name='1'][contains(text(),'42.0 = score')]");
 
-    assertEquals("Should have exactly " + NUM_DOCS, NUM_DOCS, (long) (body.get("numFound")));
-    Boolean test = (Boolean) (header.get(SolrQueryResponse.RESPONSE_HEADER_PARTIAL_RESULTS_KEY));
-    if (test != null) {
-      assertFalse("Should NOT have partial results", test);
+    // Similar assertion as before, the only difference is we add a query limit with parameter
+    // 'timeAllowed=xxx'
+    assertQ(
+        req("q", q, "fl", "id,score", "debug", "results", "timeAllowed", "60000"),
+        "//result[@numFound = '1']",
+        "//result/doc[1]/float[@name='score'][.='42.0']",
+        "//lst[@name='debug']/lst[@name='explain']/str[@name='1'][contains(text(),'DummySimilarity')]",
+        "//lst[@name='debug']/lst[@name='explain']/str[@name='1'][contains(text(),'42.0 = score')]");
+  }
+
+  public static class DummySimilarityFactory extends SimilarityFactory {
+    public static class DummySimilarity extends Similarity {
+      @Override
+      public SimScorer scorer(
+          float boost, CollectionStatistics collectionStats, TermStatistics... termStats) {
+        return new Similarity.SimScorer() {
+          @Override
+          public float score(float freq, long norm) {
+            return 42f;
+          }
+        };
+      }
+    }
+
+    @Override
+    public Similarity getSimilarity() {
+      return new DummySimilarity();
     }
   }
 }

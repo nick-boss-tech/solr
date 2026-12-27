@@ -82,7 +82,7 @@ public class FieldLengthFeature extends Feature {
   }
 
   /** Decodes the norm value, assuming it is a single byte. */
-  private final float decodeNorm(long norm) {
+  private float decodeNorm(long norm) {
     return NORM_TABLE[(int) (norm & 0xFF)]; // & 0xFF maps negative bytes to
     // positive above 127
   }
@@ -114,7 +114,7 @@ public class FieldLengthFeature extends Feature {
     }
 
     @Override
-    public FeatureScorer scorer(LeafReaderContext context) throws IOException {
+    public FeatureScorer featureScorer(LeafReaderContext context) throws IOException {
       NumericDocValues norms = context.reader().getNormValues(field);
       if (norms == null) {
         return new ValueFeatureScorer(

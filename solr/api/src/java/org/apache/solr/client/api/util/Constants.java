@@ -24,8 +24,18 @@ public class Constants {
 
   public static final String INDEX_TYPE_PATH_PARAMETER = "indexType";
   public static final String INDEX_NAME_PATH_PARAMETER = "indexName";
+
+  // "c" is accepted alongside "collections" because Solr internally forwards a v2 request to the
+  // node actually hosting a collection using the short "/c/{collection}/..." alias (see
+  // HttpSolrCall#sendRemoteProxy and V2HttpCall's "c"/"collections" handling); without it, any
+  // JAX-RS resource built on this prefix 404s with "Cannot find API for the path" whenever the
+  // request has to be proxied to another node.
   public static final String INDEX_PATH_PREFIX =
-      "/{" + INDEX_TYPE_PATH_PARAMETER + ":cores|collections}/{" + INDEX_NAME_PATH_PARAMETER + "}";
+      "/{"
+          + INDEX_TYPE_PATH_PARAMETER
+          + ":cores|collections|c}/{"
+          + INDEX_NAME_PATH_PARAMETER
+          + "}";
 
   public static final String CORE_NAME_PATH_PARAMETER = "coreName";
 
@@ -37,5 +47,14 @@ public class Constants {
 
   public static final String GENERIC_ENTITY_PROPERTY = "genericEntity";
 
-  public static final String BINARY_CONTENT_TYPE_V2 = "application/vnd.apache.solr.javabin";
+  // Swagger "extension" property name used to indicate that a request/response POJO has dynamic
+  // properties (typically handled during serialization/deserialization by Jackson's
+  // @JsonAnyGetter and @JsonAnySetter).
+  //
+  // This "extension" is utilized by our SolrJ code generation, but isn't currently handled by
+  // generators for other languages, so it should be avoided where possible in favor of defining
+  // request and response fields statically.
+  public static final String ADDTL_FIELDS_PROPERTY = "hasAdditionalFields";
+
+  public static final String JAVABIN_CONTENT_TYPE_V2 = "application/vnd.apache.solr.javabin";
 }

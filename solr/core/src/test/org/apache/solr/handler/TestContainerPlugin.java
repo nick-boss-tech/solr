@@ -17,18 +17,21 @@
 
 package org.apache.solr.handler;
 
-import static java.util.Collections.singletonList;
-import static java.util.Collections.singletonMap;
 import static org.apache.solr.client.solrj.SolrRequest.METHOD.GET;
 import static org.apache.solr.filestore.TestDistribFileStore.readFile;
 import static org.apache.solr.filestore.TestDistribFileStore.uploadKey;
 import static org.hamcrest.Matchers.containsString;
 
+import java.io.Closeable;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.concurrent.Callable;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Phaser;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
@@ -38,11 +41,11 @@ import org.apache.solr.api.Command;
 import org.apache.solr.api.ConfigurablePlugin;
 import org.apache.solr.api.ContainerPluginsRegistry;
 import org.apache.solr.api.EndPoint;
+import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrClient;
-import org.apache.solr.client.solrj.impl.BaseHttpSolrClient.RemoteExecutionException;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.PackageApi;
 import org.apache.solr.client.solrj.request.V2Request;
-import org.apache.solr.client.solrj.request.beans.PackagePayload;
 import org.apache.solr.client.solrj.request.beans.PluginMeta;
 import org.apache.solr.client.solrj.response.V2Response;
 import org.apache.solr.cloud.ClusterSingleton;
@@ -50,16 +53,16 @@ import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.annotation.JsonProperty;
 import org.apache.solr.common.util.ReflectMapWriter;
+import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.SolrResourceLoader;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.filestore.ClusterFileStore;
 import org.apache.solr.filestore.TestDistribFileStore;
 import org.apache.solr.filestore.TestDistribFileStore.Fetcher;
-import org.apache.solr.pkg.PackageAPI;
 import org.apache.solr.pkg.PackageListeners;
+import org.apache.solr.pkg.PackageStore;
 import org.apache.solr.pkg.SolrPackageLoader;
-import org.apache.solr.pkg.TestPackages;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.security.PermissionNameProvider;
@@ -77,7 +80,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
   /**
    * A package listener that will count how many times it has been triggered. Useful to wait for
-   * changes accross multiple cores.
+   * changes across multiple cores.
    *
    * <p>Use by calling {@link #reset()} before the API calls, and then {@link #waitFor(int)} to
    * block until <code>num</code> cores have been notified.
@@ -91,7 +94,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     }
 
     @Override
-    public Map<String, PackageAPI.PkgVersion> packageDetails() {
+    public Map<String, PackageStore.PkgVersion> packageDetails() {
       return null; // only used to print meta information
     }
 
@@ -111,7 +114,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
   @Before
   public void setup() throws Exception {
-    System.setProperty("enable.packages", "true");
+    System.setProperty("solr.packages.enabled", "true");
     phaser = new Phaser();
     forceV2 = random().nextBoolean();
 
@@ -131,18 +134,13 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     for (JettySolrRunner jetty : cluster.getJettySolrRunners()) {
       CoreContainer cc = jetty.getCoreContainer();
       cc.getContainerPluginsRegistry().setPhaser(phaser);
-      cc.getCores()
-          .forEach(
-              c -> {
-                c.getPackageListeners().addListener(listener);
-              });
+      cc.forEachLoadedCore(c -> c.getPackageListeners().addListener(listener));
     }
   }
 
   @After
   public void teardown() throws Exception {
     shutdownCluster();
-    System.clearProperty("enable.packages");
   }
 
   @SuppressWarnings("unchecked")
@@ -151,7 +149,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     int version = phaser.getPhase();
 
     PluginMeta plugin = new PluginMeta();
-    V2Request addPlugin = postPlugin(singletonMap("add", plugin));
+    V2Request addPlugin = postPlugin(Map.of("add", plugin));
 
     // test with an invalid class
     try (ErrorLogMuter errors = ErrorLogMuter.substring("TestContainerPlugin$C2")) {
@@ -170,7 +168,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     // just check if the plugin is indeed registered
     Callable<V2Response> readPluginState = getPlugin("/cluster/plugin");
     V2Response rsp = readPluginState.call();
-    assertEquals(C3.class.getName(), rsp._getStr("/plugin/testplugin/class", null));
+    assertEquals(C3.class.getName(), rsp._getStr("/plugin/testplugin/class"));
 
     // let's test the plugin
     TestDistribFileStore.assertResponseValues(
@@ -183,7 +181,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
     // verify it is removed
     rsp = readPluginState.call();
-    assertNull(rsp._get("/plugin/testplugin/class", null));
+    assertNull(rsp._get("/plugin/testplugin/class"));
 
     try (ErrorLogMuter errors = ErrorLogMuter.substring("TestContainerPlugin$C4")) {
       // test with a class  @EndPoint methods. This also uses a template in the path name
@@ -211,12 +209,11 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
     version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
 
-    RemoteExecutionException e =
+    RemoteSolrException e =
         assertThrows(
-            RemoteExecutionException.class,
-            () -> getPlugin("/my-random-prefix/their/plugin").call());
+            RemoteSolrException.class, () -> getPlugin("/my-random-prefix/their/plugin").call());
     assertEquals(404, e.code());
-    final String msg = (String) ((Map<String, Object>) (e.getMetaData().get("error"))).get("msg");
+    final String msg = Utils.getObjectByPath(e.getRemoteErrorObject(), false, "msg").toString();
     assertThat(msg, containsString("Cannot find API for the path"));
 
     // test ClusterSingleton plugin
@@ -230,7 +227,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
     // just check if the plugin is indeed registered
     rsp = readPluginState.call();
-    assertEquals(C6.class.getName(), rsp._getStr("/plugin/clusterSingleton/class", null));
+    assertEquals(C6.class.getName(), rsp._getStr("/plugin/clusterSingleton/class"));
 
     assertTrue("ccProvided", C6.ccProvided);
     assertTrue("startCalled", C6.startCalled);
@@ -238,7 +235,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
     // update the clusterSingleton config
     c6Cfg.strVal = "updated";
-    postPlugin(singletonMap("update", plugin)).process(cluster.getSolrClient());
+    postPlugin(Map.of("update", plugin)).process(cluster.getSolrClient());
     version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
 
     assertTrue("stopCalled", C6.stopCalled);
@@ -259,7 +256,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     p.klass = CC.class.getName();
     p.config = cfg;
 
-    postPlugin(singletonMap("add", p)).process(cluster.getSolrClient());
+    postPlugin(Map.of("add", p)).process(cluster.getSolrClient());
 
     version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
 
@@ -269,7 +266,7 @@ public class TestContainerPlugin extends SolrCloudTestCase {
             "/config/boolVal", "true", "/config/strVal", "Something", "/config/longVal", "1234"));
 
     cfg.strVal = "Something else";
-    postPlugin(singletonMap("update", p)).process(cluster.getSolrClient());
+    postPlugin(Map.of("update", p)).process(cluster.getSolrClient());
     version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
 
     TestDistribFileStore.assertResponseValues(
@@ -295,12 +292,12 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
     byte[] derFile = readFile("cryptokeys/pub_key512.der");
     uploadKey(derFile, ClusterFileStore.KEYS_DIR + "/pub_key512.der", cluster);
-    TestPackages.postFileAndWait(
+    TestDistribFileStore.postFileAndWait(
         cluster,
         "runtimecode/containerplugin.v.1.jar.bin",
         FILE1,
         "pmrmWCDafdNpYle2rueAGnU2J6NYlcAey9mkZYbqh+5RdYo2Ln+llLF9voyRj+DDivK9GV1XdtKvD9rgCxlD7Q==");
-    TestPackages.postFileAndWait(
+    TestDistribFileStore.postFileAndWait(
         cluster,
         "runtimecode/containerplugin.v.2.jar.bin",
         FILE2,
@@ -309,35 +306,24 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     // We have two versions of the plugin in 2 different jar files. they are already uploaded to
     // the package store
     listener.reset();
-    PackagePayload.AddVersion add = new PackagePayload.AddVersion();
-    add.version = "1.0";
-    add.pkg = "mypkg";
-    add.files = singletonList(FILE1);
-    V2Request addPkgVersionReq =
-        new V2Request.Builder("/cluster/package")
-            .forceV2(forceV2)
-            .POST()
-            .withPayload(singletonMap("add", add))
-            .build();
+    PackageApi.AddPackageVersion addPkgVersionReq = new PackageApi.AddPackageVersion("mypkg");
+    addPkgVersionReq.setVersion("1.0");
+    addPkgVersionReq.setFiles(List.of(FILE1));
     addPkgVersionReq.process(cluster.getSolrClient());
     assertTrue(
         "core package listeners did not notify",
         listener.waitFor(cluster.getJettySolrRunners().size()));
 
     waitForAllNodesToSync(
-        "/cluster/package",
-        Map.of(
-            ":result:packages:mypkg[0]:version",
-            "1.0",
-            ":result:packages:mypkg[0]:files[0]",
-            FILE1));
+        "/cluster/packages",
+        Map.of(":packages:mypkg[0]:version", "1.0", ":packages:mypkg[0]:files[0]", FILE1));
 
     // Now let's create a plugin using v1 jar file
     PluginMeta plugin = new PluginMeta();
     plugin.name = "myplugin";
     plugin.klass = "mypkg:org.apache.solr.handler.MyPlugin";
-    plugin.version = add.version;
-    final V2Request addPluginReq = postPlugin(singletonMap("add", plugin));
+    plugin.version = "1.0";
+    final V2Request addPluginReq = postPlugin(Map.of("add", plugin));
     addPluginReq.process(cluster.getSolrClient());
     version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
 
@@ -352,13 +338,13 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     TestDistribFileStore.assertResponseValues(invokePlugin, Map.of("/myplugin.version", "1.0"));
 
     // now let's upload the jar file for version 2.0 of the plugin
-    add.version = "2.0";
-    add.files = singletonList(FILE2);
+    addPkgVersionReq.setVersion("2.0");
+    addPkgVersionReq.setFiles(List.of(FILE2));
     addPkgVersionReq.process(cluster.getSolrClient());
 
     // here the plugin version is updated
-    plugin.version = add.version;
-    postPlugin(singletonMap("update", plugin)).process(cluster.getSolrClient());
+    plugin.version = "2.0";
+    postPlugin(Map.of("update", plugin)).process(cluster.getSolrClient());
     version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
 
     // now verify if it is indeed updated
@@ -390,12 +376,12 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     plugin.klass = ConfigurablePluginWithValidation.class.getName();
     plugin.config = config;
 
-    final V2Request addPlugin = postPlugin(singletonMap("add", plugin));
+    final V2Request addPlugin = postPlugin(Map.of("add", plugin));
 
     // Verify that the expected error is thrown and the plugin is not registered
     expectError(addPlugin, "invalid config");
     V2Response response = readPluginState.call();
-    assertNull(response._getStr("/plugin/validatableplugin/class", null));
+    assertNull(response._getStr("/plugin/validatableplugin/class"));
 
     // Now register it with a valid configuration
     config.willPassValidation = true;
@@ -405,7 +391,53 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     response = readPluginState.call();
     assertEquals(
         ConfigurablePluginWithValidation.class.getName(),
-        response._getStr("/plugin/validatableplugin/class", null));
+        response._getStr("/plugin/validatableplugin/class"));
+  }
+
+  @Test
+  public void testCloseablePluginInstancesAreClosed() throws Exception {
+    int version = phaser.getPhase();
+    int nodes = cluster.getJettySolrRunners().size();
+    ClosablePlugin.OPEN.clear();
+
+    CConfig cfg = new CConfig();
+    cfg.strVal = "v1";
+    PluginMeta plugin = new PluginMeta();
+    plugin.name = "closeable";
+    plugin.klass = ClosablePlugin.class.getName();
+    plugin.config = cfg;
+
+    // add: only the instance installed on each node stays open; the validation one is closed
+    postPlugin(Map.of("add", plugin)).process(cluster.getSolrClient());
+    version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
+    assertOpenInstances(nodes, "v1");
+
+    // update: every superseded instance is closed
+    cfg.strVal = "v2";
+    postPlugin(Map.of("update", plugin)).process(cluster.getSolrClient());
+    version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
+    assertOpenInstances(nodes, "v2");
+
+    // no-op update and rejected update are validated but never installed
+    postPlugin(Map.of("update", plugin)).process(cluster.getSolrClient());
+    assertOpenInstances(nodes, "v2");
+    PluginMeta unknown = plugin.copy();
+    unknown.name = "no-such-plugin";
+    expectError(postPlugin(Map.of("update", unknown)), "No such plugin: no-such-plugin");
+    assertOpenInstances(nodes, "v2");
+
+    // remove: the installed instances are closed
+    postPlugin("{remove : closeable}").process(cluster.getSolrClient());
+    phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
+    assertOpenInstances(0, null);
+  }
+
+  private static void assertOpenInstances(int expected, String strVal) {
+    assertEquals(
+        "open plugin instances: " + ClosablePlugin.OPEN, expected, ClosablePlugin.OPEN.size());
+    for (ClosablePlugin p : ClosablePlugin.OPEN) {
+      assertEquals(strVal, p.cfg.strVal);
+    }
   }
 
   public static class CC1 extends CC {}
@@ -477,6 +509,27 @@ public class TestContainerPlugin extends SolrCloudTestCase {
 
     @Override
     public void configure(CConfig cfg) {}
+  }
+
+  public static class ClosablePlugin implements ConfigurablePlugin<CConfig>, Closeable {
+    static final Set<ClosablePlugin> OPEN = ConcurrentHashMap.newKeySet();
+    CConfig cfg;
+
+    @Override
+    public void configure(CConfig cfg) {
+      this.cfg = cfg;
+      OPEN.add(this);
+    }
+
+    @Override
+    public void close() {
+      OPEN.remove(this);
+    }
+
+    @Override
+    public String toString() {
+      return "ClosablePlugin{" + (cfg == null ? null : cfg.strVal) + "}";
+    }
   }
 
   public static class C5 implements ResourceLoaderAware {
@@ -579,15 +632,17 @@ public class TestContainerPlugin extends SolrCloudTestCase {
   }
 
   private void expectError(V2Request req, String expectErrorMsg) {
-    String errPath = "/error/details[0]/errorMessages[0]";
+    String errPath = "details[0]/errorMessages[0]";
     expectError(req, cluster.getSolrClient(), errPath, expectErrorMsg);
   }
 
   private static void expectError(
       V2Request req, SolrClient client, String errPath, String expectErrorMsg) {
-    RemoteExecutionException e =
-        expectThrows(RemoteExecutionException.class, () -> req.process(client));
-    String msg = e.getMetaData()._getStr(errPath, "");
+    RemoteSolrException e = expectThrows(RemoteSolrException.class, () -> req.process(client));
+    String msg =
+        Objects.requireNonNullElse(
+                Utils.getObjectByPath(e.getRemoteErrorObject(), false, errPath), "")
+            .toString();
     assertTrue(expectErrorMsg, msg.contains(expectErrorMsg));
   }
 }

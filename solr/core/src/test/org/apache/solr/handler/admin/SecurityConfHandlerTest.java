@@ -19,19 +19,21 @@ package org.apache.solr.handler.admin;
 import static org.apache.solr.handler.admin.SecurityConfHandler.SecurityConfig;
 
 import java.nio.charset.StandardCharsets;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.common.SolrErrorWrappingException;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.CommandOperation;
-import org.apache.solr.common.util.ContentStreamBase;
 import org.apache.solr.common.util.Utils;
-import org.apache.solr.request.LocalSolrQueryRequest;
+import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.security.BasicAuthPlugin;
 import org.apache.solr.security.RuleBasedAuthorizationPlugin;
+import org.apache.solr.util.ContentStreamBase;
 
 public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
 
@@ -43,12 +45,12 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
             + "'set-user': {'tom':'TomIsCool'},\n"
             + "'set-user':{ 'tom':'TomIsUberCool'}\n"
             + "}";
-    LocalSolrQueryRequest req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-    req.getContext().put("httpMethod", "POST");
+    SolrQueryRequestBase req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+    req.getContext().put("httpMethod", SolrRequest.METHOD.POST);
     req.getContext().put("path", "/admin/authentication");
     ContentStreamBase.ByteArrayStream o =
         new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-    req.setContentStreams(Collections.singletonList(o));
+    req.setContentStreams(List.of(o));
     handler.handleRequestBody(req, new SolrQueryResponse());
 
     try (BasicAuthPlugin basicAuth = new BasicAuthPlugin()) {
@@ -58,7 +60,7 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
 
       command = "{\n" + "'set-user': {'harry':'HarryIsCool'},\n" + "'delete-user': ['tom']\n" + "}";
       o = new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-      req.setContentStreams(Collections.singletonList(o));
+      req.setContentStreams(List.of(o));
       handler.handleRequestBody(req, new SolrQueryResponse());
       securityCfg = handler.m.get("/security.json");
       assertEquals(3, securityCfg.getVersion());
@@ -76,11 +78,11 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
             + "                  'role': 'admin'}\n"
             + "}";
 
-    req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-    req.getContext().put("httpMethod", "POST");
+    req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+    req.getContext().put("httpMethod", SolrRequest.METHOD.POST);
     req.getContext().put("path", "/admin/authorization");
     o = new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-    req.setContentStreams(Collections.singletonList(o));
+    req.setContentStreams(List.of(o));
     SolrQueryResponse rsp = new SolrQueryResponse();
     handler.handleRequestBody(req, rsp);
     assertNull(rsp.getValues().get(CommandOperation.ERR_MSGS));
@@ -100,11 +102,11 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
             + "'set-permission':{index : 2,  name : security-edit,\n"
             + "                  'role': ['admin','dev']\n"
             + "                  }}";
-    req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-    req.getContext().put("httpMethod", "POST");
+    req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+    req.getContext().put("httpMethod", SolrRequest.METHOD.POST);
     req.getContext().put("path", "/admin/authorization");
     o = new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-    req.setContentStreams(Collections.singletonList(o));
+    req.setContentStreams(List.of(o));
     rsp = new SolrQueryResponse();
     handler.handleRequestBody(req, rsp);
     authzconf = (Map) handler.m.get("/security.json").getData().get("authorization");
@@ -121,11 +123,11 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
             + "'update-permission':{'index': 1,\n"
             + "                  'role': ['guest','admin']\n"
             + "                  }}";
-    req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-    req.getContext().put("httpMethod", "POST");
+    req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+    req.getContext().put("httpMethod", SolrRequest.METHOD.POST);
     req.getContext().put("path", "/admin/authorization");
     o = new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-    req.setContentStreams(Collections.singletonList(o));
+    req.setContentStreams(List.of(o));
     rsp = new SolrQueryResponse();
     handler.handleRequestBody(req, rsp);
     authzconf = (Map) handler.m.get("/security.json").getData().get("authorization");
@@ -138,11 +140,11 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
     assertEquals("admin", rol.get(1));
 
     command = "{\n" + "delete-permission: 1,\n" + " set-user-role : { tom :null}\n" + "}";
-    req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-    req.getContext().put("httpMethod", "POST");
+    req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+    req.getContext().put("httpMethod", SolrRequest.METHOD.POST);
     req.getContext().put("path", "/admin/authorization");
     o = new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-    req.setContentStreams(Collections.singletonList(o));
+    req.setContentStreams(List.of(o));
     rsp = new SolrQueryResponse();
     handler.handleRequestBody(req, rsp);
     assertNull(rsp.getValues().get(CommandOperation.ERR_MSGS));
@@ -162,18 +164,77 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
             + "                  'method':'POST',"
             + "                  'role': 'admin'\n"
             + "                  }}";
-    req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-    req.getContext().put("httpMethod", "POST");
-    req.getContext().put("path", "/admin/authorization");
+    final SolrQueryRequestBase badReq = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+    badReq.getContext().put("httpMethod", SolrRequest.METHOD.POST);
+    badReq.getContext().put("path", "/admin/authorization");
     o = new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-    req.setContentStreams(Collections.singletonList(o));
-    rsp = new SolrQueryResponse();
-    handler.handleRequestBody(req, rsp);
-    @SuppressWarnings({"rawtypes"})
-    List l =
-        (List) ((Map) ((List) rsp.getValues().get("errorMessages")).get(0)).get("errorMessages");
-    assertEquals(1, l.size());
+    badReq.setContentStreams(List.of(o));
+    final SolrQueryResponse badRsp = new SolrQueryResponse();
+    SolrErrorWrappingException ex =
+        assertThrows(
+            SolrErrorWrappingException.class, () -> handler.handleRequestBody(badReq, badRsp));
+    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, ex.code());
+    assertTrue(ex.getMessage().contains("method is not a valid key for the permission"));
     handler.close();
+  }
+
+  @SuppressWarnings("unchecked")
+  public void testRetryPlacesBeforeIdAndReturnsPersistedId() throws Exception {
+    try (MockSecurityHandler handler =
+        new MockSecurityHandler() {
+          boolean raced;
+
+          @Override
+          public SecurityConfig getSecurityConfig(boolean getFresh) {
+            SecurityConfig stored = super.getSecurityConfig(getFresh);
+            return new SecurityConfig()
+                .setData(Utils.getDeepCopy(stored.getData(), 10))
+                .setVersion(stored.getVersion());
+          }
+
+          @Override
+          protected boolean persistConf(SecurityConfig props) {
+            if (!raced) {
+              raced = true;
+              SecurityConfig concurrent = getSecurityConfig(false);
+              Map<String, Object> authz =
+                  (Map<String, Object>) concurrent.getData().get("authorization");
+              List<Map<String, Object>> permissions =
+                  (List<Map<String, Object>>) authz.get("permissions");
+              permissions.add(0, new HashMap<>(Map.of("name", "all", "role", "admin")));
+              super.persistConf(concurrent);
+              return false;
+            }
+            return super.persistConf(props);
+          }
+        }) {
+      Map<String, Object> authz = new HashMap<>();
+      authz.put("class", "solr." + RuleBasedAuthorizationPlugin.class.getSimpleName());
+      authz.put(
+          "permissions",
+          List.of(
+              Map.of("name", "read", "role", "dev", "id", "read-id", "index", 1),
+              Map.of("name", "update", "role", "dev", "id", "update-id", "index", 2)));
+      handler.m.get("/security.json").getData().put("authorization", authz);
+
+      List<CommandOperation> applied =
+          handler.editSecurityConfig(
+              new SolrQueryRequestBase(null, new ModifiableSolrParams()),
+              "authorization",
+              List.of(
+                  new CommandOperation(
+                      "set-permission",
+                      Map.of("name", "security-edit", "role", "admin", "before", "update-id"))));
+
+      List<Map<String, Object>> permissions =
+          (List<Map<String, Object>>)
+              ((Map<String, Object>) handler.m.get("/security.json").getData().get("authorization"))
+                  .get("permissions");
+      assertEquals(
+          List.of("all", "read", "security-edit", "update"),
+          permissions.stream().map(p -> p.get("name")).toList());
+      assertEquals(permissions.get(2).get("id"), applied.get(0).getStr("id"));
+    }
   }
 
   public static class MockSecurityHandler extends SecurityConfHandler {
@@ -236,23 +297,23 @@ public class SecurityConfHandlerTest extends SolrTestCaseJ4 {
 
     public String getStandardJson() throws Exception {
       String command = "{\n" + "'set-user': {'solr':'SolrRocks'}\n" + "}";
-      LocalSolrQueryRequest req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-      req.getContext().put("httpMethod", "POST");
+      SolrQueryRequestBase req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+      req.getContext().put("httpMethod", SolrRequest.METHOD.POST);
       req.getContext().put("path", "/admin/authentication");
       ContentStreamBase.ByteArrayStream o =
           new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-      req.setContentStreams(Collections.singletonList(o));
+      req.setContentStreams(List.of(o));
       handleRequestBody(req, new SolrQueryResponse());
 
       command =
           "{'set-user-role': { 'solr': 'admin'},\n"
               + "'set-permission':{'name': 'security-edit', 'role': 'admin'}"
               + "}";
-      req = new LocalSolrQueryRequest(null, new ModifiableSolrParams());
-      req.getContext().put("httpMethod", "POST");
+      req = new SolrQueryRequestBase(null, new ModifiableSolrParams());
+      req.getContext().put("httpMethod", SolrRequest.METHOD.POST);
       req.getContext().put("path", "/admin/authorization");
       o = new ContentStreamBase.ByteArrayStream(command.getBytes(StandardCharsets.UTF_8), "");
-      req.setContentStreams(Collections.singletonList(o));
+      req.setContentStreams(List.of(o));
       SolrQueryResponse rsp = new SolrQueryResponse();
       handleRequestBody(req, rsp);
       Map<String, Object> data = m.get("/security.json").getData();

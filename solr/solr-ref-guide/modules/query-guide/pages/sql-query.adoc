@@ -363,8 +363,9 @@ If your Solr cluster is configured to use the xref:deployment-guide:rule-based-a
 then you need to grant `GET` and `POST` permissions on the `/sql`, `/select`, and `/export` endpoints for all collections you intend to execute SQL queries against.
 The `/select` endpoint is used for `LIMIT` queries, whereas the `/export` handler is used for queries without a `LIMIT`, so in most cases, you'll want to grant access to both.
 If you're using a worker collection for the `/sql` handler, then you only need to grant access to the `/sql` endpoint for the worker collection and not the collections in the data tier.
-Behind the scenes, the SQL handler also sends requests using the internal Solr server identity to the `/admin/luke` endpoint to get schema metadata for a collection.
-Consequently, you do not need to grant explicit permission to the `/admin/luke` endpoint for users to execute SQL queries.
+A user only sees the collections and aliases they can query through `/select` or `/export` as tables, including in `metadata.TABLES` and `metadata.COLUMNS`.
+Any other collection is reported as not found.
+You do not need to grant permission to the `/admin/luke` endpoint, which the SQL handler uses to read a collection's fields.
 
 [IMPORTANT]
 ====
@@ -408,21 +409,7 @@ Below is sample code for creating a connection and executing a query with the JD
 
 [source,java]
 ----
-Connection con = null;
-try {
-    con = DriverManager.getConnection("jdbc:solr://" + zkHost + "?collection=collection1&aggregationMode=map_reduce&numWorkers=2");
-    stmt = con.createStatement();
-    rs = stmt.executeQuery("SELECT a_s, sum(a_f) as sum FROM collection1 GROUP BY a_s ORDER BY sum desc");
-
-    while(rs.next()) {
-        String a_s = rs.getString("a_s");
-        double s = rs.getDouble("sum");
-    }
-} finally {
-    rs.close();
-    stmt.close();
-    con.close();
-}
+include::example$ParallelSqlRefGuideExamplesTest.java[tag=jdbc-query-interface]
 ----
 
 The connection URL must contain the `zkHost` and the `collection` parameters.
@@ -438,7 +425,7 @@ Below is a sample curl command performing a SQL aggregate query in facet mode:
 
 [source,bash]
 ----
-curl --data-urlencode 'stmt=SELECT to, count(*) FROM collection4 GROUP BY to ORDER BY count(*) desc LIMIT 10' http://localhost:8983/solr/collection4/sql?aggregationMode=facet
+curl --data-urlencode 'stmt=SELECT to, count(*) FROM collection4 GROUP BY to ORDER BY count(*) desc LIMIT 10' 'http://localhost:8983/solr/collection4/sql?aggregationMode=facet'
 ----
 
 Below is sample result set:
@@ -562,11 +549,34 @@ Please refer to the https://search.maven.org/artifact/org.apache.solr/solr-solrj
 
 If you are using Maven, the `org.apache.solr.solr-solrj` artifact contains the required jars.
 
-Once the jars are available on the classpath, the Solr JDBC driver name is `org.apache.solr.client.solrj.io.sql.DriverImpl` and a connection can be made with the following connection string format:
+Once the jars are available on the classpath, the Solr JDBC driver name is `org.apache.solr.client.solrj.io.sql.DriverImpl` and a connection can be made with the following connection string formats:
 
+==== HTTP-based JDBC URL
+[source,plain]
+----
+jdbc:solr:http://SOLR_HTTP_CONNECTION_STRING?collection=COLLECTION_NAME
+----
+
+For example:
+
+[source,plain]
+----
+jdbc:solr:http://solr1.example.com:8983/solr?collection=COLLECTION_NAME
+----
+
+
+==== ZooKeeper-based JDBC URL
 [source,plain]
 ----
 jdbc:solr://SOLR_ZK_CONNECTION_STRING?collection=COLLECTION_NAME
 ----
+
+For example:
+
+[source,plain]
+----
+jdbc:solr://zoo.example.com:2181/solr?collection=COLLECTION_NAME
+----
+
 
 There are other parameters that can be optionally added to the connection string like `aggregationMode` and `numWorkers`.

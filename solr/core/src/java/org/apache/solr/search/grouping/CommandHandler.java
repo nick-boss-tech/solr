@@ -30,7 +30,6 @@ import org.apache.lucene.search.MultiCollector;
 import org.apache.lucene.search.Query;
 import org.apache.lucene.search.ScoreMode;
 import org.apache.lucene.search.SimpleCollector;
-import org.apache.lucene.search.TimeLimitingCollector;
 import org.apache.lucene.search.TotalHitCountCollector;
 import org.apache.lucene.search.grouping.AllGroupHeadsCollector;
 import org.apache.lucene.search.grouping.TermGroupSelector;
@@ -44,6 +43,7 @@ import org.apache.solr.search.BitDocSet;
 import org.apache.solr.search.DocSet;
 import org.apache.solr.search.DocSetCollector;
 import org.apache.solr.search.DocSetUtil;
+import org.apache.solr.search.Grouping;
 import org.apache.solr.search.QueryCommand;
 import org.apache.solr.search.QueryResult;
 import org.apache.solr.search.QueryUtils;
@@ -208,7 +208,7 @@ public class CommandHandler {
           query, filter, MultiCollector.wrap(collectors.toArray(new Collector[0])));
     }
 
-    return new BitDocSet(allGroupHeadsCollector.retrieveGroupHeads(searcher.maxDoc()));
+    return new BitDocSet(Grouping.retrieveGroupHeads(allGroupHeadsCollector, searcher.maxDoc()));
   }
 
   private DocSet computeDocSet(Query query, ProcessedFilter filter, List<Collector> collectors)
@@ -245,12 +245,6 @@ public class CommandHandler {
    */
   private void searchWithTimeLimiter(Query query, ProcessedFilter filter, Collector collector)
       throws IOException {
-    if (queryCommand.getTimeAllowed() > 0) {
-      collector =
-          new TimeLimitingCollector(
-              collector, TimeLimitingCollector.getGlobalCounter(), queryCommand.getTimeAllowed());
-    }
-
     TotalHitCountCollector hitCountCollector = new TotalHitCountCollector();
     if (includeHitCount) {
       collector = MultiCollector.wrap(collector, hitCountCollector);
@@ -265,8 +259,7 @@ public class CommandHandler {
 
     try {
       searcher.search(query, collector);
-    } catch (TimeLimitingCollector.TimeExceededException
-        | ExitableDirectoryReader.ExitingReaderException x) {
+    } catch (ExitableDirectoryReader.ExitingReaderException x) {
       log.warn("Query: {}; ", query, x);
     }
 

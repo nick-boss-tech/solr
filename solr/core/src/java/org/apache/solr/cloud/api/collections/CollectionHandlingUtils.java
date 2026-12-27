@@ -17,6 +17,7 @@
 
 package org.apache.solr.cloud.api.collections;
 
+import static org.apache.solr.common.params.CollectionAdminParams.CALLING_LOCK_ID_HEADER;
 import static org.apache.solr.common.params.CollectionParams.CollectionAction.DELETE;
 import static org.apache.solr.common.params.CommonAdminParams.ASYNC;
 import static org.apache.solr.common.params.CommonParams.NAME;
@@ -29,6 +30,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,10 +38,10 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.stream.Collectors;
-import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrResponse;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.HttpSolrClient;
+import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.request.AbstractUpdateRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.client.solrj.response.UpdateResponse;
@@ -48,6 +50,7 @@ import org.apache.solr.cloud.Overseer;
 import org.apache.solr.cloud.overseer.ClusterStateMutator;
 import org.apache.solr.cloud.overseer.OverseerAction;
 import org.apache.solr.common.SolrException;
+import org.apache.solr.common.cloud.Aliases;
 import org.apache.solr.common.cloud.ClusterState;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.DocCollection.CollectionStateProps;
@@ -55,7 +58,6 @@ import org.apache.solr.common.cloud.DocRouter;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.Slice;
 import org.apache.solr.common.cloud.SolrZkClient;
-import org.apache.solr.common.cloud.ZkCoreNodeProps;
 import org.apache.solr.common.cloud.ZkNodeProps;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.common.params.CollectionAdminParams;
@@ -108,6 +110,16 @@ public class CollectionHandlingUtils {
   // Immutable Maps are null-hostile, so build our own
   public static final Map<String, Object> COLLECTION_PROPS_AND_DEFAULTS =
       Collections.unmodifiableMap(makeCollectionPropsAndDefaults());
+
+  /**
+   * The collection a command locks: {@code collName}, resolved through {@code aliases} when the
+   * message sets {@code followAliases}, so the lock matches the collection the command acts on.
+   */
+  static String lockCollectionName(ZkNodeProps message, String collName, Aliases aliases) {
+    return message.getBool(CollectionAdminParams.FOLLOW_ALIASES, false)
+        ? aliases.resolveSimpleAlias(collName)
+        : collName;
+  }
 
   private static Map<String, Object> makeCollectionPropsAndDefaults() {
     Map<String, Object> propsAndDefaults =
@@ -219,40 +231,52 @@ public class CollectionHandlingUtils {
     }
   }
 
-  static void commit(NamedList<Object> results, String slice, Replica parentShardLeader) {
+  static void commit(
+      HttpJettySolrClient solrClient,
+      NamedList<Object> results,
+      String slice,
+      Replica parentShardLeader) {
     log.debug("Calling soft commit to make sub shard updates visible");
-    final var zkCoreProps = new ZkCoreNodeProps(parentShardLeader);
-    String coreUrl = new ZkCoreNodeProps(parentShardLeader).getCoreUrl();
     // HttpShardHandler is hard coded to send a QueryRequest hence we go direct
     // and we force open a searcher so that we have documents to show upon switching states
     UpdateResponse updateResponse = null;
     try {
-      updateResponse = softCommit(zkCoreProps.getBaseUrl(), zkCoreProps.getCoreName());
+      updateResponse =
+          softCommit(solrClient, parentShardLeader.getBaseUrl(), parentShardLeader.getCoreName());
       CollectionHandlingUtils.processResponse(
-          results, null, coreUrl, updateResponse, slice, Collections.emptySet());
+          results,
+          null,
+          parentShardLeader.getNodeName(),
+          parentShardLeader.getCoreName(),
+          "commit",
+          updateResponse,
+          slice,
+          Set.of(),
+          null);
     } catch (Exception e) {
       CollectionHandlingUtils.processResponse(
-          results, e, coreUrl, updateResponse, slice, Collections.emptySet());
+          results,
+          e,
+          parentShardLeader.getNodeName(),
+          parentShardLeader.getCoreName(),
+          "commit",
+          updateResponse,
+          slice,
+          Set.of(),
+          null);
       throw new SolrException(
           SolrException.ErrorCode.SERVER_ERROR,
-          "Unable to call distrib softCommit on: " + coreUrl,
+          "Unable to call distrib softCommit on: " + parentShardLeader.getCoreUrl(),
           e);
     }
   }
 
-  static UpdateResponse softCommit(String baseUrl, String coreName)
+  private static UpdateResponse softCommit(
+      HttpJettySolrClient solrClient, String baseUrl, String coreName)
       throws SolrServerException, IOException {
-
-    try (SolrClient client =
-        new HttpSolrClient.Builder(baseUrl)
-            .withDefaultCollection(coreName)
-            .withConnectionTimeout(30000, TimeUnit.MILLISECONDS)
-            .withSocketTimeout(120000, TimeUnit.MILLISECONDS)
-            .build()) {
-      UpdateRequest ureq = new UpdateRequest();
-      ureq.setAction(AbstractUpdateRequest.ACTION.COMMIT, false, true, true);
-      return ureq.process(client);
-    }
+    UpdateRequest ureq = new UpdateRequest();
+    ureq.setAction(AbstractUpdateRequest.ACTION.COMMIT, false, true, true);
+    return ureq.processWithBaseUrl(solrClient, baseUrl, coreName);
   }
 
   public static String waitForCoreNodeName(
@@ -311,13 +335,17 @@ public class CollectionHandlingUtils {
   }
 
   static void cleanupCollection(
-      String collectionName, NamedList<Object> results, CollectionCommandContext ccc)
+      AdminCmdContext adminCmdContext,
+      String collectionName,
+      NamedList<Object> results,
+      CollectionCommandContext ccc)
       throws Exception {
     log.error("Cleaning up collection [{}].", collectionName);
-    Map<String, Object> props =
-        Map.of(Overseer.QUEUE_OPERATION, DELETE.toLower(), NAME, collectionName);
     new DeleteCollectionCmd(ccc)
-        .call(ccc.getZkStateReader().getClusterState(), new ZkNodeProps(props), results);
+        .call(
+            adminCmdContext.subRequestContext(DELETE),
+            new ZkNodeProps(NAME, collectionName),
+            results);
   }
 
   static Map<String, Replica> waitToSeeReplicasInState(
@@ -363,7 +391,7 @@ public class CollectionHandlingUtils {
       BackupRepository repository, URI backupUri, BackupId backupId, CollectionCommandContext ccc)
       throws Exception {
     new DeleteBackupCmd(ccc)
-        .deleteBackupIds(backupUri, repository, Collections.singleton(backupId), new NamedList<>());
+        .deleteBackupIds(backupUri, repository, Set.of(backupId), new SimpleOrderedMap<>());
   }
 
   static void deleteBackup(
@@ -374,17 +402,6 @@ public class CollectionHandlingUtils {
       CollectionCommandContext ccc)
       throws Exception {
     new DeleteBackupCmd(ccc).keepNumberOfBackup(repository, backupPath, maxNumBackup, results);
-  }
-
-  static List<ZkNodeProps> addReplica(
-      ClusterState clusterState,
-      ZkNodeProps message,
-      NamedList<Object> results,
-      Runnable onComplete,
-      CollectionCommandContext ccc)
-      throws Exception {
-
-    return new AddReplicaCmd(ccc).addReplica(clusterState, message, results, onComplete);
   }
 
   static void validateConfigOrThrowSolrException(
@@ -403,24 +420,26 @@ public class CollectionHandlingUtils {
    * @return List of replicas which is not live for receiving the request
    */
   static List<Replica> collectionCmd(
+      AdminCmdContext adminCmdContext,
       ZkNodeProps message,
       ModifiableSolrParams params,
       NamedList<Object> results,
       Replica.State stateMatcher,
-      String asyncId,
       Set<String> okayExceptions,
-      CollectionCommandContext ccc,
-      ClusterState clusterState) {
-    log.info("Executing Collection Cmd={}, asyncId={}", params, asyncId);
+      CollectionCommandContext ccc) {
+    if (log.isInfoEnabled()) {
+      log.info("Executing Collection Cmd={}, asyncId={}", params, adminCmdContext.getAsyncId());
+    }
     String collectionName = message.getStr(NAME);
     ShardHandler shardHandler = ccc.newShardHandler();
-    DocCollection coll = clusterState.getCollection(collectionName);
+    DocCollection coll = ccc.getZkStateReader().getClusterState().getCollection(collectionName);
     List<Replica> notLivesReplicas = new ArrayList<>();
     final CollectionHandlingUtils.ShardRequestTracker shardRequestTracker =
-        asyncRequestTracker(asyncId, ccc);
+        asyncRequestTracker(adminCmdContext, ccc);
     for (Slice slice : coll.getSlices()) {
       notLivesReplicas.addAll(
-          shardRequestTracker.sliceCmd(clusterState, params, stateMatcher, slice, shardHandler));
+          shardRequestTracker.sliceCmd(
+              ccc.getZkStateReader().getClusterState(), params, stateMatcher, slice, shardHandler));
     }
 
     shardRequestTracker.processResponses(results, shardHandler, false, null, okayExceptions);
@@ -428,32 +447,45 @@ public class CollectionHandlingUtils {
   }
 
   static void processResponse(
-      NamedList<Object> results, ShardResponse srsp, Set<String> okayExceptions) {
+      NamedList<Object> results, ShardResponse srsp, Set<String> okayExceptions, String asyncId) {
     Throwable e = srsp.getException();
-    String nodeName = srsp.getNodeName();
+    ShardRequest sreq = srsp.getShardRequest();
     SolrResponse solrResponse = srsp.getSolrResponse();
     String shard = srsp.getShard();
 
-    processResponse(results, e, nodeName, solrResponse, shard, okayExceptions);
+    processResponse(
+        results,
+        e,
+        srsp.getNodeName(),
+        sreq.coreName,
+        sreq.params.get(CoreAdminParams.ACTION),
+        solrResponse,
+        shard,
+        okayExceptions,
+        asyncId);
   }
 
   static void processResponse(
       NamedList<Object> results,
       Throwable e,
       String nodeName,
+      String coreName,
+      String action,
       SolrResponse solrResponse,
       String shard,
-      Set<String> okayExceptions) {
+      Set<String> okayExceptions,
+      String asyncId) {
     String rootThrowable = null;
-    if (e instanceof SolrClient.RemoteSolrException) {
-      rootThrowable = ((SolrClient.RemoteSolrException) e).getRootThrowable();
+    if (e instanceof RemoteSolrException remoteSolrException) {
+      rootThrowable = remoteSolrException.getRootThrowable();
     }
 
     if (e != null && (rootThrowable == null || !okayExceptions.contains(rootThrowable))) {
       log.error("Error from shard: {}", shard, e);
-      addFailure(results, nodeName, e.getClass().getName() + ":" + e.getMessage());
-    } else {
-      addSuccess(results, nodeName, solrResponse.getResponse());
+      addFailure(results, nodeName, coreName, action, e);
+    } else if (asyncId == null) {
+      // Do not add a success for async requests, that will be done when the async result is found
+      addSuccess(results, nodeName, coreName, action, solrResponse.getResponse());
     }
   }
 
@@ -477,24 +509,47 @@ public class CollectionHandlingUtils {
     results.add("exception", nl);
   }
 
-  private static void addFailure(NamedList<Object> results, String key, Object value) {
-    @SuppressWarnings("unchecked")
-    SimpleOrderedMap<Object> failure = (SimpleOrderedMap<Object>) results.get("failure");
-    if (failure == null) {
-      failure = new SimpleOrderedMap<>();
-      results.add("failure", failure);
-    }
-    failure.add(key, value);
+  /**
+   * Key of one sub-request in the {@code success} and {@code failure} maps of a command's results:
+   * the node it went to, the core it targets and the action it carries, so that several requests to
+   * the same node or core do not collide.
+   */
+  public static String requestKey(String nodeName, String coreName, String action) {
+    return nodeName + "/" + coreName + "/" + action;
   }
 
-  private static void addSuccess(NamedList<Object> results, String key, Object value) {
-    @SuppressWarnings("unchecked")
-    SimpleOrderedMap<Object> success = (SimpleOrderedMap<Object>) results.get("success");
-    if (success == null) {
-      success = new SimpleOrderedMap<>();
-      results.add("success", success);
+  public static String requestKey(Replica replica, String action) {
+    return requestKey(replica.getNodeName(), replica.getCoreName(), action);
+  }
+
+  static void addFailure(
+      NamedList<Object> results, String nodeName, String coreName, String action, Object value) {
+    failureMap(results).put(requestKey(nodeName, coreName, action), value);
+  }
+
+  static void addSuccess(
+      NamedList<Object> results, String nodeName, String coreName, String action, Object value) {
+    successMap(results).put(requestKey(nodeName, coreName, action), value);
+  }
+
+  /** The single {@code failure} entry of the results, keyed by node/core; created on first use. */
+  static Map<String, Object> failureMap(NamedList<Object> results) {
+    return resultMap(results, "failure");
+  }
+
+  /** The single {@code success} entry of the results, keyed by node/core; created on first use. */
+  static Map<String, Object> successMap(NamedList<Object> results) {
+    return resultMap(results, "success");
+  }
+
+  @SuppressWarnings("unchecked")
+  private static Map<String, Object> resultMap(NamedList<Object> results, String key) {
+    Map<String, Object> map = (Map<String, Object>) results.get(key);
+    if (map == null) {
+      map = new LinkedHashMap<>();
+      results.add(key, map);
     }
-    success.add(key, value);
+    return map;
   }
 
   private static NamedList<Object> waitForCoreAdminAsyncCallToComplete(
@@ -502,6 +557,7 @@ public class CollectionHandlingUtils {
       String adminPath,
       ZkStateReader zkStateReader,
       String nodeName,
+      String coreName,
       String requestId) {
     ShardHandler shardHandler = shardHandlerFactory.getShardHandler();
     ModifiableSolrParams params = new ModifiableSolrParams();
@@ -517,6 +573,8 @@ public class CollectionHandlingUtils {
       sreq.shards = new String[] {replica};
       sreq.actualShards = sreq.shards;
       sreq.params = params;
+      sreq.nodeName = nodeName;
+      sreq.coreName = coreName;
 
       shardHandler.submit(sreq, replica, sreq.params);
 
@@ -524,17 +582,34 @@ public class CollectionHandlingUtils {
       do {
         srsp = shardHandler.takeCompletedOrError();
         if (srsp != null) {
-          NamedList<Object> results = new NamedList<>();
-          processResponse(results, srsp, Collections.emptySet());
           if (srsp.getSolrResponse().getResponse() == null) {
-            NamedList<Object> response = new NamedList<>();
+            NamedList<Object> response = new SimpleOrderedMap<>();
             response.add("STATUS", "failed");
             return response;
           }
 
           String r = (String) srsp.getSolrResponse().getResponse().get("STATUS");
+          if (r == null) {
+            // For Collections API Calls
+            r = (String) srsp.getSolrResponse().getResponse()._get("status/state");
+          }
+          if (r == null) {
+            throw new SolrException(
+                SolrException.ErrorCode.SERVER_ERROR,
+                "Could not find status of async command in response: "
+                    + srsp.getSolrResponse().getResponse().toString());
+          }
           if (r.equals("running")) {
             log.debug("The task is still RUNNING, continuing to wait.");
+            try {
+              Thread.sleep(1000);
+            } catch (InterruptedException e) {
+              Thread.currentThread().interrupt();
+            }
+            continue;
+
+          } else if (r.equals("submitted")) {
+            log.debug("The task is still SUBMITTED, continuing to wait.");
             try {
               Thread.sleep(1000);
             } catch (InterruptedException e) {
@@ -578,38 +653,53 @@ public class CollectionHandlingUtils {
     } while (true);
   }
 
-  public static ShardRequestTracker syncRequestTracker(CollectionCommandContext ccc) {
-    return asyncRequestTracker(null, ccc);
+  public static ShardRequestTracker syncRequestTracker(
+      AdminCmdContext adminCmdContext, CollectionCommandContext ccc) {
+    return syncRequestTracker(adminCmdContext, ccc.getAdminPath(), ccc);
+  }
+
+  public static ShardRequestTracker syncRequestTracker(
+      AdminCmdContext adminCmdContext, String adminPath, CollectionCommandContext ccc) {
+    return requestTracker(null, adminCmdContext.getLockId(), adminPath, ccc);
   }
 
   public static ShardRequestTracker asyncRequestTracker(
-      String asyncId, CollectionCommandContext ccc) {
+      AdminCmdContext adminCmdContext, CollectionCommandContext ccc) {
+    return asyncRequestTracker(adminCmdContext, ccc.getAdminPath(), ccc);
+  }
+
+  public static ShardRequestTracker asyncRequestTracker(
+      AdminCmdContext adminCmdContext, String adminPath, CollectionCommandContext ccc) {
+    return requestTracker(
+        adminCmdContext.getAsyncId(), adminCmdContext.getLockId(), adminPath, ccc);
+  }
+
+  protected static ShardRequestTracker requestTracker(
+      String asyncId, String lockId, String adminPath, CollectionCommandContext ccc) {
     return new ShardRequestTracker(
         asyncId,
-        ccc.getAdminPath(),
+        lockId,
+        adminPath,
         ccc.getZkStateReader(),
         ccc.newShardHandler().getShardHandlerFactory());
   }
 
   public static class ShardRequestTracker {
-    /*
-     * backward compatibility reasons, add the response with the async ID as top level.
-     * This can be removed in Solr 9
-     */
-    @Deprecated static boolean INCLUDE_TOP_LEVEL_RESPONSE = true;
-
     private final String asyncId;
+    private final String lockId;
     private final String adminPath;
     private final ZkStateReader zkStateReader;
     private final ShardHandlerFactory shardHandlerFactory;
-    private final NamedList<String> shardAsyncIdByNode = new NamedList<String>();
+    private final List<AsyncCmdInfo> shardAsyncCmds = new ArrayList<>();
 
     public ShardRequestTracker(
         String asyncId,
+        String lockId,
         String adminPath,
         ZkStateReader zkStateReader,
         ShardHandlerFactory shardHandlerFactory) {
       this.asyncId = asyncId;
+      this.lockId = lockId;
       this.adminPath = adminPath;
       this.zkStateReader = zkStateReader;
       this.shardHandlerFactory = shardHandlerFactory;
@@ -630,14 +720,14 @@ public class CollectionHandlingUtils {
       for (Replica replica : slice.getReplicas()) {
         if ((stateMatcher == null
             || Replica.State.getState(replica.getStr(ZkStateReader.STATE_PROP)) == stateMatcher)) {
-          if (clusterState.liveNodesContain(replica.getStr(ZkStateReader.NODE_NAME_PROP))) {
+          if (clusterState.liveNodesContain(replica.getNodeName())) {
             // For thread safety, only simple clone the ModifiableSolrParams
             ModifiableSolrParams cloneParams = new ModifiableSolrParams();
             cloneParams.add(params);
-            cloneParams.set(CoreAdminParams.CORE, replica.getStr(ZkStateReader.CORE_NAME_PROP));
+            cloneParams.set(CoreAdminParams.CORE, replica.getCoreName());
 
             sendShardRequest(
-                replica.getStr(ZkStateReader.NODE_NAME_PROP), cloneParams, shardHandler);
+                replica.getNodeName(), replica.getCoreName(), cloneParams, shardHandler);
           } else {
             notLiveReplicas.add(replica);
           }
@@ -647,12 +737,28 @@ public class CollectionHandlingUtils {
     }
 
     public void sendShardRequest(
-        String nodeName, ModifiableSolrParams params, ShardHandler shardHandler) {
-      sendShardRequest(nodeName, params, shardHandler, adminPath, zkStateReader);
+        Replica replica, ModifiableSolrParams params, ShardHandler shardHandler) {
+      sendShardRequest(
+          replica.getNodeName(),
+          replica.getCoreName(),
+          params,
+          shardHandler,
+          adminPath,
+          zkStateReader);
+    }
+
+    /**
+     * @param coreName the core the request targets; with the node and the request's action it keys
+     *     the entry in the {@code success} / {@code failure} results
+     */
+    public void sendShardRequest(
+        String nodeName, String coreName, ModifiableSolrParams params, ShardHandler shardHandler) {
+      sendShardRequest(nodeName, coreName, params, shardHandler, adminPath, zkStateReader);
     }
 
     public void sendShardRequest(
         String nodeName,
+        String coreName,
         ModifiableSolrParams params,
         ShardHandler shardHandler,
         String adminPath,
@@ -660,7 +766,10 @@ public class CollectionHandlingUtils {
       if (asyncId != null) {
         String coreAdminAsyncId = asyncId + Math.abs(System.nanoTime());
         params.set(ASYNC, coreAdminAsyncId);
-        track(nodeName, coreAdminAsyncId);
+        // Track async requests
+        shardAsyncCmds.add(
+            new AsyncCmdInfo(
+                nodeName, coreName, params.get(CoreAdminParams.ACTION), coreAdminAsyncId));
       }
 
       ShardRequest sreq = new ShardRequest();
@@ -670,7 +779,11 @@ public class CollectionHandlingUtils {
       sreq.shards = new String[] {replica};
       sreq.actualShards = sreq.shards;
       sreq.nodeName = nodeName;
+      sreq.coreName = coreName;
       sreq.params = params;
+      if (StrUtils.isNotBlank(lockId)) {
+        sreq.headers = Map.of(CALLING_LOCK_ID_HEADER, lockId);
+      }
 
       shardHandler.submit(sreq, replica, sreq.params);
     }
@@ -680,7 +793,7 @@ public class CollectionHandlingUtils {
         ShardHandler shardHandler,
         boolean abortOnError,
         String msgOnError) {
-      processResponses(results, shardHandler, abortOnError, msgOnError, Collections.emptySet());
+      processResponses(results, shardHandler, abortOnError, msgOnError, Set.of());
     }
 
     void processResponses(
@@ -692,9 +805,12 @@ public class CollectionHandlingUtils {
       // Processes all shard responses
       ShardResponse srsp;
       do {
-        srsp = shardHandler.takeCompletedOrError();
+        srsp =
+            abortOnError
+                ? shardHandler.takeCompletedOrError()
+                : shardHandler.takeCompletedIncludingErrors();
         if (srsp != null) {
-          processResponse(results, srsp, okayExceptions);
+          processResponse(results, srsp, okayExceptions, asyncId);
           Throwable exception = srsp.getException();
           if (abortOnError && exception != null) {
             // drain pending requests
@@ -710,36 +826,39 @@ public class CollectionHandlingUtils {
       if (asyncId != null) {
         // TODO: Shouldn't we abort with msgOnError exception when failure?
         waitForAsyncCallsToComplete(results);
-        shardAsyncIdByNode.clear();
+        shardAsyncCmds.clear();
       }
     }
 
     private void waitForAsyncCallsToComplete(NamedList<Object> results) {
-      for (Map.Entry<String, String> nodeToAsync : shardAsyncIdByNode) {
-        final String node = nodeToAsync.getKey();
-        final String shardAsyncId = nodeToAsync.getValue();
-        log.debug("I am Waiting for :{}/{}", node, shardAsyncId);
+      for (AsyncCmdInfo asyncCmdInfo : shardAsyncCmds) {
+        final String node = asyncCmdInfo.nodeName;
+        final String coreName = asyncCmdInfo.coreName;
+        final String action = asyncCmdInfo.action;
+        final String shardAsyncId = asyncCmdInfo.asyncId;
+        Map<?, ?> failures = (Map<?, ?>) results.get("failure");
+        // Do not wait for Async calls that have already failed
+        if (failures != null && failures.get(requestKey(node, coreName, action)) != null) {
+          continue;
+        }
+        log.info("I am Waiting for: {}/{}/{}", node, coreName, shardAsyncId);
         NamedList<Object> reqResult =
             waitForCoreAdminAsyncCallToComplete(
-                shardHandlerFactory, adminPath, zkStateReader, node, shardAsyncId);
-        if (INCLUDE_TOP_LEVEL_RESPONSE) {
-          results.add(shardAsyncId, reqResult);
+                shardHandlerFactory, adminPath, zkStateReader, node, coreName, shardAsyncId);
+        String status = (String) reqResult.get("STATUS");
+        if (status == null) {
+          // For Collections API Calls
+          status = (String) reqResult._get("status/state");
         }
-        if ("failed".equalsIgnoreCase(((String) reqResult.get("STATUS")))) {
-          log.error("Error from shard {}: {}", node, reqResult);
-          addFailure(results, node, reqResult);
+        if ("failed".equalsIgnoreCase(status)) {
+          log.error("Error from shard {}/{}: {}", node, coreName, reqResult);
+          addFailure(results, node, coreName, action, reqResult);
         } else {
-          addSuccess(results, node, reqResult);
+          addSuccess(results, node, coreName, action, reqResult);
         }
       }
     }
-
-    /**
-     * @deprecated consider to make it private after {@link CreateCollectionCmd} refactoring
-     */
-    @Deprecated
-    void track(String nodeName, String coreAdminAsyncId) {
-      shardAsyncIdByNode.add(nodeName, coreAdminAsyncId);
-    }
   }
+
+  private record AsyncCmdInfo(String nodeName, String coreName, String action, String asyncId) {}
 }

@@ -22,7 +22,6 @@ import static org.hamcrest.core.StringContains.containsString;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.LinkedList;
 import java.util.List;
@@ -231,11 +230,11 @@ public class PeerSyncTest extends BaseDistributedSearchTestCase {
     assertSync(client1, numVersions, false, shardsArr[0]);
 
     // if we turn off fingerprinting, it should succeed
-    System.setProperty("solr.disableFingerprint", "true");
+    System.setProperty("solr.index.replication.fingerprint.enabled", "false");
     try {
       assertSync(client1, numVersions, true, shardsArr[0]);
     } finally {
-      System.clearProperty("solr.disableFingerprint");
+      System.clearProperty("solr.index.replication.fingerprint.enabled");
     }
 
     // let's add the missing document and verify that order doesn't matter
@@ -422,13 +421,10 @@ public class PeerSyncTest extends BaseDistributedSearchTestCase {
       throws IOException, SolrServerException {
     QueryRequest qr =
         new QueryRequest(
+            "/get",
             params(
-                "qt",
-                "/get",
-                "getVersions",
-                Integer.toString(numVersions),
-                "sync",
-                StrUtils.join(Arrays.asList(syncWith), ',')));
+                "getVersions", Integer.toString(numVersions),
+                "sync", StrUtils.join(Arrays.asList(syncWith), ',')));
     NamedList<?> rsp = client.request(qr);
     assertEquals(expectedResult, (Boolean) rsp.get("sync"));
   }
@@ -456,8 +452,8 @@ public class PeerSyncTest extends BaseDistributedSearchTestCase {
   private static void testHandleVersionsWithRangesNoOther() {
     // no other, solitary us
     for (boolean completeList : new boolean[] {false, true}) {
-      List<Long> otherVersions = Collections.emptyList();
-      List<Long> ourUpdates = Collections.singletonList(42L);
+      List<Long> otherVersions = List.of();
+      List<Long> ourUpdates = List.of(42L);
       assertEquals(1, ourUpdates.size());
       long ourLowThreshold = ourUpdates.get(0);
       MissedUpdatesRequest mur =
@@ -471,8 +467,8 @@ public class PeerSyncTest extends BaseDistributedSearchTestCase {
 
   private static void testHandleVersionsWithRangesSameOne() {
     for (boolean completeList : new boolean[] {false, true}) {
-      List<Long> otherVersions = Collections.singletonList(42L);
-      List<Long> ourUpdates = Collections.singletonList(42L);
+      List<Long> otherVersions = List.of(42L);
+      List<Long> ourUpdates = List.of(42L);
       assertEquals(1, ourUpdates.size());
       long ourLowThreshold = ourUpdates.get(0);
       MissedUpdatesRequest mur =
@@ -578,15 +574,9 @@ public class PeerSyncTest extends BaseDistributedSearchTestCase {
         MissedUpdatesRequest mur =
             PeerSync.MissedUpdatesFinderBase.handleVersionsWithRanges(
                 otherVersions, completeList, ourUpdates, ourLowThreshold);
-        if (completeList) {
-          // request all we are missing since we want a complete list
-          assertEquals(expectedTotalRequestedUpdates, mur.totalRequestedUpdates);
-          assertEquals("4...6", mur.versionsAndRanges);
-        } else {
-          // request no updates because ???
-          assertEquals(0L, mur.totalRequestedUpdates);
-          assertNull(mur.versionsAndRanges);
-        }
+        // request all missing versions: 4...6 is at or above the threshold (3)
+        assertEquals(expectedTotalRequestedUpdates, mur.totalRequestedUpdates);
+        assertEquals("4...6", mur.versionsAndRanges);
       }
       {
         long ourLowThreshold = 7; // max of gap plus 1
@@ -598,7 +588,7 @@ public class PeerSyncTest extends BaseDistributedSearchTestCase {
           assertEquals(expectedTotalRequestedUpdates, mur.totalRequestedUpdates);
           assertEquals("4...6", mur.versionsAndRanges);
         } else {
-          // request no updates because ???
+          // request no updates because every missing version (4, 5, 6) is below the threshold
           assertEquals(0L, mur.totalRequestedUpdates);
           assertNull(mur.versionsAndRanges);
         }
@@ -656,9 +646,9 @@ public class PeerSyncTest extends BaseDistributedSearchTestCase {
           assertEquals(6L, mur.totalRequestedUpdates);
           assertEquals("2...4,6...8", mur.versionsAndRanges);
         } else {
-          // request no updates because ???
-          assertEquals(0L, mur.totalRequestedUpdates);
-          assertNull(mur.versionsAndRanges);
+          // request only the missing versions at or above the threshold (5); 2...4 is older
+          assertEquals(3L, mur.totalRequestedUpdates);
+          assertEquals("6...8", mur.versionsAndRanges);
         }
       }
       {

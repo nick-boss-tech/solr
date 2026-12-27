@@ -17,9 +17,11 @@
 
 package org.apache.solr.cloud;
 
-import static org.apache.solr.client.solrj.RoutedAliasTypes.TIME;
+import static org.apache.solr.client.solrj.request.RoutedAliasTypes.TIME;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -27,28 +29,27 @@ import java.util.Date;
 import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
-import org.apache.http.client.methods.CloseableHttpResponse;
-import org.apache.http.client.methods.HttpGet;
-import org.apache.http.client.methods.HttpPost;
-import org.apache.http.client.methods.HttpUriRequest;
-import org.apache.http.entity.ContentType;
-import org.apache.http.entity.StringEntity;
-import org.apache.http.impl.client.CloseableHttpClient;
-import org.apache.http.util.EntityUtils;
+import java.util.concurrent.TimeUnit;
+import org.apache.lucene.util.SuppressForbidden;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.CloudLegacySolrClient;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.response.CollectionAdminResponse;
 import org.apache.solr.cloud.api.collections.TimeRoutedAlias;
+import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.Aliases;
 import org.apache.solr.common.cloud.CompositeIdRouter;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.ImplicitDocRouter;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.ZkStateReader;
+import org.apache.solr.common.util.TimeSource;
+import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.util.DateMathParser;
+import org.apache.solr.util.TimeOut;
+import org.eclipse.jetty.client.Request;
+import org.eclipse.jetty.client.StringRequestContent;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -92,7 +93,8 @@ public class CreateRoutedAliasTest extends SolrCloudTestCase {
 
     String createNode = cluster.getRandomJetty(random()).getNodeName();
 
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
     // TODO fix Solr test infra so that this /____v2/ becomes /api/
     final String aliasJson =
         "{\n"
@@ -127,9 +129,12 @@ public class CreateRoutedAliasTest extends SolrCloudTestCase {
             + "      }\n"
             + "    }\n"
             + "  }\n";
-    HttpPost post = new HttpPost(baseUrl + "/____v2/aliases");
-    post.setEntity(new StringEntity(aliasJson, ContentType.APPLICATION_JSON));
-    assertSuccess(post);
+    assertSuccess(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .POST(baseUrl + "/____v2/aliases")
+            .body(new StringRequestContent("application/json", aliasJson, StandardCharsets.UTF_8)));
 
     Date startDate = DateMathParser.parseMath(new Date(), "NOW/DAY");
     String initialCollectionName =
@@ -156,8 +161,8 @@ public class CreateRoutedAliasTest extends SolrCloudTestCase {
             .sum());
     // assertEquals(1, coll.getNumNrtReplicas().intValue()); // TODO seems to be erroneous; I
     // figured 'null'
-    assertEquals(1, coll.getNumTlogReplicas().intValue()); // per-shard
-    assertEquals(1, coll.getNumPullReplicas().intValue()); // per-shard
+    assertEquals(1, coll.getNumReplicas(Replica.Type.TLOG)); // per-shard
+    assertEquals(1, coll.getNumReplicas(Replica.Type.PULL)); // per-shard
     assertTrue(
         "nodeSet didn't work?",
         coll.getSlices().stream()
@@ -177,6 +182,94 @@ public class CreateRoutedAliasTest extends SolrCloudTestCase {
     assertEquals("bazbam", meta.get("create-collection.property.foobar"));
     assertEquals("bazbam2", meta.get("create-collection.property.foobar2"));
     assertEquals(createNode, meta.get("create-collection.createNodeSet"));
+  }
+
+  /**
+   * Fixing a date math router.start when the first document arrives must not undo alias changes
+   * that the node handling the document hasn't seen yet.
+   */
+  @Test
+  @SuppressForbidden(
+      reason = "Reflection needed to give a node cached aliases that are behind ZooKeeper")
+  public void testFixingStartKeepsOtherAliases() throws Exception {
+    final String aliasName = getSaferTestName();
+    CollectionAdminRequest.createTimeRoutedAlias(
+            aliasName,
+            "NOW/DAY",
+            "+1DAY",
+            "evt_dt",
+            CollectionAdminRequest.createCollection("_unused_", "_default", 1, 1))
+        .process(solrClient);
+    ZkStateReader clientReader = cluster.getZkStateReader();
+    clientReader.aliasesManager.update();
+    final String collectionName =
+        clientReader.getAliases().getCollectionAliasListMap().get(aliasName).get(0);
+    cluster.waitForActiveCollection(collectionName, 1, 1);
+
+    // send the update to the node hosting the collection, so that node handles it itself
+    String nodeName =
+        clientReader
+            .getCollection(collectionName)
+            .replicaStream()
+            .findFirst()
+            .orElseThrow()
+            .getNodeName();
+    JettySolrRunner jetty =
+        cluster.getJettySolrRunners().stream()
+            .filter(j -> j.getNodeName().equals(nodeName))
+            .findFirst()
+            .orElseThrow();
+    ZkStateReader reader = jetty.getCoreContainer().getZkController().getZkStateReader();
+    int zkVersion = cluster.getZkClient().exists(ZkStateReader.ALIASES, null).getVersion();
+    new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+        .waitFor(
+            "node did not catch up with aliases.json",
+            () -> reader.getAliases().getZNodeVersion() == zkVersion);
+    Aliases aliasesBeforeOtherAlias = reader.getAliases();
+
+    // another alias is created and a property is set on this one, and the node is put back to
+    // before it saw them, as if the document arrived before the node processed the watch events
+    final String otherAlias = aliasName + "_other";
+    CollectionAdminRequest.createAlias(otherAlias, collectionName).process(solrClient);
+    CollectionAdminRequest.setAliasProperty(aliasName)
+        .addProperty("foo", "bar")
+        .process(solrClient);
+    new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+        .waitFor(
+            "node did not see the alias changes",
+            () ->
+                reader.getAliases().hasAlias(otherAlias)
+                    && "bar"
+                        .equals(
+                            reader
+                                .getAliases()
+                                .getCollectionAliasProperties(aliasName)
+                                .get("foo")));
+    Field aliasesField = ZkStateReader.AliasesManager.class.getDeclaredField("aliases");
+    aliasesField.setAccessible(true);
+    aliasesField.set(reader.aliasesManager, aliasesBeforeOtherAlias);
+    assertSame(
+        "the node's cached aliases were refreshed before the document was sent",
+        aliasesBeforeOtherAlias,
+        reader.getAliases());
+
+    SolrInputDocument doc = new SolrInputDocument("id", "1", "evt_dt", Instant.now().toString());
+    assertEquals(0, jetty.getSolrClient().add(collectionName, doc).getStatus());
+
+    // router.start is fixed asynchronously
+    new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+        .waitFor(
+            "router.start was not fixed",
+            () ->
+                !"NOW/DAY"
+                    .equals(
+                        clientReader
+                            .getAliases()
+                            .getCollectionAliasProperties(aliasName)
+                            .get(TimeRoutedAlias.ROUTER_START)));
+    assertEquals(collectionName, clientReader.getAliases().getCollectionAliasMap().get(otherAlias));
+    assertEquals(
+        "bar", clientReader.getAliases().getCollectionAliasProperties(aliasName).get("foo"));
   }
 
   @Test
@@ -246,35 +339,92 @@ public class CreateRoutedAliasTest extends SolrCloudTestCase {
     assertTrue(collectionList.contains(initialCollectionName));
   }
 
+  /** A node whose cached aliases are stale must still accept updates for an existing alias. */
+  @Test
+  @SuppressForbidden(reason = "Reflection needed to make a node's cached aliases stale")
+  public void testUpdateOnNodeWithStaleAliases() throws Exception {
+    final String aliasName = getSaferTestName();
+    CollectionAdminRequest.createTimeRoutedAlias(
+            aliasName,
+            "2017-10-23T00:00:00Z",
+            "+1DAY",
+            "evt_dt",
+            CollectionAdminRequest.createCollection("_unused_", "_default", 1, 1))
+        .process(solrClient);
+    final String collectionName = aliasName + TIME.getSeparatorPrefix() + "2017-10-23";
+    cluster.waitForActiveCollection(collectionName, 1, 1);
+
+    // send the update to the node hosting the collection, so that node handles it itself
+    String nodeName =
+        cluster
+            .getZkStateReader()
+            .getCollection(collectionName)
+            .replicaStream()
+            .findFirst()
+            .orElseThrow()
+            .getNodeName();
+    JettySolrRunner jetty =
+        cluster.getJettySolrRunners().stream()
+            .filter(j -> j.getNodeName().equals(nodeName))
+            .findFirst()
+            .orElseThrow();
+    ZkStateReader reader = jetty.getCoreContainer().getZkController().getZkStateReader();
+    int zkVersion = cluster.getZkClient().exists(ZkStateReader.ALIASES, null).getVersion();
+    new TimeOut(30, TimeUnit.SECONDS, TimeSource.NANO_TIME)
+        .waitFor(
+            "node did not catch up with aliases.json",
+            () -> reader.getAliases().getZNodeVersion() == zkVersion);
+
+    // simulate a node whose cached aliases don't include the alias yet: nothing changes in ZK, so
+    // no later watch event will repair its cached aliases
+    Field aliasesField = ZkStateReader.AliasesManager.class.getDeclaredField("aliases");
+    aliasesField.setAccessible(true);
+    aliasesField.set(reader.aliasesManager, Aliases.EMPTY);
+    assertSame(
+        "the node's cached aliases were refreshed before the document was sent",
+        Aliases.EMPTY,
+        reader.getAliases());
+
+    SolrInputDocument doc = new SolrInputDocument("id", "1", "evt_dt", "2017-10-23T00:00:00Z");
+    assertEquals(0, jetty.getSolrClient().add(collectionName, doc).getStatus());
+    assertFalse(reader.getAliases().getCollectionAliasProperties(aliasName).isEmpty());
+  }
+
   public void testCantAddRoutingToNonRouted() throws Exception {
     String aliasName = getSaferTestName() + "Alias";
     createCollection();
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=xml"
-                + "&name="
-                + aliasName
-                + "&collections="
-                + getSaferTestName());
-    assertSuccess(get);
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertSuccess(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=xml"
+                    + "&name="
+                    + aliasName
+                    + "&collections="
+                    + getSaferTestName()));
 
-    HttpGet get2 =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name="
-                + aliasName
-                + "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start=2018-01-15T00:00:00Z"
-                + "&router.interval=%2B30MINUTE"
-                + "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get2, "Cannot add routing parameters to existing non-routed Alias");
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name="
+                    + aliasName
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start=2018-01-15T00:00:00Z"
+                    + "&router.interval=%2B30MINUTE"
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        "Cannot add routing parameters to existing non-routed Alias");
   }
 
   private void createCollection() throws SolrServerException, IOException {
@@ -287,24 +437,27 @@ public class CreateRoutedAliasTest extends SolrCloudTestCase {
   }
 
   private void createTRAv1(String aliasName, Instant start) throws IOException {
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=xml"
-                + "&name="
-                + aliasName
-                + "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start="
-                + start
-                + "&router.interval=%2B30MINUTE"
-                + "&create-collection.collection.configName=_default"
-                + "&create-collection.router.field=foo_s"
-                + "&create-collection.numShards=1"
-                + "&create-collection.replicationFactor=2");
-    assertSuccess(get);
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertSuccess(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=xml"
+                    + "&name="
+                    + aliasName
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start="
+                    + start
+                    + "&router.interval=%2B30MINUTE"
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.router.field=foo_s"
+                    + "&create-collection.numShards=1"
+                    + "&create-collection.replicationFactor=2"));
   }
 
   // TZ should not affect the first collection name if absolute date given for start
@@ -345,178 +498,199 @@ public class CreateRoutedAliasTest extends SolrCloudTestCase {
     ZkStateReader zkStateReader = cluster.getZkStateReader();
     zkStateReader.createClusterStateWatchersAndUpdate();
 
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name="
-                + getTestName()
-                + "&collections=collection1meta,collection2meta"
-                + "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start=2018-01-15T00:00:00Z"
-                + "&router.interval=%2B30MINUTE"
-                + "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get, "Collections cannot be specified");
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name="
+                    + getTestName()
+                    + "&collections=collection1meta,collection2meta"
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start=2018-01-15T00:00:00Z"
+                    + "&router.interval=%2B30MINUTE"
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        "Collections cannot be specified");
   }
 
   @Test
   public void testAliasNameMustBeValid() throws Exception {
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name=735741!45"
-                + // ! not allowed
-                "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start=2018-01-15T00:00:00Z"
-                + "&router.interval=%2B30MINUTE"
-                + "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get, "Invalid alias");
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name=735741!45" // ! not allowed
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start=2018-01-15T00:00:00Z"
+                    + "&router.interval=%2B30MINUTE"
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        "Invalid alias");
   }
 
   @Test
   public void testRandomRouterNameFails() throws Exception {
     final String aliasName = getSaferTestName();
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name="
-                + aliasName
-                + "&router.field=evt_dt"
-                + "&router.name=tiafasme"
-                + // bad
-                "&router.start=2018-01-15T00:00:00Z"
-                + "&router.interval=%2B30MINUTE"
-                + "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get, " is not in supported types, ");
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name="
+                    + aliasName
+                    + "&router.field=evt_dt"
+                    + "&router.name=tiafasme" // bad
+                    + "&router.start=2018-01-15T00:00:00Z"
+                    + "&router.interval=%2B30MINUTE"
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        " is not in supported types, ");
   }
 
   @Test
   public void testTimeStampWithMsFails() throws Exception {
     final String aliasName = getSaferTestName();
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name="
-                + aliasName
-                + "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start=2018-01-15T00:00:00.001Z"
-                + // bad: no milliseconds permitted
-                "&router.interval=%2B30MINUTE"
-                + "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get, "Date or date math for start time includes milliseconds");
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name="
+                    + aliasName
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start=2018-01-15T00:00:00.001Z" // bad: no milliseconds permitted
+                    + "&router.interval=%2B30MINUTE"
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        "Date or date math for start time includes milliseconds");
   }
 
   @Test
   public void testBadDateMathIntervalFails() throws Exception {
     final String aliasName = getSaferTestName();
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name="
-                + aliasName
-                + "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start=2018-01-15T00:00:00Z"
-                + "&router.interval=%2B30MINUTEx"
-                + // bad; trailing 'x'
-                "&router.maxFutureMs=60000"
-                + "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get, "Unit not recognized");
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name="
+                    + aliasName
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start=2018-01-15T00:00:00Z"
+                    + "&router.interval=%2B30MINUTEx" // bad; trailing 'x'
+                    + "&router.maxFutureMs=60000"
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        "Unit not recognized");
   }
 
   @Test
   public void testNegativeFutureFails() throws Exception {
     final String aliasName = getSaferTestName();
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name="
-                + aliasName
-                + "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start=2018-01-15T00:00:00Z"
-                + "&router.interval=%2B30MINUTE"
-                + "&router.maxFutureMs=-60000"
-                + // bad: negative
-                "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get, "must be >= 0");
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name="
+                    + aliasName
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start=2018-01-15T00:00:00Z"
+                    + "&router.interval=%2B30MINUTE"
+                    + "&router.maxFutureMs=-60000" // bad: negative
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        "must be >= 0");
   }
 
   @Test
   public void testUnParseableFutureFails() throws Exception {
     final String aliasName = "testAlias";
-    final String baseUrl = cluster.getRandomJetty(random()).getBaseUrl().toString();
-    HttpGet get =
-        new HttpGet(
-            baseUrl
-                + "/admin/collections?action=CREATEALIAS"
-                + "&wt=json"
-                + "&name="
-                + aliasName
-                + "&router.field=evt_dt"
-                + "&router.name=time"
-                + "&router.start=2018-01-15T00:00:00Z"
-                + "&router.interval=%2B30MINUTE"
-                + "&router.maxFutureMs=SixtyThousandMilliseconds"
-                + // bad
-                "&create-collection.collection.configName=_default"
-                + "&create-collection.numShards=1");
-    assertFailure(get, "SixtyThousandMilliseconds"); // TODO improve SolrParams.getLong
+    final var jetty = cluster.getRandomJetty(random());
+    final String baseUrl = jetty.getBaseUrl().toString();
+    assertFailure(
+        jetty
+            .getSolrClient()
+            .getHttpClient()
+            .newRequest(
+                baseUrl
+                    + "/admin/collections?action=CREATEALIAS"
+                    + "&wt=json"
+                    + "&name="
+                    + aliasName
+                    + "&router.field=evt_dt"
+                    + "&router.name=time"
+                    + "&router.start=2018-01-15T00:00:00Z"
+                    + "&router.interval=%2B30MINUTE"
+                    + "&router.maxFutureMs=SixtyThousandMilliseconds" // bad
+                    + "&create-collection.collection.configName=_default"
+                    + "&create-collection.numShards=1"),
+        "SixtyThousandMilliseconds"); // TODO improve SolrParams.getLong
   }
 
-  private void assertSuccess(HttpUriRequest msg) throws IOException {
-    CloseableHttpClient httpClient =
-        (CloseableHttpClient) ((CloudLegacySolrClient) solrClient).getHttpClient();
-    try (CloseableHttpResponse response = httpClient.execute(msg)) {
-      if (200 != response.getStatusLine().getStatusCode()) {
-        System.err.println(EntityUtils.toString(response.getEntity()));
-        fail("Unexpected status: " + response.getStatusLine());
+  private void assertSuccess(Request req) throws IOException {
+    try {
+      var response = req.send();
+      if (200 != response.getStatus()) {
+        System.err.println(response.getContentAsString());
+        assertEquals("Unexpected status: " + response.getStatus(), 200, response.getStatus());
       }
+    } catch (Exception e) {
+      throw new RuntimeException(e);
     }
   }
 
-  private void assertFailure(HttpUriRequest msg, String expectedErrorSubstring) throws IOException {
-    CloseableHttpClient httpClient =
-        (CloseableHttpClient) ((CloudLegacySolrClient) solrClient).getHttpClient();
-    try (CloseableHttpResponse response = httpClient.execute(msg)) {
-      assertEquals(400, response.getStatusLine().getStatusCode());
-      String entity = EntityUtils.toString(response.getEntity());
+  private void assertFailure(Request req, String expectedErrorSubstring) throws IOException {
+    try {
+      var response = req.send();
+      assertEquals(400, response.getStatus());
+      String entity = response.getContentAsString();
       assertTrue(
           "Didn't find expected error string within response: " + entity,
           entity.contains(expectedErrorSubstring));
+    } catch (Exception e) {
+      throw new RuntimeException(e);
     }
   }
 
   private void assertCollectionExists(String name) {
-    solrClient.getClusterStateProvider().connect(); // TODO get rid of this
-    //  https://issues.apache.org/jira/browse/SOLR-9784?focusedCommentId=16332729
-
     assertNotNull(name + " not found", solrClient.getClusterStateProvider().getState(name));
     // note: could also do:
     // List collections = CollectionAdminRequest.listCollections(solrClient);

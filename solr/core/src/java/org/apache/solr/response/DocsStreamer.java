@@ -16,11 +16,17 @@
  */
 package org.apache.solr.response;
 
+import static org.apache.solr.schema.FieldType.ExternalizeStoredValuesAsObjects;
+
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import org.apache.lucene.document.Document;
 import org.apache.lucene.index.IndexableField;
@@ -52,12 +58,33 @@ import org.apache.solr.search.DocList;
 import org.apache.solr.search.ReturnFields;
 import org.apache.solr.search.SolrDocumentFetcher;
 import org.apache.solr.search.SolrReturnFields;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** This streams SolrDocuments from a DocList and applies transformer */
 public class DocsStreamer implements Iterator<SolrDocument> {
+  private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  private static final Object FAILED_STORED_VALUE = new Object();
+
+  /**
+   * A hardcoded list of known Solr field types that will be trusted to control their own conversion
+   * of stored field values into external Objects (via {@link FieldType#toObject}) when returning
+   * {@link SolrDocument} instances to clients.
+   *
+   * <p>For historic reasons, this Set is consulted using an <em>equality</em> basis, so subclasses
+   * of these "known" types are not given the same level of trust.
+   *
+   * <p>Any field type not found in this list will have stored values externalized as
+   * <em>Strings</em> using {@link FieldType#toExternal} unless they implement {@link
+   * ExternalizeStoredValuesAsObjects}
+   *
+   * @deprecated new field types should not be added to this list, instead use {@link
+   *     ExternalizeStoredValuesAsObjects}
+   */
+  @Deprecated(since = "10.1")
   public static final Set<Class<? extends FieldType>> KNOWN_TYPES = new HashSet<>();
 
-  private final org.apache.solr.response.ResultContext rctx;
+  private final ResultContext rctx;
   private final SolrDocumentFetcher docFetcher; // a collaborator of SolrIndexSearcher
   private final DocList docs;
 
@@ -76,7 +103,9 @@ public class DocsStreamer implements Iterator<SolrDocument> {
     docFetcher = rctx.getDocFetcher();
     solrReturnFields = (SolrReturnFields) rctx.getReturnFields();
 
-    if (transformer != null) transformer.setContext(rctx);
+    if (transformer != null) {
+      transformer.setContext(rctx);
+    }
   }
 
   public int currentIndex() {
@@ -95,31 +124,14 @@ public class DocsStreamer implements Iterator<SolrDocument> {
     SolrDocument sdoc = docFetcher.solrDoc(id, solrReturnFields);
 
     if (transformer != null) {
-      boolean doScore = rctx.wantsScores();
       try {
-        if (doScore) {
-          transformer.transform(sdoc, id, docIterator.score());
-        } else {
-          transformer.transform(sdoc, id);
-        }
+        transformer.transform(sdoc, id, docIterator);
       } catch (IOException e) {
         throw new SolrException(
             SolrException.ErrorCode.SERVER_ERROR, "Error applying transformer", e);
       }
     }
     return sdoc;
-  }
-
-  /**
-   * This method is less efficient then the 3 arg version because it may convert some fields that
-   * are not needed
-   *
-   * @deprecated use the 3 arg version for better performance
-   * @see #convertLuceneDocToSolrDoc(Document,IndexSchema,ReturnFields)
-   */
-  @Deprecated
-  public static SolrDocument convertLuceneDocToSolrDoc(Document doc, final IndexSchema schema) {
-    return convertLuceneDocToSolrDoc(doc, schema, new SolrReturnFields());
   }
 
   /**
@@ -143,23 +155,20 @@ public class DocsStreamer implements Iterator<SolrDocument> {
     assert null != schema;
     assert null != fields;
 
-    // can't just use fields.wantsField(String)
-    // because that doesn't include extra fields needed by transformers
-    final Set<String> fieldNamesNeeded = fields.getLuceneFieldNames();
-
-    BinaryResponseWriter.MaskCharSeqSolrDocument masked = null;
+    JavaBinResponseWriter.MaskCharSeqSolrDocument masked = null;
     final SolrDocument out =
         ResultContext.READASBYTES.get() == null
             ? new SolrDocument()
-            : (masked = new BinaryResponseWriter.MaskCharSeqSolrDocument());
+            : (masked = new JavaBinResponseWriter.MaskCharSeqSolrDocument());
 
-    // NOTE: it would be tempting to try and optimize this to loop over fieldNamesNeeded when it's
-    // smaller then the IndexableField[] in the Document -- but that's actually *less* effecient
-    // since Document.getFields(String) does a full (internal) iteration over the full
+    // NOTE: it would be tempting to try and optimize this to loop over the needed fields when
+    // they're smaller than the IndexableField[] in the Document -- but that's actually *less*
+    // efficient since Document.getFields(String) does a full (internal) iteration over the full
     // IndexableField[]. see SOLR-11891
     for (IndexableField f : doc.getFields()) {
       final String fname = f.name();
-      if (null == fieldNamesNeeded || fieldNamesNeeded.contains(fname)) {
+      // not returnsField, which excludes extra fields needed by transformers
+      if (fields.loadsField(fname)) {
         // Make sure multivalued fields are represented as lists
         Object existing = masked == null ? out.get(fname) : masked.getRaw(fname);
         if (existing == null) {
@@ -183,9 +192,91 @@ public class DocsStreamer implements Iterator<SolrDocument> {
   public void remove() { // do nothing
   }
 
+  /**
+   * Replace Lucene {@link IndexableField} values on a {@link SolrDocument} (and nested / child
+   * documents) with the SolrJ-native objects that clients see after JavaBin deserialization. The
+   * serialized JavaBin path already converts stored values through JavaBinResponseWriter.Resolver;
+   * this exists for the EmbeddedSolrServer streaming path, whose codec hands documents straight to
+   * the callback, so {@code queryAndStreamResponse} matches {@code query} / {@code HttpSolrClient}.
+   *
+   * <p>A stored value that cannot be converted is logged and omitted; conversion continues for the
+   * remaining values and fields.
+   *
+   * <p>Do not call this from {@link #convertLuceneDocToSolrDoc}; JSON/XML writers and some
+   * transformers still expect stored fields as {@link IndexableField}.
+   *
+   * @see #getValue(SchemaField, IndexableField)
+   */
+  public static SolrDocument externalizeStoredValues(SolrDocument doc, IndexSchema schema) {
+    if (doc == null || schema == null) {
+      return doc;
+    }
+    List<String> failedFields = null;
+    for (Iterator<Map.Entry<String, Object>> it = doc.iterator(); it.hasNext(); ) {
+      Map.Entry<String, Object> entry = it.next();
+      Object val = entry.getValue();
+      Object converted = externalizeValue(val, schema);
+      if (FAILED_STORED_VALUE.equals(converted)) {
+        // The document's entry iterator does not support remove(), so collect the
+        // failed fields and remove them from the document after the loop instead.
+        if (failedFields == null) {
+          failedFields = new ArrayList<>();
+        }
+        failedFields.add(entry.getKey());
+      } else if (!Objects.equals(converted, val)) {
+        entry.setValue(converted);
+      }
+    }
+    if (failedFields != null) {
+      for (String failedField : failedFields) {
+        doc.remove(failedField);
+      }
+    }
+    List<SolrDocument> children = doc.getChildDocuments();
+    if (children != null) {
+      for (SolrDocument child : children) {
+        externalizeStoredValues(child, schema);
+      }
+    }
+    return doc;
+  }
+
+  private static Object externalizeValue(Object val, IndexSchema schema) {
+    if (val instanceof IndexableField f) {
+      try {
+        return getValue(schema.getFieldOrNull(f.name()), f);
+      } catch (Exception | AssertionError e) {
+        // AssertionError: point field types (IntPointField, DatePointField, ...) throw it
+        // from toObject when a stored value predates a change to a point type.
+        log.warn("Error reading a field : {}", f, e);
+        return FAILED_STORED_VALUE;
+      }
+    }
+    if (val instanceof SolrDocument nested) {
+      return externalizeStoredValues(nested, schema);
+    }
+    if (val instanceof Collection<?> coll) {
+      List<Object> out = new ArrayList<>(coll.size());
+      boolean changed = false;
+      for (Object item : coll) {
+        Object converted = externalizeValue(item, schema);
+        if (FAILED_STORED_VALUE.equals(converted)) {
+          changed = true;
+          continue;
+        }
+        changed |= !Objects.equals(converted, item);
+        out.add(converted);
+      }
+      return changed ? (out.isEmpty() ? FAILED_STORED_VALUE : out) : val;
+    }
+    return val;
+  }
+
   public static Object getValue(SchemaField sf, IndexableField f) {
     FieldType ft = null;
-    if (sf != null) ft = sf.getType();
+    if (sf != null) {
+      ft = sf.getType();
+    }
 
     if (ft == null) { // handle fields not in the schema
       BytesRef bytesRef = f.binaryValue();
@@ -197,9 +288,12 @@ public class DocsStreamer implements Iterator<SolrDocument> {
           System.arraycopy(bytesRef.bytes, bytesRef.offset, bytes, 0, bytesRef.length);
           return bytes;
         }
-      } else return f.stringValue();
+      } else {
+        return f.stringValue();
+      }
     } else {
-      if (KNOWN_TYPES.contains(ft.getClass())) {
+      if (KNOWN_TYPES.contains(ft.getClass())
+          || ft instanceof FieldType.ExternalizeStoredValuesAsObjects) {
         return ft.toObject(f);
       } else {
         return ft.toExternal(f);
@@ -208,6 +302,9 @@ public class DocsStreamer implements Iterator<SolrDocument> {
   }
 
   static {
+    // DO NOT ADD TO THIS SET ! ! ! !
+    // SEE JAVADOCS FOR KNOWN_TYPES !
+
     KNOWN_TYPES.add(BoolField.class);
     KNOWN_TYPES.add(StrField.class);
     KNOWN_TYPES.add(TextField.class);
@@ -228,5 +325,8 @@ public class DocsStreamer implements Iterator<SolrDocument> {
     KNOWN_TYPES.add(DatePointField.class);
     // We do not add UUIDField because UUID object is not a supported type in JavaBinCodec
     // and if we write UUIDField.toObject, we wouldn't know how to handle it in the client side
+
+    // DO NOT ADD TO THIS SET ! ! ! !
+    // SEE JAVADOCS FOR KNOWN_TYPES !
   }
 }

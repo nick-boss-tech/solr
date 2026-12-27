@@ -19,8 +19,9 @@ package org.apache.solr.client.api.model;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 
-public class CreateCollectionSnapshotResponse extends AsyncJerseyResponse {
+public class CreateCollectionSnapshotResponse extends SubResponseAccumulatingJerseyResponse {
   @Schema(description = "The name of the collection.")
+  @JsonProperty("collection")
   public String collection;
 
   @Schema(description = "The name of the snapshot to be created.")
@@ -28,5 +29,6 @@ public class CreateCollectionSnapshotResponse extends AsyncJerseyResponse {
   public String snapshotName;
 
   @Schema(description = "A flag that treats the collName parameter as a collection alias.")
+  @JsonProperty("followAliases")
   public boolean followAliases;
 }

@@ -221,6 +221,26 @@ public class DistributedApiAsyncTracker {
       return new Pair<>(RequestStatusState.NOT_FOUND, null);
     }
 
+    /*
+     * First check the inFlightAsyncTasks, then the trackedAsyncTasks.
+     * This is the reverse of "cancelAsyncId()" and "setTaskCompleted()",
+     * because a race condition can occur where this is called between the
+     * "trackedAsyncTasks" and "inFlightAsyncTasks" modifications in those methods.
+     *
+     * Therefore, here we will start with inFlightAsyncTasks, and if it hasn't been updated yet,
+     * we return the "old-ish" state, and the client can try again. If the inFlightAsyncTasks has
+     * been updated (removed), then we know to try the trackedAsyncTasks which must have been updated
+     * at that point.
+     */
+
+    // Now dealing with the middle column "persistent=null or failed OverseerSolrResponse"
+    InFlightJobs.State ephemeralState = inFlightAsyncTasks.getInFlightState(asyncId);
+    if (ephemeralState == InFlightJobs.State.SUBMITTED) {
+      return new Pair<>(RequestStatusState.SUBMITTED, null);
+    } else if (ephemeralState == InFlightJobs.State.RUNNING) {
+      return new Pair<>(RequestStatusState.RUNNING, null);
+    }
+
     byte[] data = trackedAsyncTasks.get(asyncId);
     OverseerSolrResponse response =
         data != null ? OverseerSolrResponseSerializer.deserialize(data) : null;
@@ -233,14 +253,6 @@ public class DistributedApiAsyncTracker {
       return new Pair<>(RequestStatusState.COMPLETED, response);
     }
 
-    // Now dealing with the middle column "persistent=null or failed OverseerSolrResponse"
-    InFlightJobs.State ephemeralState = inFlightAsyncTasks.getInFlightState(asyncId);
-    if (ephemeralState == InFlightJobs.State.SUBMITTED) {
-      return new Pair<>(RequestStatusState.SUBMITTED, null);
-    } else if (ephemeralState == InFlightJobs.State.RUNNING) {
-      return new Pair<>(RequestStatusState.RUNNING, null);
-    }
-
     // The task has failed, but there are two options: if response is null, it has failed because
     // the node on which it was running has crashed. If it is not null, it has failed because the
     // execution has failed. Because caller expects a non null response in any case, let's make up
@@ -249,7 +261,7 @@ public class DistributedApiAsyncTracker {
       // Node crash has removed the ephemeral node, but the command did not complete execution (or
       // didn't even start it, who knows). We have a failure to report though so let's create a
       // reasonable return response.
-      NamedList<Object> results = new NamedList<>();
+      NamedList<Object> results = new SimpleOrderedMap<>();
       SimpleOrderedMap<Object> nl = new SimpleOrderedMap<>();
       nl.add(
           "msg",
@@ -272,6 +284,11 @@ public class DistributedApiAsyncTracker {
   public boolean deleteSingleAsyncId(String asyncId) throws Exception {
     return inFlightAsyncTasks.getInFlightState(asyncId) == InFlightJobs.State.NOT_FOUND
         && trackedAsyncTasks.remove(asyncId);
+  }
+
+  @VisibleForTesting
+  public Collection<String> getTrackedAsyncIds() throws Exception {
+    return trackedAsyncTasks.keys();
   }
 
   /**
@@ -311,8 +328,8 @@ public class DistributedApiAsyncTracker {
       this.rootNodePath = rootNodePath;
 
       try {
-        if (!zkClient.exists(rootNodePath, true)) {
-          zkClient.makePath(rootNodePath, new byte[0], CreateMode.PERSISTENT, true);
+        if (!zkClient.exists(rootNodePath)) {
+          zkClient.makePath(rootNodePath, new byte[0], CreateMode.PERSISTENT);
         }
       } catch (KeeperException.NodeExistsException nee) {
         // Some other thread (on this or another JVM) beat us to create the node, that's ok, the
@@ -329,34 +346,30 @@ public class DistributedApiAsyncTracker {
       zkClient.create(
           getPath(asyncId),
           State.SUBMITTED.shorthand.getBytes(StandardCharsets.UTF_8),
-          CreateMode.EPHEMERAL,
-          true);
+          CreateMode.EPHEMERAL);
     }
 
     void setTaskRunning(String asyncId) throws KeeperException, InterruptedException {
-      zkClient.setData(
-          getPath(asyncId), State.RUNNING.shorthand.getBytes(StandardCharsets.UTF_8), true);
+      zkClient.setData(getPath(asyncId), State.RUNNING.shorthand.getBytes(StandardCharsets.UTF_8));
     }
 
     void deleteInFlightTask(String asyncId) throws KeeperException, InterruptedException {
-      zkClient.delete(getPath(asyncId), -1, true);
+      zkClient.delete(getPath(asyncId), -1);
     }
 
     State getInFlightState(String asyncId) throws KeeperException, InterruptedException {
-      if (!zkClient.exists(getPath(asyncId), true)) {
+      if (!zkClient.exists(getPath(asyncId))) {
         return State.NOT_FOUND;
       }
 
       final byte[] bytes;
       try {
-        bytes = zkClient.getData(getPath(asyncId), null, null, true);
+        bytes = zkClient.getData(getPath(asyncId), null, null);
       } catch (KeeperException.NoNodeException nne) {
         // Unlikely race, but not impossible...
         if (log.isInfoEnabled()) {
           log.info(
-              "AsyncId ephemeral node "
-                  + getPath(asyncId)
-                  + " vanished from underneath us. Funny."); // nowarn
+              "AsyncId ephemeral node {} vanished from underneath us. Funny.", getPath(asyncId));
         }
         return State.NOT_FOUND;
       }
@@ -364,9 +377,8 @@ public class DistributedApiAsyncTracker {
       if (bytes == null) {
         // This is not expected. The ephemeral nodes are always created with content.
         log.error(
-            "AsyncId ephemeral node "
-                + getPath(asyncId)
-                + " has null content. This is unexpected (bug)."); // nowarn
+            "AsyncId ephemeral node {} has null content. This is unexpected (bug).",
+            getPath(asyncId));
         return State.NOT_FOUND;
       }
 
@@ -377,11 +389,9 @@ public class DistributedApiAsyncTracker {
         return State.SUBMITTED;
       } else {
         log.error(
-            "AsyncId ephemeral node "
-                + getPath(asyncId)
-                + " has unexpected content \""
-                + content
-                + "\". This is unexpected (bug)."); // nowarn
+            "AsyncId ephemeral node {} has unexpected content \"{}\". This is unexpected (bug).",
+            getPath(asyncId),
+            content);
         return State.NOT_FOUND;
       }
     }

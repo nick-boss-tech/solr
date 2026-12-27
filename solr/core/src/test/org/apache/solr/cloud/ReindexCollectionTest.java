@@ -18,7 +18,6 @@
 package org.apache.solr.cloud;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -51,7 +50,8 @@ import org.junit.BeforeClass;
 import org.junit.Test;
 
 /** */
-@LogLevel("org.apache.solr.cloud.api.collections.ReindexCollectionCmd=DEBUG")
+@LogLevel(
+    "org.apache.solr.cloud.api.collections.ReindexCollectionCmd=DEBUG;org.apache.solr.cloud.OverseerTaskProcessor=DEBUG")
 public class ReindexCollectionTest extends SolrCloudTestCase {
 
   @BeforeClass
@@ -77,7 +77,7 @@ public class ReindexCollectionTest extends SolrCloudTestCase {
     stateManager = cloudManager.getDistribStateManager();
     solrClient =
         new RandomizingCloudSolrClientBuilder(
-                Collections.singletonList(zkController.getZkServerAddress()), Optional.empty())
+                List.of(zkController.getZkServerAddress()), Optional.empty())
             .build();
   }
 
@@ -442,6 +442,42 @@ public class ReindexCollectionTest extends SolrCloudTestCase {
     status = (Map<String, Object>) rsp.getResponse().get(ReindexCollectionCmd.REINDEX_STATUS);
     assertNotNull(rsp.toString(), status);
     assertEquals(status.toString(), "aborted", status.get("state"));
+  }
+
+  @Test
+  public void testAbortWithAliasedTarget() throws Exception {
+    final String sourceCollection = "abortAliasedReindexing";
+    final String targetCollection = "abortAliasedReindexingTarget";
+    final String targetAlias = "abortAliasedReindexingAlias";
+    createCollection(sourceCollection, "conf1", 2, 1);
+
+    TestInjection.reindexLatch = new CountDownLatch(1);
+    CollectionAdminRequest.ReindexCollection req =
+        CollectionAdminRequest.reindexCollection(sourceCollection).setTarget(targetCollection);
+    String asyncId = req.processAsync(solrClient);
+    waitForState(
+        "source collection didn't become readOnly", sourceCollection, DocCollection::isReadOnly);
+
+    // an alias on the target makes the cleanup fail to delete it
+    CollectionAdminRequest.createAlias(targetAlias, targetCollection).process(solrClient);
+
+    req = CollectionAdminRequest.reindexCollection(sourceCollection);
+    req.setCommand("abort");
+    req.process(solrClient);
+    waitForReindexingState(sourceCollection, ReindexCollectionCmd.State.ABORTED);
+    TestInjection.reindexLatch.countDown();
+
+    // the source collection must still be restored
+    waitForState(
+        "source collection is in wrong state",
+        sourceCollection,
+        docCollection -> !docCollection.isReadOnly());
+    waitForReindexingState(sourceCollection, null);
+
+    // the failure to delete the aliased target is still reported
+    assertEquals(
+        RequestStatusState.FAILED,
+        CollectionAdminRequest.requestStatus(asyncId).waitFor(solrClient, 30));
   }
 
   private void createCollection(String name, String config, int numShards, int numReplicas)

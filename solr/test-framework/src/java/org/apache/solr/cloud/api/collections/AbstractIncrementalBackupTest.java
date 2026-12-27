@@ -38,6 +38,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Random;
 import java.util.Set;
+import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -46,20 +47,22 @@ import org.apache.lucene.index.IndexCommit;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.IOContext;
 import org.apache.lucene.store.IndexInput;
-import org.apache.solr.client.solrj.SolrQuery;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.impl.CloudSolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.QueryRequest;
+import org.apache.solr.client.solrj.request.SolrQuery;
 import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.client.solrj.response.CollectionAdminResponse;
 import org.apache.solr.client.solrj.response.RequestStatusState;
-import org.apache.solr.cloud.AbstractDistribZkTestBase;
+import org.apache.solr.cloud.AbstractFullDistribZkTestBase;
 import org.apache.solr.cloud.SolrCloudTestCase;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.cloud.Slice;
 import org.apache.solr.common.cloud.ZkStateReader;
+import org.apache.solr.common.util.NamedList;
 import org.apache.solr.core.DirectoryFactory;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.core.TrackingBackupRepository;
@@ -88,12 +91,13 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   private static long docsSeed; // see indexDocs()
-  protected static final int NUM_NODES = 2;
+  protected static final int NUM_NODES = 3;
   protected static final int NUM_SHARDS = 2; // granted we sometimes shard split to get more
   protected static final int LARGE_NUM_SHARDS = 11; // Periodically chosen via randomization
   protected static final int REPL_FACTOR = 2;
   protected static final String BACKUPNAME_PREFIX = "mytestbackup";
   protected static final String BACKUP_REPO_NAME = "trackingBackupRepository";
+  protected static final String ERROR_BACKUP_REPO_NAME = "errorBackupRepository";
 
   protected String testSuffix = "test1";
 
@@ -146,7 +150,6 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
       int expectedDocsForFirstBackup = totalIndexedDocs;
       CollectionAdminRequest.backupCollection(backupCollectionName, backupName)
           .setLocation(backupLocation)
-          .setIncremental(true)
           .setRepositoryName(BACKUP_REPO_NAME)
           .processAndWait(cluster.getSolrClient(), 100);
       long timeTaken = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t);
@@ -156,7 +159,6 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
       t = System.nanoTime();
       CollectionAdminRequest.backupCollection(backupCollectionName, backupName)
           .setLocation(backupLocation)
-          .setIncremental(true)
           .setRepositoryName(BACKUP_REPO_NAME)
           .processAndWait(cluster.getSolrClient(), 100);
       timeTaken = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t);
@@ -178,7 +180,7 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
       timeTaken = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t);
       log.info("Restored from backup, took {}ms", timeTaken);
       t = System.nanoTime();
-      AbstractDistribZkTestBase.waitForRecoveriesToFinish(
+      AbstractFullDistribZkTestBase.waitForRecoveriesToFinish(
           restoreCollectionName, ZkStateReader.from(solrClient), log.isDebugEnabled(), false, 3);
       timeTaken = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - t);
       log.info("Restored collection healthy, took {}ms", timeTaken);
@@ -230,6 +232,140 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
       assertEquals(RequestStatusState.COMPLETED, result);
     }
     assertEquals(firstBatchNumDocs, getNumDocsInCollection(backupCollectionName));
+  }
+
+  @SuppressWarnings("unchecked")
+  @Test
+  public void testHiddenFileInBackupDir() throws Exception {
+    setTestSuffix("testHiddenFileInBackupDir");
+    final String backupCollectionName = getCollectionName();
+    final String restoreCollectionName = backupCollectionName + "_restore";
+
+    CloudSolrClient solrClient = cluster.getSolrClient();
+
+    CollectionAdminRequest.createCollection(backupCollectionName, "conf1", NUM_SHARDS, 1)
+        .process(solrClient);
+    int numDocs = indexDocs(backupCollectionName, true);
+    String backupName = BACKUPNAME_PREFIX + testSuffix;
+    try (BackupRepository repository =
+        cluster.getJettySolrRunner(0).getCoreContainer().newBackupRepository(BACKUP_REPO_NAME)) {
+      String backupLocation = repository.getBackupLocation(getBackupLocation());
+      RequestStatusState state =
+          CollectionAdminRequest.backupCollection(backupCollectionName, backupName)
+              .setLocation(backupLocation)
+              .setRepositoryName(BACKUP_REPO_NAME)
+              .processAndWait(solrClient, 100);
+      assertEquals(RequestStatusState.COMPLETED, state);
+
+      URI backupNameUri =
+          repository.resolveDirectory(repository.createDirectoryURI(backupLocation), backupName);
+      try (OutputStream out =
+          repository.createOutput(repository.resolve(backupNameUri, ".DS_Store"))) {
+        out.write(1);
+      }
+
+      state =
+          CollectionAdminRequest.restoreCollection(restoreCollectionName, backupName)
+              .setLocation(backupLocation)
+              .setRepositoryName(BACKUP_REPO_NAME)
+              .processAndWait(solrClient, 500);
+      assertEquals(RequestStatusState.COMPLETED, state);
+
+      AbstractFullDistribZkTestBase.waitForRecoveriesToFinish(
+          restoreCollectionName, ZkStateReader.from(solrClient), false, false, 3);
+      assertEquals(
+          numDocs,
+          solrClient.query(restoreCollectionName, new SolrQuery("*:*")).getResults().getNumFound());
+
+      CollectionAdminResponse response =
+          CollectionAdminRequest.listBackup(backupName)
+              .setBackupLocation(backupLocation)
+              .setBackupRepository(BACKUP_REPO_NAME)
+              .process(solrClient);
+      assertEquals(1, ((List<Map<String, Object>>) response.getResponse().get("backups")).size());
+
+      expectThrows(
+          SolrException.class,
+          () ->
+              CollectionAdminRequest.backupCollection(restoreCollectionName, backupName)
+                  .setLocation(backupLocation)
+                  .setRepositoryName(BACKUP_REPO_NAME)
+                  .process(solrClient));
+
+      response =
+          CollectionAdminRequest.deleteBackupById(backupName, 0)
+              .setRepositoryName(BACKUP_REPO_NAME)
+              .setLocation(backupLocation)
+              .process(solrClient);
+      assertEquals(0, response.getResponse()._get("deleted[0]/backupId"));
+    }
+  }
+
+  @SuppressWarnings("unchecked")
+  @Test
+  public void testHiddenFileInShardBackupMetadataDir() throws Exception {
+    setTestSuffix("testHiddenFileInShardBackupMetadataDir");
+    final String backupCollectionName = getCollectionName();
+
+    CloudSolrClient solrClient = cluster.getSolrClient();
+
+    CollectionAdminRequest.createCollection(backupCollectionName, "conf1", NUM_SHARDS, 1)
+        .process(solrClient);
+    indexDocs(backupCollectionName, true);
+    String backupName = BACKUPNAME_PREFIX + testSuffix;
+    try (BackupRepository repository =
+        cluster.getJettySolrRunner(0).getCoreContainer().newBackupRepository(BACKUP_REPO_NAME)) {
+      String backupLocation = repository.getBackupLocation(getBackupLocation());
+      for (int i = 0; i < 3; i++) {
+        RequestStatusState state =
+            CollectionAdminRequest.backupCollection(backupCollectionName, backupName)
+                .setLocation(backupLocation)
+                .setRepositoryName(BACKUP_REPO_NAME)
+                .processAndWait(solrClient, 100);
+        assertEquals(RequestStatusState.COMPLETED, state);
+      }
+
+      URI backupUri =
+          repository.resolveDirectory(
+              repository.createDirectoryURI(backupLocation), backupName, backupCollectionName);
+      URI shardBackupMetadataDir =
+          new BackupFilePaths(repository, backupUri).getShardBackupMetadataDir();
+      try (OutputStream out =
+          repository.createOutput(repository.resolve(shardBackupMetadataDir, ".DS_Store"))) {
+        out.write(1);
+      }
+
+      CollectionAdminResponse response =
+          CollectionAdminRequest.deleteBackupById(backupName, 0)
+              .setRepositoryName(BACKUP_REPO_NAME)
+              .setLocation(backupLocation)
+              .process(solrClient);
+      assertEquals(0, response.getResponse()._get("deleted[0]/backupId"));
+
+      response =
+          CollectionAdminRequest.deleteBackupByRecency(backupName, 1)
+              .setRepositoryName(BACKUP_REPO_NAME)
+              .setLocation(backupLocation)
+              .process(solrClient);
+      assertEquals(1, response.getResponse()._get("deleted[0]/backupId"));
+
+      RequestStatusState state =
+          CollectionAdminRequest.backupCollection(backupCollectionName, backupName)
+              .setLocation(backupLocation)
+              .setMaxNumberBackupPoints(1)
+              .setRepositoryName(BACKUP_REPO_NAME)
+              .processAndWait(solrClient, 100);
+      assertEquals(RequestStatusState.COMPLETED, state);
+
+      response =
+          CollectionAdminRequest.listBackup(backupName)
+              .setBackupLocation(backupLocation)
+              .setBackupRepository(BACKUP_REPO_NAME)
+              .process(solrClient);
+      List<Map<String, Object>> backups =
+          (List<Map<String, Object>>) response.getResponse().get("backups");
+      assertEquals(List.of(3), backups.stream().map(b -> b.get("backupId")).toList());
+    }
   }
 
   @SuppressWarnings("unchecked")
@@ -298,19 +434,19 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
               .setRepositoryName(BACKUP_REPO_NAME)
               .setLocation(backupLocation)
               .process(cluster.getSolrClient());
-      assertEquals(1, resp.getResponse()._get("deleted[0]/backupId", null));
+      assertEquals(1, resp.getResponse()._get("deleted[0]/backupId"));
 
       resp =
           CollectionAdminRequest.deleteBackupById(backupName, 3)
               .setRepositoryName(BACKUP_REPO_NAME)
               .setLocation(backupLocation)
               .process(cluster.getSolrClient());
-      assertEquals(3, resp.getResponse()._get("deleted[0]/backupId", null));
+      assertEquals(3, resp.getResponse()._get("deleted[0]/backupId"));
 
       simpleRestoreAndCheckDocCount(solrClient, backupLocation, backupName);
 
       // test purge backups
-      // purging first since there may corrupted files were uploaded
+      // purging first since there may be corrupted files that were uploaded
       resp =
           CollectionAdminRequest.deleteBackupPurgeUnusedFiles(backupName)
               .setRepositoryName(BACKUP_REPO_NAME)
@@ -336,7 +472,6 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
         CollectionAdminRequest.Backup backup =
             CollectionAdminRequest.backupCollection(getCollectionName(), backupName)
                 .setLocation(backupLocation)
-                .setIncremental(true)
                 .setMaxNumberBackupPoints(3)
                 .setRepositoryName(BACKUP_REPO_NAME);
         if (random().nextBoolean()) {
@@ -409,7 +544,7 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
           .setRepositoryName(BACKUP_REPO_NAME)
           .processAndWait(solrClient, 500);
 
-      AbstractDistribZkTestBase.waitForRecoveriesToFinish(
+      AbstractFullDistribZkTestBase.waitForRecoveriesToFinish(
           restoreCollectionName, ZkStateReader.from(solrClient), log.isDebugEnabled(), false, 3);
       assertEquals(
           numDocs,
@@ -490,6 +625,125 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
     }
   }
 
+  @Test
+  public void testRestoreToOriginalSucceedsWithErrors() throws Exception {
+    setTestSuffix("testRestoreToOriginalSucceedsOnASingleError");
+    final String backupCollectionName = getCollectionName();
+    final String backupName = BACKUPNAME_PREFIX + testSuffix;
+
+    // Bootstrap the backup collection with seed docs
+    CollectionAdminRequest.createCollection(backupCollectionName, "conf1", NUM_SHARDS, NUM_NODES)
+        .process(cluster.getSolrClient());
+    int backupDocs = indexDocs(backupCollectionName, true);
+
+    // Backup and immediately add more docs to the collection
+    try (BackupRepository repository =
+        cluster
+            .getJettySolrRunner(0)
+            .getCoreContainer()
+            .newBackupRepository(ERROR_BACKUP_REPO_NAME)) {
+      final String backupLocation = repository.getBackupLocation(getBackupLocation());
+      final RequestStatusState result =
+          CollectionAdminRequest.backupCollection(backupCollectionName, backupName)
+              .setBackupConfigset(false)
+              .setLocation(backupLocation)
+              .setRepositoryName(ERROR_BACKUP_REPO_NAME)
+              .processAndWait(cluster.getSolrClient(), 20);
+      assertEquals(RequestStatusState.COMPLETED, result);
+    }
+    assertEquals(backupDocs, getNumDocsInCollection(backupCollectionName));
+    clearDocs(backupCollectionName);
+    assertEquals(0, getNumDocsInCollection(backupCollectionName));
+
+    /*
+    Restore original docs and validate that doc count is correct
+    */
+    // Test a single bad node
+    try (BackupRepository repository =
+        cluster
+            .getJettySolrRunner(0)
+            .getCoreContainer()
+            .newBackupRepository(ERROR_BACKUP_REPO_NAME)) {
+      // Only the first jetty will fail
+      ErrorThrowingTrackingBackupRepository.portsToFailOn =
+          Set.of(cluster.getJettySolrRunner(0).getLocalPort());
+      final String backupLocation = repository.getBackupLocation(getBackupLocation());
+      final RequestStatusState result =
+          CollectionAdminRequest.restoreCollection(backupCollectionName, backupName)
+              .setLocation(backupLocation)
+              .setRepositoryName(ERROR_BACKUP_REPO_NAME)
+              .processAndWait(cluster.getSolrClient(), 30);
+      assertEquals(RequestStatusState.COMPLETED, result);
+      waitForState(
+          "The failed core-install should recover and become healthy",
+          backupCollectionName,
+          30,
+          TimeUnit.SECONDS,
+          SolrCloudTestCase.activeClusterShape(NUM_SHARDS, NUM_SHARDS * NUM_NODES));
+    }
+    assertEquals(backupDocs, getNumDocsInCollection(backupCollectionName));
+    clearDocs(backupCollectionName);
+    assertEquals(0, getNumDocsInCollection(backupCollectionName));
+
+    // Test a single good node
+    try (BackupRepository repository =
+        cluster
+            .getJettySolrRunner(0)
+            .getCoreContainer()
+            .newBackupRepository(ERROR_BACKUP_REPO_NAME)) {
+      final String backupLocation = repository.getBackupLocation(getBackupLocation());
+      // All but the first jetty will fail
+      ErrorThrowingTrackingBackupRepository.portsToFailOn =
+          cluster.getJettySolrRunners().subList(1, NUM_NODES).stream()
+              .map(JettySolrRunner::getLocalPort)
+              .collect(Collectors.toSet());
+      final RequestStatusState result =
+          CollectionAdminRequest.restoreCollection(backupCollectionName, backupName)
+              .setLocation(backupLocation)
+              .setRepositoryName(ERROR_BACKUP_REPO_NAME)
+              .processAndWait(cluster.getSolrClient(), 30);
+      assertEquals(RequestStatusState.COMPLETED, result);
+      waitForState(
+          "The failed core-install should recover and become healthy",
+          backupCollectionName,
+          30,
+          TimeUnit.SECONDS,
+          SolrCloudTestCase.activeClusterShape(NUM_SHARDS, NUM_SHARDS * NUM_NODES));
+    }
+    assertEquals(backupDocs, getNumDocsInCollection(backupCollectionName));
+  }
+
+  public static class ErrorThrowingTrackingBackupRepository extends TrackingBackupRepository {
+
+    public static Set<Integer> portsToFailOn = new HashSet<>();
+
+    private int port;
+
+    @Override
+    public void init(NamedList<?> args) {
+      super.init(args);
+      port = Integer.parseInt((String) args.get("hostPort"));
+    }
+
+    @Override
+    public void copyFileTo(URI sourceRepo, String fileName, Directory dest) throws IOException {
+      if (portsToFailOn.contains(port)) {
+        throw new UnsupportedOperationException();
+      }
+      super.copyFileTo(sourceRepo, fileName, dest);
+    }
+
+    @Override
+    public void copyIndexFileTo(
+        URI sourceRepo, String sourceFileName, Directory dest, String destFileName)
+        throws IOException {
+      if (portsToFailOn.contains(port)) {
+        throw new UnsupportedOperationException();
+      }
+      super.copyIndexFileTo(sourceRepo, sourceFileName, dest, destFileName);
+    }
+  }
+
   protected void corruptIndexFiles() throws IOException {
     List<Slice> slices = new ArrayList<>(getCollectionState(getCollectionName()).getSlices());
     Replica leader = slices.get(random().nextInt(slices.size())).getLeader();
@@ -553,7 +807,7 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
         .setRepositoryName(BACKUP_REPO_NAME)
         .process(solrClient);
 
-    AbstractDistribZkTestBase.waitForRecoveriesToFinish(
+    AbstractFullDistribZkTestBase.waitForRecoveriesToFinish(
         restoreCollectionName, ZkStateReader.from(solrClient), log.isDebugEnabled(), true, 30);
 
     // check num docs are the same
@@ -566,13 +820,21 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
     CollectionAdminRequest.deleteCollection(restoreCollectionName).process(solrClient);
   }
 
+  protected void clearDocs(String collectionName) throws Exception {
+    CollectionAdminRequest.deleteCollection(collectionName).process(cluster.getSolrClient());
+    CollectionAdminRequest.createCollection(collectionName, "conf1", NUM_SHARDS, NUM_NODES)
+        .process(cluster.getSolrClient());
+
+    log.info("Cleared all docs in collection: {}", collectionName);
+  }
+
   private void indexDocs(String collectionName, int numDocs, boolean useUUID) throws Exception {
     Random random = new Random(docsSeed);
 
     List<SolrInputDocument> docs = new ArrayList<>(numDocs);
     for (int i = 0; i < numDocs; i++) {
       SolrInputDocument doc = new SolrInputDocument();
-      doc.addField("id", (useUUID ? java.util.UUID.randomUUID().toString() : i));
+      doc.addField("id", (useUUID ? UUID.randomUUID().toString() : i));
       doc.addField("shard_s", "shard" + (1 + random.nextInt(NUM_SHARDS))); // for implicit router
       docs.add(doc);
     }
@@ -604,7 +866,7 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
     }
   }
 
-  private long getNumDocsInCollection(String collectionName) throws Exception {
+  protected long getNumDocsInCollection(String collectionName) throws Exception {
     return new QueryRequest(new SolrQuery("*:*"))
         .process(cluster.getSolrClient(), collectionName)
         .getResults()
@@ -638,12 +900,11 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
       this.maxNumberOfBackupToKeep = maxNumberOfBackupToKeep;
     }
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    @SuppressWarnings({"unchecked"})
     private void backupThenWait() throws SolrServerException, IOException {
       CollectionAdminRequest.Backup backup =
           CollectionAdminRequest.backupCollection(getCollectionName(), backupName)
               .setLocation(backupLocation)
-              .setIncremental(true)
               .setMaxNumberBackupPoints(maxNumberOfBackupToKeep)
               .setRepositoryName(BACKUP_REPO_NAME);
       if (random().nextBoolean()) {
@@ -661,7 +922,6 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
         Map<String, Object> resp = (Map<String, Object>) rsp.getResponse().get("response");
         numBackup++;
         assertEquals(numBackup, resp.get("backupId"));
-        ;
       }
     }
 
@@ -714,7 +974,7 @@ public abstract class AbstractIncrementalBackupTest extends SolrCloudTestCase {
     }
 
     public void verify(List<URI> newFilesCopiedOver) throws IOException {
-      // Verify zk files are reuploaded to a appropriate each time a backup is called
+      // Verify zk files are reuploaded to an appropriate each time a backup is called
       // TODO make a little change to zk files and make sure that backed up files match with zk data
       BackupId prevBackupId = new BackupId(Math.max(0, numBackup - 1));
 

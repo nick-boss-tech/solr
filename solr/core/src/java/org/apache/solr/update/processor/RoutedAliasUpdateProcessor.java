@@ -22,7 +22,7 @@ import static org.apache.solr.update.processor.DistributingUpdateProcessorFactor
 
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
-import java.util.Collections;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -51,6 +51,7 @@ import org.apache.solr.update.CommitUpdateCommand;
 import org.apache.solr.update.DeleteUpdateCommand;
 import org.apache.solr.update.SolrCmdDistributor;
 import org.apache.solr.update.processor.DistributedUpdateProcessor.DistribPhase;
+import org.apache.zookeeper.KeeperException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -132,9 +133,21 @@ public class RoutedAliasUpdateProcessor extends UpdateRequestProcessor {
   }
 
   private static Map<String, String> getAliasProps(SolrQueryRequest req, String aliasName) {
-    ZkController zkController = req.getCoreContainer().getZkController();
-    final Map<String, String> aliasProperties =
-        zkController.getZkStateReader().getAliases().getCollectionAliasProperties(aliasName);
+    ZkStateReader zkStateReader = req.getCoreContainer().getZkController().getZkStateReader();
+    Map<String, String> aliasProperties =
+        zkStateReader.getAliases().getCollectionAliasProperties(aliasName);
+    if (aliasProperties.isEmpty()) {
+      // our cached aliases may be behind ZooKeeper, so check ZK before failing.
+      // If the refresh fails with a ZooKeeper error, we fail as if the alias is gone.
+      try {
+        zkStateReader.aliasesManager.update();
+      } catch (KeeperException e) {
+        log.error("Error trying to update aliases while resolving routed alias {}", aliasName, e);
+      } catch (InterruptedException e) {
+        Thread.currentThread().interrupt();
+      }
+      aliasProperties = zkStateReader.getAliases().getCollectionAliasProperties(aliasName);
+    }
     if (aliasProperties.isEmpty()) {
       throw RoutedAlias.newAliasMustExistException(
           aliasName); // if it did exist, we'd have a non-null map
@@ -198,9 +211,7 @@ public class RoutedAliasUpdateProcessor extends UpdateRequestProcessor {
       SolrCmdDistributor.Node targetLeaderNode =
           routeDocToSlice(targetCollection, cmd.getSolrInputDocument());
       cmdDistrib.distribAdd(
-          cmd,
-          Collections.singletonList(targetLeaderNode),
-          new ModifiableSolrParams(outParamsToLeader));
+          cmd, List.of(targetLeaderNode), new ModifiableSolrParams(outParamsToLeader));
     }
   }
 
@@ -266,13 +277,17 @@ public class RoutedAliasUpdateProcessor extends UpdateRequestProcessor {
   }
 
   private SolrCmdDistributor.Node lookupShardLeaderOfCollection(String collection) {
-    final Slice[] activeSlices =
-        zkController.getClusterState().getCollection(collection).getActiveSlicesArr();
-    if (activeSlices.length == 0) {
-      throw new SolrException(
-          SolrException.ErrorCode.SERVICE_UNAVAILABLE, "Cannot route to collection " + collection);
-    }
-    final Slice slice = activeSlices[0];
+    final Collection<Slice> activeSlices =
+        zkController.getClusterState().getCollection(collection).getActiveSlices();
+    final Slice slice =
+        activeSlices.stream()
+            .findAny()
+            .orElseThrow(
+                () ->
+                    new SolrException(
+                        SolrException.ErrorCode.SERVICE_UNAVAILABLE,
+                        "Cannot route to collection " + collection));
+
     return getLeaderNode(collection, slice);
   }
 

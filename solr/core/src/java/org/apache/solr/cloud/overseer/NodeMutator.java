@@ -71,8 +71,8 @@ public class NodeMutator {
     List<String> downedReplicas = new ArrayList<>();
     final Map<String, Slice> slicesCopy = new LinkedHashMap<>(docCollection.getSlicesMap());
 
-    List<Replica> replicasOnNode = docCollection.getReplicas(nodeName);
-    if (replicasOnNode == null || replicasOnNode.isEmpty()) {
+    List<Replica> replicasOnNode = docCollection.getReplicasOnNode(nodeName);
+    if (replicasOnNode.isEmpty()) {
       return Optional.empty();
     }
     for (Replica replica : replicasOnNode) {

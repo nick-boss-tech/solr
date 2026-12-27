@@ -69,7 +69,7 @@ public class FloatPointField extends PointField implements FloatValueFieldType {
     } else {
       actualMin = parseFloatFromUser(field.getName(), min);
       if (!minInclusive) {
-        if (actualMin == Float.POSITIVE_INFINITY) return new MatchNoDocsQuery();
+        if (actualMin == Float.POSITIVE_INFINITY) return MatchNoDocsQuery.INSTANCE;
         actualMin = FloatPoint.nextUp(actualMin);
       }
     }
@@ -78,7 +78,7 @@ public class FloatPointField extends PointField implements FloatValueFieldType {
     } else {
       actualMax = parseFloatFromUser(field.getName(), max);
       if (!maxInclusive) {
-        if (actualMax == Float.NEGATIVE_INFINITY) return new MatchNoDocsQuery();
+        if (actualMax == Float.NEGATIVE_INFINITY) return MatchNoDocsQuery.INSTANCE;
         actualMax = FloatPoint.nextDown(actualMax);
       }
     }
@@ -177,5 +177,18 @@ public class FloatPointField extends PointField implements FloatValueFieldType {
   @Override
   protected StoredField getStoredField(SchemaField sf, Object value) {
     return new StoredField(sf.getName(), (Float) this.toNativeType(value));
+  }
+
+  /**
+   * Override the default existence behavior, so that the non-docValued/norms implementation matches
+   * NaN values for double and float fields. The [* TO *] query for those fields does not match
+   * 'NaN' values, so they must be matched separately.
+   *
+   * <p>For doubles and floats the query behavior is equivalent to field:[-Infinity TO NaN] since
+   * NaN has a value greater than +Infinity
+   */
+  @Override
+  public Query getSpecializedExistenceQuery(QParser parser, SchemaField field) {
+    return FloatPoint.newRangeQuery(field.getName(), Float.NEGATIVE_INFINITY, Float.NaN);
   }
 }
