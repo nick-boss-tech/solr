@@ -22,13 +22,11 @@ import jakarta.inject.Inject;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import org.apache.solr.client.api.endpoint.NodeRolesApi;
 import org.apache.solr.client.api.model.FlexibleSolrJerseyResponse;
 import org.apache.solr.client.api.model.NodeRolesResponse;
 import org.apache.solr.client.api.model.SupportedNodeRolesResponse;
-import org.apache.solr.client.solrj.cloud.DistribStateManager;
-import org.apache.solr.common.SolrException;
+import org.apache.solr.client.api.model.SupportedNodeRolesResponse.SupportedRole;
 import org.apache.solr.common.cloud.ZkStateReader;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.NodeRoles;
@@ -43,15 +41,24 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
     super(coreContainer, req, rsp);
   }
 
-  private DistribStateManager stateManager() {
-    return coreContainer.getZkController().getSolrCloudManager().getDistribStateManager();
-  }
-
   @Override
   @PermissionName(COLL_READ_PERM)
-  public NodeRolesResponse listNodeRoles() {
+  public NodeRolesResponse listNodeRoles() throws Exception {
     final var response = instantiateJerseyResponse(NodeRolesResponse.class);
-    response.nodeRoles = readRecursive(ZkStateReader.NODE_ROLES, stateManager(), 3);
+    validateZooKeeperAwareCoreContainer(coreContainer);
+    final var zk = coreContainer.getZkController().getSolrCloudManager().getDistribStateManager();
+
+    // During an upgrade, other nodes may advertise roles or modes unknown to this node.
+    Map<String, Map<String, List<String>>> assignments = new HashMap<>();
+    for (String role : zk.listData(ZkStateReader.NODE_ROLES)) {
+      String rolePath = ZkStateReader.NODE_ROLES + "/" + role;
+      Map<String, List<String>> modes = new HashMap<>();
+      for (String mode : zk.listData(rolePath)) {
+        modes.put(mode, zk.listData(rolePath + "/" + mode));
+      }
+      assignments.put(role, modes);
+    }
+    response.nodeRoles = assignments;
     return response;
   }
 
@@ -61,17 +68,25 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
     final var response = instantiateJerseyResponse(SupportedNodeRolesResponse.class);
     response.supportedRoles = new HashMap<>();
     for (NodeRoles.Role role : NodeRoles.Role.values()) {
-      response.supportedRoles.put(role.toString(), Map.of("modes", role.supportedModes()));
+      var supported = new SupportedRole();
+      supported.modes = role.supportedModes();
+      response.supportedRoles.put(role.toString(), supported);
     }
     return response;
   }
 
   @Override
   @PermissionName(COLL_READ_PERM)
-  public NodeRolesResponse listNodesForRole(String role) {
+  public NodeRolesResponse listNodesForRole(String role) throws Exception {
     final var response = instantiateJerseyResponse(NodeRolesResponse.class);
-    response.nodeRoles =
-        Map.of(role, readRecursive(ZkStateReader.NODE_ROLES + "/" + role, stateManager(), 2));
+    validateZooKeeperAwareCoreContainer(coreContainer);
+    final var zk = coreContainer.getZkController().getSolrCloudManager().getDistribStateManager();
+    final String rolePath = ZkStateReader.NODE_ROLES + "/" + role;
+    Map<String, List<String>> modes = new HashMap<>();
+    for (String mode : zk.listData(rolePath)) {
+      modes.put(mode, zk.listData(rolePath + "/" + mode));
+    }
+    response.nodeRoles = Map.of(role, modes);
     return response;
   }
 
@@ -80,45 +95,27 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
   public NodeRolesResponse listNodesForRoleMode(String role, String mode) throws Exception {
     // A rolling upgrade can expose roles or modes that this node does not yet recognize.
     final var response = instantiateJerseyResponse(NodeRolesResponse.class);
-    List<String> nodes =
-        stateManager().listData(ZkStateReader.NODE_ROLES + "/" + role + "/" + mode);
+    validateZooKeeperAwareCoreContainer(coreContainer);
+    final var zk = coreContainer.getZkController().getSolrCloudManager().getDistribStateManager();
+    List<String> nodes = zk.listData(ZkStateReader.NODE_ROLES + "/" + role + "/" + mode);
     response.nodeRoles = Map.of(role, Map.of(mode, nodes));
     return response;
   }
 
   @Override
   @PermissionName(COLL_READ_PERM)
-  @SuppressWarnings("unchecked")
-  public FlexibleSolrJerseyResponse listRolesForNode(String node) {
+  public FlexibleSolrJerseyResponse listRolesForNode(String node) throws Exception {
     final var response = instantiateJerseyResponse(FlexibleSolrJerseyResponse.class);
-    Map<String, Map<String, Set<String>>> roles =
-        (Map<String, Map<String, Set<String>>>)
-            readRecursive(ZkStateReader.NODE_ROLES, stateManager(), 3);
-    for (String role : roles.keySet()) {
-      for (String mode : roles.get(role).keySet()) {
-        Set<String> nodes = roles.get(role).get(mode);
-        if (nodes.contains(node)) response.setUnknownProperty(role, mode);
+    validateZooKeeperAwareCoreContainer(coreContainer);
+    final var zk = coreContainer.getZkController().getSolrCloudManager().getDistribStateManager();
+    for (String role : zk.listData(ZkStateReader.NODE_ROLES)) {
+      String rolePath = ZkStateReader.NODE_ROLES + "/" + role;
+      for (String mode : zk.listData(rolePath)) {
+        if (zk.listData(rolePath + "/" + mode).contains(node)) {
+          response.setUnknownProperty(role, mode);
+        }
       }
     }
     return response;
-  }
-
-  private static Object readRecursive(String path, DistribStateManager zk, int depth) {
-    if (depth == 0) return null;
-    Map<String, Object> result;
-    try {
-      List<String> children = zk.listData(path);
-      if (children != null && !children.isEmpty()) {
-        result = new HashMap<>();
-      } else {
-        return Set.of();
-      }
-      for (String child : children) {
-        result.put(child, readRecursive(path + "/" + child, zk, depth - 1));
-      }
-    } catch (Exception e) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e);
-    }
-    return depth == 1 ? result.keySet() : result;
   }
 }

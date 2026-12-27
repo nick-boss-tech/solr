@@ -29,14 +29,14 @@ import org.apache.solr.client.api.model.SupportedNodeRolesResponse;
 public interface NodeRolesApi {
   @GET
   @Operation(
-      summary = "List node role assignments.",
+      summary = "List node role assignments in SolrCloud.",
       tags = {"node-roles"})
-  NodeRolesResponse listNodeRoles();
+  NodeRolesResponse listNodeRoles() throws Exception;
 
   @GET
   @Path("/supported")
   @Operation(
-      summary = "List supported node roles and modes.",
+      summary = "List the roles and modes supported by this Solr node.",
       tags = {"node-roles"})
   SupportedNodeRolesResponse listSupportedNodeRoles();
 
@@ -45,7 +45,7 @@ public interface NodeRolesApi {
   @Operation(
       summary = "List node assignments for a role.",
       tags = {"node-roles"})
-  NodeRolesResponse listNodesForRole(@PathParam("role") String role);
+  NodeRolesResponse listNodesForRole(@PathParam("role") String role) throws Exception;
 
   @GET
   @Path("/role/{role}/{mode}")
@@ -60,5 +60,5 @@ public interface NodeRolesApi {
   @Operation(
       summary = "List roles for a node.",
       tags = {"node-roles"})
-  FlexibleSolrJerseyResponse listRolesForNode(@PathParam("node") String node);
+  FlexibleSolrJerseyResponse listRolesForNode(@PathParam("node") String node) throws Exception;
 }
