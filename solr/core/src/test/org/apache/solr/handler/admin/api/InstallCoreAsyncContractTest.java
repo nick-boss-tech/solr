@@ -30,10 +30,10 @@ import java.util.concurrent.TimeUnit;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.tests.util.LuceneTestCase;
 import org.apache.solr.SolrTestCaseJ4.SuppressSSL;
+import org.apache.solr.client.api.model.InstallCoreDataRequestBody;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.CoresApi;
 import org.apache.solr.client.solrj.request.NodeApi;
-import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.cloud.api.collections.AbstractInstallShardTest;
 import org.apache.solr.common.cloud.Replica;
@@ -44,12 +44,14 @@ import org.apache.solr.core.DirectoryFactory;
 import org.apache.solr.core.backup.repository.BackupRepository;
 import org.apache.solr.core.backup.repository.LocalFileSystemRepository;
 import org.apache.solr.embedded.JettySolrRunner;
+import org.apache.solr.jersey.SolrJacksonMapper;
+import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.util.TimeOut;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
-/** Tests the wire and node-tracker behavior of the core-install asyncId field. */
+/** Tests direct core-install handler and node-tracker behavior of the asyncId field. */
 @SuppressSSL
 @LuceneTestCase.SuppressCodecs({"SimpleText"})
 public class InstallCoreAsyncContractTest extends SolrCloudTestCase {
@@ -112,7 +114,7 @@ public class InstallCoreAsyncContractTest extends SolrCloudTestCase {
   }
 
   @Test
-  public void testInstallIdIsNotRegisteredAndRestoreRunsInline() throws Exception {
+  public void testDirectHandlerIdIsNotRegisteredAndRestoreRunsInline() throws Exception {
     List<String> collections = new ArrayList<>();
     ExecutorService executor =
         ExecutorUtil.newMDCAwareSingleThreadExecutor(
@@ -144,19 +146,26 @@ public class InstallCoreAsyncContractTest extends SolrCloudTestCase {
             supplied
                 ? Map.of("location", backup.toString(), "repository", REPOSITORY, "asyncId", id)
                 : Map.of("location", backup.toString(), "repository", REPOSITORY);
+        InstallCoreDataRequestBody parsed =
+            SolrJacksonMapper.getObjectMapper()
+                .convertValue(body, InstallCoreDataRequestBody.class);
+        assertEquals(supplied ? id : null, parsed.asyncId);
         Future<?> request =
             executor.submit(
                 () -> {
-                  new V2Request.Builder("/cores/" + replica.getCoreName() + "/install")
-                      .withMethod(org.apache.solr.client.solrj.SolrRequest.METHOD.POST)
-                      .withPayload(body)
-                      .build()
-                      .process(node.getSolrClient());
+                  // This calls the handler directly; the separate raw V2 gate found that Jersey
+                  // could not construct the resource, so this is not wire-routing evidence.
+                  new InstallCoreData(
+                          node.getCoreContainer(),
+                          node.getCoreContainer().getMultiCoreHandler().getCoreAdminAsyncTracker(),
+                          null,
+                          new SolrQueryResponse())
+                      .installCoreData(replica.getCoreName(), parsed);
                   return null;
                 });
         try {
           assertTrue("request must reach restore", entered.await(20, TimeUnit.SECONDS));
-          assertFalse("HTTP response must wait for the restore", request.isDone());
+          assertFalse("direct call must wait for the restore", request.isDone());
           assertNull(
               node.getCoreContainer()
                   .getMultiCoreHandler()
