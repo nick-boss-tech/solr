@@ -895,12 +895,13 @@ Check dynamic and wildcard rules, multiple sources, and values supplied directly
 Multivalued numeric DocValues have different duplicate-value behavior, though their order can still differ from the original input.
 `checkOnly` and successful replica format validation do not check field or query fidelity.
 Before a rewrite, UPGRADEINDEX inspects the current schema and fields visible in the index for non-stored copy sources whose values may not be reconstructable.
+It reports a risky concrete source declared in the current schema even if the visible index has no field with that name; the rule may be unused, so this can report a potential risk that does not affect existing documents.
 For a collection it checks all planned writers before changing a shard's merge policy.
 If the inspection reports a risk, the upgrade stops unless `acknowledgeCopyFieldRisk=true` is set.
 An incomplete inspection, including a writer that does not support the check, stops the collection upgrade even when the risk is acknowledged.
 For an asynchronous request, inspect the command status for the reason the operation stopped.
 The inspection is bounded: it cannot recover historical schema rules or discover values that were never retained, and it does not prove that a rewrite preserves all fields or queries.
-It uses the visible searcher, so fields present only in updates that are not yet visible can be missed.
+For dynamic source names it uses the visible searcher, so an invisible source or a source present only in updates that are not yet visible can be missed.
 Do not change the schema or topology during the upgrade; the writer checks are not an atomic snapshot across the cluster, and a later check may fail after an earlier shard has already changed.
 If your application needs the original values, order, repetitions, or dependent search behavior, retain the old index and rebuild a separate core or collection from complete authoritative input using a compatible schema and update processing.
 Coordinate a snapshot and catch-up if writes continue, and validate the relevant application queries before switching.

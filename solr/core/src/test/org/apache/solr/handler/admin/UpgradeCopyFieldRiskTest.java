@@ -19,6 +19,7 @@ package org.apache.solr.handler.admin;
 import java.lang.invoke.MethodHandles;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
+import org.apache.lucene.index.FieldInfos;
 import org.apache.lucene.index.FilterLeafReader;
 import org.apache.lucene.index.SegmentInfo;
 import org.apache.lucene.index.SegmentReader;
@@ -115,7 +116,10 @@ public class UpgradeCopyFieldRiskTest extends SolrTestCaseJ4 {
       assertNull(response.getException());
       assertEquals(Boolean.TRUE, response.getValues().get("copyFieldRiskChecked"));
       assertEquals(
-          List.of("dynamic_source -> dynamic_copy", "source -> source_copy"),
+          List.of(
+              "dynamic_source -> dynamic_copy",
+              "source -> source_copy",
+              "unrecorded -> unrecorded_copy"),
           response.getValues().get("copyFieldRisks"));
       assertEquals(Boolean.TRUE, response.getValues().get("indexUpgraded"));
     } finally {
@@ -125,9 +129,46 @@ public class UpgradeCopyFieldRiskTest extends SolrTestCaseJ4 {
   }
 
   @Test
+  public void testDeclaredCopySourceWithoutFieldInfosIsReported() throws Exception {
+    assertU(delQ("*:*"));
+    assertU(adoc("id", "invisible", "unrecorded", "z"));
+    assertU(commit());
+    assertQ(req("q", "unrecorded_copy:z"), "//result[@numFound='1']");
+    var searcher = h.getCore().getSearcher();
+    try {
+      assertNull(
+          FieldInfos.getMergedFieldInfos(searcher.get().getIndexReader()).fieldInfo("unrecorded"));
+    } finally {
+      searcher.decref();
+    }
+    CoreAdminHandler admin = new CoreAdminHandler(h.getCoreContainer());
+    try {
+      var response = new SolrQueryResponse();
+      admin.handleRequestBody(
+          req(
+              CoreAdminParams.ACTION,
+              "UPGRADEINDEX",
+              CoreAdminParams.CORE,
+              h.getCore().getName(),
+              "checkOnly",
+              "true",
+              "checkCopyFieldRisk",
+              "true"),
+          response);
+      assertNull(response.getException());
+      @SuppressWarnings("unchecked")
+      List<String> risks = (List<String>) response.getValues().get("copyFieldRisks");
+      assertTrue(risks.contains("unrecorded -> unrecorded_copy"));
+    } finally {
+      admin.shutdown();
+      admin.close();
+    }
+  }
+
+  @Test
   public void testUnacknowledgedRiskStopsBeforeChangingMergePolicy() throws Exception {
     assertU(delQ("*:*"));
-    assertU(adoc("id", "risk", "source", "z", "source", "a", "source", "z"));
+    assertU(adoc("id", "risk", "unrecorded", "z", "unrecorded", "z"));
     assertU(commit());
     var core = h.getCore();
     var searcher = core.getSearcher();
@@ -156,7 +197,7 @@ public class UpgradeCopyFieldRiskTest extends SolrTestCaseJ4 {
                             CoreAdminParams.CORE,
                             core.getName()),
                         response));
-        assertTrue(failure.getMessage().contains("source -> source_copy"));
+        assertTrue(failure.getMessage().contains("unrecorded -> unrecorded_copy"));
         assertSame(policy, writer.get().getConfig().getMergePolicy());
       } finally {
         minVersion.set(info, original);

@@ -25,7 +25,7 @@ import org.apache.solr.core.SolrCore;
 import org.apache.solr.schema.IndexSchema;
 import org.apache.solr.schema.SchemaField;
 
-/** Finds present copy-field sources whose original values may not survive reconstruction. */
+/** Finds copy-field sources whose original values may not survive reconstruction. */
 final class CopyFieldUpgradeRisk {
   static final String UNKNOWN_FIELD_PREFIX = "Unknown current schema field: ";
 
@@ -36,6 +36,12 @@ final class CopyFieldUpgradeRisk {
         searcher -> {
           IndexSchema schema = core.getLatestSchema();
           var risks = new TreeSet<String>();
+          // A copy source need not have a Lucene field at all, and declared fields can also be
+          // absent from an older visible searcher. Inspect concrete declarations regardless of
+          // whether they appear in FieldInfos.
+          for (SchemaField source : schema.getFields().values()) {
+            addRisks(schema, source, risks);
+          }
           for (var info : FieldInfos.getMergedFieldInfos(searcher.getIndexReader())) {
             SchemaField source = schema.getFieldOrNull(info.name);
             if (source == null) {
@@ -43,12 +49,16 @@ final class CopyFieldUpgradeRisk {
               risks.add(UNKNOWN_FIELD_PREFIX + info.name);
               continue;
             }
-            if (source.stored() || (!source.multiValued() && source.hasDocValues())) continue;
-            for (var copy : schema.getCopyFieldsList(info.name)) {
-              risks.add(info.name + " -> " + copy.getDestination().getName());
-            }
+            addRisks(schema, source, risks);
           }
           return new ArrayList<>(risks);
         });
+  }
+
+  private static void addRisks(IndexSchema schema, SchemaField source, TreeSet<String> risks) {
+    if (source.stored() || (!source.multiValued() && source.hasDocValues())) return;
+    for (var copy : schema.getCopyFieldsList(source.getName())) {
+      risks.add(source.getName() + " -> " + copy.getDestination().getName());
+    }
   }
 }
