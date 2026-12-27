@@ -53,6 +53,12 @@ public class NodeRolesTest extends SolrCloudTestCase {
       final var assignments = new NodeRolesApi.ListNodeRoles().process(client);
       assertEquals(Map.of(mode, List.of(node)), ((Map<?, ?>) assignments.nodeRoles).get(role));
 
+      final var byRole = new NodeRolesApi.ListNodesForRole(role).process(client);
+      assertEquals(Map.of(role, Map.of(mode, List.of(node))), byRole.nodeRoles);
+
+      final var byMode = new NodeRolesApi.ListNodesForRoleMode(role, mode).process(client);
+      assertEquals(Map.of(role, Map.of(mode, List.of(node))), byMode.nodeRoles);
+
       final var supported = new NodeRolesApi.ListSupportedNodeRoles().process(client);
       assertEquals(
           NodeRoles.Role.DATA.supportedModes(), supported.supportedRoles.get("data").get("modes"));

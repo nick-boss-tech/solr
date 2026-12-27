@@ -65,6 +65,26 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
     return response;
   }
 
+  @Override
+  @PermissionName(COLL_READ_PERM)
+  public NodeRolesResponse listNodesForRole(String role) {
+    final var response = instantiateJerseyResponse(NodeRolesResponse.class);
+    response.nodeRoles =
+        Map.of(role, readRecursive(ZkStateReader.NODE_ROLES + "/" + role, stateManager(), 2));
+    return response;
+  }
+
+  @Override
+  @PermissionName(COLL_READ_PERM)
+  public NodeRolesResponse listNodesForRoleMode(String role, String mode) throws Exception {
+    // A rolling upgrade can expose roles or modes that this node does not yet recognize.
+    final var response = instantiateJerseyResponse(NodeRolesResponse.class);
+    List<String> nodes =
+        stateManager().listData(ZkStateReader.NODE_ROLES + "/" + role + "/" + mode);
+    response.nodeRoles = Map.of(role, Map.of(mode, nodes));
+    return response;
+  }
+
   private static Object readRecursive(String path, DistribStateManager zk, int depth) {
     if (depth == 0) return null;
     Map<String, Object> result;
