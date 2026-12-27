@@ -18,6 +18,7 @@ package org.apache.solr.handler.admin.api;
 
 import java.io.IOException;
 import java.net.URI;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -369,7 +370,8 @@ public class InstallCoreRouteControlTest extends SolrCloudTestCase {
     var container = node.getCoreContainer();
     try (BackupRepository repository = container.newBackupRepository(REPOSITORY);
         var core = container.getCore(coreName)) {
-      URI dest = repository.createDirectoryURI(backupDir.toString());
+      URI dest =
+          repository.createDirectoryURI(Files.createTempDirectory(backupDir, "copy-").toString());
       Directory dir =
           core.getDirectoryFactory()
               .get(
