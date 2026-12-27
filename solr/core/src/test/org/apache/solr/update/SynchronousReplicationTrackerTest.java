@@ -36,12 +36,18 @@ import org.apache.solr.update.SolrCmdDistributor.Node;
 import org.apache.solr.update.processor.DistributedUpdateProcessor.LeaderRequestReplicationTracker;
 import org.apache.solr.update.processor.DistributedUpdateProcessor.RollupRequestReplicationTracker;
 import org.apache.solr.util.ErrorLogMuter;
+import org.junit.BeforeClass;
 import org.junit.Test;
 
 /** Exercises synchronous response accounting without a network or an update retry. */
 public class SynchronousReplicationTrackerTest extends SolrTestCaseJ4 {
   private static final String BASE_URL = "http://example.invalid/solr";
   private static final String CORE = "core";
+
+  @BeforeClass
+  public static void checkMockito() {
+    assumeWorkingMockito();
+  }
 
   private static class Fixture implements AutoCloseable {
     final StreamingSolrClients clients = mock(StreamingSolrClients.class);
