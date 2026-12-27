@@ -132,11 +132,20 @@ def start_ticks(pid):
 def identity(pid, ticks, root, nonce, cpus, netns):
     proc = Path(f"/proc/{pid}")
     try:
-        return (proc.stat().st_uid == os.getuid() and start_ticks(pid) == ticks
-                and Path(os.readlink(proc / "cwd")).is_relative_to(root)
-                and os.readlink(proc / "ns/net") == netns
-                and bool(os.sched_getaffinity(pid)) and os.sched_getaffinity(pid).issubset(set(cpus))
-                and ("SOLR_DISPOSABLE_FIXTURE=" + nonce).encode() in (proc / "environ").read_bytes().split(b"\0"))
+        # A starting child may briefly expose an empty /proc environment. Never
+        # trust it until every check, including the marker, passes.
+        for attempt in range(6):
+            if not (proc.stat().st_uid == os.getuid() and start_ticks(pid) == ticks
+                    and Path(os.readlink(proc / "cwd")).is_relative_to(root)
+                    and os.readlink(proc / "ns/net") == netns
+                    and bool(os.sched_getaffinity(pid)) and os.sched_getaffinity(pid).issubset(set(cpus))):
+                return False
+            environ = (proc / "environ").read_bytes()
+            if environ:
+                return ("SOLR_DISPOSABLE_FIXTURE=" + nonce).encode() in environ.split(b"\0")
+            if attempt < 5:
+                time.sleep(0.01)
+        return False
     except (OSError, ValueError):
         return False
 
