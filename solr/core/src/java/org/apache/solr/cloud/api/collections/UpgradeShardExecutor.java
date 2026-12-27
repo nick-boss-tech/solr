@@ -66,12 +66,51 @@ class UpgradeShardExecutor {
     }
   }
 
+  void checkCopyFieldRisk(AdminCmdContext context, Target replica, boolean acknowledged) {
+    var params = upgradeParams(replica);
+    params.set("checkOnly", true);
+    params.set("checkCopyFieldRisk", true);
+    var response = send(context, replica, params, null);
+    Object risks = response.get("copyFieldRisks");
+    if (!Boolean.TRUE.equals(response.get("copyFieldRiskChecked")) || !(risks instanceof List<?>)) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST,
+          "Cannot inspect copy-field risk on " + replica.coreName());
+    }
+    if (Boolean.TRUE.equals(response.get("indexUpgraded"))) return;
+    if (!Boolean.FALSE.equals(response.get("indexUpgraded"))) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST,
+          "Cannot verify index format on " + replica.coreName());
+    }
+    for (Object risk : (List<?>) risks) {
+      if (!(risk instanceof String text) || text.startsWith("Unknown current schema field: ")) {
+        throw new SolrException(
+            SolrException.ErrorCode.BAD_REQUEST,
+            "Incomplete copy-field inspection on " + replica.coreName() + ": " + risk);
+      }
+    }
+    if (!((List<?>) risks).isEmpty() && !acknowledged) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST,
+          "UPGRADEINDEX may change copy-field values on "
+              + replica.coreName()
+              + ": "
+              + risks
+              + ". Rebuild from authoritative input or set acknowledgeCopyFieldRisk=true.");
+    }
+  }
+
   void execute(
-      AdminCmdContext context, UpgradePlan plan, UpgradeShardState shard, int timeoutSecs) {
+      AdminCmdContext context,
+      UpgradePlan plan,
+      UpgradeShardState shard,
+      int timeoutSecs,
+      boolean acknowledgeCopyFieldRisk) {
     String shardName = shard.plan.shardName();
     try {
       protectWriters(context, plan, shard);
-      upgradeWriters(context, plan, shard);
+      upgradeWriters(context, plan, shard, acknowledgeCopyFieldRisk);
       shard.phase = Phase.CONVERGE;
       waitForConvergence(context, plan, shardName, timeoutSecs);
       shard.validated();
@@ -121,12 +160,17 @@ class UpgradeShardExecutor {
     }
   }
 
-  private void upgradeWriters(AdminCmdContext context, UpgradePlan plan, UpgradeShardState shard) {
+  private void upgradeWriters(
+      AdminCmdContext context,
+      UpgradePlan plan,
+      UpgradeShardState shard,
+      boolean acknowledgeCopyFieldRisk) {
     shard.phase = Phase.UPGRADE;
     for (Target replica : shard.plan.writers()) {
       plan.requireUnchangedTopology(clusterState());
       Child child = shard.child(replica);
       ModifiableSolrParams params = upgradeParams(replica);
+      if (acknowledgeCopyFieldRisk) params.set("acknowledgeCopyFieldRisk", true);
       try {
         send(context, replica, params, child);
         child.completed();

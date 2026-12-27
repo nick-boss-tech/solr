@@ -80,6 +80,11 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
   private boolean changeLeader;
   private boolean changeLeaderAfterPreflight;
   private String stalledCore;
+  private String riskyCore;
+  private String missingRiskReply;
+  private String unknownFieldCore;
+  private boolean acknowledgeRisk;
+  private final List<String> riskChecks = new ArrayList<>();
 
   @BeforeClass
   public static void checkMockito() {
@@ -184,6 +189,7 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
               AdminCmdContext cmd, Target replica, ModifiableSolrParams params, Child child) {
             String core = replica.coreName();
             if (child != null) {
+              assertEquals(acknowledgeRisk, params.getBool("acknowledgeCopyFieldRisk", false));
               assertEquals(State.PENDING, child.state());
               writes.add(core);
               current = core;
@@ -195,6 +201,22 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
               }
             }
             var result = new NamedList<Object>();
+            if (params.getBool("checkCopyFieldRisk", false)) {
+              assertTrue(params.getBool("checkOnly", false));
+              riskChecks.add(core);
+              if (!core.equals(missingRiskReply)) {
+                result.add("copyFieldRiskChecked", true);
+                result.add(
+                    "copyFieldRisks",
+                    core.equals(riskyCore)
+                        ? List.of("dv -> dest")
+                        : core.equals(unknownFieldCore)
+                            ? List.of("Unknown current schema field: old_field")
+                            : List.of());
+                result.add("indexUpgraded", false);
+              }
+              return result;
+            }
             if (params.getBool("checkPolicyOwnership", false)) {
               assertTrue(params.getBool("checkOnly", false));
               assertNull(params.get("latestVersionMergePolicy"));
@@ -238,8 +260,50 @@ public class UpgradeCollectionIndexStateTest extends SolrTestCaseJ4 {
     new UpgradeCollectionIndexCmd(executor)
         .call(
             new AdminCmdContext(CollectionAction.UPGRADEINDEX, REQUEST),
-            new ZkNodeProps("name", COLLECTION, "replicaConvergenceTimeoutSecs", "1"),
+            new ZkNodeProps(
+                "name", COLLECTION,
+                "replicaConvergenceTimeoutSecs", "1",
+                "acknowledgeCopyFieldRisk", acknowledgeRisk),
             results);
+  }
+
+  @Test
+  public void testRiskOnLastWriterStopsBeforeAnyShardChanges() {
+    riskyCore = "d";
+    SolrException failure = expectThrows(SolrException.class, this::execute);
+    assertTrue(failure.getMessage().contains("dv -> dest"));
+    assertEquals(List.of("a", "b", "c", "d"), riskChecks);
+    assertTrue(enables.isEmpty());
+    assertTrue(writes.isEmpty());
+  }
+
+  @Test
+  public void testMissingRiskReplyCannotBeAcknowledged() {
+    missingRiskReply = "d";
+    acknowledgeRisk = true;
+    SolrException failure = expectThrows(SolrException.class, this::execute);
+    assertTrue(failure.getMessage().contains("Cannot inspect copy-field risk"));
+    assertTrue(enables.isEmpty());
+    assertTrue(writes.isEmpty());
+  }
+
+  @Test
+  public void testUnknownSchemaFieldCannotBeAcknowledged() {
+    unknownFieldCore = "d";
+    acknowledgeRisk = true;
+    SolrException failure = expectThrows(SolrException.class, this::execute);
+    assertTrue(failure.getMessage().contains("Incomplete copy-field inspection"));
+    assertTrue(enables.isEmpty());
+    assertTrue(writes.isEmpty());
+  }
+
+  @Test
+  public void testAcknowledgedRiskReachesEachChild() throws Exception {
+    riskyCore = "d";
+    acknowledgeRisk = true;
+    execute();
+    assertEquals(List.of("a", "b", "c", "d"), riskChecks);
+    assertEquals(List.of("a", "b", "c", "d"), writes);
   }
 
   private Map<?, ?> shardResult(String name) {

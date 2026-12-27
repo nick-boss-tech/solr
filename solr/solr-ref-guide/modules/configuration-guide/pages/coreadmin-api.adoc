@@ -894,6 +894,13 @@ This risk depends on the schema, the original values, and how the application us
 Check dynamic and wildcard rules, multiple sources, and values supplied directly to copy targets as well as explicit source fields.
 Multivalued numeric DocValues have different duplicate-value behavior, though their order can still differ from the original input.
 `checkOnly` and successful replica format validation do not check field or query fidelity.
+Before a rewrite, UPGRADEINDEX inspects the current schema and fields visible in the index for non-stored copy sources whose values may not be reconstructable.
+For a collection it checks all planned writers before changing a shard's merge policy.
+If the inspection reports a risk, the upgrade stops unless `acknowledgeCopyFieldRisk=true` is set.
+An incomplete inspection, including a writer that does not support the check, stops the collection upgrade even when the risk is acknowledged.
+For an asynchronous request, inspect the command status for the reason the operation stopped.
+The inspection is bounded: it cannot recover historical schema rules or discover values that were never retained, and it does not prove that a rewrite preserves all fields or queries.
+Do not change the schema or topology during the upgrade; the writer checks are not an atomic snapshot across the cluster.
 If your application needs the original values, order, repetitions, or dependent search behavior, retain the old index and rebuild a separate core or collection from complete authoritative input using a compatible schema and update processing.
 Coordinate a snapshot and catch-up if writes continue, and validate the relevant application queries before switching.
 A backup provides a recovery point but cannot recover input values the index did not retain; if the authoritative input is unavailable or incomplete, assess the possible loss before proceeding.
@@ -964,6 +971,16 @@ Raise it if the upgrade stops at this limit because documents are being updated 
 +
 If `true`, only reports whether the index still contains older-format segments, without changing anything.
 Allowed on any replica type.
+
+`acknowledgeCopyFieldRisk`::
++
+[%autowidth,frame=none]
+|===
+|Optional |Default: `false`
+|===
++
+Set to `true` only after assessing the reported copy-field reconstruction risk and retaining a recovery point.
+This permits a detected risk; it does not preserve missing values or turn an incomplete collection inspection into a successful one.
 
 === UPGRADEINDEX Response
 
@@ -1041,6 +1058,8 @@ It means Solr accepted the command.
 The optional positive `replicaConvergenceTimeoutSecs` defaults to 1800 seconds.
 It applies separately to each shard after its writers finish.
 It does not limit the total duration of the job.
+After assessing a detected copy-field risk, an operator can add `"acknowledgeCopyFieldRisk":true` to the JSON body to permit that risk.
+An accepted request does not mean that writer inspection or the upgrade has succeeded; poll the command status.
 A client timeout ends the client's wait and does not cancel the upgrade.
 
 Here is the equivalent generated SolrJ call.

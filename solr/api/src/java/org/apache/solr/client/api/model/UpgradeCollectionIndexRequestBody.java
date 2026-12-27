@@ -33,4 +33,8 @@ public class UpgradeCollectionIndexRequestBody {
       minimum = "1",
       defaultValue = "1800")
   public Integer replicaConvergenceTimeoutSecs;
+
+  @JsonProperty
+  @Schema(description = "Acknowledge possible copy-field changes during index reconstruction.")
+  public Boolean acknowledgeCopyFieldRisk;
 }

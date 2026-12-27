@@ -61,6 +61,19 @@ public class UpgradeCollectionIndexTest extends MockV2APITest {
   }
 
   @Test
+  public void testAcknowledgmentReachesCollectionCommand() throws Exception {
+    var body = new UpgradeCollectionIndexRequestBody();
+    body.async = "upgrade-acknowledged";
+    body.acknowledgeCopyFieldRisk = true;
+    api.upgradeCollectionIndex("books", body);
+    validateRunCommand(
+        UPGRADEINDEX,
+        body.async,
+        message ->
+            assertEquals(Map.of("name", "books", "acknowledgeCopyFieldRisk", true), message));
+  }
+
+  @Test
   public void testRejectBeforeSubmission() {
     var body = new UpgradeCollectionIndexRequestBody();
     assertBadRequest(null);

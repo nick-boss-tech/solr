@@ -27,7 +27,8 @@ public class UpgradeCoreIndexRequestBody {
 
   @Schema(
       description =
-          "updateChain to be used for reindexing during index upgrade if you don't want to use the one used by /update by default")
+          "updateChain to be used for reindexing during index upgrade if you don't want to use the"
+              + " one used by /update by default")
   @JsonProperty
   public String updateChain;
 
@@ -47,4 +48,8 @@ public class UpgradeCoreIndexRequestBody {
               + " is already at the current Lucene format. No writes are performed.")
   @JsonProperty
   public Boolean checkOnly;
+
+  @Schema(description = "Acknowledge possible copy-field changes during index reconstruction.")
+  @JsonProperty
+  public Boolean acknowledgeCopyFieldRisk;
 }

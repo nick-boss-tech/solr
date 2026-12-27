@@ -599,6 +599,7 @@ public class CollectionsHandler extends RequestHandlerBase implements Permission
           copy(req.getParams(), m, FOLLOW_ALIASES);
           copy(
               req.getParams(), m, UpgradeCollectionIndexCmd.REPLICA_CONVERGENCE_TIMEOUT_SECS_PARAM);
+          copy(req.getParams(), m, "acknowledgeCopyFieldRisk");
           return m;
         }),
 

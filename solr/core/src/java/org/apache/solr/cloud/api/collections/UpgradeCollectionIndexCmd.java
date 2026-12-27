@@ -33,6 +33,7 @@ import org.apache.solr.util.TestInjection;
 public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiCommand {
   public static final String REPLICA_CONVERGENCE_TIMEOUT_SECS_PARAM =
       "replicaConvergenceTimeoutSecs";
+  public static final String ACKNOWLEDGE_COPY_FIELD_RISK = "acknowledgeCopyFieldRisk";
   private static final int DEFAULT_CONVERGENCE_TIMEOUT_SECS = 1800;
   private final UpgradeShardExecutor executor;
 
@@ -67,6 +68,7 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
 
     UpgradePlan plan = new UpgradePlan(executor.clusterState(), collectionName);
     String owner = UUID.randomUUID().toString();
+    boolean acknowledgeCopyFieldRisk = message.getBool(ACKNOWLEDGE_COPY_FIELD_RISK, false);
     List<UpgradeShardState> shards =
         plan.shards().stream().map(shard -> new UpgradeShardState(shard, owner)).toList();
     try {
@@ -75,11 +77,12 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
         for (Target writer : shard.plan.writers()) {
           plan.requireUnchangedTopology(executor.clusterState());
           executor.checkOwnershipSupport(context, writer);
+          executor.checkCopyFieldRisk(context, writer, acknowledgeCopyFieldRisk);
         }
       }
       for (UpgradeShardState shard : shards) {
         plan.requireUnchangedTopology(executor.clusterState());
-        executor.execute(context, plan, shard, timeoutSecs);
+        executor.execute(context, plan, shard, timeoutSecs, acknowledgeCopyFieldRisk);
       }
       plan.requireUnchangedTopology(executor.clusterState());
     } finally {

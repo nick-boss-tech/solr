@@ -210,6 +210,19 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
         return response;
       }
 
+      List<String> copyFieldRisks = CopyFieldUpgradeRisk.inspect(core);
+      if (copyFieldRisks.stream()
+          .anyMatch(risk -> risk.startsWith(CopyFieldUpgradeRisk.UNKNOWN_FIELD_PREFIX))) {
+        throw new SolrException(BAD_REQUEST, "Cannot inspect copy-field risk: " + copyFieldRisks);
+      }
+      if (!copyFieldRisks.isEmpty() && !Boolean.TRUE.equals(requestBody.acknowledgeCopyFieldRisk)) {
+        throw new SolrException(
+            BAD_REQUEST,
+            "UPGRADEINDEX may change copy-field values or search behavior: "
+                + copyFieldRisks
+                + ". Rebuild from authoritative input or set acknowledgeCopyFieldRisk=true.");
+      }
+
       ensureUpdateLogEnabled(core);
       ensureNotReadOnly(core);
       UpdateRequestProcessorChain updateProcessorChain =
@@ -331,6 +344,14 @@ public class UpgradeCoreIndex extends CoreAdminAPIBase {
     }
 
     return response;
+  }
+
+  /** Inspects the current schema and visible index without changing the core. */
+  public List<String> inspectCopyFieldRisk(String coreName) throws IOException {
+    try (SolrCore core = coreContainer.getCore(coreName)) {
+      if (core == null) throw new SolrException(BAD_REQUEST, "Unknown core: " + coreName);
+      return CopyFieldUpgradeRisk.inspect(core);
+    }
   }
 
   /**

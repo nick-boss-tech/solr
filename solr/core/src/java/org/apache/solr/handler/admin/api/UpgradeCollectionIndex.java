@@ -64,6 +64,7 @@ public class UpgradeCollectionIndex extends AdminAPIBase implements UpgradeColle
     Map<String, Object> message = new HashMap<>();
     message.put(NAME, collectionName);
     insertIfNotNull(message, REPLICA_CONVERGENCE_TIMEOUT_SECS_PARAM, timeout);
+    insertIfNotNull(message, "acknowledgeCopyFieldRisk", requestBody.acknowledgeCopyFieldRisk);
     var response = instantiateJerseyResponse(AsyncJerseyResponse.class);
     submitRemoteMessageAndHandleAsync(
         response, UPGRADEINDEX, new ZkNodeProps(message), requestBody.async);
