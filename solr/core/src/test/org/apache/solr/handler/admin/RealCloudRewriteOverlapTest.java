@@ -162,6 +162,230 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     run(Arm.LOST_RESTORE_FAILURE, reference);
   }
 
+  /** A first, normal-operation TLOG comparison; promotion is a separate experiment. */
+  @Test
+  public void testTlogNormalComparison() throws Exception {
+    var reference = runTlogNormal(false, null);
+    runTlogNormal(true, reference);
+  }
+
+  private List<Target> runTlogNormal(boolean upgrade, List<Target> reference) throws Exception {
+    String name = upgrade ? "old_cloud_tlog_upgrade" : "old_cloud_tlog_control";
+    CollectionAdminRequest.restoreCollection(name, "fixture_backup")
+        .setLocation(backup.toUri().toString())
+        .setNrtReplicas(0)
+        .setTlogReplicas(2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(name, 1, 2);
+    var slice = getCollectionState(name).getSlice("shard1");
+    Replica leader = slice.getLeader();
+    assertNotNull(leader);
+    Replica follower =
+        slice.getReplicas().stream()
+            .filter(replica -> !replica.getName().equals(leader.getName()))
+            .findFirst()
+            .orElseThrow();
+    assertNotEquals(leader.getNodeName(), follower.getNodeName());
+    assertEquals(Replica.Type.TLOG, leader.getType());
+    assertEquals(Replica.Type.TLOG, follower.getType());
+    List<Target> originalTargets = targets(leader);
+    if (reference != null) assertEquals(reference, originalTargets);
+    assertEquals(originalTargets, targets(follower));
+    long[] initial = initialVersions(leader);
+    assertArrayEquals(initial, initialVersions(follower));
+    for (Replica replica : List.of(leader, follower)) {
+      assertEquals(SIZE, committedOldLiveDocs(replica));
+      assertFalse(upgraded(replica));
+    }
+
+    var leaderPolicy = policy(leader);
+    var followerPolicy = policy(follower);
+    double leaderAddsBefore = MEASURE_REPLICA_WORK ? submittedAdds(leader, false) : 0;
+    double followerAddsBefore = MEASURE_REPLICA_WORK ? submittedAdds(follower, false) : 0;
+    var entered = new CountDownLatch(1);
+    var release = new CountDownLatch(1);
+    var held = new AtomicBoolean();
+    var progress = new AtomicInteger();
+    var attempts = new AtomicInteger();
+    if (upgrade) {
+      UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+          (container, tracker, req, rsp) ->
+              new UpgradeCoreIndex(container, tracker, req, rsp) {
+                @Override
+                protected void afterReindexAttempt(SolrCore core, int docId, int inBatch) {
+                  if (core.getName().equals(leader.getCoreName())) attempts.incrementAndGet();
+                }
+
+                @Override
+                protected void duringReindexBatch(SolrCore core) {
+                  if (!core.getName().equals(leader.getCoreName())
+                      || !held.compareAndSet(false, true)) return;
+                  entered.countDown();
+                  try {
+                    if (!release.await(120, TimeUnit.SECONDS))
+                      throw new IllegalStateException("No writer");
+                  } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(e);
+                  }
+                }
+
+                @Override
+                protected void afterReindexBatch(SolrCore core) {
+                  if (core.getName().equals(leader.getCoreName())) progress.incrementAndGet();
+                }
+              };
+    }
+    String runId = UUID.randomUUID().toString();
+    ExecutorService submitter =
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("tlog-submit"));
+    List<Mutation> writes;
+    String logsBefore = tlogSnapshot(follower);
+    Set<String> beforeSegments = committedSegmentIds(follower);
+    try (var downloads = LogListener.info(IndexFetcher.class).substring("Bytes downloaded:");
+        var probe = upgrade ? new UpgradeReplyProbe(cluster, name, runId) : null;
+        var writer = connect(leader);
+        var reader = connect(follower);
+        var searches =
+            new SearchTraffic(
+                reader, follower.getCoreName(), progress, upgrade ? Arm.PAUSED : Arm.CONTROL)) {
+      searches.awaitReady();
+      Future<?> submission = null;
+      if (upgrade) {
+        submission =
+            submitter.submit(
+                () -> {
+                  probe.submit(Reply.DELIVER);
+                  return null;
+                });
+        assertTrue("Leader did not enter its first batch", entered.await(120, TimeUnit.SECONDS));
+      }
+      writes = writeTargets(writer, name, runId, originalTargets, release, searches, () -> {});
+      if (upgrade) {
+        submission.get(75, TimeUnit.SECONDS);
+        UpgradeStatusReader.Result result;
+        try (var observer = probe.newObserver()) {
+          result = STATUS.await(observer, runId, RequestState.COMPLETED);
+        }
+        probe.assertTraffic(1, result.reads(), 0);
+        var shard = result.onlyShard("shard1");
+        assertEquals("COMPLETE", shard.get("phase"));
+        assertEquals("COMPLETE", shard.get("cleanup"));
+        var children =
+            probe.assertDispatches(
+                List.of(leader.getCoreName()),
+                List.of(leader.getCoreName(), follower.getCoreName()));
+        assertEquals("VALIDATED", shard.get("validation"));
+        assertTrue(
+            shard.get("validatedReplicas") instanceof List<?> validated
+                && validated.size() == 2
+                && validated.containsAll(List.of(leader.getCoreName(), follower.getCoreName())));
+        var child = resultMap(resultMap(shard.get("children")).get(leader.getCoreName()));
+        assertEquals(children.get(leader.getCoreName()), child.get("id"));
+        assertEquals("VALIDATED", child.get("state"));
+        assertEquals("RESTORED", child.get("policy"));
+      }
+      var freshnessQuery =
+          new ModifiableSolrParams()
+              .set("q", "load_marker_s:frozen")
+              .set("rows", 0)
+              .set("distrib", false);
+      long visibleBeforeFinalCommit =
+          reader.query(follower.getCoreName(), freshnessQuery).getResults().getNumFound();
+      String logsBeforeCommit = tlogSnapshot(follower);
+      long commitStart = System.currentTimeMillis();
+      cluster.getSolrClient().commit(name);
+      long commitEnd = System.currentTimeMillis();
+      var timeout = new TimeOut(180, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+      while (!committedSegmentIds(leader).equals(committedSegmentIds(follower))
+          || !commitMetadata(leader).containsKey("commitTimeMSec")
+          || !commitMetadata(leader).equals(commitMetadata(follower))) {
+        assertFalse(
+            "Follower's committed segments did not match the leader", timeout.hasTimedOut());
+        timeout.sleep(500);
+      }
+      String download = downloads.pollMessage();
+      Set<String> afterSegments = committedSegmentIds(follower);
+      if (log.isInfoEnabled())
+        log.info(
+            "TLOG_NORMAL upgrade={} commitStartMs={} commitEndMs={} leaderCommit={} "
+                + "followerCommit={} followerSegmentsChanged={} sameSegments={} download={} "
+                + "searchBeforeFinalCommit={} tlogsBefore={} tlogsBeforeCommit={} tlogsAfter={} "
+                + "leaderAttempts={} ",
+            upgrade,
+            commitStart,
+            commitEnd,
+            commitMetadata(leader),
+            commitMetadata(follower),
+            !beforeSegments.equals(afterSegments),
+            committedSegmentIds(leader).equals(afterSegments),
+            download,
+            visibleBeforeFinalCommit,
+            logsBefore,
+            logsBeforeCommit,
+            tlogSnapshot(follower),
+            attempts.get());
+    } finally {
+      release.countDown();
+      resetHook();
+      ExecutorUtil.shutdownNowAndAwaitTermination(submitter);
+    }
+    assertEquals(
+        leader.getName(), getCollectionState(name).getSlice("shard1").getLeader().getName());
+    assertSame(leaderPolicy, policy(leader));
+    assertSame(followerPolicy, policy(follower));
+    long[] leaderVersions = verifyEffects(leader, writes, upgrade ? Arm.UNPAUSED : Arm.CONTROL);
+    assertArrayEquals(
+        leaderVersions, verifyEffects(follower, writes, upgrade ? Arm.UNPAUSED : Arm.CONTROL));
+    if (MEASURE_REPLICA_WORK) {
+      int changed = 0;
+      for (int i = 0; i < SIZE; i++)
+        if (leaderVersions[i] != 0 && leaderVersions[i] != initial[i]) changed++;
+      if (log.isInfoEnabled())
+        log.info(
+            "TLOG_NORMAL upgrade={} changedLiveVersions={} leaderHandlerAdds={}"
+                + " followerHandlerAdds={}",
+            upgrade,
+            changed,
+            submittedAdds(leader, true) - leaderAddsBefore,
+            submittedAdds(follower, true) - followerAddsBefore);
+    }
+    CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
+    return originalTargets;
+  }
+
+  private static Map<String, String> commitMetadata(Replica replica) throws IOException {
+    try (var core = openCore(replica)) {
+      var data = core.getDeletionPolicy().getLatestCommit().getUserData();
+      var result = new HashMap<String, String>();
+      for (String key : List.of("commitTimeMSec", "commitCommandVer")) {
+        if (data.containsKey(key)) result.put(key, data.get(key));
+      }
+      return result;
+    }
+  }
+
+  private static String tlogSnapshot(Replica replica) throws IOException {
+    try (var core = openCore(replica)) {
+      Path directory = Path.of(core.getUpdateHandler().getUpdateLog().getTlogDir());
+      try (var files = Files.list(directory)) {
+        return files
+            .filter(Files::isRegularFile)
+            .map(
+                path -> {
+                  try {
+                    return path.getFileName() + ":" + Files.size(path);
+                  } catch (IOException failure) {
+                    throw new java.io.UncheckedIOException(failure);
+                  }
+                })
+            .sorted()
+            .toList()
+            .toString();
+      }
+    }
+  }
+
   @Test
   public void testDivergentHistoricalLayout() throws Exception {
     runDivergent(false);

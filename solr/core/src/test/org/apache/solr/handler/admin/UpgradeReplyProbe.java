@@ -455,6 +455,10 @@ public class UpgradeReplyProbe implements AutoCloseable {
   }
 
   Map<String, String> assertDispatches(List<String> expectedWriters) {
+    return assertDispatches(expectedWriters, expectedWriters);
+  }
+
+  Map<String, String> assertDispatches(List<String> expectedWriters, List<String> expectedChecked) {
     assertEquals(List.of(id), List.copyOf(executions));
     assertEquals(1, dispatches.getCount());
     var message = dispatches.pollMessage();
@@ -485,13 +489,16 @@ public class UpgradeReplyProbe implements AutoCloseable {
     assertEquals(expectedWriters, enabled);
     assertEquals(expectedWriters, writes);
     assertEquals(expectedWriters, disabled);
-    if (expectedWriters.isEmpty()) {
+    if (expectedChecked.isEmpty()) {
       assertTrue(checked.isEmpty());
     } else {
-      assertTrue(checked.containsAll(expectedWriters));
-      for (String writer : expectedWriters) {
-        assertEquals(
-            Collections.frequency(checked, writer) * expectedWriters.size(), checked.size());
+      assertTrue(checked.containsAll(expectedChecked));
+      assertTrue(expectedChecked.containsAll(checked));
+      if (expectedWriters.equals(expectedChecked)) {
+        for (String writer : expectedWriters) {
+          assertEquals(
+              Collections.frequency(checked, writer) * expectedWriters.size(), checked.size());
+        }
       }
     }
     return childIds;
