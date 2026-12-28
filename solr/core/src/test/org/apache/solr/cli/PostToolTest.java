@@ -558,7 +558,7 @@ public class PostToolTest extends SolrCloudTestCase {
           new ProxySelector() {
             @Override
             public List<Proxy> select(URI uri) {
-              if (Thread.currentThread() == testThread && "127.0.0.1".equals(uri.getHost())) {
+              if (Thread.currentThread().equals(testThread) && "127.0.0.1".equals(uri.getHost())) {
                 return List.of(localProxy);
               }
               return previous.select(uri);
