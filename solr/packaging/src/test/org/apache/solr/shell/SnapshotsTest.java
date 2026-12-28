@@ -70,15 +70,23 @@ public class SnapshotsTest extends SolrCatsTestCase {
   }
 
   @Test
-  public void snapshotRequestsForMissingCollectionFail() {
+  public void snapshotCreateForMissingCollectionFails() {
     runFail(
             "solr snapshot-create -c missing_collection --snapshot-name missing --solr-url http://localhost:${SOLR_PORT}")
         .assertExitCode(1)
         .assertContains("Failed to create a snapshot");
+  }
+
+  @Test
+  public void snapshotDescribeForMissingCollectionFails() {
     runFail(
             "solr snapshot-describe -c missing_collection --snapshot-name missing --solr-url http://localhost:${SOLR_PORT}")
         .assertExitCode(1)
         .assertContains("Failed to fetch snapshot details");
+  }
+
+  @Test
+  public void snapshotListForMissingCollectionFails() {
     runFail("solr snapshot-list -c missing_collection --solr-url http://localhost:${SOLR_PORT}")
         .assertExitCode(1)
         .assertContains("Failed to list snapshots");

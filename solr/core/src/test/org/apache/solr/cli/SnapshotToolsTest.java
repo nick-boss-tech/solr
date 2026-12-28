@@ -111,25 +111,29 @@ public class SnapshotToolsTest extends SolrCloudTestCase {
   }
 
   @Test
-  public void testSnapshotRequestsForMissingCollectionFail() throws Exception {
-    String url = cluster.getJettySolrRunner(0).getBaseUrl().toString();
-    assertMissingCollectionFails(SnapshotCreateTool.class, "snapshot-create", url, true);
-    assertMissingCollectionFails(SnapshotDescribeTool.class, "snapshot-describe", url, true);
-    assertMissingCollectionFails(SnapshotListTool.class, "snapshot-list", url, false);
+  public void testCreateSnapshotForMissingCollectionFails() throws Exception {
+    assertFails(SnapshotCreateTool.class, "snapshot-create", "--snapshot-name", "missing");
   }
 
-  private void assertMissingCollectionFails(
-      Class<? extends ToolBase> tool, String name, String url, boolean needsSnapshot)
+  @Test
+  public void testDescribeSnapshotForMissingCollectionFails() throws Exception {
+    assertFails(SnapshotDescribeTool.class, "snapshot-describe", "--snapshot-name", "missing");
+  }
+
+  @Test
+  public void testListSnapshotsForMissingCollectionFails() throws Exception {
+    assertFails(SnapshotListTool.class, "snapshot-list");
+  }
+
+  private void assertFails(Class<? extends ToolBase> tool, String name, String... extra)
       throws Exception {
+    String url = cluster.getJettySolrRunner(0).getBaseUrl().toString();
     List<String> args =
         new ArrayList<>(List.of(name, "-c", "missing_collection", "--solr-url", url));
-    if (needsSnapshot) {
-      args.addAll(List.of("--snapshot-name", "missing"));
-    }
-    assertEquals(
-        name,
-        1,
-        runTool(args.toArray(new String[0]), new CLITestHelper.TestingRuntime(true), tool));
+    args.addAll(List.of(extra));
+    CLITestHelper.TestingRuntime runtime = new CLITestHelper.TestingRuntime(true);
+    int status = runTool(args.toArray(new String[0]), runtime, tool);
+    assertEquals(name + " " + runtime.getOutput(), 1, status);
   }
 
   @Test
