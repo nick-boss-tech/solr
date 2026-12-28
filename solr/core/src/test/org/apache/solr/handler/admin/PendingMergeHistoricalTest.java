@@ -277,6 +277,11 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testCollectionHeldMergeValidationRefusal() throws Exception {
+    runCollectionMixedMerge("validation");
+  }
+
+  @Test
   public void testCollectionMixedMergeDuringPass() throws Exception {
     runCollectionMixedMerge("during");
   }
@@ -420,7 +425,9 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
       var shard = result.onlyShard("shard1");
       if (log.isInfoEnabled())
         log.info("PENDING_MERGE collection={} state={} shard={}", id, state, shard);
-      if (mode.equals("refusal")) assertEquals(RequestState.FAILED, state);
+      if (mode.equals("refusal") || mode.equals("validation")) {
+        assertEquals(RequestState.FAILED, state);
+      }
       if (mode.equals("success") || mode.equals("current")) {
         assertEquals(
             "INCONCLUSIVE: parent did not succeed while the merge was held",
@@ -467,6 +474,17 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
       }
       if (mode.equals("refusal"))
         assertEquals("merge must still be held when the parent refuses", 1L, finished.getCount());
+      if (mode.equals("validation")) {
+        assertEquals("merge must still be held at validation", 1L, finished.getCount());
+        var childResult = awaitTerminalChild(leader, childId);
+        assertEquals("failed", childResult.get("STATUS"));
+        assertTrue(
+            "Child must report an old-format validation failure: " + childResult,
+            String.valueOf(childResult.get("response")).contains("Validation failed for core"));
+        assertEquals(Boolean.FALSE, request(leader, "checkOnly", "true").get("indexUpgraded"));
+        assertCommittedOldSegmentsHaveNoLiveDocs(leader);
+        childId = null;
+      }
       if (mode.equals("during"))
         assertTrue("merge must finish during the selected writer's pass", releasedDuringPass.get());
       if (log.isInfoEnabled()) {
@@ -572,7 +590,7 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
     throw new AssertionError("No terminal collection status for " + id);
   }
 
-  private void awaitTerminalChild(Replica replica, String id) throws Exception {
+  private NamedList<Object> awaitTerminalChild(Replica replica, String id) throws Exception {
     var timeout = new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME);
     while (!timeout.hasTimedOut()) {
       ModifiableSolrParams params = new ModifiableSolrParams();
@@ -593,12 +611,43 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
         if (log.isInfoEnabled()) {
           log.info("PENDING_MERGE child={} terminal={}", id, state);
         }
-        return;
+        return response;
       }
       assertEquals("An unavailable child cannot establish termination", "running", state);
       timeout.sleep(250);
     }
-    fail("Child did not reach a terminal state: " + id);
+    throw new AssertionError("Child did not reach a terminal state: " + id);
+  }
+
+  private void assertCommittedOldSegmentsHaveNoLiveDocs(Replica replica) throws Exception {
+    try (SolrCore core =
+        cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
+      var factory = core.getDirectoryFactory();
+      var directory =
+          factory.get(
+              core.getIndexDir(),
+              DirectoryFactory.DirContext.DEFAULT,
+              core.getSolrConfig().indexConfig.lockType);
+      try {
+        int oldSegments = 0;
+        for (var segment : SegmentInfos.readLatestCommit(directory)) {
+          var version = segment.info.getMinVersion();
+          if (version == null || version.major < Version.LATEST.major) {
+            oldSegments++;
+            assertEquals(
+                "Committed old segment must have no live documents",
+                0,
+                segment.info.maxDoc() - segment.getDelCount());
+          }
+        }
+        assertTrue("Validation must see a committed old segment", oldSegments > 0);
+        if (log.isInfoEnabled()) {
+          log.info("PENDING_MERGE validation-refusal oldSegments={} oldLiveDocs=0", oldSegments);
+        }
+      } finally {
+        factory.release(directory);
+      }
+    }
   }
 
   private Map<String, Object> assertReplacementAndDeletion(Replica replica) throws Exception {
