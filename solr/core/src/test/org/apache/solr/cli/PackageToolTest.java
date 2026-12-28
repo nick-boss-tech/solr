@@ -136,6 +136,7 @@ public class PackageToolTest extends SolrCloudTestCase {
     assertTrue(
         "Expected the normal missing-package path: " + captured.getOutput(),
         captured.getOutput().contains("Package missing-status-probe not found in any repository"));
+    CLIO.out(captured.getOutput());
     CLIO.out("Missing-package install status: " + missingStatus);
     assertEquals(expectedMissingInstallStatus(), missingStatus);
 
