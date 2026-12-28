@@ -25,6 +25,7 @@ import static org.hamcrest.Matchers.emptyString;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.not;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.nio.charset.StandardCharsets;
@@ -56,6 +57,7 @@ import org.apache.solr.client.solrj.request.CoreAdminRequest;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.client.solrj.response.CollectionAdminResponse;
 import org.apache.solr.client.solrj.response.CoreAdminResponse;
+import org.apache.solr.client.solrj.response.InputStreamResponseParser;
 import org.apache.solr.client.solrj.response.QueryResponse;
 import org.apache.solr.client.solrj.response.V2Response;
 import org.apache.solr.common.SolrDocument;
@@ -853,6 +855,40 @@ public class CollectionsAPISolrJTest extends SolrCloudTestCase {
     assertTrue(segmentData.info.numSegments > 0); // Expect at least one segment
     assertEquals(segmentData.info.numSegments.intValue(), segmentData.segments.size());
     assertEquals(Version.LATEST.toString(), segmentData.info.commitLuceneVersion);
+    final Instant collectionCreation =
+        cluster.getSolrClient().getClusterState().getCollection(simpleCollName).getCreationTime();
+    assertEquals(collectionCreation, segmentDataResponse.creationTimeMillis.toInstant());
+    for (var segment : segmentData.segments.values()) {
+      assertNotNull(segment.age);
+      assertNotNull(segment.diagnostics);
+      assertNotNull(segment.diagnostics.timestamp);
+      assertEquals(segment.age, segment.diagnostics.timestamp);
+    }
+
+    // Inspect the JSON itself as well as the typed SolrJ response above.
+    final var rawRequest =
+        new V2Request.Builder("/collections/" + simpleCollName)
+            .withParams(params("segments", "true"))
+            .withResponseParser(new InputStreamResponseParser("json"))
+            .build();
+    final var rawResponse = cluster.getSolrClient().request(rawRequest);
+    InputStreamResponseParser.checkHttpStatus(rawResponse);
+    final var json =
+        new ObjectMapper().readTree(InputStreamResponseParser.consumeResponseToString(rawResponse));
+    assertTrue(json.get("creationTimeMillis").isTextual());
+    assertEquals(collectionCreation, Instant.parse(json.get("creationTimeMillis").textValue()));
+    final var rawSegments = json.at("/shards/shard1/leader/segInfos/segments");
+    assertTrue(rawSegments.isObject());
+    assertTrue(rawSegments.size() > 0);
+    for (var rawSegment : rawSegments) {
+      final var age = rawSegment.get("age");
+      final var timestamp = rawSegment.path("diagnostics").get("timestamp");
+      assertNotNull(age);
+      assertNotNull(timestamp);
+      assertTrue(age.isTextual());
+      assertTrue(timestamp.isTextual());
+      assertEquals(Instant.parse(age.textValue()), Instant.parse(timestamp.textValue()));
+    }
     // Ensure field, size, etc. data not provided
     assertNull(segmentData.segments.get("_0").fields);
     assertNull(segmentData.segments.get("_0").largestFilesByName);

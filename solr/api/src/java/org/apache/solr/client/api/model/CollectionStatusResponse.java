@@ -18,7 +18,6 @@ package org.apache.solr.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Date;
 import java.util.HashMap;
@@ -37,9 +36,7 @@ public class CollectionStatusResponse extends SolrJerseyResponse {
   @JsonProperty public Integer znodeVersion;
 
   // TODO - consider 'Instant' once SOLR-17608 is finished
-  @JsonProperty
-  @JsonFormat(shape = JsonFormat.Shape.NUMBER)
-  public Date creationTimeMillis;
+  @JsonProperty public Date creationTimeMillis;
 
   @JsonProperty public CollectionMetadata properties;
   @JsonProperty public Integer activeShards;

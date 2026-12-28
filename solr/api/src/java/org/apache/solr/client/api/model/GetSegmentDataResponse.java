@@ -18,7 +18,6 @@ package org.apache.solr.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import java.util.Date;
 import java.util.HashMap;
@@ -108,9 +107,7 @@ public class GetSegmentDataResponse extends SolrJerseyResponse {
     @JsonProperty public String source;
 
     // TODO - consider 'Instant' once SOLR-17608 is finished
-    @JsonProperty
-    @JsonFormat(shape = JsonFormat.Shape.NUMBER)
-    public Date timestamp;
+    @JsonProperty public Date timestamp;
 
     @JsonProperty("java.runtime.version")
     public String javaRuntimeVersion;

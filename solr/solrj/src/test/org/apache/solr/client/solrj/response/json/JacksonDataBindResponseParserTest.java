@@ -21,8 +21,11 @@ import static org.hamcrest.Matchers.instanceOf;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.time.Instant;
 import java.util.Map;
 import org.apache.solr.SolrTestCase;
+import org.apache.solr.client.api.model.CollectionStatusResponse;
+import org.apache.solr.client.api.model.GetSegmentDataResponse;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.util.NamedList;
 import org.junit.Test;
@@ -120,6 +123,38 @@ public class JacksonDataBindResponseParserTest extends SolrTestCase {
     assertNotNull(result.get("response"));
     assertThat(result.get("response"), instanceOf(PlainPojo.class));
     assertNull("Error extraction only occurs for SolrJerseyResponse types", result.get("error"));
+  }
+
+  @Test
+  public void testDateFieldsAcceptIsoAndEpochMillis() throws IOException {
+    for (String date : new String[] {"2026-12-25T14:20:06.123Z", "2026-12-25T14:20:06Z"}) {
+      final Instant expected = Instant.parse(date);
+      for (String jsonDate :
+          new String[] {"\"" + date + "\"", Long.toString(expected.toEpochMilli())}) {
+        final var collectionParser =
+            new JacksonDataBindResponseParser<>(CollectionStatusResponse.class);
+        final var collection =
+            (CollectionStatusResponse)
+                collectionParser
+                    .processResponse(toStream("{\"creationTimeMillis\":" + jsonDate + "}"), null)
+                    .get("response");
+        assertEquals(expected, collection.creationTimeMillis.toInstant());
+
+        final var segmentParser =
+            new JacksonDataBindResponseParser<>(GetSegmentDataResponse.class);
+        final var segmentResponse =
+            (GetSegmentDataResponse)
+                segmentParser
+                    .processResponse(
+                        toStream(
+                            "{\"segments\":{\"_0\":{\"diagnostics\":{\"timestamp\":"
+                                + jsonDate
+                                + "}}}}"),
+                        null)
+                    .get("response");
+        assertEquals(expected, segmentResponse.segments.get("_0").diagnostics.timestamp.toInstant());
+      }
+    }
   }
 
   // Minimal POJO for the non-SolrJerseyResponse test above
