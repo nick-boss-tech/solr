@@ -23,6 +23,11 @@ import picocli.CommandLine;
 public class PackageToolPicocliTest extends PackageToolTest {
 
   @Override
+  protected int expectedMissingInstallStatus() {
+    return 1;
+  }
+
+  @Override
   protected int runTool(String[] args, ToolRuntime runtime) throws Exception {
     PackageTool tool = new PackageTool(runtime);
     return new CommandLine(tool)

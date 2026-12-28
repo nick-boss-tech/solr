@@ -106,6 +106,71 @@ public class PackageToolTest extends SolrCloudTestCase {
     return tool.runTool(SolrCLI.processCommandLineArgs(tool, args));
   }
 
+  /** The diagnostic records the current status from each parser, not a proposed contract. */
+  protected int expectedMissingInstallStatus() {
+    return 0;
+  }
+
+  @Test
+  public void testInstallStatusForMissingPackageAndControls() throws Exception {
+    String solrUrl = cluster.getJettySolrRunner(0).getBaseUrl().toString();
+    run(
+        new String[] {
+          "--solr-url",
+          solrUrl,
+          "add-repo",
+          "status-probe-repo",
+          "http://localhost:" + repositoryServer.getPort(),
+          "--credentials",
+          SecurityJson.USER_PASS
+        });
+
+    CLITestHelper.TestingRuntime captured = new CLITestHelper.TestingRuntime(true);
+    int missingStatus =
+        runTool(
+            new String[] {
+              "--solr-url", solrUrl, "install", "missing-status-probe", "--credentials",
+              SecurityJson.USER_PASS
+            },
+            captured);
+    assertTrue(
+        "Expected the normal missing-package path: " + captured.getOutput(),
+        captured.getOutput().contains("Package missing-status-probe not found in any repository"));
+    CLIO.out("Missing-package install status: " + missingStatus);
+    assertEquals(expectedMissingInstallStatus(), missingStatus);
+
+    // A known package with an unknown version reaches an exception rather than the false path.
+    int unknownVersionStatus =
+        runTool(
+            new String[] {
+              "--solr-url", solrUrl, "install", "question-answer:0.0.0", "--credentials",
+              SecurityJson.USER_PASS
+            },
+            new CLITestHelper.TestingRuntime(true));
+    CLIO.out("Unknown-version install status: " + unknownVersionStatus);
+    assertEquals(1, unknownVersionStatus);
+
+    // The known fixture must actually be registered, not merely return a successful status.
+    run(
+        new String[] {
+          "--solr-url", solrUrl, "install", "question-answer:1.0.0", "--credentials",
+          SecurityJson.USER_PASS
+        });
+    try {
+      var packageRequest = new PackageApi.GetPackage("question-answer");
+      packageRequest.setBasicAuthCredentials(SecurityJson.USER, SecurityJson.PASS);
+      var versions = packageRequest.process(cluster.getSolrClient()).versions;
+      assertTrue(versions.stream().anyMatch(version -> "1.0.0".equals(version.version)));
+      CLIO.out("Known fixture package registered: question-answer:1.0.0");
+    } finally {
+      run(
+          new String[] {
+            "--solr-url", solrUrl, "uninstall", "question-answer:1.0.0", "--credentials",
+            SecurityJson.USER_PASS
+          });
+    }
+  }
+
   @Test
   public void testPackageTool() throws Exception {
     String solrUrl = cluster.getJettySolrRunner(0).getBaseUrl().toString();
