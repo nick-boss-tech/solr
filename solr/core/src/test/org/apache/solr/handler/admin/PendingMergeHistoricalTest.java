@@ -234,7 +234,9 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
         assertEquals("RESTORED", child.get("policy"));
         assertTrue(child.get("id") instanceof String);
       }
-      if (log.isInfoEnabled()) log.info("PENDING_MERGE collection={} shard={}", id, shard);
+      if (log.isInfoEnabled()) {
+        log.info("PENDING_MERGE collection={} shard={}", id, shard);
+      }
     }
     assertTrue("expected acknowledged writes during a leader pass", updated.get());
     cluster.getSolrClient().commit(collection);
@@ -467,7 +469,9 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
         assertEquals("merge must still be held when the parent refuses", 1L, finished.getCount());
       if (mode.equals("during"))
         assertTrue("merge must finish during the selected writer's pass", releasedDuringPass.get());
-      if (log.isInfoEnabled()) log.info("PENDING_MERGE collection={} shard={}", id, shard);
+      if (log.isInfoEnabled()) {
+        log.info("PENDING_MERGE collection={} shard={}", id, shard);
+      }
       if (state == RequestState.COMPLETED) childId = null;
     }
     release.countDown();
@@ -586,7 +590,9 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
                       params));
       String state = (String) response.get("STATUS");
       if ("completed".equals(state) || "failed".equals(state)) {
-        if (log.isInfoEnabled()) log.info("PENDING_MERGE child={} terminal={}", id, state);
+        if (log.isInfoEnabled()) {
+          log.info("PENDING_MERGE child={} terminal={}", id, state);
+        }
         return;
       }
       assertEquals("An unavailable child cannot establish termination", "running", state);
@@ -682,7 +688,9 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
               "Selected merge must still be registered before upgrade",
               writer.getMergingSegments().isEmpty());
           assertNotNull(selectedDescription.get());
-          if (log.isInfoEnabled()) log.info("PENDING_MERGE selected={}", selectedDescription.get());
+          if (log.isInfoEnabled()) {
+            log.info("PENDING_MERGE selected={}", selectedDescription.get());
+          }
         } finally {
           reference.decref();
         }
