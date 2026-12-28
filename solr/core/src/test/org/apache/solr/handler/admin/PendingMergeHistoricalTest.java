@@ -539,9 +539,18 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
       for (Replica replica :
           getCollectionState(cleanupCollection).getSlice("shard1").getReplicas()) {
         var child = UpgradeStatusReader.resultMap(children.get(replica.getCoreName()));
-        if ("UNKNOWN".equals(child.get("state")) || "ACTIVE".equals(child.get("state"))) {
+        Object childState = child.get("state");
+        if ("UNKNOWN".equals(childState)
+            || "ACTIVE".equals(childState)
+            || "DISPATCHED".equals(childState)) {
           assertTrue("Missing accepted child ID", child.get("id") instanceof String);
           awaitTerminalChild(replica, (String) child.get("id"));
+        } else if ("PENDING".equals(childState)) {
+          assertNull("Pending child unexpectedly has an ID", child.get("id"));
+        } else {
+          assertTrue(
+              "Unrecognized child state " + childState,
+              "COMPLETED".equals(childState) || "VALIDATED".equals(childState));
         }
       }
     }
