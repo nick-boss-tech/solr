@@ -27,4 +27,11 @@ public class ExportWorkerProbePicocliTest extends ExportWorkerProbeTest {
         .setDefaultValueProvider(new CliDefaultValueProvider())
         .execute(Arrays.copyOfRange(args, 1, args.length));
   }
+
+  @Override
+  protected int runProduction(String[] args, ExportTool tool) {
+    return new CommandLine(tool)
+        .setDefaultValueProvider(new CliDefaultValueProvider())
+        .execute(Arrays.copyOfRange(args, 1, args.length));
+  }
 }

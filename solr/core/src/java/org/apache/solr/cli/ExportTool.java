@@ -650,6 +650,7 @@ public class ExportTool extends ToolBase {
     ArrayBlockingQueue<SolrDocument> queue = new ArrayBlockingQueue<>(1000);
     SolrDocument EOFDOC = new SolrDocument();
     volatile boolean failed = false;
+    volatile boolean producerFailed = false;
     Map<String, CoreHandler> corehandlers = new HashMap<>();
     private final long startTime;
 
@@ -687,32 +688,50 @@ public class ExportTool extends ToolBase {
                       try {
                         coreHandler.exportDocsFromCore();
                       } catch (Exception e) {
+                        producerFailed = true;
                         runtime.println("Error exporting docs from : " + s);
+                      } finally {
+                        producerLatch.countDown();
                       }
-                      producerLatch.countDown();
                     }));
 
         producerLatch.await();
         queue.offer(EOFDOC, 10, TimeUnit.SECONDS);
         consumerlatch.await();
       } finally {
-        sink.end();
-        solrClient.close();
-        producerThreadpool.shutdownNow();
-        consumerThreadpool.shutdownNow();
-        if (failed) {
+        boolean sinkEnded = false;
+        boolean clientClosed = false;
+        try {
+          sink.end();
+          sinkEnded = true;
+        } finally {
           try {
-            Files.delete(Path.of(out));
-          } catch (IOException e) {
-            // ignore
+            solrClient.close();
+            clientClosed = true;
+          } finally {
+            producerThreadpool.shutdownNow();
+            consumerThreadpool.shutdownNow();
+            // Preserve the existing output-deletion behavior when closing fails.
+            if (failed && sinkEnded && clientClosed) {
+              try {
+                Files.delete(Path.of(out));
+              } catch (IOException e) {
+                // ignore
+              }
+            }
+            if (sinkEnded && clientClosed) {
+              System.out.println(
+                  "\nTotal Docs exported: "
+                      + docsWritten.get()
+                      + ". Time elapsed: "
+                      + ((System.currentTimeMillis() - startTime) / 1000)
+                      + "seconds");
+            }
           }
         }
-        System.out.println(
-            "\nTotal Docs exported: "
-                + docsWritten.get()
-                + ". Time elapsed: "
-                + ((System.currentTimeMillis() - startTime) / 1000)
-                + "seconds");
+      }
+      if (failed || producerFailed) {
+        throw new IOException("Export failed; output may be incomplete");
       }
     }
 
