@@ -152,7 +152,8 @@ public class JacksonDataBindResponseParserTest extends SolrTestCase {
                                 + "}}}}"),
                         null)
                     .get("response");
-        assertEquals(expected, segmentResponse.segments.get("_0").diagnostics.timestamp.toInstant());
+        assertEquals(
+            expected, segmentResponse.segments.get("_0").diagnostics.timestamp.toInstant());
       }
     }
   }
