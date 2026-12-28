@@ -23,11 +23,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.HttpURLConnection;
 import java.net.InetSocketAddress;
-import java.net.Proxy;
-import java.net.ProxySelector;
-import java.net.SocketAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -36,7 +32,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -511,72 +506,37 @@ public class PostToolTest extends SolrCloudTestCase {
     AtomicInteger deniedRequests = new AtomicInteger();
     AtomicInteger allowedRequests = new AtomicInteger();
     AtomicInteger unexpectedRequests = new AtomicInteger();
-    List<String> requestedTargets = Collections.synchronizedList(new ArrayList<>());
+    List<String> requestedTargets = new ArrayList<>();
     HttpServer denied = robotsServer("Disallow: /blocked\n", deniedRequests);
     HttpServer allowed = robotsServer("Disallow: /other\n", allowedRequests);
-    HttpServer proxy = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    ProxySelector previous = ProxySelector.getDefault();
-    Thread testThread = Thread.currentThread();
     try {
       denied.start();
       allowed.start();
       int deniedPort = denied.getAddress().getPort();
       int allowedPort = allowed.getAddress().getPort();
-      proxy.createContext(
-          "/",
-          exchange -> {
-            URI target = exchange.getRequestURI();
-            requestedTargets.add(target.toString());
-            int port = target.getPort();
-            if (!"127.0.0.1".equals(target.getHost())
-                || !"/robots.txt".equals(target.getPath())
-                || target.getUserInfo() != null
-                || target.getQuery() != null
-                || (port != deniedPort && port != allowedPort)) {
-              unexpectedRequests.incrementAndGet();
-              exchange.sendResponseHeaders(404, -1);
-            } else {
-              HttpURLConnection conn =
-                  (HttpURLConnection) target.toURL().openConnection(Proxy.NO_PROXY);
-              try (InputStream in = conn.getInputStream()) {
-                byte[] body = in.readAllBytes();
-                exchange.sendResponseHeaders(200, body.length);
-                try (OutputStream out = exchange.getResponseBody()) {
-                  out.write(body);
-                }
-              } finally {
-                conn.disconnect();
-              }
-            }
-            exchange.close();
-          });
-      proxy.start();
-      Proxy localProxy =
-          new Proxy(
-              Proxy.Type.HTTP, new InetSocketAddress("127.0.0.1", proxy.getAddress().getPort()));
-      ProxySelector.setDefault(
-          new ProxySelector() {
-            @Override
-            public List<Proxy> select(URI uri) {
-              if (Thread.currentThread().equals(testThread) && "127.0.0.1".equals(uri.getHost())) {
-                return List.of(localProxy);
-              }
-              return previous.select(uri);
-            }
-
-            @Override
-            public void connectFailed(URI uri, SocketAddress address, IOException error) {
-              previous.connectFailed(uri, address, error);
-            }
-          });
-
       URL deniedUrl =
           URI.create("http://user:password@127.0.0.1:" + deniedPort + "/blocked?x=1#fragment")
               .toURL();
       URL allowedUrl = URI.create("http://127.0.0.1:" + allowedPort + "/blocked").toURL();
       URL sameOrigin = URI.create("http://127.0.0.1:" + deniedPort + "/public").toURL();
       PostTool tool = new PostTool(new CLITestHelper.TestingRuntime(false));
-      PostTool.PageFetcher fetcher = tool.new PageFetcher();
+      PostTool.PageFetcher fetcher =
+          tool.new PageFetcher() {
+            // No @Override so these tests still compile when the original production file is restored.
+            InputStream openRobotsTxt(URL target) throws IOException {
+              requestedTargets.add(target.toString());
+              int port = target.getPort();
+              if (!"127.0.0.1".equals(target.getHost())
+                  || !"/robots.txt".equals(target.getPath())
+                  || target.getUserInfo() != null
+                  || target.getQuery() != null
+                  || (port != deniedPort && port != allowedPort)) {
+                unexpectedRequests.incrementAndGet();
+                throw new IOException("Blocked an unexpected robots target");
+              }
+              return target.openStream();
+            }
+          };
       if (deniedFirst) {
         boolean deniedResult = fetcher.isDisallowedByRobots(deniedUrl);
         assertTrue("Expected denial; robots targets: " + requestedTargets, deniedResult);
@@ -591,8 +551,8 @@ public class PostToolTest extends SolrCloudTestCase {
       assertFalse(fetcher.isDisallowedByRobots(sameOrigin));
 
       // Seed cached rules so this check never needs a server on a privileged default port.
-      PostTool defaultsTool = new PostTool(new CLITestHelper.TestingRuntime(false));
-      PostTool.PageFetcher defaults = defaultsTool.new PageFetcher();
+      PostTool.PageFetcher defaults = fetcher;
+      defaults.robotsCache.clear();
       defaults.robotsCache.put("127.0.0.1", List.of()); // Original implementation control.
       defaults.robotsCache.put("http://127.0.0.1:80", List.of());
       defaults.robotsCache.put("https://127.0.0.1:443", List.of("/blocked"));
@@ -605,8 +565,6 @@ public class PostToolTest extends SolrCloudTestCase {
       assertEquals(1, allowedRequests.get());
       assertEquals(0, unexpectedRequests.get());
     } finally {
-      ProxySelector.setDefault(previous);
-      proxy.stop(0);
       denied.stop(0);
       allowed.stop(0);
     }

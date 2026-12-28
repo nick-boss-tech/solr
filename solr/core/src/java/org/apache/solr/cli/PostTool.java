@@ -1501,7 +1501,7 @@ public class PostTool extends ToolBase {
         URL urlRobot;
         try {
           urlRobot = origin.resolve("/robots.txt").toURL();
-          disallows = parseRobotsTxt(urlRobot.openStream());
+          disallows = parseRobotsTxt(openRobotsTxt(urlRobot));
         } catch (MalformedURLException e) {
           return true; // We cannot trust this robots URL, should not happen
         } catch (IOException e) {
@@ -1516,6 +1516,10 @@ public class PostTool extends ToolBase {
         if (path.equals("/") || strURL.indexOf(path) == 0) return true;
       }
       return false;
+    }
+
+    InputStream openRobotsTxt(URL robotsUrl) throws IOException {
+      return robotsUrl.openStream();
     }
 
     /**
