@@ -306,15 +306,32 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
             "Follower's committed segments did not match the leader", timeout.hasTimedOut());
         timeout.sleep(500);
       }
-      String download = downloads.pollMessage();
+      long followerDownloadedBytes = -1;
+      org.apache.logging.log4j.core.LogEvent downloadEvent;
+      while ((downloadEvent = downloads.getQueue().poll()) != null) {
+        String coreName = downloadEvent.getContextData().getValue("core");
+        if (!follower.getCoreName().equals(coreName)) continue;
+        var match =
+            java.util.regex.Pattern.compile("Bytes downloaded: ([0-9]+),")
+                .matcher(downloadEvent.getMessage().getFormattedMessage());
+        assertTrue("Cannot parse follower download observation", match.find());
+        followerDownloadedBytes = Math.max(followerDownloadedBytes, Long.parseLong(match.group(1)));
+      }
       Set<String> afterSegments = committedSegmentIds(follower);
+      assertTrue(
+          "INCONCLUSIVE: no positive follower-specific download observed",
+          followerDownloadedBytes > 0);
+      assertNotEquals(
+          "INCONCLUSIVE: follower committed segments did not change",
+          beforeSegments,
+          afterSegments);
       if (log.isInfoEnabled())
         log.info(
-            "TLOG_NORMAL upgrade={} commitStartMs={} commitEndMs={} leaderCommit={} "
-                + "followerCommit={} followerSegmentsChanged={} sameSegments={} download={} "
-                + "searchBeforeFinalCommit={} leaderLogsBefore={} leaderLogsBeforeCommit={} "
-                + "leaderLogsAfter={} tlogsBefore={} tlogsBeforeCommit={} tlogsAfter={} "
-                + "leaderAttempts={} ",
+            "TLOG_NORMAL upgrade={} commitStartMs={} commitEndMs={} leaderCommit={}"
+                + " followerCommit={} followerSegmentsChanged={} sameSegments={}"
+                + " followerDownloadedBytes={} searchBeforeFinalCommit={} leaderLogsBefore={}"
+                + " leaderLogsBeforeCommit={} leaderLogsAfter={} tlogsBefore={}"
+                + " tlogsBeforeCommit={} tlogsAfter={} leaderAttempts={} ",
             upgrade,
             commitStart,
             commitEnd,
@@ -322,7 +339,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
             commitMetadata(follower),
             !beforeSegments.equals(afterSegments),
             committedSegmentIds(leader).equals(afterSegments),
-            download,
+            followerDownloadedBytes,
             visibleBeforeFinalCommit,
             leaderLogsBefore,
             leaderLogsBeforeCommit,
