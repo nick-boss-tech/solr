@@ -240,6 +240,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
     ExecutorService submitter =
         ExecutorUtil.newMDCAwareSingleThreadExecutor(new SolrNamedThreadFactory("tlog-submit"));
     List<Mutation> writes;
+    String leaderLogsBefore = tlogSnapshot(leader);
     String logsBefore = tlogSnapshot(follower);
     Set<String> beforeSegments = committedSegmentIds(follower);
     try (var downloads = LogListener.info(IndexFetcher.class).substring("Bytes downloaded:");
@@ -293,9 +294,10 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       long visibleBeforeFinalCommit =
           reader.query(follower.getCoreName(), freshnessQuery).getResults().getNumFound();
       String logsBeforeCommit = tlogSnapshot(follower);
-      long commitStart = System.currentTimeMillis();
+      String leaderLogsBeforeCommit = tlogSnapshot(leader);
+      long commitStart = java.time.Instant.now().toEpochMilli();
       cluster.getSolrClient().commit(name);
-      long commitEnd = System.currentTimeMillis();
+      long commitEnd = java.time.Instant.now().toEpochMilli();
       var timeout = new TimeOut(180, TimeUnit.SECONDS, TimeSource.NANO_TIME);
       while (!committedSegmentIds(leader).equals(committedSegmentIds(follower))
           || !commitMetadata(leader).containsKey("commitTimeMSec")
@@ -310,7 +312,8 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
         log.info(
             "TLOG_NORMAL upgrade={} commitStartMs={} commitEndMs={} leaderCommit={} "
                 + "followerCommit={} followerSegmentsChanged={} sameSegments={} download={} "
-                + "searchBeforeFinalCommit={} tlogsBefore={} tlogsBeforeCommit={} tlogsAfter={} "
+                + "searchBeforeFinalCommit={} leaderLogsBefore={} leaderLogsBeforeCommit={} "
+                + "leaderLogsAfter={} tlogsBefore={} tlogsBeforeCommit={} tlogsAfter={} "
                 + "leaderAttempts={} ",
             upgrade,
             commitStart,
@@ -321,6 +324,9 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
             committedSegmentIds(leader).equals(afterSegments),
             download,
             visibleBeforeFinalCommit,
+            leaderLogsBefore,
+            leaderLogsBeforeCommit,
+            tlogSnapshot(leader),
             logsBefore,
             logsBeforeCommit,
             tlogSnapshot(follower),
@@ -384,6 +390,122 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
             .toString();
       }
     }
+  }
+
+  /** Promotion is exercised on a fresh restore, separate from the normal comparison. */
+  @Test
+  public void testTlogPromotionWithAcknowledgedUpdates() throws Exception {
+    String name = "old_cloud_tlog_promotion";
+    CollectionAdminRequest.restoreCollection(name, "fixture_backup")
+        .setLocation(backup.toUri().toString())
+        .setNrtReplicas(0)
+        .setTlogReplicas(2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(name, 1, 2);
+    var slice = getCollectionState(name).getSlice("shard1");
+    Replica leader = slice.getLeader();
+    assertNotNull(leader);
+    Replica follower =
+        slice.getReplicas().stream()
+            .filter(replica -> !replica.getName().equals(leader.getName()))
+            .findFirst()
+            .orElseThrow();
+    assertEquals(Replica.Type.TLOG, leader.getType());
+    assertEquals(Replica.Type.TLOG, follower.getType());
+    assertNotEquals(leader.getNodeName(), follower.getNodeName());
+    assertEquals(SIZE, committedOldLiveDocs(leader));
+    assertEquals(SIZE, committedOldLiveDocs(follower));
+    var originalTargets = targets(leader);
+    assertEquals(originalTargets, targets(follower));
+    assertArrayEquals(initialVersions(leader), initialVersions(follower));
+    var commitBefore = commitMetadata(leader);
+    assertTrue("Missing initial hard-commit timestamp", commitBefore.containsKey("commitTimeMSec"));
+    var writes = new ArrayList<Mutation>();
+    var oldLeaderJetty = cluster.getReplicaJetty(leader);
+    try (var writer = connect(leader);
+        var reader = connect(follower)) {
+      for (int i = 0; i < WRITES; i++) {
+        writes.add(mutate(writer, name, "tlog-promotion", originalTargets.get(i), i == WRITES - 1));
+      }
+      assertEquals(
+          "INCONCLUSIVE: leader hard committed the offered writes",
+          commitBefore,
+          commitMetadata(leader));
+      var query =
+          new ModifiableSolrParams()
+              .set("q", "load_marker_s:frozen")
+              .set("rows", 0)
+              .set("distrib", false);
+      assertEquals(
+          "INCONCLUSIVE: follower searcher already installed the writes",
+          0,
+          reader.query(follower.getCoreName(), query).getResults().getNumFound());
+      try (var core = openCore(follower)) {
+        assertTrue(
+            "INCONCLUSIVE: follower has no current transaction log",
+            core.getUpdateHandler().getUpdateLog().getCurrentLogSizeFromStream() > 0);
+      }
+      if (log.isInfoEnabled()) {
+        log.info(
+            "TLOG_PROMOTION beforeStop commit={} followerLogs={}",
+            commitBefore,
+            tlogSnapshot(follower));
+      }
+    }
+
+    try (var replay =
+        LogListener.info("org.apache.solr.cloud.ShardLeaderElectionContext")
+            .substring("Replaying tlog before become new leader")) {
+      try {
+        oldLeaderJetty.stop();
+        waitForState(
+            "TLOG follower was not promoted",
+            name,
+            120,
+            TimeUnit.SECONDS,
+            state ->
+                state != null
+                    && state.getSlice("shard1") != null
+                    && state.getSlice("shard1").getLeader() != null
+                    && state.getSlice("shard1").getLeader().getName().equals(follower.getName())
+                    && state.getSlice("shard1").getLeader().getState() == Replica.State.ACTIVE);
+        assertNotNull(
+            "INCONCLUSIVE: no promotion replay observed", replay.pollMessage(30, TimeUnit.SECONDS));
+        // These reads happen before a new client commit. The leader-election path waits
+        // for its current-log replay before publishing the new leader.
+        try (var promoted = connect(follower)) {
+          for (Mutation write : writes) {
+            var doc = promoted.getById(name, write.target().id());
+            if (write.newVersion() == 0) {
+              assertNull(doc);
+            } else {
+              assertNotNull(doc);
+              assertEquals(
+                  write.newVersion(), ((Number) doc.getFieldValue("_version_")).longValue());
+              assertEquals("frozen", doc.getFieldValue("load_marker_s"));
+            }
+          }
+          // Open a searcher without a hard commit and inspect all fields and versions,
+          // so an RTG response alone is not mistaken for an indexed replay.
+          promoted.commit(name, false, true, true);
+        }
+        verifyEffects(follower, writes, Arm.CONTROL);
+        cluster.getSolrClient().commit(name);
+        verifyEffects(follower, writes, Arm.CONTROL);
+      } finally {
+        if (!oldLeaderJetty.isRunning()) oldLeaderJetty.start();
+      }
+    }
+    cluster.waitForActiveCollection(name, 1, 2);
+    var timeout = new TimeOut(180, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+    while (!committedSegmentIds(follower).equals(committedSegmentIds(leader))
+        || !commitMetadata(follower).equals(commitMetadata(leader))) {
+      assertFalse("INCONCLUSIVE: restarted copy did not converge", timeout.hasTimedOut());
+      timeout.sleep(500);
+    }
+    assertArrayEquals(
+        verifyEffects(follower, writes, Arm.CONTROL), verifyEffects(leader, writes, Arm.CONTROL));
+    CollectionAdminRequest.deleteCollection(name).process(cluster.getSolrClient());
   }
 
   @Test
