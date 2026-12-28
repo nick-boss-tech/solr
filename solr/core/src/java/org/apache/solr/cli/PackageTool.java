@@ -178,7 +178,9 @@ public class PackageTool extends ToolBase {
             cli.getOptionValue(COLLECTION_OPTION),
             cli.hasOption(NO_PROMPT_OPTION));
 
-    executePackage(cli, credentials, command, cmdArgs, packageFlags);
+    if (!executePackage(cli, credentials, command, cmdArgs, packageFlags)) {
+      throw new Exception("Failed to install package " + cmdArgs[0]);
+    }
   }
 
   @SuppressForbidden(
@@ -187,7 +189,7 @@ public class PackageTool extends ToolBase {
               + "there shall be little else information to debug problems. Other SolrCLI tools "
               + "don't print stack traces, hence special treatment is needed here."
               + "Need to turn off logging, and SLF4J doesn't seem to provide for a way.")
-  private void executePackage(
+  private boolean executePackage(
       CommandLine cli,
       String credentials,
       String command,
@@ -209,16 +211,18 @@ public class PackageTool extends ToolBase {
 
       log.info("ZK: {}", zkHost);
 
+      boolean success;
       try (SolrClient solrClient = CLIUtils.getSolrClient(solrUrl, credentials, true)) {
         packageManager = new PackageManager(runtime, solrClient, solrUrl, zkHost);
         try {
           repositoryManager = new RepositoryManager(solrClient, packageManager);
-          handleCommand(command, cmdArgs, packageFlags);
+          success = handleCommand(command, cmdArgs, packageFlags);
         } finally {
           packageManager.close();
         }
       }
       log.info("Finished: {}", command);
+      return success;
 
     } catch (Exception ex) {
       // We need to print this since SolrCLI drops the stack trace in favour
@@ -397,7 +401,7 @@ public class PackageTool extends ToolBase {
     packageManager.uninstall(parsedVersion.first(), parsedVersion.second());
   }
 
-  private void handleCommand(String command, String[] cmdArgs, PackageFlags packageFlags)
+  private boolean handleCommand(String command, String[] cmdArgs, PackageFlags packageFlags)
       throws Exception {
     switch (command) {
       case "add-repo":
@@ -420,8 +424,7 @@ public class PackageTool extends ToolBase {
         }
         break;
       case "install":
-        install(repositoryManager, cmdArgs[0]);
-        break;
+        return install(repositoryManager, cmdArgs[0]);
       case "deploy":
         if (packageFlags.cluster() || packageFlags.collections() != null) {
           deploy(
@@ -451,6 +454,7 @@ public class PackageTool extends ToolBase {
       default:
         throw new RuntimeException("Unrecognized command: " + command);
     }
+    return true;
   }
 
   @Override

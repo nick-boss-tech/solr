@@ -106,11 +106,6 @@ public class PackageToolTest extends SolrCloudTestCase {
     return tool.runTool(SolrCLI.processCommandLineArgs(tool, args));
   }
 
-  /** The diagnostic records the current status from each parser, not a proposed contract. */
-  protected int expectedMissingInstallStatus() {
-    return 0;
-  }
-
   @Test
   public void testInstallStatusForMissingPackageAndControls() throws Exception {
     String solrUrl = cluster.getJettySolrRunner(0).getBaseUrl().toString();
@@ -129,7 +124,11 @@ public class PackageToolTest extends SolrCloudTestCase {
     int missingStatus =
         runTool(
             new String[] {
-              "--solr-url", solrUrl, "install", "missing-status-probe", "--credentials",
+              "--solr-url",
+              solrUrl,
+              "install",
+              "missing-status-probe",
+              "--credentials",
               SecurityJson.USER_PASS
             },
             captured);
@@ -138,13 +137,17 @@ public class PackageToolTest extends SolrCloudTestCase {
         captured.getOutput().contains("Package missing-status-probe not found in any repository"));
     CLIO.out(captured.getOutput());
     CLIO.out("Missing-package install status: " + missingStatus);
-    assertEquals(expectedMissingInstallStatus(), missingStatus);
+    assertEquals(1, missingStatus);
 
     // A known package with an unknown version reaches an exception rather than the false path.
     int unknownVersionStatus =
         runTool(
             new String[] {
-              "--solr-url", solrUrl, "install", "question-answer:0.0.0", "--credentials",
+              "--solr-url",
+              solrUrl,
+              "install",
+              "question-answer:0.0.0",
+              "--credentials",
               SecurityJson.USER_PASS
             },
             new CLITestHelper.TestingRuntime(true));
@@ -154,7 +157,11 @@ public class PackageToolTest extends SolrCloudTestCase {
     // The known fixture must actually be registered, not merely return a successful status.
     run(
         new String[] {
-          "--solr-url", solrUrl, "install", "question-answer:1.0.0", "--credentials",
+          "--solr-url",
+          solrUrl,
+          "install",
+          "question-answer:1.0.0",
+          "--credentials",
           SecurityJson.USER_PASS
         });
     try {
@@ -166,7 +173,11 @@ public class PackageToolTest extends SolrCloudTestCase {
     } finally {
       run(
           new String[] {
-            "--solr-url", solrUrl, "uninstall", "question-answer:1.0.0", "--credentials",
+            "--solr-url",
+            solrUrl,
+            "uninstall",
+            "question-answer:1.0.0",
+            "--credentials",
             SecurityJson.USER_PASS
           });
     }
