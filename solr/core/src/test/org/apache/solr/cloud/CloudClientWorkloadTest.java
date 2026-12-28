@@ -200,11 +200,8 @@ public class CloudClientWorkloadTest extends SolrCloudTestCase {
                       assertEquals(0, update.process(probe.client, NAME).getStatus());
                       sample.writes++;
                     } else if (mode == Mode.OUTAGE) {
-                      var failure =
-                          expectThrows(SolrException.class, () -> query(probe.client, NAME, "0"));
-                      assertEquals(503, failure.code());
-                      assertTrue(failure.getMessage().contains("workload lookup failure"));
-                      sample.refusals++;
+                      // This revision retains the last known collection state on refresh failure.
+                      query(probe.client, NAME, "0");
                     } else {
                       query(probe.client, NAME, "0");
                     }
@@ -267,7 +264,7 @@ public class CloudClientWorkloadTest extends SolrCloudTestCase {
           delta(before.cpu, after.cpu),
           delta(before.allocated, after.allocated),
           delta(before.gc, after.gc));
-      if (mode == Mode.OUTAGE) assertEquals(0, dispatched);
+      if (mode == Mode.OUTAGE) assertTrue("cached state should route requests", dispatched > 0);
     } finally {
       start.countDown();
       pool.shutdownNow();
