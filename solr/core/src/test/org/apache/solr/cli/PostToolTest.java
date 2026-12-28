@@ -17,10 +17,17 @@
 
 package org.apache.solr.cli;
 
+import com.sun.net.httpserver.HttpServer;
 import java.io.BufferedWriter;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.InetSocketAddress;
+import java.net.Proxy;
+import java.net.ProxySelector;
+import java.net.SocketAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -34,6 +41,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.lucene.util.Constants;
 import org.apache.solr.SolrTestCaseJ4;
 import org.apache.solr.client.solrj.SolrRequest;
@@ -464,7 +472,7 @@ public class PostToolTest extends SolrCloudTestCase {
     assertEquals(3, num);
 
     // Without respecting robots.txt
-    postTool.pageFetcher.robotsCache.put("[ff01::114]", List.of());
+    postTool.pageFetcher.robotsCache.replaceAll((key, value) -> List.of());
     postTool.recursive = 5;
     num = postTool.postWebPages(new String[] {"http://[ff01::114]/#removeme"}, 0, null);
     assertEquals(6, num);
@@ -486,6 +494,127 @@ public class PostToolTest extends SolrCloudTestCase {
         "There should be two entries parsed from robots.txt",
         2,
         postTool.pageFetcher.robotsCache.get("[ff01::114]").size());
+  }
+
+  @Test
+  public void testRobotsRequestsAreScopedToOrigin() throws Exception {
+    AtomicInteger deniedRequests = new AtomicInteger();
+    AtomicInteger allowedRequests = new AtomicInteger();
+    AtomicInteger unexpectedRequests = new AtomicInteger();
+    HttpServer denied = robotsServer("Disallow: /blocked\n", deniedRequests);
+    HttpServer allowed = robotsServer("Disallow: /other\n", allowedRequests);
+    HttpServer proxy = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    ProxySelector previous = ProxySelector.getDefault();
+    Thread testThread = Thread.currentThread();
+    try {
+      denied.start();
+      allowed.start();
+      int deniedPort = denied.getAddress().getPort();
+      int allowedPort = allowed.getAddress().getPort();
+      proxy.createContext(
+          "/",
+          exchange -> {
+            URI target = exchange.getRequestURI();
+            int port = target.getPort();
+            if (!"127.0.0.1".equals(target.getHost())
+                || !"/robots.txt".equals(target.getPath())
+                || target.getUserInfo() != null
+                || target.getQuery() != null
+                || (port != deniedPort && port != allowedPort)) {
+              unexpectedRequests.incrementAndGet();
+              exchange.sendResponseHeaders(404, -1);
+            } else {
+              HttpURLConnection conn =
+                  (HttpURLConnection) target.toURL().openConnection(Proxy.NO_PROXY);
+              try (InputStream in = conn.getInputStream()) {
+                byte[] body = in.readAllBytes();
+                exchange.sendResponseHeaders(200, body.length);
+                try (OutputStream out = exchange.getResponseBody()) {
+                  out.write(body);
+                }
+              } finally {
+                conn.disconnect();
+              }
+            }
+            exchange.close();
+          });
+      proxy.start();
+      Proxy localProxy =
+          new Proxy(
+              Proxy.Type.HTTP, new InetSocketAddress("127.0.0.1", proxy.getAddress().getPort()));
+      ProxySelector.setDefault(
+          new ProxySelector() {
+            @Override
+            public List<Proxy> select(URI uri) {
+              if (Thread.currentThread() == testThread && "127.0.0.1".equals(uri.getHost())) {
+                return List.of(localProxy);
+              }
+              return previous.select(uri);
+            }
+
+            @Override
+            public void connectFailed(URI uri, SocketAddress address, IOException error) {
+              previous.connectFailed(uri, address, error);
+            }
+          });
+
+      URL deniedUrl =
+          URI.create("http://user:password@127.0.0.1:" + deniedPort + "/blocked?x=1#fragment")
+              .toURL();
+      URL allowedUrl = URI.create("http://127.0.0.1:" + allowedPort + "/blocked").toURL();
+      URL sameOrigin = URI.create("http://127.0.0.1:" + deniedPort + "/public").toURL();
+      for (boolean deniedFirst : List.of(true, false)) {
+        PostTool tool = new PostTool(new CLITestHelper.TestingRuntime(false));
+        PostTool.PageFetcher fetcher = tool.new PageFetcher();
+        if (deniedFirst) {
+          assertTrue(fetcher.isDisallowedByRobots(deniedUrl));
+          assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
+        } else {
+          assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
+          assertTrue(fetcher.isDisallowedByRobots(deniedUrl));
+        }
+        assertTrue(fetcher.isDisallowedByRobots(deniedUrl));
+        assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
+        assertFalse(fetcher.isDisallowedByRobots(sameOrigin));
+      }
+
+      // Seed cached rules so this check never needs a server on a privileged default port.
+      PostTool defaultsTool = new PostTool(new CLITestHelper.TestingRuntime(false));
+      PostTool.PageFetcher defaults = defaultsTool.new PageFetcher();
+      defaults.robotsCache.put("127.0.0.1", List.of()); // Original implementation control.
+      defaults.robotsCache.put("http://127.0.0.1:80", List.of());
+      defaults.robotsCache.put("https://127.0.0.1:443", List.of("/blocked"));
+      assertFalse(defaults.isDisallowedByRobots(URI.create("http://127.0.0.1/blocked").toURL()));
+      assertFalse(
+          defaults.isDisallowedByRobots(URI.create("http://127.0.0.1:80/blocked").toURL()));
+      assertTrue(defaults.isDisallowedByRobots(URI.create("https://127.0.0.1/blocked").toURL()));
+      assertTrue(
+          defaults.isDisallowedByRobots(URI.create("https://127.0.0.1:443/blocked").toURL()));
+      assertEquals(2, deniedRequests.get());
+      assertEquals(2, allowedRequests.get());
+      assertEquals(0, unexpectedRequests.get());
+    } finally {
+      ProxySelector.setDefault(previous);
+      proxy.stop(0);
+      denied.stop(0);
+      allowed.stop(0);
+    }
+  }
+
+  private static HttpServer robotsServer(String robots, AtomicInteger requests) throws IOException {
+    HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+    server.createContext(
+        "/robots.txt",
+        exchange -> {
+          requests.incrementAndGet();
+          byte[] body = robots.getBytes(StandardCharsets.UTF_8);
+          exchange.sendResponseHeaders(200, body.length);
+          try (OutputStream out = exchange.getResponseBody()) {
+            out.write(body);
+          }
+          exchange.close();
+        });
+    return server;
   }
 
   static class MockPageFetcher extends PostTool.PageFetcher {
@@ -540,9 +669,11 @@ public class PostToolTest extends SolrCloudTestCase {
               Disallow: /disallow # Disallow this path
               Disallow: /nonexistentpath # Disallow this path
               """;
-      this.robotsCache.put(
-          "[ff01::114]",
-          super.parseRobotsTxt(new ByteArrayInputStream(sb.getBytes(StandardCharsets.UTF_8))));
+      List<String> rules =
+          super.parseRobotsTxt(new ByteArrayInputStream(sb.getBytes(StandardCharsets.UTF_8)));
+      // Keep the mock usable both on the original code and on the origin-aware implementation.
+      this.robotsCache.put("[ff01::114]", rules);
+      this.robotsCache.put("http://[ff01::114]:80", rules);
     }
 
     @Override
