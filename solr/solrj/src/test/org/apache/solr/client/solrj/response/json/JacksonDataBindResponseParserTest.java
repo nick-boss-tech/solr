@@ -140,8 +140,7 @@ public class JacksonDataBindResponseParserTest extends SolrTestCase {
                     .get("response");
         assertEquals(expected, collection.creationTimeMillis.toInstant());
 
-        final var segmentParser =
-            new JacksonDataBindResponseParser<>(GetSegmentDataResponse.class);
+        final var segmentParser = new JacksonDataBindResponseParser<>(GetSegmentDataResponse.class);
         final var segmentResponse =
             (GetSegmentDataResponse)
                 segmentParser
