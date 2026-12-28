@@ -20,7 +20,10 @@ import java.io.IOException;
 import java.lang.invoke.MethodHandles;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.Duration;
+import java.util.HashMap;
 import java.util.HexFormat;
+import java.util.Map;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -36,22 +39,27 @@ import org.apache.lucene.index.MergeTrigger;
 import org.apache.lucene.index.SegmentInfos;
 import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.util.Version;
+import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.CoreAdminRequest;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.cloud.MiniSolrCloudCluster;
 import org.apache.solr.cloud.SolrCloudTestCase;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.params.CoreAdminParams;
 import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
+import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.core.DirectoryFactory;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.handler.admin.api.UpgradeCoreIndex;
+import org.apache.solr.index.LatestVersionMergePolicy;
 import org.apache.solr.util.RefCounted;
+import org.apache.solr.util.TimeOut;
 import org.junit.After;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -65,6 +73,8 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
   private static final int WAIT_SECONDS = 90;
   private static final int NEW_DOCS = 50;
+  private static final UpgradeStatusReader STATUS =
+      new UpgradeStatusReader(Duration.ofSeconds(120), Duration.ofSeconds(5));
   private static Path backup;
   private static ExecutorService mergeExecutor;
   private static volatile CountDownLatch selected;
@@ -73,7 +83,13 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
   private static final AtomicBoolean armed = new AtomicBoolean();
   private static final AtomicReference<Throwable> failure = new AtomicReference<>();
   private static final AtomicReference<String> selectedDescription = new AtomicReference<>();
+  private static final AtomicReference<int[]> selectedLiveCounts = new AtomicReference<>();
   private static volatile boolean expectHistoricalMerge;
+  // A restored collection can have several writers with the same scheduler class.
+  // Only the instance obtained from the designated writer may consume the latch.
+  private static volatile MergeScheduler selectedScheduler;
+  private String cleanupCollection;
+  private String cleanupRequestId;
 
   @BeforeClass
   public static void setupCluster() throws Exception {
@@ -85,7 +101,7 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
     PathUtils.copyDirectory(input, backup);
     mergeExecutor =
         ExecutorUtil.newMDCAwareCachedThreadPool(new SolrNamedThreadFactory("pending-merge"));
-    configureCluster(1)
+    configureCluster(2)
         .addConfig("pending-merge", configset("pending-merge-historical"))
         .withSolrXml(
             MiniSolrCloudCluster.DEFAULT_CLOUD_SOLR_XML.replace(
@@ -98,10 +114,20 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
   public void releaseHeldMerge() throws Exception {
     armed.set(false);
     if (release != null) release.countDown();
-    if (finished != null && selected != null && selected.getCount() == 0) {
-      assertTrue("Merge did not terminate", finished.await(WAIT_SECONDS, TimeUnit.SECONDS));
+    try {
+      if (finished != null && selected != null && selected.getCount() == 0) {
+        assertTrue("Merge did not terminate", finished.await(WAIT_SECONDS, TimeUnit.SECONDS));
+      }
+    } finally {
+      try {
+        reconcileSubmittedChildren();
+      } finally {
+        selectedScheduler = null;
+        UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY = UpgradeCoreIndex::new;
+        cleanupCollection = null;
+        cleanupRequestId = null;
+      }
     }
-    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY = UpgradeCoreIndex::new;
   }
 
   @AfterClass
@@ -128,6 +154,474 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
   @Test
   public void testCurrentFormatMergeControl() throws Exception {
     runCurrentFormatControl();
+  }
+
+  @Test
+  public void testCollectionNoPendingMergeControl() throws Exception {
+    String collection = "collection_historical_control";
+    String id = "collection_historical_control_upgrade";
+    CollectionAdminRequest.restoreCollection(collection, "fixture_backup")
+        .setLocation(backup.toUri().toString())
+        .setConfigName("pending-merge")
+        .setNrtReplicas(2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 2);
+    Replica leader = cluster.getZkStateReader().getLeaderRetry(collection, "shard1");
+    var replicas = getCollectionState(collection).getSlice("shard1").getReplicas();
+    assertEquals(2, replicas.size());
+    cluster.getSolrClient().deleteByQuery(collection, "*:* AND -id:old_0000");
+    for (int i = 0; i < NEW_DOCS; i++) {
+      cluster
+          .getSolrClient()
+          .add(
+              collection,
+              sdoc("id", "current_" + i, "load_count_l", 200000 + i, "load_marker_s", "current"));
+    }
+    cluster.getSolrClient().commit(collection);
+    Object oldVersion =
+        cluster.getSolrClient().getById(collection, "current_0").getFieldValue("_version_");
+    assertNotNull(oldVersion);
+    Map<String, MergePolicy> originalPolicies = new HashMap<>();
+    for (Replica replica : replicas) {
+      snapshot(replica, "collection-control-before");
+      originalPolicies.put(replica.getCoreName(), mergePolicy(replica));
+    }
+    AtomicBoolean updated = new AtomicBoolean();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (container, tracker, req, rsp) ->
+            new UpgradeCoreIndex(container, tracker, req, rsp) {
+              @Override
+              protected void beforeReindexPass(SolrCore core, int pass) {
+                if (!core.getName().equals(leader.getCoreName())
+                    || !updated.compareAndSet(false, true)) {
+                  return;
+                }
+                try {
+                  cluster.getSolrClient().deleteById(collection, "current_1");
+                  cluster
+                      .getSolrClient()
+                      .add(
+                          collection,
+                          sdoc(
+                              "id",
+                              "current_0",
+                              "load_count_l",
+                              999999,
+                              "load_marker_s",
+                              "replaced"));
+                  var stale = sdoc("id", "current_0", "load_count_l", 1, "_version_", oldVersion);
+                  SolrException conflict =
+                      expectThrows(
+                          SolrException.class,
+                          () -> cluster.getSolrClient().add(collection, stale));
+                  assertEquals(409, conflict.code());
+                } catch (Exception e) {
+                  throw new IllegalStateException(e);
+                }
+              }
+            };
+    submitCollectionUpgrade(collection, id);
+    try (var observer = UpgradeReplyProbe.newObserver(cluster.getJettySolrRunner(1))) {
+      var result = STATUS.await(observer, id, RequestState.COMPLETED);
+      Map<?, ?> shard = result.onlyShard("shard1");
+      assertEquals("COMPLETE", shard.get("phase"));
+      assertEquals("VALIDATED", shard.get("validation"));
+      assertEquals("COMPLETE", shard.get("cleanup"));
+      var children = UpgradeStatusReader.resultMap(shard.get("children"));
+      for (Replica replica : replicas) {
+        var child = UpgradeStatusReader.resultMap(children.get(replica.getCoreName()));
+        assertEquals("VALIDATED", child.get("state"));
+        assertEquals("RESTORED", child.get("policy"));
+        assertTrue(child.get("id") instanceof String);
+      }
+      if (log.isInfoEnabled()) log.info("PENDING_MERGE collection={} shard={}", id, shard);
+    }
+    assertTrue("expected acknowledged writes during a leader pass", updated.get());
+    cluster.getSolrClient().commit(collection);
+    Map<String, Map<String, Object>> versions = new HashMap<>();
+    for (Replica replica : replicas) {
+      assertSame(originalPolicies.get(replica.getCoreName()), mergePolicy(replica));
+      assertEquals(Boolean.TRUE, request(replica, "checkOnly", "true").get("indexUpgraded"));
+      snapshot(replica, "collection-control-after");
+      versions.put(replica.getCoreName(), assertReplacementAndDeletion(replica));
+    }
+    for (Replica replica : replicas) {
+      CoreAdminRequest.reloadCore(
+          replica.getCoreName(), cluster.getReplicaJetty(replica).getSolrClient());
+    }
+    cluster.waitForActiveCollection(collection, 1, 2);
+    for (Replica replica : replicas) {
+      assertEquals(Boolean.TRUE, request(replica, "checkOnly", "true").get("indexUpgraded"));
+      snapshot(replica, "collection-control-after-reopen");
+      assertEquals(versions.get(replica.getCoreName()), assertReplacementAndDeletion(replica));
+    }
+  }
+
+  private MergePolicy mergePolicy(Replica replica) throws Exception {
+    try (SolrCore core =
+        cluster.getReplicaJetty(replica).getCoreContainer().getCore(replica.getCoreName())) {
+      RefCounted<IndexWriter> writer = core.getSolrCoreState().getIndexWriter(core);
+      try {
+        return writer.get().getConfig().getMergePolicy();
+      } finally {
+        writer.decref();
+      }
+    }
+  }
+
+  @Test
+  public void testCollectionMixedMergeAfterRefusal() throws Exception {
+    runCollectionMixedMerge("refusal");
+  }
+
+  @Test
+  public void testCollectionMixedMergeDuringPass() throws Exception {
+    runCollectionMixedMerge("during");
+  }
+
+  @Test
+  public void testCollectionMixedMergeAfterSuccessDiagnostic() throws Exception {
+    runCollectionMixedMerge("success");
+  }
+
+  @Test
+  public void testCollectionCurrentFormatMergeControl() throws Exception {
+    runCollectionMixedMerge("current");
+  }
+
+  private void runCollectionMixedMerge(String mode) throws Exception {
+    String collection = "collection_historical_" + mode;
+    String id = collection + "_upgrade";
+    selected = new CountDownLatch(1);
+    release = new CountDownLatch(1);
+    finished = new CountDownLatch(1);
+    failure.set(null);
+    selectedDescription.set(null);
+    selectedLiveCounts.set(null);
+    CollectionAdminRequest.restoreCollection(collection, "fixture_backup")
+        .setLocation(backup.toUri().toString())
+        .setConfigName("pending-merge")
+        .setNrtReplicas(2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 2);
+    Replica leader = cluster.getZkStateReader().getLeaderRetry(collection, "shard1");
+    var replicas = getCollectionState(collection).getSlice("shard1").getReplicas();
+    assertEquals(2, replicas.size());
+    cluster.getSolrClient().deleteByQuery(collection, "*:* AND -id:old_0000");
+    for (int i = 0; i < NEW_DOCS; i++) {
+      cluster
+          .getSolrClient()
+          .add(
+              collection,
+              sdoc("id", "current_" + i, "load_count_l", 200000 + i, "load_marker_s", "current"));
+    }
+    cluster.getSolrClient().commit(collection);
+    for (Replica replica : replicas) snapshot(replica, "collection-refusal-before");
+    if (mode.equals("current")) {
+      submitCollectionUpgrade(collection, id + "_prepare");
+      try (var observer = UpgradeReplyProbe.newObserver(cluster.getJettySolrRunner(1))) {
+        STATUS.await(observer, id + "_prepare", RequestState.COMPLETED);
+      }
+      cleanupCollection = null;
+      cleanupRequestId = null;
+      for (Replica replica : replicas) {
+        assertEquals(Boolean.TRUE, request(replica, "checkOnly", "true").get("indexUpgraded"));
+        snapshot(replica, "collection-current-before-selection");
+      }
+    }
+    try (SolrCore core =
+        cluster.getReplicaJetty(leader).getCoreContainer().getCore(leader.getCoreName())) {
+      RefCounted<IndexWriter> reference = core.getSolrCoreState().getIndexWriter(core);
+      try {
+        IndexWriter writer = reference.get();
+        writer.getConfig().setMergePolicy(new LogDocMergePolicy());
+        selectedScheduler = writer.getConfig().getMergeScheduler();
+        assertTrue(selectedScheduler instanceof HeldMergeScheduler);
+        expectHistoricalMerge = !mode.equals("current");
+        armed.set(true);
+        writer.forceMerge(1, false);
+        assertTrue(
+            "Designated writer did not select a mixed merge",
+            selected.await(WAIT_SECONDS, TimeUnit.SECONDS));
+        assertFalse("Selected merge must be registered", writer.getMergingSegments().isEmpty());
+        assertNotNull(selectedDescription.get());
+        int[] live = selectedLiveCounts.get();
+        assertNotNull(live);
+        if (!mode.equals("current")) {
+          assertEquals("selected old live documents", 1, live[0]);
+          assertEquals("selected current live documents", NEW_DOCS, live[1]);
+        } else {
+          assertEquals("current-only merge selected old live documents", 0, live[0]);
+        }
+      } finally {
+        reference.decref();
+      }
+    }
+    if (log.isInfoEnabled()) {
+      log.info(
+          "PENDING_MERGE designated={} selected={}",
+          leader.getCoreName(),
+          selectedDescription.get());
+    }
+    Map<String, MergePolicy> originalPolicies = new HashMap<>();
+    for (Replica replica : replicas)
+      originalPolicies.put(replica.getCoreName(), mergePolicy(replica));
+    Object previous =
+        cluster.getSolrClient().getById(collection, "current_0").getFieldValue("_version_");
+    assertNotNull(previous);
+    cluster.getSolrClient().deleteById(collection, "current_1");
+    cluster
+        .getSolrClient()
+        .add(
+            collection,
+            sdoc("id", "current_0", "load_count_l", 999999, "load_marker_s", "replaced"));
+    SolrException conflict =
+        expectThrows(
+            SolrException.class,
+            () ->
+                cluster
+                    .getSolrClient()
+                    .add(
+                        collection,
+                        sdoc("id", "current_0", "load_count_l", 1, "_version_", previous)));
+    assertEquals(409, conflict.code());
+    AtomicBoolean releasedDuringPass = new AtomicBoolean();
+    if (mode.equals("during")) {
+      UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+          (container, tracker, req, rsp) ->
+              new UpgradeCoreIndex(container, tracker, req, rsp) {
+                @Override
+                protected void beforeReindexPass(SolrCore core, int pass) {
+                  if (!core.getName().equals(leader.getCoreName())
+                      || !releasedDuringPass.compareAndSet(false, true)) return;
+                  release.countDown();
+                  try {
+                    if (!finished.await(WAIT_SECONDS, TimeUnit.SECONDS)) {
+                      throw new IllegalStateException("Selected merge did not finish during pass");
+                    }
+                    if (failure.get() != null) throw new IllegalStateException(failure.get());
+                    snapshot(leader, "collection-during-after-merge-before-pass-resumes");
+                  } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                    throw new IllegalStateException(e);
+                  } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                  }
+                }
+              };
+    }
+    submitCollectionUpgrade(collection, id);
+    String childId = null;
+    try (var observer = UpgradeReplyProbe.newObserver(cluster.getJettySolrRunner(1))) {
+      RequestState state = awaitCollectionTerminal(observer, id);
+      var result = STATUS.await(observer, id, state);
+      var shard = result.onlyShard("shard1");
+      if (log.isInfoEnabled())
+        log.info("PENDING_MERGE collection={} state={} shard={}", id, state, shard);
+      if (mode.equals("refusal")) assertEquals(RequestState.FAILED, state);
+      if (mode.equals("success") || mode.equals("current")) {
+        assertEquals(
+            "INCONCLUSIVE: parent did not succeed while the merge was held",
+            RequestState.COMPLETED,
+            state);
+      }
+      var children = UpgradeStatusReader.resultMap(shard.get("children"));
+      var child = UpgradeStatusReader.resultMap(children.get(leader.getCoreName()));
+      assertTrue(child.get("id") instanceof String);
+      childId = (String) child.get("id");
+      if (state == RequestState.FAILED) {
+        assertEquals("UPGRADE", shard.get("phase"));
+        assertEquals("PENDING", shard.get("validation"));
+        assertEquals("DEFERRED", shard.get("cleanup"));
+        assertTrue(shard.get("policyOwner") instanceof String);
+        assertEquals("UNKNOWN", child.get("state"));
+        assertEquals(leader.getNodeName(), child.get("node"));
+        for (Replica replica : replicas) {
+          assertTrue(mergePolicy(replica) instanceof LatestVersionMergePolicy);
+          var replicaChild = UpgradeStatusReader.resultMap(children.get(replica.getCoreName()));
+          assertEquals("OWNED", replicaChild.get("policy"));
+          if (!replica.getCoreName().equals(leader.getCoreName())) {
+            assertEquals("PENDING", replicaChild.get("state"));
+            assertNull(replicaChild.get("id"));
+          }
+        }
+      } else {
+        assertEquals("VALIDATED", child.get("state"));
+        assertEquals("VALIDATED", shard.get("validation"));
+        assertEquals("COMPLETE", shard.get("cleanup"));
+        for (Replica replica : replicas) {
+          var completedChild = UpgradeStatusReader.resultMap(children.get(replica.getCoreName()));
+          assertEquals("VALIDATED", completedChild.get("state"));
+          assertTrue(completedChild.get("id") instanceof String);
+          assertEquals("RESTORED", completedChild.get("policy"));
+          assertSame(originalPolicies.get(replica.getCoreName()), mergePolicy(replica));
+        }
+        if (mode.equals("success") || mode.equals("current")) {
+          assertEquals("merge must remain held during both successes", 1L, finished.getCount());
+          for (Replica replica : replicas) {
+            assertEquals(Boolean.TRUE, request(replica, "checkOnly", "true").get("indexUpgraded"));
+          }
+        }
+      }
+      if (mode.equals("refusal"))
+        assertEquals("merge must still be held when the parent refuses", 1L, finished.getCount());
+      if (mode.equals("during"))
+        assertTrue("merge must finish during the selected writer's pass", releasedDuringPass.get());
+      if (log.isInfoEnabled()) log.info("PENDING_MERGE collection={} shard={}", id, shard);
+      if (state == RequestState.COMPLETED) childId = null;
+    }
+    release.countDown();
+    assertTrue("Selected merge did not finish", finished.await(WAIT_SECONDS, TimeUnit.SECONDS));
+    assertNull("Selected merge failed", failure.get());
+    if (childId != null) awaitTerminalChild(leader, childId);
+    cluster.getSolrClient().commit(collection);
+    Map<String, Object> checks = new HashMap<>();
+    Map<String, Map<String, Object>> versions = new HashMap<>();
+    for (Replica replica : replicas) {
+      snapshot(replica, "collection-refusal-after-commit");
+      Object checked = request(replica, "checkOnly", "true").get("indexUpgraded");
+      checks.put(replica.getCoreName(), checked);
+      if (log.isInfoEnabled()) {
+        log.info("PENDING_MERGE {} checkOnly={}", replica.getCoreName(), checked);
+      }
+      versions.put(replica.getCoreName(), assertReplacementAndDeletion(replica));
+    }
+    for (Replica replica : replicas) {
+      CoreAdminRequest.reloadCore(
+          replica.getCoreName(), cluster.getReplicaJetty(replica).getSolrClient());
+    }
+    cluster.waitForActiveCollection(collection, 1, 2);
+    for (Replica replica : replicas) {
+      snapshot(replica, "collection-refusal-after-reopen");
+      Object checked = request(replica, "checkOnly", "true").get("indexUpgraded");
+      assertEquals(checks.get(replica.getCoreName()), checked);
+      if (log.isInfoEnabled()) {
+        log.info("PENDING_MERGE {} reopenedCheckOnly={}", replica.getCoreName(), checked);
+      }
+      assertEquals(versions.get(replica.getCoreName()), assertReplacementAndDeletion(replica));
+    }
+    if (mode.equals("success") || mode.equals("current")) {
+      for (Replica replica : replicas) {
+        assertEquals(
+            "A completed upgrade must stay current after the held merge",
+            Boolean.TRUE,
+            checks.get(replica.getCoreName()));
+      }
+    }
+  }
+
+  private void submitCollectionUpgrade(String collection, String id) throws Exception {
+    cleanupCollection = collection;
+    cleanupRequestId = id;
+    ModifiableSolrParams params = new ModifiableSolrParams();
+    params.set("action", "UPGRADEINDEX");
+    params.set("name", collection);
+    params.set("async", id);
+    params.set("acknowledgeCopyFieldRisk", true);
+    cluster
+        .getSolrClient()
+        .request(
+            new GenericSolrRequest(
+                SolrRequest.METHOD.GET,
+                "/admin/collections",
+                SolrRequest.SolrRequestType.ADMIN,
+                params));
+  }
+
+  private void reconcileSubmittedChildren() throws Exception {
+    if (cleanupRequestId == null) return;
+    try (var observer = UpgradeReplyProbe.newObserver(cluster.getJettySolrRunner(1))) {
+      RequestState state = awaitCollectionTerminal(observer, cleanupRequestId);
+      var result = STATUS.await(observer, cleanupRequestId, state);
+      if (state == RequestState.COMPLETED) return;
+      var shard = result.onlyShard("shard1");
+      var children = UpgradeStatusReader.resultMap(shard.get("children"));
+      for (Replica replica :
+          getCollectionState(cleanupCollection).getSlice("shard1").getReplicas()) {
+        var child = UpgradeStatusReader.resultMap(children.get(replica.getCoreName()));
+        if ("UNKNOWN".equals(child.get("state")) || "ACTIVE".equals(child.get("state"))) {
+          assertTrue("Missing accepted child ID", child.get("id") instanceof String);
+          awaitTerminalChild(replica, (String) child.get("id"));
+        }
+      }
+    }
+  }
+
+  private RequestState awaitCollectionTerminal(
+      org.apache.solr.client.solrj.SolrClient observer, String id) throws Exception {
+    var timeout = new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+    while (!timeout.hasTimedOut()) {
+      RequestState state = UpgradeStatusReader.readStatus(observer, id);
+      if (state == RequestState.COMPLETED || state == RequestState.FAILED) return state;
+      assertTrue(state == RequestState.SUBMITTED || state == RequestState.RUNNING);
+      timeout.sleep(250);
+    }
+    throw new AssertionError("No terminal collection status for " + id);
+  }
+
+  private void awaitTerminalChild(Replica replica, String id) throws Exception {
+    var timeout = new TimeOut(120, TimeUnit.SECONDS, TimeSource.NANO_TIME);
+    while (!timeout.hasTimedOut()) {
+      ModifiableSolrParams params = new ModifiableSolrParams();
+      params.set(CoreAdminParams.ACTION, "REQUESTSTATUS");
+      params.set(CoreAdminParams.REQUESTID, id);
+      var response =
+          cluster
+              .getReplicaJetty(replica)
+              .getSolrClient()
+              .request(
+                  new GenericSolrRequest(
+                      SolrRequest.METHOD.GET,
+                      "/admin/cores",
+                      SolrRequest.SolrRequestType.ADMIN,
+                      params));
+      String state = (String) response.get("STATUS");
+      if ("completed".equals(state) || "failed".equals(state)) {
+        if (log.isInfoEnabled()) log.info("PENDING_MERGE child={} terminal={}", id, state);
+        return;
+      }
+      assertEquals("An unavailable child cannot establish termination", "running", state);
+      timeout.sleep(250);
+    }
+    fail("Child did not reach a terminal state: " + id);
+  }
+
+  private Map<String, Object> assertReplacementAndDeletion(Replica replica) throws Exception {
+    try (var client = cluster.getReplicaJetty(replica).newSolrClient(replica.getCoreName())) {
+      var query =
+          params(
+              "q",
+              "*:*",
+              "distrib",
+              "false",
+              "rows",
+              "100",
+              "fl",
+              "id,_version_,load_marker_s,load_count_l");
+      var response = client.query(query);
+      assertEquals(NEW_DOCS, response.getResults().getNumFound());
+      Map<String, Object> versions = new HashMap<>();
+      for (var doc : response.getResults()) {
+        String id = (String) doc.getFieldValue("id");
+        assertNotNull(doc.getFieldValue("_version_"));
+        versions.put(id, doc.getFieldValue("_version_"));
+        if (id.equals("current_0")) {
+          assertEquals("replaced", doc.getFieldValue("load_marker_s"));
+          assertEquals(999999L, ((Number) doc.getFieldValue("load_count_l")).longValue());
+        } else if (id.startsWith("current_")) {
+          int number = Integer.parseInt(id.substring("current_".length()));
+          assertEquals("current", doc.getFieldValue("load_marker_s"));
+          assertEquals(200000L + number, ((Number) doc.getFieldValue("load_count_l")).longValue());
+        }
+      }
+      assertTrue(versions.containsKey("old_0000"));
+      assertTrue(versions.containsKey("current_0"));
+      assertFalse(versions.containsKey("current_1"));
+      for (int i = 2; i < NEW_DOCS; i++) assertTrue(versions.containsKey("current_" + i));
+      if (log.isInfoEnabled())
+        log.info("PENDING_MERGE replica={} versions={}", replica.getCoreName(), versions);
+      return versions;
+    }
   }
 
   private void runHistorical(boolean scheduleMerge, boolean releaseDuringPass) throws Exception {
@@ -168,6 +662,7 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
         try {
           IndexWriter writer = reference.get();
           writer.getConfig().setMergePolicy(new LogDocMergePolicy());
+          selectedScheduler = writer.getConfig().getMergeScheduler();
           expectHistoricalMerge = true;
           armed.set(true);
           writer.forceMerge(1, false);
@@ -297,6 +792,7 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
       try {
         IndexWriter writer = reference.get();
         writer.getConfig().setMergePolicy(new LogDocMergePolicy());
+        selectedScheduler = writer.getConfig().getMergeScheduler();
         expectHistoricalMerge = false;
         armed.set(true);
         writer.forceMerge(1, false);
@@ -399,24 +895,37 @@ public class PendingMergeHistoricalTest extends SolrCloudTestCase {
                         s.info.getMinVersion() != null
                             && s.info.getMinVersion().major == Version.LATEST.major);
         boolean hold =
-            (expectHistoricalMerge ? old && current : !old && current && task.segments.size() >= 2)
+            this == selectedScheduler
+                && (expectHistoricalMerge
+                    ? old && current
+                    : !old && current && task.segments.size() >= 2)
                 && armed.compareAndSet(true, false);
         mergeExecutor.execute(
             () -> {
               if (hold) {
+                int[] live = new int[2];
+                for (var segment : task.segments) {
+                  boolean isOld =
+                      segment.info.getMinVersion() == null
+                          || segment.info.getMinVersion().major < Version.LATEST.major;
+                  live[isOld ? 0 : 1] += segment.info.maxDoc() - segment.getDelCount();
+                }
+                selectedLiveCounts.set(live);
                 selectedDescription.set(
                     task.segments.stream()
                         .map(
                             s ->
                                 HexFormat.of().formatHex(s.info.getId())
                                     + ":"
-                                    + s.info.getMinVersion())
+                                    + s.info.getMinVersion()
+                                    + ":live="
+                                    + (s.info.maxDoc() - s.getDelCount()))
                         .toList()
                         .toString());
                 selected.countDown();
               }
               try {
-                if (hold && !release.await(WAIT_SECONDS, TimeUnit.SECONDS)) {
+                if (hold && !release.await(300, TimeUnit.SECONDS)) {
                   failure.compareAndSet(
                       null, new IOException("Timed out waiting for merge release"));
                 }

@@ -49,6 +49,7 @@ import org.apache.lucene.index.SegmentInfos;
 import org.apache.lucene.index.SegmentReader;
 import org.apache.lucene.store.Directory;
 import org.apache.lucene.store.IOContext;
+import org.apache.lucene.util.BytesRef;
 import org.apache.lucene.util.Version;
 import org.apache.solr.client.api.model.GetClusterCommandStatusResponse.CommandStatus.RequestState;
 import org.apache.solr.client.solrj.RemoteSolrException;
@@ -81,6 +82,7 @@ import org.apache.solr.request.SolrQueryRequestBase;
 import org.apache.solr.search.SolrIndexSearcher;
 import org.apache.solr.update.AddUpdateCommand;
 import org.apache.solr.update.CommitUpdateCommand;
+import org.apache.solr.update.UpdateLog;
 import org.apache.solr.util.RefCounted;
 import org.apache.solr.util.TimeOut;
 import org.eclipse.jetty.client.StringRequestContent;
@@ -443,6 +445,63 @@ public class UpgradeCoreIndexCloudTest extends SolrCloudTestCase {
       assertEquals(OVERWRITTEN_VALUE, inPlaceFieldValue(replica, "3"));
       assertEquals(Boolean.TRUE, upgradeIndex(replica, "checkOnly", "true").get("indexUpgraded"));
     }
+  }
+
+  /** A separate synthetic control: the historical fixture's count field has no DocValues. */
+  @Test
+  public void testCollectionUpgradePreservesWitnessedInPlaceUpdate() throws Exception {
+    String collection = "collection_witnessed_inplace";
+    createCollectionWithOldSegments(collection, 2, 0);
+    Replica leader = leader(collection);
+    AtomicBoolean updated = new AtomicBoolean();
+    UpgradeCoreIndexOp.UPGRADE_CORE_INDEX_FACTORY =
+        (container, tracker, req, rsp) ->
+            new UpgradeCoreIndex(container, tracker, req, rsp) {
+              @Override
+              protected void beforeReindexPass(SolrCore core, int pass) {
+                if (!core.getName().equals(leader.getCoreName())
+                    || !updated.compareAndSet(false, true)) return;
+                try {
+                  long before =
+                      ((Number)
+                              cluster
+                                  .getSolrClient()
+                                  .getById(collection, UPDATED_DOC_ID)
+                                  .getFieldValue("_version_"))
+                          .longValue();
+                  incrementInPlace(collection);
+                  for (Replica replica : replicas(collection)) {
+                    try (SolrCore copy =
+                        cluster
+                            .getReplicaJetty(replica)
+                            .getCoreContainer()
+                            .getCore(replica.getCoreName())) {
+                      var entry =
+                          (List<?>)
+                              copy.getUpdateHandler()
+                                  .getUpdateLog()
+                                  .lookup(new BytesRef(UPDATED_DOC_ID));
+                      assertNotNull(replica.getCoreName(), entry);
+                      assertEquals(
+                          replica.getCoreName(),
+                          UpdateLog.UPDATE_INPLACE,
+                          (int) entry.get(UpdateLog.FLAGS_IDX) & UpdateLog.OPERATION_MASK);
+                      assertEquals(
+                          before, ((Number) entry.get(UpdateLog.PREV_VERSION_IDX)).longValue());
+                    }
+                  }
+                } catch (Exception e) {
+                  throw new IllegalStateException(e);
+                }
+              }
+            };
+    String id = "collection_upgrade_witnessed_inplace";
+    submitCollectionUpgrade(collection, id);
+    assertV1Outcome(id, RequestState.COMPLETED);
+    assertTrue("the witnessed update must run during the leader's pass", updated.get());
+    cluster.getSolrClient().commit(collection);
+    assertInPlaceUpdatePreserved(collection);
+    assertAllReplicasUpgraded(collection);
   }
 
   @Test
