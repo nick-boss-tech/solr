@@ -50,7 +50,7 @@ public class MessageBodyReaders {
    * @see CachingDelegatingMessageBodyReader
    */
   @Provider
-  @Consumes(MediaType.WILDCARD)
+  @Consumes({MediaType.APPLICATION_JSON, "application/*", "text/*"})
   public static class CachingJsonMessageBodyReader extends CachingDelegatingMessageBodyReader
       implements MessageBodyReader<Object> {
     @Override
