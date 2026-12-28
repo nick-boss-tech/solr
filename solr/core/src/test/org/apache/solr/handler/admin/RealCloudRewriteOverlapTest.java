@@ -64,6 +64,7 @@ import org.apache.solr.common.params.ModifiableSolrParams;
 import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
+import org.apache.solr.common.util.SuppressForbidden;
 import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.core.DirectoryFactory;
 import org.apache.solr.core.SolrCore;
@@ -306,17 +307,7 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
             "Follower's committed segments did not match the leader", timeout.hasTimedOut());
         timeout.sleep(500);
       }
-      long followerDownloadedBytes = -1;
-      org.apache.logging.log4j.core.LogEvent downloadEvent;
-      while ((downloadEvent = downloads.getQueue().poll()) != null) {
-        String coreName = downloadEvent.getContextData().getValue("core");
-        if (!follower.getCoreName().equals(coreName)) continue;
-        var match =
-            java.util.regex.Pattern.compile("Bytes downloaded: ([0-9]+),")
-                .matcher(downloadEvent.getMessage().getFormattedMessage());
-        assertTrue("Cannot parse follower download observation", match.find());
-        followerDownloadedBytes = Math.max(followerDownloadedBytes, Long.parseLong(match.group(1)));
-      }
+      long followerDownloadedBytes = followerDownloadedBytes(downloads, follower);
       Set<String> afterSegments = committedSegmentIds(follower);
       assertTrue(
           "INCONCLUSIVE: no positive follower-specific download observed",
@@ -386,6 +377,22 @@ public class RealCloudRewriteOverlapTest extends SolrCloudTestCase {
       }
       return result;
     }
+  }
+
+  @SuppressForbidden(reason = "Inspect logging context to attribute replica downloads")
+  private static long followerDownloadedBytes(LogListener downloads, Replica follower) {
+    long result = -1;
+    org.apache.logging.log4j.core.LogEvent event;
+    while ((event = downloads.getQueue().poll()) != null) {
+      String coreName = event.getContextData().getValue("core");
+      if (!follower.getCoreName().equals(coreName)) continue;
+      var match =
+          java.util.regex.Pattern.compile("Bytes downloaded: ([0-9]+),")
+              .matcher(event.getMessage().getFormattedMessage());
+      assertTrue("Cannot parse follower download observation", match.find());
+      result = Math.max(result, Long.parseLong(match.group(1)));
+    }
+    return result;
   }
 
   private static String tlogSnapshot(Replica replica) throws IOException {
