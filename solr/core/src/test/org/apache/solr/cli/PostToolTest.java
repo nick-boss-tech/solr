@@ -17,13 +17,10 @@
 
 package org.apache.solr.cli;
 
-import com.sun.net.httpserver.HttpServer;
 import java.io.BufferedWriter;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
-import java.net.InetSocketAddress;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -49,6 +46,10 @@ import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.util.EnvUtils;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.util.SecurityJson;
+import org.eclipse.jetty.server.Server;
+import org.eclipse.jetty.server.ServerConnector;
+import org.eclipse.jetty.server.handler.ResourceHandler;
+import org.eclipse.jetty.util.resource.PathResourceFactory;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -507,13 +508,13 @@ public class PostToolTest extends SolrCloudTestCase {
     AtomicInteger allowedRequests = new AtomicInteger();
     AtomicInteger unexpectedRequests = new AtomicInteger();
     List<String> requestedTargets = new ArrayList<>();
-    HttpServer denied = robotsServer("Disallow: /blocked\n", deniedRequests);
-    HttpServer allowed = robotsServer("Disallow: /other\n", allowedRequests);
+    Server denied = robotsServer("Disallow: /blocked\n");
+    Server allowed = robotsServer("Disallow: /other\n");
     try {
       denied.start();
       allowed.start();
-      int deniedPort = denied.getAddress().getPort();
-      int allowedPort = allowed.getAddress().getPort();
+      int deniedPort = ((ServerConnector) denied.getConnectors()[0]).getLocalPort();
+      int allowedPort = ((ServerConnector) allowed.getConnectors()[0]).getLocalPort();
       URL deniedUrl =
           URI.create("http://user:password@127.0.0.1:" + deniedPort + "/blocked?x=1#fragment")
               .toURL();
@@ -534,7 +535,9 @@ public class PostToolTest extends SolrCloudTestCase {
                 unexpectedRequests.incrementAndGet();
                 throw new IOException("Blocked an unexpected robots target");
               }
-              return target.openStream();
+              InputStream stream = target.openStream();
+              (port == deniedPort ? deniedRequests : allowedRequests).incrementAndGet();
+              return stream;
             }
           };
       if (deniedFirst) {
@@ -565,24 +568,25 @@ public class PostToolTest extends SolrCloudTestCase {
       assertEquals(1, allowedRequests.get());
       assertEquals(0, unexpectedRequests.get());
     } finally {
-      denied.stop(0);
-      allowed.stop(0);
+      try {
+        denied.stop();
+      } finally {
+        allowed.stop();
+      }
     }
   }
 
-  private static HttpServer robotsServer(String robots, AtomicInteger requests) throws IOException {
-    HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
-    server.createContext(
-        "/robots.txt",
-        exchange -> {
-          requests.incrementAndGet();
-          byte[] body = robots.getBytes(StandardCharsets.UTF_8);
-          exchange.sendResponseHeaders(200, body.length);
-          try (OutputStream out = exchange.getResponseBody()) {
-            out.write(body);
-          }
-          exchange.close();
-        });
+  private static Server robotsServer(String robots) throws IOException {
+    Path directory = createTempDir();
+    Files.writeString(directory.resolve("robots.txt"), robots, StandardCharsets.UTF_8);
+    Server server = new Server();
+    ServerConnector connector = new ServerConnector(server);
+    connector.setHost("127.0.0.1");
+    connector.setPort(0);
+    server.addConnector(connector);
+    ResourceHandler handler = new ResourceHandler();
+    handler.setBaseResource(new PathResourceFactory().newResource(directory.toString()));
+    server.setHandler(handler);
     return server;
   }
 
