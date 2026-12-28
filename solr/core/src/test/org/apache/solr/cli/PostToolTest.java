@@ -36,6 +36,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -497,10 +498,20 @@ public class PostToolTest extends SolrCloudTestCase {
   }
 
   @Test
-  public void testRobotsRequestsAreScopedToOrigin() throws Exception {
+  public void testRobotsDeniedOriginFirst() throws Exception {
+    checkRobotsOrigins(true);
+  }
+
+  @Test
+  public void testRobotsAllowedOriginFirst() throws Exception {
+    checkRobotsOrigins(false);
+  }
+
+  private void checkRobotsOrigins(boolean deniedFirst) throws Exception {
     AtomicInteger deniedRequests = new AtomicInteger();
     AtomicInteger allowedRequests = new AtomicInteger();
     AtomicInteger unexpectedRequests = new AtomicInteger();
+    List<String> requestedTargets = Collections.synchronizedList(new ArrayList<>());
     HttpServer denied = robotsServer("Disallow: /blocked\n", deniedRequests);
     HttpServer allowed = robotsServer("Disallow: /other\n", allowedRequests);
     HttpServer proxy = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
@@ -515,6 +526,7 @@ public class PostToolTest extends SolrCloudTestCase {
           "/",
           exchange -> {
             URI target = exchange.getRequestURI();
+            requestedTargets.add(target.toString());
             int port = target.getPort();
             if (!"127.0.0.1".equals(target.getHost())
                 || !"/robots.txt".equals(target.getPath())
@@ -563,20 +575,20 @@ public class PostToolTest extends SolrCloudTestCase {
               .toURL();
       URL allowedUrl = URI.create("http://127.0.0.1:" + allowedPort + "/blocked").toURL();
       URL sameOrigin = URI.create("http://127.0.0.1:" + deniedPort + "/public").toURL();
-      for (boolean deniedFirst : List.of(true, false)) {
-        PostTool tool = new PostTool(new CLITestHelper.TestingRuntime(false));
-        PostTool.PageFetcher fetcher = tool.new PageFetcher();
-        if (deniedFirst) {
-          assertTrue(fetcher.isDisallowedByRobots(deniedUrl));
-          assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
-        } else {
-          assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
-          assertTrue(fetcher.isDisallowedByRobots(deniedUrl));
-        }
-        assertTrue(fetcher.isDisallowedByRobots(deniedUrl));
+      PostTool tool = new PostTool(new CLITestHelper.TestingRuntime(false));
+      PostTool.PageFetcher fetcher = tool.new PageFetcher();
+      if (deniedFirst) {
+        boolean deniedResult = fetcher.isDisallowedByRobots(deniedUrl);
+        assertTrue("Expected denial; robots targets: " + requestedTargets, deniedResult);
         assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
-        assertFalse(fetcher.isDisallowedByRobots(sameOrigin));
+      } else {
+        assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
+        boolean deniedResult = fetcher.isDisallowedByRobots(deniedUrl);
+        assertTrue("Expected denial; robots targets: " + requestedTargets, deniedResult);
       }
+      assertTrue(fetcher.isDisallowedByRobots(deniedUrl));
+      assertFalse(fetcher.isDisallowedByRobots(allowedUrl));
+      assertFalse(fetcher.isDisallowedByRobots(sameOrigin));
 
       // Seed cached rules so this check never needs a server on a privileged default port.
       PostTool defaultsTool = new PostTool(new CLITestHelper.TestingRuntime(false));
@@ -590,8 +602,8 @@ public class PostToolTest extends SolrCloudTestCase {
       assertTrue(defaults.isDisallowedByRobots(URI.create("https://127.0.0.1/blocked").toURL()));
       assertTrue(
           defaults.isDisallowedByRobots(URI.create("https://127.0.0.1:443/blocked").toURL()));
-      assertEquals(2, deniedRequests.get());
-      assertEquals(2, allowedRequests.get());
+      assertEquals(1, deniedRequests.get());
+      assertEquals(1, allowedRequests.get());
       assertEquals(0, unexpectedRequests.get());
     } finally {
       ProxySelector.setDefault(previous);
