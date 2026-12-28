@@ -522,8 +522,7 @@ public class PostToolTest extends SolrCloudTestCase {
       PostTool tool = new PostTool(new CLITestHelper.TestingRuntime(false));
       PostTool.PageFetcher fetcher =
           tool.new PageFetcher() {
-            // No @Override so these tests still compile when the original production file is
-            // restored.
+            @Override
             InputStream openRobotsTxt(URL target) throws IOException {
               requestedTargets.add(target.toString());
               int port = target.getPort();
