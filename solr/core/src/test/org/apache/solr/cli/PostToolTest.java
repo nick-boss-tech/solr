@@ -597,8 +597,7 @@ public class PostToolTest extends SolrCloudTestCase {
       defaults.robotsCache.put("http://127.0.0.1:80", List.of());
       defaults.robotsCache.put("https://127.0.0.1:443", List.of("/blocked"));
       assertFalse(defaults.isDisallowedByRobots(URI.create("http://127.0.0.1/blocked").toURL()));
-      assertFalse(
-          defaults.isDisallowedByRobots(URI.create("http://127.0.0.1:80/blocked").toURL()));
+      assertFalse(defaults.isDisallowedByRobots(URI.create("http://127.0.0.1:80/blocked").toURL()));
       assertTrue(defaults.isDisallowedByRobots(URI.create("https://127.0.0.1/blocked").toURL()));
       assertTrue(
           defaults.isDisallowedByRobots(URI.create("https://127.0.0.1:443/blocked").toURL()));
