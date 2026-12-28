@@ -21,6 +21,7 @@ import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
@@ -49,6 +50,7 @@ import org.apache.solr.common.util.Utils;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.eclipse.jetty.client.HttpClient;
+import org.eclipse.jetty.client.StringRequestContent;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -125,6 +127,31 @@ public class V2ApiIntegrationTest extends SolrCloudTestCase {
             new XMLResponseParser(), new JavaBinResponseParser(), new JsonMapResponseParser())) {
       final var exception = testException(parser, 400, "/collections", "{\"name\":");
       assertThat(exception.getMessage(), containsString("Invalid request body:"));
+    }
+  }
+
+  @Test
+  public void testMalformedJsonRequestBodyWithAlternateMediaTypes() throws Exception {
+    for (String mediaType : List.of("application/json", "text/json", "application/vnd.solr+json")) {
+      for (String payload :
+          List.of("{\"name\":", "{\"name\":\"probe\",\"replicationFactor\":\"abc\"}")) {
+        final var response =
+            getRawClient()
+                .newRequest(getListCollectionsUrl())
+                .method("POST")
+                .body(new StringRequestContent(mediaType, payload, StandardCharsets.UTF_8))
+                .send();
+        assertEquals(mediaType + " " + payload, 400, response.getStatus());
+        assertThat(response.getContentAsString(), containsString("Invalid request body:"));
+      }
+      final var response =
+          getRawClient()
+              .newRequest(getListCollectionsUrl())
+              .method("POST")
+              .body(new StringRequestContent(mediaType, "{}", StandardCharsets.UTF_8))
+              .send();
+      assertEquals(mediaType, 400, response.getStatus());
+      assertThat(response.getContentAsString(), not(containsString("Invalid request body:")));
     }
   }
 

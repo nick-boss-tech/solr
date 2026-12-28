@@ -50,13 +50,18 @@ public class MessageBodyReaders {
    * @see CachingDelegatingMessageBodyReader
    */
   @Provider
-  @Consumes(MediaType.APPLICATION_JSON)
+  @Consumes(MediaType.WILDCARD)
   public static class CachingJsonMessageBodyReader extends CachingDelegatingMessageBodyReader
       implements MessageBodyReader<Object> {
     @Override
     public MessageBodyReader<Object> getDelegate() {
       return new JacksonJsonProvider(SolrJacksonMapper.getObjectMapper())
           .configure(JsonParser.Feature.ALLOW_COMMENTS, true);
+    }
+
+    @Override
+    protected boolean shouldCache(MediaType mediaType) {
+      return mediaType != null && MediaType.APPLICATION_JSON_TYPE.isCompatible(mediaType);
     }
 
     @Override
@@ -118,6 +123,10 @@ public class MessageBodyReaders {
 
     public abstract MessageBodyReader<Object> getDelegate();
 
+    protected boolean shouldCache(MediaType mediaType) {
+      return true;
+    }
+
     @Override
     public boolean isReadable(
         Class<?> type, Type genericType, Annotation[] annotations, MediaType mediaType) {
@@ -136,7 +145,7 @@ public class MessageBodyReaders {
       final ContainerRequestContext requestContext = getRequestContext();
       final Object object =
           delegate.readFrom(type, genericType, annotations, mediaType, httpHeaders, entityStream);
-      if (requestContext != null) {
+      if (requestContext != null && shouldCache(mediaType)) {
         requestContext.setProperty(DESERIALIZED_REQUEST_BODY_KEY, object);
       }
       return object;

@@ -19,7 +19,10 @@ package org.apache.solr.jersey;
 
 import static org.apache.solr.jersey.MessageBodyReaders.CachingDelegatingMessageBodyReader.DESERIALIZED_REQUEST_BODY_KEY;
 import static org.apache.solr.jersey.RequestContextKeys.SOLR_QUERY_RESPONSE;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -164,6 +167,42 @@ public class PostRequestLoggingFilterTest extends SolrTestCaseJ4 {
             readJsonBody(CreateCollectionRequestBody.class, "{\"name\":\"test\"}", context);
     assertEquals("test", body.name);
     verify(context).setProperty(DESERIALIZED_REQUEST_BODY_KEY, body);
+  }
+
+  @Test
+  public void testAlternateJsonMediaTypesDoNotCacheBodies() throws Exception {
+    for (String mediaType : List.of("text/json", "application/vnd.solr+json")) {
+      final var context = mock(ContainerRequestContext.class);
+      final var reader = new MessageBodyReaders.CachingJsonMessageBodyReader();
+      reader.serviceLocator = mock(ServiceLocator.class);
+      when(reader.serviceLocator.getService(ContainerRequestContext.class)).thenReturn(context);
+      @SuppressWarnings("unchecked")
+      final var type = (Class<Object>) (Class<?>) CreateCollectionRequestBody.class;
+      final var body =
+          (CreateCollectionRequestBody)
+              reader.readFrom(
+                  type,
+                  type,
+                  new Annotation[0],
+                  MediaType.valueOf(mediaType),
+                  new MultivaluedHashMap<>(),
+                  new ByteArrayInputStream("{\"name\":\"test\"}".getBytes(StandardCharsets.UTF_8)));
+      assertEquals("test", body.name);
+      verify(context, never()).setProperty(eq(DESERIALIZED_REQUEST_BODY_KEY), any());
+    }
+  }
+
+  @Test
+  public void testJsonReaderDoesNotAcceptOtherFormats() {
+    final var reader = new MessageBodyReaders.CachingJsonMessageBodyReader();
+    for (String mediaType : List.of("application/xml", "application/octet-stream")) {
+      assertFalse(
+          reader.isReadable(
+              CreateCollectionRequestBody.class,
+              CreateCollectionRequestBody.class,
+              new Annotation[0],
+              MediaType.valueOf(mediaType)));
+    }
   }
 
   @Test
