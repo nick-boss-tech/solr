@@ -173,7 +173,8 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
       version.setBasicAuthCredentials("editor", PASSWORD);
       assertEquals(
           403,
-          expectThrows(RemoteSolrException.class, () -> version.process(client, collection)).code());
+          expectThrows(RemoteSolrException.class, () -> version.process(client, collection))
+              .code());
     } finally {
       var delete = CollectionAdminRequest.deleteCollection(collection);
       delete.setBasicAuthCredentials("admin", PASSWORD);
