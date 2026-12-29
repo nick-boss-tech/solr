@@ -81,7 +81,8 @@ public class SolrRequestAuthorizer implements ContainerRequestFilter {
     final PermissionNameProvider handler =
         request -> resourceInfo.getResourceMethod().getAnnotation(PermissionName.class).value();
     final AuthorizationContext coreContext =
-        (AuthorizationContext) requestContext.getProperty(RequestContextKeys.CORE_AUTHORIZATION_CONTEXT);
+        (AuthorizationContext)
+            requestContext.getProperty(RequestContextKeys.CORE_AUTHORIZATION_CONTEXT);
     if (coreContext != null) {
       final AuthorizationContext matchedCoreContext =
           new HttpServletAuthorizationContext(servletRequest) {
@@ -111,9 +112,11 @@ public class SolrRequestAuthorizer implements ContainerRequestFilter {
             }
           };
       AuthorizationUtils.AuthorizationFailure failure =
-          AuthorizationUtils.authorize(servletRequest, servletResponse, coreContainer, matchedCoreContext);
+          AuthorizationUtils.authorize(
+              servletRequest, servletResponse, coreContainer, matchedCoreContext);
       if (failure != null) {
-        requestContext.abortWith(Response.status(failure.statusCode()).entity(failure.message()).build());
+        requestContext.abortWith(
+            Response.status(failure.statusCode()).entity(failure.message()).build());
         return;
       }
     }

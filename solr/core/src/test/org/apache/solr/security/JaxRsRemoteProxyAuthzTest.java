@@ -57,7 +57,9 @@ public class JaxRsRemoteProxyAuthzTest extends SolrCloudTestCase {
                     Map.of("name", "read", "role", "reader"),
                     Map.of("name", "all", "role", "admin")),
                 "user-role",
-                Map.of("admin", "admin", "monitor", "monitor", "reader", "reader", "editor", "editor")));
+                Map.of(
+                    "admin", "admin", "monitor", "monitor", "reader", "reader", "editor",
+                    "editor")));
     configureCluster(2)
         .addConfig("conf", configset("cloud-minimal"))
         .withSecurityJson(Utils.toJSONString(security))
@@ -98,13 +100,17 @@ public class JaxRsRemoteProxyAuthzTest extends SolrCloudTestCase {
   public void testProxiedConfigPropertyAuthorization() throws Exception {
     var node = cluster.getJettySolrRunner(1);
     assertTrue(node.getCoreContainer().getAllCoreNames().isEmpty());
-    String path = "/collections/" + COLLECTION + "/config/properties/updateHandler.autoCommit.maxDocs";
+    String path =
+        "/collections/" + COLLECTION + "/config/properties/updateHandler.autoCommit.maxDocs";
     for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
       var builder = new V2Request.Builder(path).withMethod(method);
       if (method == SolrRequest.METHOD.PUT) builder.withPayload(Map.of("value", 100));
       var denied = builder.build();
       denied.setBasicAuthCredentials("monitor", PASSWORD);
-      assertEquals(403, expectThrows(RemoteSolrException.class, () -> denied.process(node.getSolrClient())).code());
+      assertEquals(
+          403,
+          expectThrows(RemoteSolrException.class, () -> denied.process(node.getSolrClient()))
+              .code());
       var allowed = builder.build();
       allowed.setBasicAuthCredentials("editor", PASSWORD);
       assertNotNull(allowed.process(node.getSolrClient()));
