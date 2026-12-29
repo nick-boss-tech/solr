@@ -32,6 +32,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.solr.common.SolrDocument;
@@ -46,6 +47,7 @@ public class ExportQueueProbeTest extends ExportToolTest {
   private enum Mode {
     HEALTHY,
     SLOW,
+    PRODUCER_ERROR,
     DOCUMENT_TIMEOUT,
     END_TIMEOUT
   }
@@ -102,6 +104,21 @@ public class ExportQueueProbeTest extends ExportToolTest {
       assertTrue("worker executors still running", tool.executorsStopped);
       CLIO.out("CONTROL " + mode + " status=0 expected=10 emitted=10 reported=10");
     }
+  }
+
+  @Test(timeout = 90000)
+  public void testProducerErrorReturnsFailure() throws Exception {
+    Path output = createTempDir().resolve("producer-error.jsonl");
+    QueueProbeTool tool =
+        new QueueProbeTool(new CLITestHelper.TestingRuntime(true), Mode.PRODUCER_ERROR);
+    int status = runProbe(args(output, "*:*"), tool);
+    assertTrue(
+        "producer Error was not delivered", tool.queue.errorObserved.await(10, TimeUnit.SECONDS));
+    assertTrue(tool.queue.workerError.get() instanceof AssertionError);
+    assertEquals("An abnormal producer exit must fail the export", 1, status);
+    assertEquals(1, tool.reportedReceived);
+    assertEquals(1, ids(output).size());
+    assertTrue("worker executors still running", tool.executorsStopped);
   }
 
   @Test(timeout = 90000)
@@ -163,6 +180,10 @@ public class ExportQueueProbeTest extends ExportToolTest {
     final SolrDocument end;
     final CountDownLatch release;
     final CountDownLatch endRejected;
+    final Mode mode;
+    final CountDownLatch errorObserved = new CountDownLatch(1);
+    final AtomicReference<Throwable> workerError = new AtomicReference<>();
+    final AtomicBoolean errorInjected = new AtomicBoolean();
     final AtomicInteger documentRejects = new AtomicInteger();
     final AtomicInteger endRejects = new AtomicInteger();
     final AtomicInteger acceptedDocuments = new AtomicInteger();
@@ -170,18 +191,31 @@ public class ExportQueueProbeTest extends ExportToolTest {
     volatile long documentWaitMillis;
     volatile long endWaitMillis;
 
-    ObservedQueue(SolrDocument end, CountDownLatch release, CountDownLatch endRejected) {
+    ObservedQueue(SolrDocument end, CountDownLatch release, CountDownLatch endRejected, Mode mode) {
       super(1); // Diagnostic seam: production uses 1000 entries; timeout remains the real ten
       // seconds.
       this.end = end;
       this.release = release;
       this.endRejected = endRejected;
+      this.mode = mode;
     }
 
     @Override
     @SuppressWarnings("ReferenceEquality") // The end marker is a unique sentinel.
     public boolean offer(SolrDocument doc, long timeout, TimeUnit unit)
         throws InterruptedException {
+      if (mode == Mode.PRODUCER_ERROR
+          && doc != end
+          && acceptedDocuments.get() == 1
+          && errorInjected.compareAndSet(false, true)) {
+        Thread.currentThread()
+            .setUncaughtExceptionHandler(
+                (thread, error) -> {
+                  workerError.set(error);
+                  errorObserved.countDown();
+                });
+        throw new AssertionError("injected producer failure");
+      }
       long start = System.nanoTime();
       boolean accepted = super.offer(doc, timeout, unit);
       long elapsed = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
@@ -257,7 +291,7 @@ public class ExportQueueProbeTest extends ExportToolTest {
             }
           };
       endMarker = info.EOFDOC;
-      queue = new ObservedQueue(endMarker, release, endRejected);
+      queue = new ObservedQueue(endMarker, release, endRejected, mode);
       info.queue = queue;
       info.query = params.query();
       info.setOutFormat(params.output(), params.format(), params.compress());

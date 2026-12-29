@@ -686,12 +686,17 @@ public class ExportTool extends ToolBase {
             (s, coreHandler) ->
                 producerThreadpool.execute(
                     () -> {
+                      boolean completed = false;
                       try {
                         coreHandler.exportDocsFromCore();
+                        completed = true;
                       } catch (Exception e) {
                         producerFailed = true;
                         runtime.println("Error exporting docs from : " + s);
                       } finally {
+                        // A producer may also terminate with an Error, which must continue to
+                        // propagate on its worker thread but cannot count as a successful export.
+                        if (!completed) producerFailed = true;
                         producerLatch.countDown();
                       }
                     }));
