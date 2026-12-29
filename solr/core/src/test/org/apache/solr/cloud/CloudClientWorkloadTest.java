@@ -60,6 +60,9 @@ public class CloudClientWorkloadTest extends SolrCloudTestCase {
 
   @BeforeClass
   public static void setupWorkload() throws Exception {
+    if (Boolean.getBoolean("solr.diagnostic.expectAsync")) {
+      AsyncDiagnosticLogControlTest.verifyServerLogging();
+    }
     configureCluster(2).addConfig("conf", TEST_COLL1_CONF()).configure();
     CollectionAdminRequest.createCollection(NAME, "conf", 2, 1)
         .withProperty("config", "solrconfig-tlog.xml")

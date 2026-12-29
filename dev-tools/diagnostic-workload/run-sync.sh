@@ -16,7 +16,7 @@ fi
 checkout="$(git rev-parse --show-toplevel)" || exit 3
 case "$root/" in "$checkout/"*) echo 'Job root must be outside checkout' >&2; exit 4;; esac
 if [[ "$(git rev-parse HEAD)" != "$expected" ]] || [[ -n "$(git status --porcelain)" ]] ||
-   [[ "$(git rev-parse HEAD:solr/core/src/test/org/apache/solr/cloud/CloudClientWorkloadTest.java)" != c68d3cfccd7af813ae8b2b9f9f4cd6a52f1bbb9f ]]; then
+   [[ "$(git rev-parse HEAD:solr/core/src/test/org/apache/solr/cloud/CloudClientWorkloadTest.java)" != 4a693ecba603bea21b2ec9e4a6e8e954b1910d95 ]]; then
   echo 'Unexpected source head, fixture or worktree state' >&2
   exit 5
 fi

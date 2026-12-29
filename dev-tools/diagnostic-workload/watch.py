@@ -25,6 +25,18 @@ log('watcher started; 12-second interval; ambiguous workers are not sampled')
 consecutive_close_waits = 0
 last_worker = None
 while not (leg / 'workload.done').exists():
+    async_log = leg / 'logs' / 'solr.log'
+    if async_log.is_file() and not (leg / 'suspected-stall.txt').exists():
+        try:
+            with async_log.open('rb') as stream:
+                stream.seek(0, os.SEEK_END)
+                stream.seek(max(0, stream.tell() - 131072))
+                if b'Pool did not terminate; interrupting its tasks.' in stream.read():
+                    name = datetime.datetime.now(datetime.timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
+                    (leg / 'suspected-stall.txt').write_text(name + ' timeout warning observed\n', encoding='utf-8')
+                    log('suspected stall: timeout warning observed; preserving further samples')
+        except OSError as exc:
+            log('log scan error=' + type(exc).__name__)
     workers = []
     for proc in Path('/proc').iterdir():
         if not proc.name.isdigit():
