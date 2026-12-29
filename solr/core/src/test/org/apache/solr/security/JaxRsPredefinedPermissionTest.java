@@ -19,6 +19,8 @@ package org.apache.solr.security;
 import java.util.List;
 import java.util.Map;
 import org.apache.solr.client.solrj.RemoteSolrException;
+import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.LoggingApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
@@ -41,7 +43,7 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                 "class",
                 "solr.BasicAuthPlugin",
                 "credentials",
-                Map.of("admin", hash, "monitor", hash, "reader", hash, "collreader", hash)),
+                Map.of("admin", hash, "monitor", hash, "reader", hash, "collreader", hash, "editor", hash)),
             "authorization",
             Map.of(
                 "class",
@@ -49,6 +51,7 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                 "permissions",
                 List.of(
                     Map.of("name", "config-read", "role", "monitor"),
+                    Map.of("name", "config-edit", "role", "editor"),
                     Map.of("name", "collection-admin-read", "role", "collreader"),
                     Map.of("name", "all", "role", "admin")),
                 "user-role",
@@ -60,8 +63,13 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                     "reader",
                     "reader",
                     "collreader",
-                    "collreader")));
-    configureCluster(1).withSecurityJson(Utils.toJSONString(security)).configure();
+                    "collreader",
+                    "editor",
+                    "editor")));
+    configureCluster(1)
+        .addConfig("conf", configset("cloud-minimal"))
+        .withSecurityJson(Utils.toJSONString(security))
+        .configure();
   }
 
   private static void listLoggers(String user) throws Exception {
@@ -103,6 +111,37 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
       final var allowed = new V2Request.Builder(path).GET().build();
       allowed.setBasicAuthCredentials("collreader", PASSWORD);
       assertNotNull(path, allowed.process(cluster.getJettySolrRunner(0).getSolrClient()));
+    }
+  }
+
+  @Test
+  public void testCommonPropertyEditPermissions() throws Exception {
+    String collection = "config_permissions";
+    var client = cluster.getJettySolrRunner(0).getSolrClient();
+    var create = CollectionAdminRequest.createCollection(collection, "conf", 1, 1);
+    create.setBasicAuthCredentials("admin", PASSWORD);
+    create.process(client);
+    cluster.waitForActiveCollection(collection, 1, 1);
+    try {
+      String path = "/collections/" + collection + "/config/properties/updateHandler.autoCommit.maxDocs";
+      for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+        var builder = new V2Request.Builder(path).withMethod(method);
+        if (method == SolrRequest.METHOD.PUT) builder.withPayload(Map.of("value", 100));
+        var forbidden = builder.build();
+        forbidden.setBasicAuthCredentials("monitor", PASSWORD);
+        assertEquals(403, expectThrows(RemoteSolrException.class, () -> forbidden.process(client)).code());
+      }
+      var set = new V2Request.Builder(path).withMethod(SolrRequest.METHOD.PUT)
+          .withPayload(Map.of("value", 100)).build();
+      set.setBasicAuthCredentials("editor", PASSWORD);
+      assertNotNull(set.process(client));
+      var unset = new V2Request.Builder(path).withMethod(SolrRequest.METHOD.DELETE).build();
+      unset.setBasicAuthCredentials("editor", PASSWORD);
+      assertNotNull(unset.process(client));
+    } finally {
+      var delete = CollectionAdminRequest.deleteCollection(collection);
+      delete.setBasicAuthCredentials("admin", PASSWORD);
+      delete.process(client);
     }
   }
 }

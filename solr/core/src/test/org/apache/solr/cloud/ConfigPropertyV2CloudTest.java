@@ -1,0 +1,97 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.solr.cloud;
+
+import java.util.List;
+import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.V2Request;
+import org.apache.solr.client.solrj.response.json.JsonMapResponseParser;
+import org.apache.solr.common.cloud.Replica;
+import org.apache.solr.embedded.JettySolrRunner;
+import org.junit.After;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+/** HTTP coverage for config property edits through a non-hosting node and concurrent writes. */
+public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
+  @BeforeClass
+  public static void setupCluster() throws Exception {
+    configureCluster(2).addConfig("conf", configset("cloud-minimal")).configure();
+  }
+
+  @After
+  public void cleanupCollections() throws Exception {
+    cluster.deleteAllCollections();
+  }
+
+  @Test
+  public void testProxyAndConcurrentUpdates() throws Exception {
+    String collection = "properties_proxy";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    Replica replica = getCollectionState(collection).getSlice("shard1").getReplicas().iterator().next();
+    JettySolrRunner host = null;
+    JettySolrRunner proxy = null;
+    for (JettySolrRunner node : cluster.getJettySolrRunners()) {
+      if (node.getNodeName().equals(replica.getNodeName())) host = node;
+      else proxy = node;
+    }
+    assertNotNull(host);
+    assertNotNull(proxy);
+    SolrClient hostingClient = host.getSolrClient();
+    SolrClient proxyClient = proxy.getSolrClient();
+    String prefix = "/collections/" + collection + "/config/properties/";
+    CountDownLatch start = new CountDownLatch(1);
+    ExecutorService executor = Executors.newFixedThreadPool(2);
+    try {
+      Future<?> first = executor.submit(() -> {
+        start.await();
+        new V2Request.Builder(prefix + "updateHandler.autoCommit.maxDocs")
+            .PUT().withPayload(Map.of("value", 100)).build().process(proxyClient);
+        return null;
+      });
+      Future<?> second = executor.submit(() -> {
+        start.await();
+        new V2Request.Builder(prefix + "updateHandler.autoCommit.maxTime")
+            .PUT().withPayload(Map.of("value", 12000)).build().process(hostingClient);
+        return null;
+      });
+      start.countDown();
+      first.get(90, TimeUnit.SECONDS);
+      second.get(90, TimeUnit.SECONDS);
+    } finally {
+      executor.shutdownNow();
+      assertTrue(executor.awaitTermination(30, TimeUnit.SECONDS));
+    }
+    var overlay = new V2Request.Builder("/collections/" + collection + "/config/overlay")
+        .GET().withResponseParser(new JsonMapResponseParser()).build().process(proxyClient);
+    assertEquals(100, ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
+    assertEquals(12000, ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxTime")).intValue());
+    for (String name : List.of("maxDocs", "maxTime")) {
+      new V2Request.Builder(prefix + "updateHandler.autoCommit." + name)
+          .DELETE().build().process(proxyClient);
+    }
+  }
+}

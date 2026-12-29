@@ -173,6 +173,16 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(
         "100", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
 
+    ContentResponse replace =
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":101}"))
+            .send();
+    assertEquals(replace.getContentAsString(), 200, replace.getStatus());
+    assertEquals(
+        "101", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+
     ContentResponse invalid =
         v2.getHttpClient()
             .newRequest(base + property)
@@ -181,7 +191,7 @@ public class TestSolrConfigHandler extends RestTestBase {
             .send();
     assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
     assertEquals(
-        "100", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+        "101", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
 
     ContentResponse missing =
         v2.getHttpClient()
@@ -204,11 +214,33 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(unset.getContentAsString(), 200, unset.getStatus());
     assertNull(
         getRespMap(v2, "/config/overlay")._get("overlay/props/updateHandler/autoCommit/maxDocs"));
+    ContentResponse repeatedUnset =
+        v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
+    assertEquals(repeatedUnset.getContentAsString(), 200, repeatedUnset.getStatus());
 
     // The original command-bundle route remains usable after a resource write.
     runConfigCommand(v2, "/config", "{'set-property':{'updateHandler.autoCommit.maxDocs':200}}");
     assertEquals(
         "200", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+  }
+
+  @SuppressWarnings("unchecked")
+  public void testV2CommonPropertyExplicitNull() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String property = "/config/properties/updateHandler.autoCommit.maxDocs";
+    ContentResponse response =
+        v2.getHttpClient().newRequest(base + property).method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":null}")).send();
+    assertEquals(response.getContentAsString(), 200, response.getStatus());
+    Map<String, Object> root = (Map<String, Object>) Utils.fromJSONString(v2.query("/config/overlay"));
+    Map<String, Object> overlay = (Map<String, Object>) root.get("overlay");
+    Map<String, Object> props = (Map<String, Object>) overlay.get("props");
+    Map<String, Object> updateHandler = (Map<String, Object>) props.get("updateHandler");
+    Map<String, Object> autoCommit = (Map<String, Object>) updateHandler.get("autoCommit");
+    assertTrue(autoCommit.containsKey("maxDocs"));
+    assertNull(autoCommit.get("maxDocs"));
+    assertEquals(200, v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send().getStatus());
   }
 
   public void testUserProp() throws Exception {
