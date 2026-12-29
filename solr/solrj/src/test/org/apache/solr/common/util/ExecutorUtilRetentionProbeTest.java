@@ -25,7 +25,6 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.apache.solr.SolrTestCase;
@@ -84,9 +83,7 @@ public class ExecutorUtilRetentionProbeTest extends SolrTestCase {
       assertTrue("worker started", started.await(10, TimeUnit.SECONDS));
       executor.shutdown();
       try (LogListener listener =
-          LogListener.warn(ExecutorUtil.class)
-              .substring("THREAD DUMP:")
-              .setQueue(new LinkedBlockingQueue<>())) {
+          LogListener.warn(ExecutorUtil.class).substring("THREAD DUMP:")) {
         expectThrows(ExecutorUtil.ExecutorTerminationTimeoutException.class,
             () -> ExecutorUtil.awaitTermination(executor, 100, TimeUnit.MILLISECONDS));
         List<String> events = new ArrayList<>();

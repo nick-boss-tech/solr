@@ -25,7 +25,6 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
@@ -90,9 +89,7 @@ public class ExecutorUtilTest extends SolrTestCase {
           w.awaitWorkerInteruptedAtLeastOnce());
       RuntimeException timeout;
       try (LogListener warnLog =
-          LogListener.warn(ExecutorUtil.class)
-              .substring("THREAD DUMP")
-              .setQueue(new LinkedBlockingQueue<>())) {
+          LogListener.warn(ExecutorUtil.class).substring("THREAD DUMP")) {
         timeout =
             assertThrows(
                 ExecutorTerminationTimeoutException.class,
