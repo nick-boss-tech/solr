@@ -43,7 +43,17 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                 "class",
                 "solr.BasicAuthPlugin",
                 "credentials",
-                Map.of("admin", hash, "monitor", hash, "reader", hash, "collreader", hash, "editor", hash)),
+                Map.of(
+                    "admin",
+                    hash,
+                    "monitor",
+                    hash,
+                    "reader",
+                    hash,
+                    "collreader",
+                    hash,
+                    "editor",
+                    hash)),
             "authorization",
             Map.of(
                 "class",
@@ -123,16 +133,21 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
     create.process(client);
     cluster.waitForActiveCollection(collection, 1, 1);
     try {
-      String path = "/collections/" + collection + "/config/properties/updateHandler.autoCommit.maxDocs";
+      String path =
+          "/collections/" + collection + "/config/properties/updateHandler.autoCommit.maxDocs";
       for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
         var builder = new V2Request.Builder(path).withMethod(method);
         if (method == SolrRequest.METHOD.PUT) builder.withPayload(Map.of("value", 100));
         var forbidden = builder.build();
         forbidden.setBasicAuthCredentials("monitor", PASSWORD);
-        assertEquals(403, expectThrows(RemoteSolrException.class, () -> forbidden.process(client)).code());
+        assertEquals(
+            403, expectThrows(RemoteSolrException.class, () -> forbidden.process(client)).code());
       }
-      var set = new V2Request.Builder(path).withMethod(SolrRequest.METHOD.PUT)
-          .withPayload(Map.of("value", 100)).build();
+      var set =
+          new V2Request.Builder(path)
+              .withMethod(SolrRequest.METHOD.PUT)
+              .withPayload(Map.of("value", 100))
+              .build();
       set.setBasicAuthCredentials("editor", PASSWORD);
       assertNotNull(set.process(client));
       var unset = new V2Request.Builder(path).withMethod(SolrRequest.METHOD.DELETE).build();

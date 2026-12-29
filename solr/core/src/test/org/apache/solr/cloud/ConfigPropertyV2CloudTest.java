@@ -51,7 +51,8 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
         .process(cluster.getSolrClient());
     cluster.waitForActiveCollection(collection, 1, 1);
-    Replica replica = getCollectionState(collection).getSlice("shard1").getReplicas().iterator().next();
+    Replica replica =
+        getCollectionState(collection).getSlice("shard1").getReplicas().iterator().next();
     JettySolrRunner host = null;
     JettySolrRunner proxy = null;
     for (JettySolrRunner node : cluster.getJettySolrRunners()) {
@@ -66,18 +67,28 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
     CountDownLatch start = new CountDownLatch(1);
     ExecutorService executor = Executors.newFixedThreadPool(2);
     try {
-      Future<?> first = executor.submit(() -> {
-        start.await();
-        new V2Request.Builder(prefix + "updateHandler.autoCommit.maxDocs")
-            .PUT().withPayload(Map.of("value", 100)).build().process(proxyClient);
-        return null;
-      });
-      Future<?> second = executor.submit(() -> {
-        start.await();
-        new V2Request.Builder(prefix + "updateHandler.autoCommit.maxTime")
-            .PUT().withPayload(Map.of("value", 12000)).build().process(hostingClient);
-        return null;
-      });
+      Future<?> first =
+          executor.submit(
+              () -> {
+                start.await();
+                new V2Request.Builder(prefix + "updateHandler.autoCommit.maxDocs")
+                    .PUT()
+                    .withPayload(Map.of("value", 100))
+                    .build()
+                    .process(proxyClient);
+                return null;
+              });
+      Future<?> second =
+          executor.submit(
+              () -> {
+                start.await();
+                new V2Request.Builder(prefix + "updateHandler.autoCommit.maxTime")
+                    .PUT()
+                    .withPayload(Map.of("value", 12000))
+                    .build()
+                    .process(hostingClient);
+                return null;
+              });
       start.countDown();
       first.get(90, TimeUnit.SECONDS);
       second.get(90, TimeUnit.SECONDS);
@@ -85,13 +96,22 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
       executor.shutdownNow();
       assertTrue(executor.awaitTermination(30, TimeUnit.SECONDS));
     }
-    var overlay = new V2Request.Builder("/collections/" + collection + "/config/overlay")
-        .GET().withResponseParser(new JsonMapResponseParser()).build().process(proxyClient);
-    assertEquals(100, ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
-    assertEquals(12000, ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxTime")).intValue());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(proxyClient);
+    assertEquals(
+        100, ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
+    assertEquals(
+        12000,
+        ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxTime")).intValue());
     for (String name : List.of("maxDocs", "maxTime")) {
       new V2Request.Builder(prefix + "updateHandler.autoCommit." + name)
-          .DELETE().build().process(proxyClient);
+          .DELETE()
+          .build()
+          .process(proxyClient);
     }
   }
 
@@ -101,16 +121,29 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
     CollectionAdminRequest.createCollection(collection, "conf", 1, 2)
         .process(cluster.getSolrClient());
     cluster.waitForActiveCollection(collection, 1, 2);
-    String property = "/collections/" + collection + "/config/properties/updateHandler.autoCommit.maxDocs";
-    new V2Request.Builder(property).PUT().withPayload(Map.of("value", 321)).build()
+    String property =
+        "/collections/" + collection + "/config/properties/updateHandler.autoCommit.maxDocs";
+    new V2Request.Builder(property)
+        .PUT()
+        .withPayload(Map.of("value", 321))
+        .build()
         .process(cluster.getJettySolrRunner(0).getSolrClient());
     for (Replica replica : getCollectionState(collection).getSlice("shard1").getReplicas()) {
       JettySolrRunner node = cluster.getReplicaJetty(replica);
-      var overlay = new V2Request.Builder("/cores/" + replica.getCoreName() + "/config/overlay")
-          .GET().withResponseParser(new JsonMapResponseParser()).build().process(node.getSolrClient());
-      assertEquals(replica.toString(), 321,
+      var overlay =
+          new V2Request.Builder("/cores/" + replica.getCoreName() + "/config/overlay")
+              .GET()
+              .withResponseParser(new JsonMapResponseParser())
+              .build()
+              .process(node.getSolrClient());
+      assertEquals(
+          replica.toString(),
+          321,
           ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
     }
-    new V2Request.Builder(property).DELETE().build().process(cluster.getJettySolrRunner(0).getSolrClient());
+    new V2Request.Builder(property)
+        .DELETE()
+        .build()
+        .process(cluster.getJettySolrRunner(0).getSolrClient());
   }
 }

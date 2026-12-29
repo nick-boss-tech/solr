@@ -91,7 +91,8 @@ public class TestConfigSetImmutable extends RestTestBase {
             .method(HttpMethod.PUT)
             .body(new StringRequestContent("application/json", "{\"value\":100}"))
             .send();
-    ContentResponse unsetResponse = v2.getHttpClient().newRequest(url).method(HttpMethod.DELETE).send();
+    ContentResponse unsetResponse =
+        v2.getHttpClient().newRequest(url).method(HttpMethod.DELETE).send();
     assertEquals(setResponse.getContentAsString(), 403, setResponse.getStatus());
     assertEquals(unsetResponse.getContentAsString(), 403, unsetResponse.getStatus());
     assertTrue(setResponse.getContentAsString().contains("immutable"));

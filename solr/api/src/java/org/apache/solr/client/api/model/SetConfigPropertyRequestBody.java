@@ -23,7 +23,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
 /** Value to write to an editable configuration property. */
 public class SetConfigPropertyRequestBody {
   @JsonProperty(required = true)
-  @Schema(description = "Value of the editable property", requiredMode = Schema.RequiredMode.REQUIRED)
+  @Schema(
+      description = "Value of the editable property",
+      requiredMode = Schema.RequiredMode.REQUIRED)
   public Object value;
 
   private boolean valueProvided;

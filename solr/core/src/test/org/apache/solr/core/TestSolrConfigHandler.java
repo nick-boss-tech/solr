@@ -171,7 +171,9 @@ public class TestSolrConfigHandler extends RestTestBase {
             .send();
     assertEquals(set.getContentAsString(), 200, set.getStatus());
     assertEquals(
-        "100", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+        "100",
+        getRespMap(v2, "/config/overlay")
+            ._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
 
     ContentResponse replace =
         v2.getHttpClient()
@@ -181,7 +183,9 @@ public class TestSolrConfigHandler extends RestTestBase {
             .send();
     assertEquals(replace.getContentAsString(), 200, replace.getStatus());
     assertEquals(
-        "101", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+        "101",
+        getRespMap(v2, "/config/overlay")
+            ._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
 
     ContentResponse invalid =
         v2.getHttpClient()
@@ -191,7 +195,9 @@ public class TestSolrConfigHandler extends RestTestBase {
             .send();
     assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
     assertEquals(
-        "101", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+        "101",
+        getRespMap(v2, "/config/overlay")
+            ._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
 
     ContentResponse missing =
         v2.getHttpClient()
@@ -221,7 +227,9 @@ public class TestSolrConfigHandler extends RestTestBase {
     // The original command-bundle route remains usable after a resource write.
     runConfigCommand(v2, "/config", "{'set-property':{'updateHandler.autoCommit.maxDocs':200}}");
     assertEquals(
-        "200", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+        "200",
+        getRespMap(v2, "/config/overlay")
+            ._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
   }
 
   @SuppressWarnings("unchecked")
@@ -230,13 +238,21 @@ public class TestSolrConfigHandler extends RestTestBase {
     RestTestHarness v2 = restTestHarness.newWithUrl(base);
     String property = "/config/properties/updateHandler.autoCommit.maxDocs";
     ContentResponse response =
-        v2.getHttpClient().newRequest(base + property).method(HttpMethod.PUT)
-            .body(new StringRequestContent("application/json", "{\"value\":null}")).send();
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":null}"))
+            .send();
     assertEquals(response.getContentAsString(), 200, response.getStatus());
     Map<String, Object> root;
     try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
-      root = (Map<String, Object>) Utils.fromJSONString(
-          Files.readString(core.getResourceLoader().getConfigPath().resolve(ConfigOverlay.RESOURCE_NAME)));
+      root =
+          (Map<String, Object>)
+              Utils.fromJSONString(
+                  Files.readString(
+                      core.getResourceLoader()
+                          .getConfigPath()
+                          .resolve(ConfigOverlay.RESOURCE_NAME)));
     }
     Map<String, Object> props = (Map<String, Object>) root.get("props");
     Map<String, Object> updateHandler = (Map<String, Object>) props.get("updateHandler");
@@ -246,11 +262,22 @@ public class TestSolrConfigHandler extends RestTestBase {
     RestTestHarness v1 = restTestHarness.newWithUrl(getBaseUrl() + "/" + DEFAULT_TEST_CORENAME);
     runConfigCommand(v1, "/config", "{'set-property':{'updateHandler.autoCommit.maxDocs':null}}");
     try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
-      Map<String, Object> legacy = (Map<String, Object>) Utils.fromJSONString(
-          Files.readString(core.getResourceLoader().getConfigPath().resolve(ConfigOverlay.RESOURCE_NAME)));
+      Map<String, Object> legacy =
+          (Map<String, Object>)
+              Utils.fromJSONString(
+                  Files.readString(
+                      core.getResourceLoader()
+                          .getConfigPath()
+                          .resolve(ConfigOverlay.RESOURCE_NAME)));
       assertEquals(root.get("props"), legacy.get("props"));
     }
-    assertEquals(200, v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send().getStatus());
+    assertEquals(
+        200,
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.DELETE)
+            .send()
+            .getStatus());
   }
 
   public void testUserProp() throws Exception {

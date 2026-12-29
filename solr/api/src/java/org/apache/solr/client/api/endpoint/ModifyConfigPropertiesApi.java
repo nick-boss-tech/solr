@@ -33,13 +33,18 @@ import org.apache.solr.client.api.util.StoreApiParameters;
 public interface ModifyConfigPropertiesApi {
   @PUT
   @StoreApiParameters
-  @Operation(summary = "Set an editable config property", tags = {"config"})
+  @Operation(
+      summary = "Set an editable config property",
+      tags = {"config"})
   SolrJerseyResponse setProperty(
-      @PathParam("propertyName") String propertyName, @RequestBody SetConfigPropertyRequestBody body)
+      @PathParam("propertyName") String propertyName,
+      @RequestBody SetConfigPropertyRequestBody body)
       throws Exception;
 
   @DELETE
   @StoreApiParameters
-  @Operation(summary = "Unset an editable config property", tags = {"config"})
+  @Operation(
+      summary = "Unset an editable config property",
+      tags = {"config"})
   SolrJerseyResponse unsetProperty(@PathParam("propertyName") String propertyName) throws Exception;
 }
