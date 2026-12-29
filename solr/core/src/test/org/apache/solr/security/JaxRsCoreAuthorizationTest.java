@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import org.apache.commons.io.file.PathUtils;
@@ -55,8 +56,7 @@ public class JaxRsCoreAuthorizationTest extends SolrCloudTestCase {
     String hash = Sha256AuthenticationProvider.getSaltedHashedValue(PASSWORD);
     Map<String, Object> security =
         Map.of(
-            "auditlogging",
-                Map.of("class", AuditRecorder.class.getName(), "async", false),
+            "auditlogging", Map.of("class", AuditRecorder.class.getName(), "async", false),
             "authentication",
                 Map.of(
                     "class",
@@ -150,11 +150,7 @@ public class JaxRsCoreAuthorizationTest extends SolrCloudTestCase {
       AuditRecorder.EVENTS.clear();
       ContentResponse response =
           request(
-              "/api/collections/" + collection + "/config/overlay",
-              "reader",
-              "GET",
-              null,
-              null);
+              "/api/collections/" + collection + "/config/overlay", "reader", "GET", null, null);
       String cacheControl = response.getHeaders().get(HttpHeader.CACHE_CONTROL);
       List<AuditEvent> events =
           AuditRecorder.EVENTS.stream()
@@ -163,6 +159,7 @@ public class JaxRsCoreAuthorizationTest extends SolrCloudTestCase {
       cacheControls.add(cacheControl);
       deniedEvents.addAll(events);
       System.out.printf(
+          Locale.ROOT,
           "DENIAL_CONTROL %s status=%d cache=%s events=%s%n",
           collection,
           response.getStatus(),
