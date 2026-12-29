@@ -33,7 +33,9 @@ import org.apache.solr.client.api.util.StoreApiParameters;
 public interface ModifyConfigUserPropertiesApi {
   @PUT
   @StoreApiParameters
-  @Operation(summary = "Set a user-defined config property", tags = {"config"})
+  @Operation(
+      summary = "Set a user-defined config property",
+      tags = {"config"})
   SolrJerseyResponse setUserProperty(
       @PathParam("propertyName") String propertyName,
       @RequestBody(description = "Value to set for the property", required = true)
@@ -42,7 +44,9 @@ public interface ModifyConfigUserPropertiesApi {
 
   @DELETE
   @StoreApiParameters
-  @Operation(summary = "Unset a user-defined config property", tags = {"config"})
+  @Operation(
+      summary = "Unset a user-defined config property",
+      tags = {"config"})
   SolrJerseyResponse unsetUserProperty(@PathParam("propertyName") String propertyName)
       throws Exception;
 }

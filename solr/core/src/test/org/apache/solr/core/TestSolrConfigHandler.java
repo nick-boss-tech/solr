@@ -290,8 +290,7 @@ public class TestSolrConfigHandler extends RestTestBase {
           v2.getHttpClient()
               .newRequest(base + property)
               .method(HttpMethod.PUT)
-              .body(
-                  new StringRequestContent("application/json", "{\"value\":\"" + value + "\"}"))
+              .body(new StringRequestContent("application/json", "{\"value\":\"" + value + "\"}"))
               .send();
       assertEquals(response.getContentAsString(), 200, response.getStatus());
       assertEquals(
