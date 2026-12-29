@@ -19,6 +19,7 @@ package org.apache.solr.cli;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
@@ -146,7 +147,7 @@ public class ExportQueueProbeTest extends ExportToolTest {
     final AtomicInteger documentRejects = new AtomicInteger();
     final AtomicInteger endRejects = new AtomicInteger();
     final AtomicInteger acceptedDocuments = new AtomicInteger();
-    final Set<String> rejectedIds = java.util.Collections.synchronizedSet(new HashSet<>());
+    final Set<String> rejectedIds = Collections.synchronizedSet(new HashSet<>());
     volatile long documentWaitMillis;
     volatile long endWaitMillis;
 
@@ -159,6 +160,7 @@ public class ExportQueueProbeTest extends ExportToolTest {
     }
 
     @Override
+    @SuppressWarnings("ReferenceEquality") // The end marker is a unique sentinel.
     public boolean offer(SolrDocument doc, long timeout, TimeUnit unit)
         throws InterruptedException {
       long start = System.nanoTime();
