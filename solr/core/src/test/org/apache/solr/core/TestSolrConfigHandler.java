@@ -47,6 +47,9 @@ import org.apache.solr.search.SolrCache;
 import org.apache.solr.util.RestTestBase;
 import org.apache.solr.util.RestTestHarness;
 import org.apache.solr.util.TimeOut;
+import org.eclipse.jetty.client.ContentResponse;
+import org.eclipse.jetty.client.StringRequestContent;
+import org.eclipse.jetty.http.HttpMethod;
 import org.junit.After;
 import org.junit.Before;
 import org.noggit.JSONParser;
@@ -153,6 +156,59 @@ public class TestSolrConfigHandler extends RestTestBase {
     m = getRespMap(harness, "/config/overlay");
     assertNull(m._get("overlay/props/updateHandler/autoCommit/maxDocs"));
     assertEquals("10", m._getStr("overlay/props/updateHandler/autoCommit/maxTime"));
+  }
+
+  public void testV2CommonPropertyWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String property = "/config/properties/updateHandler.autoCommit.maxDocs";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+
+    ContentResponse set =
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":100}"))
+            .send();
+    assertEquals(set.getContentAsString(), 200, set.getStatus());
+    assertEquals(
+        "100", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":\"bad\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    assertEquals(
+        "100", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
+
+    ContentResponse missing =
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{}"))
+            .send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+
+    ContentResponse forbiddenProperty =
+        v2.getHttpClient()
+            .newRequest(base + "/config/properties/not.editable")
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":1}"))
+            .send();
+    assertEquals(forbiddenProperty.getContentAsString(), 400, forbiddenProperty.getStatus());
+
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+    assertNull(
+        getRespMap(v2, "/config/overlay")._get("overlay/props/updateHandler/autoCommit/maxDocs"));
+
+    // The original command-bundle route remains usable after a resource write.
+    runConfigCommand(v2, "/config", "{'set-property':{'updateHandler.autoCommit.maxDocs':200}}");
+    assertEquals(
+        "200", getRespMap(v2, "/config/overlay")._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
   }
 
   public void testUserProp() throws Exception {

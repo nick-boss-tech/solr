@@ -27,6 +27,10 @@ import org.apache.solr.client.solrj.response.XMLResponseParser;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.util.RestTestBase;
+import org.apache.solr.util.RestTestHarness;
+import org.eclipse.jetty.client.ContentResponse;
+import org.eclipse.jetty.client.StringRequestContent;
+import org.eclipse.jetty.http.HttpMethod;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -74,6 +78,24 @@ public class TestConfigSetImmutable extends RestTestBase {
     Map<?, ?> map = (Map<?, ?>) Utils.fromJSONString(response);
     assertNotNull(map.get("error"));
     assertTrue(map.get("error").toString().contains("immutable"));
+  }
+
+  @Test
+  public void testV2CommonPropertyWritesImmutable() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String url = base + "/config/properties/updateHandler.autoCommit.maxDocs";
+    ContentResponse setResponse =
+        v2.getHttpClient()
+            .newRequest(url)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":100}"))
+            .send();
+    ContentResponse unsetResponse = v2.getHttpClient().newRequest(url).method(HttpMethod.DELETE).send();
+    assertEquals(setResponse.getContentAsString(), 403, setResponse.getStatus());
+    assertEquals(unsetResponse.getContentAsString(), 403, unsetResponse.getStatus());
+    assertTrue(setResponse.getContentAsString().contains("immutable"));
+    assertTrue(unsetResponse.getContentAsString().contains("immutable"));
   }
 
   @Test

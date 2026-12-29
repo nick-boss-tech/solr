@@ -84,6 +84,7 @@ import org.apache.solr.core.SolrResourceLoader;
 import org.apache.solr.handler.admin.api.GetConfig;
 import org.apache.solr.handler.admin.api.GetParamSets;
 import org.apache.solr.handler.admin.api.ModifyConfigComponentAPI;
+import org.apache.solr.handler.admin.api.ModifyConfigProperties;
 import org.apache.solr.handler.admin.api.ModifyParamSetAPI;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.request.SolrQueryRequest;
@@ -156,6 +157,33 @@ public class SolrConfigHandler extends RequestHandlerBase
   @Override
   public void inform(SolrCore core) {
     isImmutableConfigSet = getImmutable(core);
+  }
+
+  /** Apply overlay commands with the same edit guards and conflict retry as the config API. */
+  public void processOverlayCommands(List<CommandOperation> ops, SolrQueryRequest req)
+      throws IOException {
+    if (!configEditingEnabled || isImmutableConfigSet) {
+      final String reason =
+          !configEditingEnabled
+              ? "due to " + CONFIG_EDITING_ENABLED_ARG + " setting"
+              : "because ConfigSet is marked immutable";
+      throw new SolrException(
+          SolrException.ErrorCode.FORBIDDEN, " solrconfig editing is not enabled " + reason);
+    }
+    Command command = new Command(req, new SolrQueryResponse(), SolrRequest.METHOD.POST.name());
+    for (; ; ) {
+      List<CommandOperation> copies = new ArrayList<>(ops.size());
+      for (CommandOperation op : ops) copies.add(op.getCopy());
+      try {
+        ConfigOverlay overlay = SolrConfig.getConfigOverlay(req.getCore().getResourceLoader());
+        command.handleCommands(copies, overlay);
+        return;
+      } catch (ZkController.ResourceModifiedInZkException e) {
+        if (log.isInfoEnabled()) {
+          log.info("Race condition, the node is modified in ZK by someone else", e);
+        }
+      }
+    }
   }
 
   public static boolean getImmutable(SolrCore core) {
@@ -964,7 +992,7 @@ public class SolrConfigHandler extends RequestHandlerBase
 
   @Override
   public Collection<Class<? extends JerseyResource>> getJerseyResources() {
-    return List.of(GetConfig.class, GetParamSets.class);
+    return List.of(GetConfig.class, GetParamSets.class, ModifyConfigProperties.class);
   }
 
   @Override
