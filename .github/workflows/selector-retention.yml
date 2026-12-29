@@ -1,0 +1,40 @@
+name: Isolated diagnostic output retention
+
+on:
+  push:
+    branches: [selector-ci-retention-check]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    name: Retention probe (${{ matrix.outcome }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - outcome: passing
+            method: testPassingSuite
+          - outcome: failing
+            method: testFailingSuite
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: ./.github/actions/prepare-for-build
+      - name: Run selected SolrJ test with standard CI settings
+        run: ./gradlew :solr:solrj:test --tests 'org.apache.solr.common.util.ExecutorUtilRetentionProbeTest.${{ matrix.method }}' -Ptests.jvms=3
+      - name: Archive normal test output on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: normal-test-output-${{ matrix.outcome }}
+          path: solr/solrj/build/test-results/**
+      - name: Archive independent reference for comparison
+        if: ${{ always() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: probe-reference-${{ matrix.outcome }}
+          path: solr/solrj/build/tmp/tests-tmp/**/retention-reference.txt
+          if-no-files-found: error
