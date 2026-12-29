@@ -204,6 +204,7 @@ The role and role/mode lookups now return HTTP 404 for a missing role or mode in
 JSON responses include `responseHeader` even with `omitHeader=true`. These lookups ignore `echoParams`, including invalid values.
 
 The per-node lookup `GET /api/cluster/node-roles/node/{node}` now returns HTTP 400 in standalone mode.
+If a role has no modes, the lookup skips that role instead of failing and still returns other matching assignments.
 JSON responses include `responseHeader` even with `omitHeader=true`. The lookup ignores `echoParams`, including invalid values.
 
 The V2 real-time get API has moved from `GET /api/collections/<collection>/get` to two endpoints:
