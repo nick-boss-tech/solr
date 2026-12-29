@@ -26,7 +26,6 @@ import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -34,6 +33,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.solr.common.SolrDocument;
+import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.junit.Test;
 
@@ -123,7 +123,8 @@ public class ExportQueueProbeTest extends ExportToolTest {
     QueueProbeTool tool =
         new QueueProbeTool(new CLITestHelper.TestingRuntime(true), Mode.END_TIMEOUT);
     ExecutorService driver =
-        Executors.newSingleThreadExecutor(new SolrNamedThreadFactory("export-queue-probe"));
+        ExecutorUtil.newMDCAwareSingleThreadExecutor(
+            new SolrNamedThreadFactory("export-queue-probe"));
     Future<Integer> run = null;
     try {
       run = driver.submit(() -> runProbe(args(output, "id:(0 OR 1)"), tool));
