@@ -280,6 +280,67 @@ public class TestSolrConfigHandler extends RestTestBase {
             .getStatus());
   }
 
+  public void testV2UserPropertyWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String property = "/config/userproperties/my.custom.variable.a";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+
+    for (String value : List.of("first", "second")) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + property)
+              .method(HttpMethod.PUT)
+              .body(new StringRequestContent("application/json", "{\"value\":\"" + value + "\"}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(value, getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
+    }
+    ContentResponse missingValue =
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{}"))
+            .send();
+    assertEquals(missingValue.getContentAsString(), 400, missingValue.getStatus());
+    assertEquals("second", getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
+
+    ContentResponse unset = v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
+    ContentResponse repeated = v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
+    assertEquals(repeated.getContentAsString(), 400, repeated.getStatus());
+
+    runConfigCommand(v2, "/config", "{'set-user-property':{'my.custom.variable.a':'legacy'}}");
+    assertEquals("legacy", getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
+  }
+
+  @SuppressWarnings("unchecked")
+  public void testV2UserPropertyExplicitNull() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String property = "/config/userproperties/example.null";
+    ContentResponse set =
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":null}"))
+            .send();
+    assertEquals(set.getContentAsString(), 200, set.getStatus());
+    try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+      Map<String, Object> root =
+          (Map<String, Object>)
+              Utils.fromJSONString(
+                  Files.readString(
+                      core.getResourceLoader().getConfigPath().resolve(ConfigOverlay.RESOURCE_NAME)));
+      Map<String, Object> properties = (Map<String, Object>) root.get("userProps");
+      assertTrue(properties.containsKey("example.null"));
+      assertNull(properties.get("example.null"));
+    }
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+  }
+
   public void testUserProp() throws Exception {
     RestTestHarness harness = restTestHarness;
     String payload =

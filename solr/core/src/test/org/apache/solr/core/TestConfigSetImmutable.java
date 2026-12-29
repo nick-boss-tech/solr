@@ -100,6 +100,24 @@ public class TestConfigSetImmutable extends RestTestBase {
   }
 
   @Test
+  public void testV2UserPropertyWritesImmutable() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String url = base + "/config/userproperties/example";
+    ContentResponse set =
+        v2.getHttpClient()
+            .newRequest(url)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":\"test\"}"))
+            .send();
+    ContentResponse unset = v2.getHttpClient().newRequest(url).method(HttpMethod.DELETE).send();
+    assertEquals(set.getContentAsString(), 403, set.getStatus());
+    assertEquals(unset.getContentAsString(), 403, unset.getStatus());
+    assertTrue(set.getContentAsString().contains("immutable"));
+    assertTrue(unset.getContentAsString().contains("immutable"));
+  }
+
+  @Test
   public void testSchemaHandlerImmutable() throws Exception {
     String payload =
         "{\n"

@@ -60,4 +60,18 @@ public class ConfigPropertyEditingDisabledTest extends SolrTestCase {
       assertTrue(error.getMessage(), error.getMessage().contains("solr.api.config.edit.enabled"));
     }
   }
+
+  @Test
+  public void testUserPropertyWritesAreForbidden() {
+    String path = "/cores/config_disabled/config/userproperties/example";
+    for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+      V2Request.Builder builder = new V2Request.Builder(path).withMethod(method);
+      if (method == SolrRequest.METHOD.PUT) builder.withPayload(Map.of("value", "test"));
+      V2Request request = builder.build();
+      RemoteSolrException error =
+          expectThrows(RemoteSolrException.class, () -> request.process(SOLR.getAdminClient()));
+      assertEquals(403, error.code());
+      assertTrue(error.getMessage(), error.getMessage().contains("solr.api.config.edit.enabled"));
+    }
+  }
 }

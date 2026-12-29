@@ -49,6 +49,34 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testUserPropertyWithGeneratedSolrJClient() throws Exception {
+    String collection = "user_properties_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.SetUserProperty set =
+        new ConfigApi.SetUserProperty(IndexType.COLLECTION, collection, "my.example");
+    set.setValue("first");
+    set.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals("first", overlay._get("overlay/userProps/my.example"));
+    new ConfigApi.UnsetUserProperty(IndexType.COLLECTION, collection, "my.example")
+        .process(cluster.getSolrClient());
+    var afterUnset =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertNull(afterUnset._get("overlay/userProps/my.example"));
+  }
+
+  @Test
   public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
     String collection = "properties_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
