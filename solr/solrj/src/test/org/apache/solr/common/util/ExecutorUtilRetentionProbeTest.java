@@ -19,10 +19,15 @@ package org.apache.solr.common.util;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Base64;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 import org.apache.solr.SolrTestCase;
 import org.apache.solr.util.LogListener;
 import org.junit.Test;
@@ -43,6 +48,25 @@ public class ExecutorUtilRetentionProbeTest extends SolrTestCase {
   private void generateWarning() throws Exception {
     CountDownLatch started = new CountDownLatch(1);
     CountDownLatch release = new CountDownLatch(1);
+    CountDownLatch fillersStarted = new CountDownLatch(24);
+    List<Thread> fillers = new ArrayList<>();
+    for (int i = 0; i < 24; i++) {
+      String fillerName =
+          i == 0 ? "retention-probe-long-" + "x".repeat(4099) + "-END" : "retention-probe-filler-" + i;
+      Thread filler =
+          new Thread(
+              () -> {
+                fillersStarted.countDown();
+                try {
+                  release.await();
+                } catch (InterruptedException e) {
+                  Thread.currentThread().interrupt();
+                }
+              },
+              fillerName);
+      fillers.add(filler);
+      filler.start();
+    }
     ExecutorService executor = Executors.newSingleThreadExecutor(r -> new Thread(r, "retention-probe-worker"));
     executor.submit(() -> {
       started.countDown();
@@ -56,24 +80,48 @@ public class ExecutorUtilRetentionProbeTest extends SolrTestCase {
       }
     });
     try {
+      assertTrue("fillers started", fillersStarted.await(10, TimeUnit.SECONDS));
       assertTrue("worker started", started.await(10, TimeUnit.SECONDS));
       executor.shutdown();
-      try (LogListener listener = LogListener.warn(ExecutorUtil.class).substring("THREAD DUMP:")) {
+      try (LogListener listener =
+          LogListener.warn(ExecutorUtil.class)
+              .substring("THREAD DUMP:")
+              .setQueue(new LinkedBlockingQueue<>())) {
         expectThrows(ExecutorUtil.ExecutorTerminationTimeoutException.class,
             () -> ExecutorUtil.awaitTermination(executor, 100, TimeUnit.MILLISECONDS));
-        String warning = listener.pollMessage();
-        assertNotNull("expected warning", warning);
-        assertTrue("warning contains probe worker", warning.contains("retention-probe-worker"));
-        // This separate reference is uploaded only by the experiment, never as normal CI output.
+        List<String> events = new ArrayList<>();
+        String event;
+        while ((event = listener.pollMessage()) != null) events.add(event);
+        assertTrue("warning and multiple parts", events.size() > 2);
+        assertTrue(events.get(0).contains("Pool did not terminate; interrupting its tasks."));
+        StringBuilder snapshot = new StringBuilder();
+        for (String part : events) {
+          if (part.startsWith("THREAD DUMP: id=")) {
+            snapshot.append(part.substring(part.indexOf('\n') + 1));
+          }
+        }
+        assertTrue("snapshot exceeds normal event limit", snapshot.length() > 10240);
+        assertTrue(
+            "long thread name survived chunk boundaries",
+            snapshot.indexOf("retention-probe-long-" + "x".repeat(4099) + "-END") >= 0);
+        assertTrue("worker is beyond normal event limit", snapshot.indexOf("retention-probe-worker") > 10240);
+        // Separate in-process events are the reference, not ordinary Gradle output.
         Files.writeString(
             Path.of(System.getProperty("java.io.tmpdir"), "retention-reference.txt"),
-            warning,
+            events.stream()
+                    .map(s -> Base64.getEncoder().encodeToString(s.getBytes(StandardCharsets.UTF_8)))
+                    .collect(Collectors.joining("\n"))
+                + "\n",
             StandardCharsets.UTF_8);
       }
     } finally {
       release.countDown();
       executor.shutdownNow();
       assertTrue("worker stopped", executor.awaitTermination(10, TimeUnit.SECONDS));
+      for (Thread filler : fillers) {
+        filler.join(TimeUnit.SECONDS.toMillis(10));
+        assertFalse("filler stopped", filler.isAlive());
+      }
     }
   }
 }

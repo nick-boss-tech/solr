@@ -36,8 +36,10 @@ import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionHandler;
 import java.util.concurrent.SynchronousQueue;
 import java.util.concurrent.ThreadFactory;
+import java.util.concurrent.ThreadLocalRandom;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.stream.Collectors;
 import org.slf4j.Logger;
@@ -47,6 +49,8 @@ import org.slf4j.event.Level;
 
 public class ExecutorUtil {
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
+  static final int THREAD_DUMP_CHUNK_SIZE = 2048;
+  private static final AtomicLong THREAD_DUMP_SEQUENCE = new AtomicLong();
 
   static final ThreadLocal<Throwable> submitter = new ThreadLocal<>();
 
@@ -188,8 +192,39 @@ public class ExecutorUtil {
   public static void logThreadDump(
       Logger logger, Level level, String message, boolean includeLocks) {
     if (logger.isEnabledForLevel(level)) {
-      logger.atLevel(level).log("{}\n{}", message, threadDump(includeLocks));
+      // Capture once before emitting any events. The caller interrupts only after this returns.
+      List<String> chunks = splitThreadDump(threadDump(includeLocks));
+      String dumpId =
+          Long.toUnsignedString(ThreadLocalRandom.current().nextLong(), 36)
+              + "-"
+              + THREAD_DUMP_SEQUENCE.incrementAndGet();
+      logger.atLevel(level).log("{} [dump id={}, parts={}]", message, dumpId, chunks.size());
+      for (int i = 0; i < chunks.size(); i++) {
+        logger
+            .atLevel(level)
+            .log("THREAD DUMP: id={} part={}/{}\n{}", dumpId, i + 1, chunks.size(), chunks.get(i));
+      }
     }
+  }
+
+  /** Split without discarding text or cutting a UTF-16 surrogate pair. */
+  static List<String> splitThreadDump(String dump) {
+    if (dump.isEmpty()) return List.of("");
+    List<String> chunks = new ArrayList<>();
+    int start = 0;
+    while (start < dump.length()) {
+      int end = Math.min(start + THREAD_DUMP_CHUNK_SIZE, dump.length());
+      if (end < dump.length()
+          && Character.isHighSurrogate(dump.charAt(end - 1))
+          && Character.isLowSurrogate(dump.charAt(end))) {
+        end--;
+      }
+      int newline = dump.lastIndexOf('\n', end - 1);
+      if (newline >= start) end = newline + 1;
+      chunks.add(dump.substring(start, end));
+      start = end;
+    }
+    return chunks;
   }
 
   private static String threadDump(boolean includeLocks) {
