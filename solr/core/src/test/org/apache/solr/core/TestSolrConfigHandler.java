@@ -280,6 +280,66 @@ public class TestSolrConfigHandler extends RestTestBase {
             .getStatus());
   }
 
+  public void testV2SearchComponentWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/searchComponents/v2component";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String first = "org.apache.solr.handler.component.TermsComponent";
+    String replacement = "org.apache.solr.handler.component.TermVectorComponent";
+    for (String implementation : List.of(first, replacement)) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json", "{\"class\":\"" + implementation + "\"}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(
+          implementation,
+          getRespMap(v2, "/config/overlay")
+              ._get(asList("overlay", "searchComponent", "v2component", "class"), null));
+    }
+    ContentResponse mismatch =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent(
+                    "application/json", "{\"name\":\"different\",\"class\":\"" + first + "\"}"))
+            .send();
+    assertEquals(mismatch.getContentAsString(), 400, mismatch.getStatus());
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"class\":\"not.a.RealClass\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    assertEquals(
+        replacement,
+        getRespMap(v2, "/config/overlay")
+            ._get(asList("overlay", "searchComponent", "v2component", "class"), null));
+    ContentResponse get = v2.getHttpClient().newRequest(base + path).method(HttpMethod.GET).send();
+    assertEquals(get.getContentAsString(), 200, get.getStatus());
+    assertTrue(get.getContentAsString(), get.getContentAsString().contains(replacement));
+    runConfigCommandExpectFailure(
+        v2,
+        "/config",
+        "{'upsert-searchcomponent':{'name':'another','class':'org.apache.solr.handler.component.TermsComponent'}}",
+        "Unknown operation");
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+    assertNull(
+        getRespMap(v2, "/config/overlay")
+            ._get(asList("overlay", "searchComponent", "v2component"), null));
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
   public void testUserProp() throws Exception {
     RestTestHarness harness = restTestHarness;
     String payload =

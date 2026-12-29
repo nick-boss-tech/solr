@@ -1,0 +1,63 @@
+/*
+ * Licensed to the Apache Software Foundation (ASF) under one or more
+ * contributor license agreements.  See the NOTICE file distributed with
+ * this work for additional information regarding copyright ownership.
+ * The ASF licenses this file to You under the Apache License, Version 2.0
+ * (the "License"); you may not use this file except in compliance with
+ * the License.  You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package org.apache.solr.client.api.endpoint;
+
+import static org.apache.solr.client.api.util.Constants.ADDTL_FIELDS_PROPERTY;
+import static org.apache.solr.client.api.util.Constants.INDEX_PATH_PREFIX;
+
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.PUT;
+import jakarta.ws.rs.Path;
+import jakarta.ws.rs.PathParam;
+import org.apache.solr.client.api.model.PutSearchComponentRequestBody;
+import org.apache.solr.client.api.model.SolrJerseyResponse;
+import org.apache.solr.client.api.util.StoreApiParameters;
+
+/** Create, replace, or remove named search components in the config overlay. */
+@Path(INDEX_PATH_PREFIX + "/config/searchComponents/{componentName}")
+public interface ModifySearchComponentApi {
+  @PUT
+  @StoreApiParameters
+  @Operation(
+      summary = "Create or replace a search component",
+      tags = {"config"})
+  SolrJerseyResponse putSearchComponent(
+      @PathParam("componentName") @Parameter(description = "Search component name") String name,
+      @RequestBody(
+              description = "Search component configuration",
+              required = true,
+              extensions = {
+                @Extension(
+                    properties = {@ExtensionProperty(name = ADDTL_FIELDS_PROPERTY, value = "true")})
+              })
+          PutSearchComponentRequestBody configuration)
+      throws Exception;
+
+  @DELETE
+  @StoreApiParameters
+  @Operation(
+      summary = "Delete a search component from the overlay",
+      tags = {"config"})
+  SolrJerseyResponse deleteSearchComponent(
+      @PathParam("componentName") @Parameter(description = "Search component name") String name)
+      throws Exception;
+}

@@ -49,6 +49,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testSearchComponentWithGeneratedSolrJClient() throws Exception {
+    String collection = "search_component_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutSearchComponent put =
+        new ConfigApi.PutSearchComponent(IndexType.COLLECTION, collection, "termsTest");
+    put.setPropertyClass("org.apache.solr.handler.component.TermsComponent");
+    put.setAdditionalProperty("name", "termsTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.handler.component.TermsComponent",
+        overlay._get("overlay/searchComponent/termsTest/class"));
+    new ConfigApi.DeleteSearchComponent(IndexType.COLLECTION, collection, "termsTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
     String collection = "properties_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)

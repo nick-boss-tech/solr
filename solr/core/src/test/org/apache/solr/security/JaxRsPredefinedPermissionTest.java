@@ -183,6 +183,36 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testSearchComponentEditPermissions() throws Exception {
+    String collection = "component_config_permissions";
+    var client = cluster.getJettySolrRunner(0).getSolrClient();
+    var create = CollectionAdminRequest.createCollection(collection, "conf", 1, 1);
+    create.setBasicAuthCredentials("admin", PASSWORD);
+    create.process(client);
+    cluster.waitForActiveCollection(collection, 1, 1);
+    try {
+      String path = "/collections/" + collection + "/config/searchComponents/example";
+      for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+        var builder = new V2Request.Builder(path).withMethod(method);
+        if (method == SolrRequest.METHOD.PUT) {
+          builder.withPayload(Map.of("class", "org.apache.solr.handler.component.TermsComponent"));
+        }
+        var forbidden = builder.build();
+        forbidden.setBasicAuthCredentials("monitor", PASSWORD);
+        assertEquals(
+            403, expectThrows(RemoteSolrException.class, () -> forbidden.process(client)).code());
+        var allowed = builder.build();
+        allowed.setBasicAuthCredentials("editor", PASSWORD);
+        assertNotNull(allowed.process(client));
+      }
+    } finally {
+      var delete = CollectionAdminRequest.deleteCollection(collection);
+      delete.setBasicAuthCredentials("admin", PASSWORD);
+      delete.process(client);
+    }
+  }
+
+  @Test
   public void testCollectionSpecificPathPermissionStillApplies() throws Exception {
     var client = cluster.getJettySolrRunner(0).getSolrClient();
     var create = CollectionAdminRequest.createCollection("locked", "conf", 1, 1);

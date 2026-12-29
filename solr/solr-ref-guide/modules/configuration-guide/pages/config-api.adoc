@@ -416,6 +416,16 @@ curl 'http://localhost:8983/api/collections/techproducts/config' -H 'Content-typ
 
 Request handlers, search components, and other types of localized Solr components (such as query parsers, update processors, etc.) can be added, updated and deleted with specific commands for the type of component being modified.
 
+For a search component, the V2 resource API can create or replace one named component:
+
+[source,bash]
+----
+curl -X PUT 'http://localhost:8983/api/collections/techproducts/config/searchComponents/termsExample' -H 'Content-type:application/json' -d '{"class":"solr.TermsComponent"}'
+----
+
+The path supplies the component name. If the body includes a `name`, it must match the path.
+Use `DELETE` on the same path to remove a component from the config overlay. This does not remove a component defined in `solrconfig.xml`.
+
 The syntax is similar in each case: `add-<_component-name_>`, `update-<_component-name_>`, and `delete-<_component-name_>`.
 The command name is not case sensitive, so `Add-RequestHandler`, `ADD-REQUESTHANDLER` and `add-requesthandler` are equivalent.
 

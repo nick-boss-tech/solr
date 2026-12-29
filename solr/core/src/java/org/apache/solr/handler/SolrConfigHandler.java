@@ -86,6 +86,7 @@ import org.apache.solr.handler.admin.api.GetParamSets;
 import org.apache.solr.handler.admin.api.ModifyConfigComponentAPI;
 import org.apache.solr.handler.admin.api.ModifyConfigProperties;
 import org.apache.solr.handler.admin.api.ModifyParamSetAPI;
+import org.apache.solr.handler.admin.api.ModifySearchComponent;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.request.SolrRequestHandler;
@@ -163,6 +164,16 @@ public class SolrConfigHandler extends RequestHandlerBase
   /** Apply overlay commands with the same edit guards and conflict retry as the config API. */
   public void processOverlayCommands(List<CommandOperation> ops, SolrQueryRequest req)
       throws IOException {
+    processOverlayCommands(ops, req, false);
+  }
+
+  /** Create or replace a named overlay component, retrying a conflicting ZK write. */
+  public void upsertOverlayComponent(CommandOperation op, SolrQueryRequest req) throws IOException {
+    processOverlayCommands(List.of(op), req, true);
+  }
+
+  private void processOverlayCommands(
+      List<CommandOperation> ops, SolrQueryRequest req, boolean allowUpsert) throws IOException {
     if (!configEditingEnabled || isImmutableConfigSet) {
       final String reason =
           !configEditingEnabled
@@ -172,7 +183,8 @@ public class SolrConfigHandler extends RequestHandlerBase
           SolrException.ErrorCode.FORBIDDEN, " solrconfig editing is not enabled " + reason);
     }
     Command command =
-        new Command(req, new SolrQueryResponse(), SolrRequest.METHOD.POST.name(), true);
+        new Command(
+            req, new SolrQueryResponse(), SolrRequest.METHOD.POST.name(), true, allowUpsert);
     for (; ; ) {
       List<CommandOperation> copies = new ArrayList<>(ops.size());
       for (CommandOperation op : ops) copies.add(op.getCopy());
@@ -200,22 +212,25 @@ public class SolrConfigHandler extends RequestHandlerBase
     private final SolrQueryResponse resp;
     private final String method;
     private final boolean internalOverlayVersionCheck;
+    private final boolean allowUpsert;
     private String path;
     List<String> parts;
 
     private Command(SolrQueryRequest req, SolrQueryResponse resp, String httpMethod) {
-      this(req, resp, httpMethod, false);
+      this(req, resp, httpMethod, false, false);
     }
 
     private Command(
         SolrQueryRequest req,
         SolrQueryResponse resp,
         String httpMethod,
-        boolean internalOverlayVersionCheck) {
+        boolean internalOverlayVersionCheck,
+        boolean allowUpsert) {
       this.req = req;
       this.resp = resp;
       this.method = httpMethod;
       this.internalOverlayVersionCheck = internalOverlayVersionCheck;
+      this.allowUpsert = allowUpsert;
       path = (String) req.getContext().get("path");
       if (path == null) path = getDefaultPath();
       parts = StrUtils.splitSmart(path, '/', true);
@@ -460,14 +475,19 @@ public class SolrConfigHandler extends RequestHandlerBase
               } else {
                 String prefix = pcs.get(0);
                 String name = pcs.get(1);
-                if (cmdPrefixes.contains(prefix) && namedPlugins.containsKey(name)) {
+                if ((cmdPrefixes.contains(prefix) || (allowUpsert && "upsert".equals(prefix)))
+                    && namedPlugins.containsKey(name)) {
                   SolrConfig.SolrPluginInfo info = namedPlugins.get(name);
                   if ("delete".equals(prefix)) {
                     overlay = deleteNamedComponent(op, overlay, info.getCleanTag());
                   } else {
                     overlay =
                         updateNamedPlugin(
-                            info, op, overlay, prefix.equals("create") || prefix.equals("add"));
+                            info,
+                            op,
+                            overlay,
+                            prefix.equals("create") || prefix.equals("add"),
+                            prefix.equals("upsert"));
                   }
                 } else {
                   op.unknownOperation();
@@ -525,7 +545,8 @@ public class SolrConfigHandler extends RequestHandlerBase
         SolrConfig.SolrPluginInfo info,
         CommandOperation op,
         ConfigOverlay overlay,
-        boolean isCeate) {
+        boolean isCeate,
+        boolean upsert) {
       String name = op.getStr(NAME);
       String clz =
           info.options.contains(REQUIRE_CLASS)
@@ -536,6 +557,7 @@ public class SolrConfigHandler extends RequestHandlerBase
       op.getMap(PluginInfo.APPENDS, null);
       if (op.hasError()) return overlay;
       if (!verifyClass(op, clz, info.clazz)) return overlay;
+      if (upsert) return overlay.addNamedPlugin(op.getDataMap(), info.getCleanTag());
       if (pluginExists(info, overlay, name)) {
         if (isCeate) {
           op.addError(
@@ -1025,7 +1047,11 @@ public class SolrConfigHandler extends RequestHandlerBase
 
   @Override
   public Collection<Class<? extends JerseyResource>> getJerseyResources() {
-    return List.of(GetConfig.class, GetParamSets.class, ModifyConfigProperties.class);
+    return List.of(
+        GetConfig.class,
+        GetParamSets.class,
+        ModifyConfigProperties.class,
+        ModifySearchComponent.class);
   }
 
   @Override
