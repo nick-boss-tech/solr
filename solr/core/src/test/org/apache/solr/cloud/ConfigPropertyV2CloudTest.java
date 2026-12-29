@@ -94,4 +94,23 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
           .DELETE().build().process(proxyClient);
     }
   }
+
+  @Test
+  public void testPropertyVisibleOnBothReplicas() throws Exception {
+    String collection = "properties_replicated";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 2)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 2);
+    String property = "/collections/" + collection + "/config/properties/updateHandler.autoCommit.maxDocs";
+    new V2Request.Builder(property).PUT().withPayload(Map.of("value", 321)).build()
+        .process(cluster.getJettySolrRunner(0).getSolrClient());
+    for (Replica replica : getCollectionState(collection).getSlice("shard1").getReplicas()) {
+      JettySolrRunner node = cluster.getReplicaJetty(replica);
+      var overlay = new V2Request.Builder("/cores/" + replica.getCoreName() + "/config/overlay")
+          .GET().withResponseParser(new JsonMapResponseParser()).build().process(node.getSolrClient());
+      assertEquals(replica.toString(), 321,
+          ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
+    }
+    new V2Request.Builder(property).DELETE().build().process(cluster.getJettySolrRunner(0).getSolrClient());
+  }
 }

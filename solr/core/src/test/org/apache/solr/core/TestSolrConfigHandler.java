@@ -233,13 +233,23 @@ public class TestSolrConfigHandler extends RestTestBase {
         v2.getHttpClient().newRequest(base + property).method(HttpMethod.PUT)
             .body(new StringRequestContent("application/json", "{\"value\":null}")).send();
     assertEquals(response.getContentAsString(), 200, response.getStatus());
-    Map<String, Object> root = (Map<String, Object>) Utils.fromJSONString(v2.query("/config/overlay"));
-    Map<String, Object> overlay = (Map<String, Object>) root.get("overlay");
-    Map<String, Object> props = (Map<String, Object>) overlay.get("props");
+    Map<String, Object> root;
+    try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+      root = (Map<String, Object>) Utils.fromJSONString(
+          Files.readString(core.getResourceLoader().getConfigPath().resolve(ConfigOverlay.RESOURCE_NAME)));
+    }
+    Map<String, Object> props = (Map<String, Object>) root.get("props");
     Map<String, Object> updateHandler = (Map<String, Object>) props.get("updateHandler");
     Map<String, Object> autoCommit = (Map<String, Object>) updateHandler.get("autoCommit");
     assertTrue(autoCommit.containsKey("maxDocs"));
     assertNull(autoCommit.get("maxDocs"));
+    RestTestHarness v1 = restTestHarness.newWithUrl(getBaseUrl() + "/" + DEFAULT_TEST_CORENAME);
+    runConfigCommand(v1, "/config", "{'set-property':{'updateHandler.autoCommit.maxDocs':null}}");
+    try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+      Map<String, Object> legacy = (Map<String, Object>) Utils.fromJSONString(
+          Files.readString(core.getResourceLoader().getConfigPath().resolve(ConfigOverlay.RESOURCE_NAME)));
+      assertEquals(root.get("props"), legacy.get("props"));
+    }
     assertEquals(200, v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send().getStatus());
   }
 
