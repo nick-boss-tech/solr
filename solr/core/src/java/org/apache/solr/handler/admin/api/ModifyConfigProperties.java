@@ -19,8 +19,9 @@ package org.apache.solr.handler.admin.api;
 import static org.apache.solr.security.PermissionNameProvider.Name.CONFIG_EDIT_PERM;
 
 import jakarta.inject.Inject;
-import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.apache.solr.api.JerseyResource;
 import org.apache.solr.client.api.endpoint.ModifyConfigPropertiesApi;
 import org.apache.solr.client.api.model.SetConfigPropertyRequestBody;
@@ -48,9 +49,9 @@ public class ModifyConfigProperties extends JerseyResource implements ModifyConf
     if (body == null || !body.isValueProvided()) {
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Missing property value");
     }
-    return apply(
-        new CommandOperation(
-            SolrConfigHandler.SET_PROPERTY, Collections.singletonMap(propertyName, body.value)));
+    Map<String, Object> property = new HashMap<>();
+    property.put(propertyName, body.value);
+    return apply(new CommandOperation(SolrConfigHandler.SET_PROPERTY, property));
   }
 
   @Override
