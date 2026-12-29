@@ -23,12 +23,12 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Search component class and implementation-specific options. */
+/** Config component class and implementation-specific options. */
 @Schema(additionalProperties = Schema.AdditionalPropertiesValue.TRUE)
-public class PutSearchComponentRequestBody {
+public class PutConfigComponentRequestBody {
   @JsonProperty("class")
   @Schema(
-      description = "Search component implementation class",
+      description = "Config component implementation class",
       requiredMode = Schema.RequiredMode.REQUIRED)
   public String propertyClass;
 

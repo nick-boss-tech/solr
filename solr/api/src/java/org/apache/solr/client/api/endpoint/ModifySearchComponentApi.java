@@ -28,7 +28,7 @@ import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
-import org.apache.solr.client.api.model.PutSearchComponentRequestBody;
+import org.apache.solr.client.api.model.PutConfigComponentRequestBody;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.client.api.util.StoreApiParameters;
 
@@ -49,7 +49,7 @@ public interface ModifySearchComponentApi {
                 @Extension(
                     properties = {@ExtensionProperty(name = ADDTL_FIELDS_PROPERTY, value = "true")})
               })
-          PutSearchComponentRequestBody configuration)
+          PutConfigComponentRequestBody configuration)
       throws Exception;
 
   @DELETE

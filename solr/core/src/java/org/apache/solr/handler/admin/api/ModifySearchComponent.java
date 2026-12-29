@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import org.apache.solr.api.JerseyResource;
 import org.apache.solr.client.api.endpoint.ModifySearchComponentApi;
-import org.apache.solr.client.api.model.PutSearchComponentRequestBody;
+import org.apache.solr.client.api.model.PutConfigComponentRequestBody;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.util.CommandOperation;
@@ -44,7 +44,7 @@ public class ModifySearchComponent extends JerseyResource implements ModifySearc
   @Override
   @PermissionName(CONFIG_EDIT_PERM)
   public SolrJerseyResponse putSearchComponent(
-      String name, PutSearchComponentRequestBody configuration) throws Exception {
+      String name, PutConfigComponentRequestBody configuration) throws Exception {
     ensureRequiredParameterProvided("componentName", name);
     if (configuration == null) {
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Missing configuration");

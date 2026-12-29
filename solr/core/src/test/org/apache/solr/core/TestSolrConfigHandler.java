@@ -298,8 +298,7 @@ public class TestSolrConfigHandler extends RestTestBase {
       assertEquals(response.getContentAsString(), 200, response.getStatus());
       assertEquals(
           implementation,
-          getRespMap(v2, "/config/overlay")
-              ._get(asList("overlay", "searchComponent", "v2component", "class"), null));
+          getRespMap(v2, "/config/overlay")._get("overlay/searchComponent/v2component/class"));
     }
     ContentResponse mismatch =
         v2.getHttpClient()
@@ -319,8 +318,7 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
     assertEquals(
         replacement,
-        getRespMap(v2, "/config/overlay")
-            ._get(asList("overlay", "searchComponent", "v2component", "class"), null));
+        getRespMap(v2, "/config/overlay")._get("overlay/searchComponent/v2component/class"));
     ContentResponse get = v2.getHttpClient().newRequest(base + path).method(HttpMethod.GET).send();
     assertEquals(get.getContentAsString(), 200, get.getStatus());
     assertTrue(get.getContentAsString(), get.getContentAsString().contains(replacement));
@@ -332,9 +330,7 @@ public class TestSolrConfigHandler extends RestTestBase {
     ContentResponse unset =
         v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
     assertEquals(unset.getContentAsString(), 200, unset.getStatus());
-    assertNull(
-        getRespMap(v2, "/config/overlay")
-            ._get(asList("overlay", "searchComponent", "v2component"), null));
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/searchComponent/v2component"));
     ContentResponse missing =
         v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
