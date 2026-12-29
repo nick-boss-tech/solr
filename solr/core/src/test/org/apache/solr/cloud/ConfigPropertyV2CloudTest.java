@@ -23,7 +23,9 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
 import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.api.model.IndexType;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.ConfigApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.client.solrj.response.json.JsonMapResponseParser;
 import org.apache.solr.common.cloud.Replica;
@@ -44,6 +46,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   @After
   public void cleanupCollections() throws Exception {
     cluster.deleteAllCollections();
+  }
+
+  @Test
+  public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
+    String collection = "properties_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+
+    ConfigApi.SetProperty setProperty =
+        new ConfigApi.SetProperty(
+            IndexType.COLLECTION, collection, "updateHandler.autoCommit.maxDocs");
+    setProperty.setValue(654);
+    setProperty.process(cluster.getSolrClient());
+
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        654,
+        ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
   }
 
   @Test
