@@ -290,10 +290,12 @@ public class TestSolrConfigHandler extends RestTestBase {
           v2.getHttpClient()
               .newRequest(base + property)
               .method(HttpMethod.PUT)
-              .body(new StringRequestContent("application/json", "{\"value\":\"" + value + "\"}"))
+              .body(
+                  new StringRequestContent("application/json", "{\"value\":\"" + value + "\"}"))
               .send();
       assertEquals(response.getContentAsString(), 200, response.getStatus());
-      assertEquals(value, getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
+      assertEquals(
+          value, getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
     }
     ContentResponse missingValue =
         v2.getHttpClient()
@@ -302,16 +304,20 @@ public class TestSolrConfigHandler extends RestTestBase {
             .body(new StringRequestContent("application/json", "{}"))
             .send();
     assertEquals(missingValue.getContentAsString(), 400, missingValue.getStatus());
-    assertEquals("second", getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
+    assertEquals(
+        "second", getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
 
-    ContentResponse unset = v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
     assertEquals(unset.getContentAsString(), 200, unset.getStatus());
     assertNull(getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
-    ContentResponse repeated = v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
+    ContentResponse repeated =
+        v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
     assertEquals(repeated.getContentAsString(), 400, repeated.getStatus());
 
     runConfigCommand(v2, "/config", "{'set-user-property':{'my.custom.variable.a':'legacy'}}");
-    assertEquals("legacy", getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
+    assertEquals(
+        "legacy", getRespMap(v2, "/config/overlay")._get("overlay/userProps/my.custom.variable.a"));
   }
 
   @SuppressWarnings("unchecked")
@@ -331,7 +337,9 @@ public class TestSolrConfigHandler extends RestTestBase {
           (Map<String, Object>)
               Utils.fromJSONString(
                   Files.readString(
-                      core.getResourceLoader().getConfigPath().resolve(ConfigOverlay.RESOURCE_NAME)));
+                      core.getResourceLoader()
+                          .getConfigPath()
+                          .resolve(ConfigOverlay.RESOURCE_NAME)));
       Map<String, Object> properties = (Map<String, Object>) root.get("userProps");
       assertTrue(properties.containsKey("example.null"));
       assertNull(properties.get("example.null"));
