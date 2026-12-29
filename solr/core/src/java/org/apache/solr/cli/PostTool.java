@@ -1479,29 +1479,47 @@ public class PostTool extends ToolBase {
     }
 
     public boolean isDisallowedByRobots(URL url) {
-      String host = url.getHost();
-      String strRobot = url.getProtocol() + "://" + host + "/robots.txt";
-      List<String> disallows = robotsCache.get(host);
+      final URI origin;
+      try {
+        int port = url.getPort() == -1 ? url.getDefaultPort() : url.getPort();
+        origin =
+            new URI(
+                url.getProtocol().toLowerCase(Locale.ROOT),
+                null,
+                url.getHost().toLowerCase(Locale.ROOT),
+                port,
+                null,
+                null,
+                null);
+      } catch (URISyntaxException e) {
+        return true; // We cannot trust this robots URL, should not happen
+      }
+      String originKey = origin.toString();
+      List<String> disallows = robotsCache.get(originKey);
       if (disallows == null) {
         disallows = new ArrayList<>();
         URL urlRobot;
         try {
-          urlRobot = new URI(strRobot).toURL();
-          disallows = parseRobotsTxt(urlRobot.openStream());
-        } catch (URISyntaxException | MalformedURLException e) {
+          urlRobot = origin.resolve("/robots.txt").toURL();
+          disallows = parseRobotsTxt(openRobotsTxt(urlRobot));
+        } catch (MalformedURLException e) {
           return true; // We cannot trust this robots URL, should not happen
         } catch (IOException e) {
           // There is no robots.txt, will cache an empty disallow list
         }
       }
 
-      robotsCache.put(host, disallows);
+      robotsCache.put(originKey, disallows);
 
       String strURL = url.getFile();
       for (String path : disallows) {
         if (path.equals("/") || strURL.indexOf(path) == 0) return true;
       }
       return false;
+    }
+
+    InputStream openRobotsTxt(URL robotsUrl) throws IOException {
+      return robotsUrl.openStream();
     }
 
     /**
