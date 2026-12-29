@@ -25,9 +25,11 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
@@ -137,10 +139,23 @@ public class ExportQueueProbeTest extends ExportToolTest {
       assertTrue("worker executors still running", tool.executorsStopped);
     } finally {
       tool.release.countDown();
-      if (tool.queue != null && tool.endMarker != null) tool.queue.offer(tool.endMarker);
-      if (run != null && !run.isDone()) run.cancel(true);
-      driver.shutdownNow();
-      assertTrue("driver still running", driver.awaitTermination(20, TimeUnit.SECONDS));
+      try {
+        if (run != null && !run.isDone()) {
+          if (tool.queue != null && tool.endMarker != null) {
+            tool.queue.offer(tool.endMarker, 5, TimeUnit.SECONDS);
+          }
+          try {
+            // Give the baseline export a chance to close its clients after recovery.
+            run.get(10, TimeUnit.SECONDS);
+          } catch (ExecutionException | TimeoutException ignored) {
+            // The test has already failed; cancellation below bounds cleanup.
+          }
+        }
+      } finally {
+        if (run != null && !run.isDone()) run.cancel(true);
+        driver.shutdownNow();
+        assertTrue("driver still running", driver.awaitTermination(20, TimeUnit.SECONDS));
+      }
     }
   }
 
