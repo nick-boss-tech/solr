@@ -507,10 +507,13 @@ public class HttpSolrCall {
           return RETURN;
         case PROCESS:
           final Method reqMethod = Method.getMethod(req.getMethod());
-          HttpCacheHeaderUtil.setCacheControlHeader(config, resp, reqMethod);
+          if (shouldUseHttpCaching()) {
+            HttpCacheHeaderUtil.setCacheControlHeader(config, resp, reqMethod);
+          }
           // unless we have been explicitly told not to, do cache validation
           // if we fail cache validation, execute the query
-          if (config.getHttpCachingConfig().isNever304()
+          if (!shouldUseHttpCaching()
+              || config.getHttpCachingConfig().isNever304()
               || !HttpCacheHeaderUtil.doCacheHeaderValidation(solrReq, req, reqMethod, resp)) {
             SolrQueryResponse solrRsp = new SolrQueryResponse();
             /* even for HEAD requests, we need to execute the handler to
@@ -620,6 +623,10 @@ public class HttpSolrCall {
       log.debug("PkiAuthenticationPlugin says authorization required : {} ", b);
       return b;
     }
+    return true;
+  }
+
+  protected boolean shouldUseHttpCaching() {
     return true;
   }
 
@@ -1043,7 +1050,7 @@ public class HttpSolrCall {
     }
   }
 
-  private AuthorizationContext getAuthCtx() {
+  protected AuthorizationContext getAuthCtx() {
 
     String resource = getPath();
 

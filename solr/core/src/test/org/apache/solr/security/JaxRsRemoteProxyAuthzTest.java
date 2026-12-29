@@ -22,6 +22,7 @@ import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.GenericV2SolrRequest;
+import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.embedded.JettySolrRunner;
@@ -44,7 +45,7 @@ public class JaxRsRemoteProxyAuthzTest extends SolrCloudTestCase {
                 "class",
                 "solr.BasicAuthPlugin",
                 "credentials",
-                Map.of("admin", hash, "monitor", hash, "reader", hash)),
+                Map.of("admin", hash, "monitor", hash, "reader", hash, "editor", hash)),
             "authorization",
             Map.of(
                 "class",
@@ -52,10 +53,11 @@ public class JaxRsRemoteProxyAuthzTest extends SolrCloudTestCase {
                 "permissions",
                 List.of(
                     Map.of("name", "config-read", "role", "monitor"),
+                    Map.of("name", "config-edit", "role", "editor"),
                     Map.of("name", "read", "role", "reader"),
                     Map.of("name", "all", "role", "admin")),
                 "user-role",
-                Map.of("admin", "admin", "monitor", "monitor", "reader", "reader")));
+                Map.of("admin", "admin", "monitor", "monitor", "reader", "reader", "editor", "editor")));
     configureCluster(2)
         .addConfig("conf", configset("cloud-minimal"))
         .withSecurityJson(Utils.toJSONString(security))
@@ -90,5 +92,22 @@ public class JaxRsRemoteProxyAuthzTest extends SolrCloudTestCase {
   @Test
   public void testProxiedSelectForbiddenWithoutReadPermission() throws Exception {
     assertEquals(403, selectViaNodeWithoutReplica("monitor"));
+  }
+
+  @Test
+  public void testProxiedConfigPropertyAuthorization() throws Exception {
+    var node = cluster.getJettySolrRunner(1);
+    assertTrue(node.getCoreContainer().getAllCoreNames().isEmpty());
+    String path = "/collections/" + COLLECTION + "/config/properties/updateHandler.autoCommit.maxDocs";
+    for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+      var builder = new V2Request.Builder(path).withMethod(method);
+      if (method == SolrRequest.METHOD.PUT) builder.withPayload(Map.of("value", 100));
+      var denied = builder.build();
+      denied.setBasicAuthCredentials("monitor", PASSWORD);
+      assertEquals(403, expectThrows(RemoteSolrException.class, () -> denied.process(node.getSolrClient())).code());
+      var allowed = builder.build();
+      allowed.setBasicAuthCredentials("editor", PASSWORD);
+      assertNotNull(allowed.process(node.getSolrClient()));
+    }
   }
 }
