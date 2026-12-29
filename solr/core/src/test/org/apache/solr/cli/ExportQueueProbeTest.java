@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.CountDownLatch;
@@ -33,6 +34,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.apache.solr.common.SolrDocument;
+import org.apache.solr.common.util.SolrNamedThreadFactory;
 import org.junit.Test;
 
 /** Regression tests for bounded export queue failures. */
@@ -88,7 +90,7 @@ public class ExportQueueProbeTest extends ExportToolTest {
   @Test(timeout = 90000)
   public void testHealthyAndSlowControls() throws Exception {
     for (Mode mode : new Mode[] {Mode.HEALTHY, Mode.SLOW}) {
-      Path output = createTempDir().resolve(mode.name().toLowerCase() + ".jsonl");
+      Path output = createTempDir().resolve(mode.name().toLowerCase(Locale.ROOT) + ".jsonl");
       QueueProbeTool tool = new QueueProbeTool(new CLITestHelper.TestingRuntime(true), mode);
       assertEquals(0, runProbe(args(output, "*:*"), tool));
       assertEquals(allIds(), ids(output));
@@ -120,7 +122,8 @@ public class ExportQueueProbeTest extends ExportToolTest {
     Path output = createTempDir().resolve("end-timeout.jsonl");
     QueueProbeTool tool =
         new QueueProbeTool(new CLITestHelper.TestingRuntime(true), Mode.END_TIMEOUT);
-    ExecutorService driver = Executors.newSingleThreadExecutor();
+    ExecutorService driver =
+        Executors.newSingleThreadExecutor(new SolrNamedThreadFactory("export-queue-probe"));
     Future<Integer> run = null;
     try {
       run = driver.submit(() -> runProbe(args(output, "id:(0 OR 1)"), tool));
