@@ -25,9 +25,13 @@ import io.swagger.v3.oas.annotations.extensions.Extension;
 import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.parameters.RequestBody;
 import jakarta.ws.rs.DELETE;
+import jakarta.ws.rs.DefaultValue;
+import jakarta.ws.rs.GET;
 import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
+import jakarta.ws.rs.QueryParam;
+import org.apache.solr.client.api.model.ConfigInfoResponse;
 import org.apache.solr.client.api.model.PutConfigComponentRequestBody;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.client.api.util.StoreApiParameters;
@@ -35,6 +39,15 @@ import org.apache.solr.client.api.util.StoreApiParameters;
 /** Create, replace, or remove named search components in the config overlay. */
 @Path(INDEX_PATH_PREFIX + "/config/searchComponents/{componentName}")
 public interface ModifySearchComponentApi {
+  @GET
+  @StoreApiParameters
+  @Operation(
+      summary = "Fetch a search component",
+      tags = {"config"})
+  ConfigInfoResponse getSearchComponent(
+      @PathParam("componentName") @Parameter(description = "Search component name") String name,
+      @QueryParam("meta") @DefaultValue("false") boolean meta);
+
   @PUT
   @StoreApiParameters
   @Operation(

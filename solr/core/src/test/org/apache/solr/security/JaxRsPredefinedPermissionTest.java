@@ -204,6 +204,16 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
         var allowed = builder.build();
         allowed.setBasicAuthCredentials("editor", PASSWORD);
         assertNotNull(allowed.process(client));
+        if (method == SolrRequest.METHOD.PUT) {
+          var readDenied = new V2Request.Builder(path).withMethod(SolrRequest.METHOD.GET).build();
+          readDenied.setBasicAuthCredentials("reader", PASSWORD);
+          assertEquals(
+              403,
+              expectThrows(RemoteSolrException.class, () -> readDenied.process(client)).code());
+          var readAllowed = new V2Request.Builder(path).withMethod(SolrRequest.METHOD.GET).build();
+          readAllowed.setBasicAuthCredentials("monitor", PASSWORD);
+          assertNotNull(readAllowed.process(client));
+        }
       }
     } finally {
       var delete = CollectionAdminRequest.deleteCollection(collection);

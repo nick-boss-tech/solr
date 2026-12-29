@@ -17,6 +17,7 @@
 package org.apache.solr.handler.admin.api;
 
 import static org.apache.solr.security.PermissionNameProvider.Name.CONFIG_EDIT_PERM;
+import static org.apache.solr.security.PermissionNameProvider.Name.CONFIG_READ_PERM;
 
 import jakarta.inject.Inject;
 import java.util.HashMap;
@@ -24,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import org.apache.solr.api.JerseyResource;
 import org.apache.solr.client.api.endpoint.ModifySearchComponentApi;
+import org.apache.solr.client.api.model.ConfigInfoResponse;
 import org.apache.solr.client.api.model.PutConfigComponentRequestBody;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.SolrException;
@@ -39,6 +41,12 @@ public class ModifySearchComponent extends JerseyResource implements ModifySearc
   @Inject
   public ModifySearchComponent(SolrQueryRequest request) {
     this.request = request;
+  }
+
+  @Override
+  @PermissionName(CONFIG_READ_PERM)
+  public ConfigInfoResponse getSearchComponent(String name, boolean meta) {
+    return new GetConfig(request).getConfigComponentByName("searchComponents", name, meta);
   }
 
   @Override
