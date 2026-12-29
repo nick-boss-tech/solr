@@ -1,8 +1,23 @@
 name: Isolated diagnostic output retention
 
 on:
-  push:
-    branches: [selector-ci-retention-check]
+  workflow_dispatch:
+    inputs:
+      module:
+        description: Gradle module path
+        required: true
+        default: ':solr:solrj'
+      tests:
+        description: Probe test class
+        required: true
+      gradle_args:
+        description: Unused compatibility input
+        required: false
+        default: ''
+      seed:
+        description: Unused compatibility input
+        required: false
+        default: ''
 
 permissions:
   contents: read
