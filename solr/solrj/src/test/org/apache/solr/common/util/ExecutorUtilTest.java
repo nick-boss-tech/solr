@@ -47,6 +47,28 @@ public class ExecutorUtilTest extends SolrTestCase {
    */
   private static final long MAX_SANE_WAIT_DURATION_MS = 2_000;
 
+  @Test
+  public void testThreadDumpChunksRoundTrip() {
+    List<String> inputs =
+        List.of(
+            "x",
+            "x".repeat(2047),
+            "x".repeat(2048),
+            "x".repeat(2049),
+            "leading\n" + "x".repeat(2047) + "\uD83D\uDE00" + "z".repeat(4099) + "\ntrailer");
+    for (String input : inputs) {
+      List<String> chunks = ExecutorUtil.splitThreadDump(input);
+      assertEquals(input, String.join("", chunks));
+      for (String chunk : chunks) {
+        assertFalse(chunk.isEmpty());
+        assertTrue(chunk.length() <= ExecutorUtil.THREAD_DUMP_CHUNK_SIZE);
+        assertFalse(Character.isHighSurrogate(chunk.charAt(chunk.length() - 1)));
+        assertFalse(Character.isLowSurrogate(chunk.charAt(0)));
+      }
+    }
+    assertEquals(List.of(""), ExecutorUtil.splitThreadDump(""));
+  }
+
   /** Test that if there is a non interruptable thread that awaitTermination eventually returns. */
   @Test
   // Must prevent runaway failures so limit this to short timeframe in case of failure
@@ -66,15 +88,22 @@ public class ExecutorUtilTest extends SolrTestCase {
           "Worker not interupted by shutdown in a sane amount of time",
           w.awaitWorkerInteruptedAtLeastOnce());
       RuntimeException timeout;
-      try (LogListener warnLog = LogListener.warn(ExecutorUtil.class).substring("THREAD DUMP")) {
+      try (LogListener warnLog =
+          LogListener.warn(ExecutorUtil.class).substring("THREAD DUMP")) {
         timeout =
             assertThrows(
                 ExecutorTerminationTimeoutException.class,
                 () ->
                     ExecutorUtil.awaitTermination(
                         executorService, MAX_AWAIT_TERMINATION_ARG_MS, TimeUnit.MILLISECONDS));
-        String dump = warnLog.pollMessage();
-        assertTrue(dump, dump != null && dump.contains(Worker.class.getName() + ".call("));
+        StringBuilder dump = new StringBuilder();
+        String event;
+        while ((event = warnLog.pollMessage()) != null) {
+          if (event.startsWith("THREAD DUMP: id=")) {
+            dump.append(event.substring(event.indexOf('\n') + 1));
+          }
+        }
+        assertTrue(dump.toString(), dump.toString().contains(Worker.class.getName() + ".call("));
       }
       assertTrue(
           timeout.getMessage(),
