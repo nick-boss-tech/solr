@@ -651,6 +651,7 @@ public class ExportTool extends ToolBase {
     SolrDocument EOFDOC = new SolrDocument();
     volatile boolean failed = false;
     volatile boolean producerFailed = false;
+    volatile boolean stopConsumer = false;
     Map<String, CoreHandler> corehandlers = new HashMap<>();
     private final long startTime;
 
@@ -696,7 +697,17 @@ public class ExportTool extends ToolBase {
                     }));
 
         producerLatch.await();
-        queue.offer(EOFDOC, 10, TimeUnit.SECONDS);
+        if (!queue.offer(EOFDOC, 10, TimeUnit.SECONDS)) {
+          failed = true;
+          stopConsumer = true;
+          runtime.println("Timed out signalling the export consumer");
+          // The consumer cannot finish normally without the marker. Interrupt it and wait for
+          // it to exit before closing the sink.
+          if (!consumerThreadpool.shutdownNow().isEmpty()) {
+            // The consumer task never started, so it cannot release its own latch.
+            consumerlatch.countDown();
+          }
+        }
         consumerlatch.await();
       } finally {
         boolean sinkEnded = false;
@@ -751,7 +762,7 @@ public class ExportTool extends ToolBase {
     private void addConsumer(CountDownLatch consumerlatch) {
       consumerThreadpool.execute(
           () -> {
-            while (true) {
+            while (!stopConsumer) {
               SolrDocument doc;
               try {
                 doc = queue.poll(30, TimeUnit.SECONDS);
@@ -798,12 +809,20 @@ public class ExportTool extends ToolBase {
           String cursorMark = CursorMarkParams.CURSOR_MARK_START;
           Consumer<SolrDocument> wrapper =
               doc -> {
+                if (failed) {
+                  throw new IllegalStateException("Export has already failed");
+                }
                 try {
-                  queue.offer(doc, 10, TimeUnit.SECONDS);
+                  if (!queue.offer(doc, 10, TimeUnit.SECONDS)) {
+                    failed = true;
+                    throw new IllegalStateException("Timed out queuing an export document");
+                  }
                   receivedDocs.incrementAndGet();
                 } catch (InterruptedException e) {
                   failed = true;
-                  runtime.println("Failed to write docs from" + e.getMessage());
+                  Thread.currentThread().interrupt();
+                  throw new IllegalStateException(
+                      "Interrupted while queuing an export document", e);
                 }
               };
           StreamingJavaBinResponseParser responseParser =
