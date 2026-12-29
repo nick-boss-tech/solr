@@ -22,8 +22,8 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 import java.util.concurrent.TimeUnit;
-import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.api.model.IndexType;
+import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.ConfigApi;
 import org.apache.solr.client.solrj.request.V2Request;
@@ -96,8 +96,7 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
             .build()
             .process(cluster.getSolrClient());
     assertEquals(
-        654,
-        ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
+        654, ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
   }
 
   @Test
