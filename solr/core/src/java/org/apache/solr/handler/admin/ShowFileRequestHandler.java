@@ -23,12 +23,15 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Stream;
+import org.apache.solr.api.Api;
+import org.apache.solr.api.JerseyResource;
 import org.apache.solr.cloud.ZkSolrResourceLoader;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrException.ErrorCode;
@@ -43,6 +46,7 @@ import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.SolrCore;
 import org.apache.solr.core.SolrResourceLoader;
 import org.apache.solr.handler.RequestHandlerBase;
+import org.apache.solr.handler.admin.api.GetCoreConfigFile;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.RawResponseWriter;
 import org.apache.solr.response.SolrQueryResponse;
@@ -432,5 +436,25 @@ public class ShowFileRequestHandler extends RequestHandlerBase implements Permis
   @Override
   public Name getPermissionName(AuthorizationContext request) {
     return Name.CONFIG_READ_PERM;
+  }
+
+  @Override
+  public Collection<Class<? extends JerseyResource>> getJerseyResources() {
+    return List.of(GetCoreConfigFile.class);
+  }
+
+  @Override
+  public Collection<Api> getApis() {
+    // Keep the legacy v2 wrapper when it was explicitly enabled in solrconfig.xml.
+    var info = getPluginInfo();
+    String registerPath = info == null ? null : info.attributes.get("registerPath");
+    return registerPath != null && StrUtils.splitSmart(registerPath, ',').contains("/v2")
+        ? super.getApis()
+        : List.of();
+  }
+
+  @Override
+  public Boolean registerV2() {
+    return Boolean.TRUE;
   }
 }

@@ -412,6 +412,18 @@ curl 'http://localhost:8983/api/collections/techproducts/config' -H 'Content-typ
 ====
 ======
 
+=== Fetching a Configuration File
+
+Use the V2 API to read a file relative to the core or collection configuration directory:
+
+[source,bash]
+----
+curl 'http://localhost:8983/api/collections/techproducts/config/file?file=solrconfig.xml'
+----
+
+The response contains the raw file bytes as `application/octet-stream` and requires config-read permission.
+The configured file handler's hidden-file restrictions apply. This endpoint reads files; use the existing `/admin/file` handler for directory listings.
+
 === Commands for Handlers and Components
 
 Request handlers, search components, and other types of localized Solr components (such as query parsers, update processors, etc.) can be added, updated and deleted with specific commands for the type of component being modified.

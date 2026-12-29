@@ -23,10 +23,12 @@ import java.io.InputStream;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.api.model.IndexType;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrRequest.SolrRequestType;
 import org.apache.solr.client.solrj.SolrServerException;
+import org.apache.solr.client.solrj.request.ConfigApi;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.response.InputStreamResponseParser;
 import org.apache.solr.client.solrj.response.ResponseParser;
@@ -120,6 +122,63 @@ public class ShowFileRequestHandlerTest extends SolrTestCaseJ4 {
     client.request(request); // runs request
     // request.process(client); but we don't have a NamedList response
     assertTrue(readFile.get());
+  }
+
+  public void testV2ReadFileWithGeneratedClient() throws Exception {
+    var client = solrTestRule.getAdminClient();
+    var legacy = createShowFileRequest(params("file", "managed-schema.xml"));
+    legacy.setResponseParser(new InputStreamResponseParser("xml"));
+    NamedList<Object> oldResponse = solrTestRule.getSolrClient().request(legacy);
+    byte[] expected;
+    try (InputStream oldStream = (InputStream) oldResponse.get("stream")) {
+      expected = oldStream.readAllBytes();
+    }
+    var request =
+        new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "managed-schema.xml");
+    var response = request.process(client);
+    assertEquals(200, response.getHttpStatus());
+    try (InputStream stream = response.getResponseStream()) {
+      assertArrayEquals(expected, stream.readAllBytes());
+    }
+  }
+
+  public void testV2FileRestrictions() throws Exception {
+    var client = solrTestRule.getAdminClient();
+    try (SolrCore core = solrTestRule.getCoreContainer().getCore("collection1")) {
+      var handler = (ShowFileRequestHandler) core.getRequestHandler("/admin/file");
+      boolean added = handler.hiddenFiles.add("MANAGED-SCHEMA.XML");
+      try {
+        var hidden =
+            new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "managed-schema.xml")
+                .process(client);
+        assertEquals(403, hidden.getHttpStatus());
+        try (InputStream ignored = hidden.getResponseStream()) {
+          ignored.readAllBytes();
+        }
+      } finally {
+        if (added) handler.hiddenFiles.remove("MANAGED-SCHEMA.XML");
+      }
+    }
+    var traversal =
+        new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "../../solr.xml")
+            .process(client);
+    assertEquals(400, traversal.getHttpStatus());
+    try (InputStream ignored = traversal.getResponseStream()) {
+      ignored.readAllBytes();
+    }
+    var missing =
+        new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "no-such-file.txt")
+            .process(client);
+    assertEquals(404, missing.getHttpStatus());
+    try (InputStream ignored = missing.getResponseStream()) {
+      ignored.readAllBytes();
+    }
+    var directory =
+        new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", ".").process(client);
+    assertEquals(400, directory.getHttpStatus());
+    try (InputStream ignored = directory.getResponseStream()) {
+      ignored.readAllBytes();
+    }
   }
 
   public void testContentTypeHtmlBecomesTextPlain() {

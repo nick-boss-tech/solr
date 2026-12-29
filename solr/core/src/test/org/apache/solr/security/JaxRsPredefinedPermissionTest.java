@@ -16,13 +16,16 @@
  */
 package org.apache.solr.security;
 
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
 import java.util.List;
 import java.util.Map;
+import org.apache.solr.client.api.model.IndexType;
 import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.ConfigApi;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.LoggingApi;
 import org.apache.solr.client.solrj.request.V2Request;
@@ -175,6 +178,38 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
           403,
           expectThrows(RemoteSolrException.class, () -> version.process(client, collection))
               .code());
+    } finally {
+      var delete = CollectionAdminRequest.deleteCollection(collection);
+      delete.setBasicAuthCredentials("admin", PASSWORD);
+      delete.process(client);
+    }
+  }
+
+  @Test
+  public void testConfigFileReadPermissions() throws Exception {
+    String collection = "config_file_permissions";
+    var client = cluster.getJettySolrRunner(0).getSolrClient();
+    var create = CollectionAdminRequest.createCollection(collection, "conf", 1, 1);
+    create.setBasicAuthCredentials("admin", PASSWORD);
+    create.process(client);
+    cluster.waitForActiveCollection(collection, 1, 1);
+    try {
+      var denied =
+          new ConfigApi.GetCoreConfigFile(IndexType.COLLECTION, collection, "solrconfig.xml");
+      denied.setBasicAuthCredentials("reader", PASSWORD);
+      var deniedResponse = denied.process(client);
+      assertEquals(403, deniedResponse.getHttpStatus());
+      try (InputStream input = deniedResponse.getResponseStream()) {
+        input.readAllBytes();
+      }
+      var allowed =
+          new ConfigApi.GetCoreConfigFile(IndexType.COLLECTION, collection, "solrconfig.xml");
+      allowed.setBasicAuthCredentials("monitor", PASSWORD);
+      var allowedResponse = allowed.process(client);
+      assertEquals(200, allowedResponse.getHttpStatus());
+      try (InputStream input = allowedResponse.getResponseStream()) {
+        assertTrue(input.readAllBytes().length > 0);
+      }
     } finally {
       var delete = CollectionAdminRequest.deleteCollection(collection);
       delete.setBasicAuthCredentials("admin", PASSWORD);
