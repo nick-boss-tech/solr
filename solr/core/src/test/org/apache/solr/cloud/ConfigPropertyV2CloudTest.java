@@ -67,7 +67,8 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
     String prefix = "/collections/" + collection + "/config/properties/";
     CountDownLatch start = new CountDownLatch(1);
     ExecutorService executor =
-        ExecutorUtil.newMDCAwareFixedThreadPool(2, new SolrNamedThreadFactory("configPropertyTest"));
+        ExecutorUtil.newMDCAwareFixedThreadPool(
+            2, new SolrNamedThreadFactory("configPropertyTest"));
     try {
       Future<?> first =
           executor.submit(
