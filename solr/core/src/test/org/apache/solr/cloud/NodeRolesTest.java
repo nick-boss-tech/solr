@@ -89,6 +89,12 @@ public class NodeRolesTest extends SolrCloudTestCase {
           Map.of(role, Map.of()),
           new NodeRolesApi.ListNodesForRole(role).process(client).nodeRoles);
 
+      // A role without modes must not hide a node's other assignments.
+      final String liveNode = cluster.getJettySolrRunner(0).getNodeName();
+      final var liveRoles = new NodeRolesApi.ListRolesForNode(liveNode).process(client);
+      assertTrue(liveRoles.unknownProperties().containsKey("data"));
+      assertFalse(liveRoles.unknownProperties().containsKey(role));
+
       zk.makePath(rolePath + "/" + mode + "/" + node, true);
       zk.makePath(rolePath + "/empty-mode", true);
       final var assignments = new NodeRolesApi.ListNodeRoles().process(client);
@@ -104,13 +110,15 @@ public class NodeRolesTest extends SolrCloudTestCase {
           new NodeRolesApi.ListNodesForRoleMode(role, "empty-mode").process(client);
       assertEquals(Map.of(role, Map.of("empty-mode", List.of())), emptyMode.nodeRoles);
 
-      final var byNode =
+      final var rawByNode =
           new V2Request.Builder("/cluster/node-roles/node/" + node)
               .GET()
               .withResponseParser(new JsonMapResponseParser())
               .build()
               .process(client);
-      assertEquals(mode, byNode._get(role));
+      assertEquals(mode, rawByNode._get(role));
+      final var byNode = new NodeRolesApi.ListRolesForNode(node).process(client);
+      assertEquals(Map.of(role, mode), byNode.unknownProperties());
 
       final var supported = new NodeRolesApi.ListSupportedNodeRoles().process(client);
       assertFalse(supported.supportedRoles.containsKey(role));
@@ -123,6 +131,23 @@ public class NodeRolesTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testRolesForUnknownNode() throws Exception {
+    final var client = cluster.getSolrClient();
+    final var response = new NodeRolesApi.ListRolesForNode("missing-node").process(client);
+    assertEquals(Map.of(), response.unknownProperties());
+
+    final var raw =
+        new V2Request.Builder("/cluster/node-roles/node/missing-node")
+            .GET()
+            .withParams(params("omitHeader", "true", "echoParams", "invalid"))
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(client);
+    assertEquals(0, ((Number) raw._get("responseHeader/status")).intValue());
+    assertNull(raw._get("responseHeader/params"));
+  }
+
+  @Test
   public void testRoleIntegration() throws Exception {
     JettySolrRunner j0 = cluster.getJettySolrRunner(0);
     testSupportedRolesAPI();
@@ -131,6 +156,10 @@ public class NodeRolesTest extends SolrCloudTestCase {
     JettySolrRunner j1 = startNodeWithRoles("overseer:preferred,data:off");
     validateNodeRoles(
         j1.getNodeName(), "node-roles/overseer/preferred", j1.getNodeName(), "node-roles/data/off");
+    final var assigned =
+        new NodeRolesApi.ListRolesForNode(j1.getNodeName()).process(cluster.getSolrClient());
+    assertEquals("preferred", assigned.unknownProperties().get("overseer"));
+    assertEquals("off", assigned.unknownProperties().get("data"));
 
     V2Response rsp;
     OverseerRolesTest.waitForNewOverseer(20, j1.getNodeName(), true);

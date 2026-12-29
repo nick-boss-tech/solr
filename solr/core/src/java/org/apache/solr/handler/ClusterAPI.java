@@ -25,11 +25,9 @@ import static org.apache.solr.security.PermissionNameProvider.Name.COLL_EDIT_PER
 import static org.apache.solr.security.PermissionNameProvider.Name.COLL_READ_PERM;
 
 import java.io.IOException;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
-import java.util.Set;
 import org.apache.solr.api.Command;
 import org.apache.solr.api.EndPoint;
 import org.apache.solr.api.PayloadObj;
@@ -59,57 +57,6 @@ public class ClusterAPI {
   public ClusterAPI(CollectionsHandler ch, ConfigSetsHandler configSetsHandler) {
     this.collectionsHandler = ch;
     this.configSetsHandler = configSetsHandler;
-  }
-
-  Object readRecursive(String path, DistribStateManager zk, int depth) {
-    if (depth == 0) return null;
-    Map<String, Object> result;
-    try {
-      List<String> children = zk.listData(path);
-      if (children != null && !children.isEmpty()) {
-        result = new HashMap<>();
-      } else {
-        return Set.of();
-      }
-      for (String child : children) {
-        Object c = readRecursive(path + "/" + child, zk, depth - 1);
-        result.put(child, c);
-      }
-    } catch (Exception e) {
-      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, e);
-    }
-    if (depth == 1) {
-      return result.keySet();
-    } else {
-      return result;
-    }
-  }
-
-  @EndPoint(method = GET, path = "/cluster/node-roles/node/{node}", permission = COLL_READ_PERM)
-  @SuppressWarnings("unchecked")
-  public void rolesForNode(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
-    String node = req.getPathTemplateValues().get("node");
-    Map<String, String> ret = new HashMap<>();
-    Map<String, Map<String, Set<String>>> roles =
-        (Map<String, Map<String, Set<String>>>)
-            readRecursive(
-                ZkStateReader.NODE_ROLES,
-                collectionsHandler
-                    .getCoreContainer()
-                    .getZkController()
-                    .getSolrCloudManager()
-                    .getDistribStateManager(),
-                3);
-    for (String role : roles.keySet()) {
-      for (String mode : roles.get(role).keySet()) {
-        if (roles.get(role).get(mode).isEmpty()) continue;
-        Set<String> nodes = roles.get(role).get(mode);
-        if (nodes.contains(node)) ret.put(role, mode);
-      }
-    }
-    for (String role : ret.keySet()) {
-      rsp.add(role, ret.get(role));
-    }
   }
 
   public static List<String> getNodesByRole(

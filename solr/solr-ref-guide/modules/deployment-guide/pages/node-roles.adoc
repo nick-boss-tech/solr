@@ -235,7 +235,13 @@ curl 'http://localhost:8983/api/cluster/node-roles/role/data/off'
 
 === GET /api/cluster/node-roles/node/\{node}
 
-Fetches the current node roles assignment for the specified node.
+Returns each role assigned to the specified node as a top-level field with its mode as the value.
+If no assignments match the node name, the request succeeds with no role fields.
+This lookup requires SolrCloud and returns HTTP 400 in standalone mode.
+JSON responses include `responseHeader` even with `omitHeader=true`, and the lookup ignores `echoParams`, including invalid values.
+
+With SolrJ, use `new NodeRolesApi.ListRolesForNode("solr1:8983_solr").process(client)`.
+Call `unknownProperties().get("data")` on the response to get the node's mode for the `data` role.
 
 [source,bash]
 ----
@@ -246,6 +252,7 @@ curl 'http://localhost:8983/api/cluster/node-roles/node/solr1:8983_solr'
 [source,text]
 ----
 {
+  "coordinator":"off",
   "data":"on",
   "overseer":"allowed"
 }

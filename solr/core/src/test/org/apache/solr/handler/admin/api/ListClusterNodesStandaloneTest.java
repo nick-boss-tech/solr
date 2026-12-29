@@ -76,4 +76,14 @@ public class ListClusterNodesStandaloneTest extends SolrTestCase {
                     .process(solrTestRule.getAdminClient()));
     assertEquals(400, byMode.code());
   }
+
+  @Test
+  public void testPerNodeLookupRequiresSolrCloud() {
+    final RemoteSolrException byNode =
+        expectThrows(
+            RemoteSolrException.class,
+            () -> new NodeRolesApi.ListRolesForNode("node").process(solrTestRule.getAdminClient()));
+    assertEquals(400, byNode.code());
+    assertTrue(byNode.getMessage(), byNode.getMessage().contains("not running in SolrCloud mode"));
+  }
 }

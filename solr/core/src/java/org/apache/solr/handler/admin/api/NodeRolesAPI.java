@@ -25,6 +25,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.NoSuchElementException;
 import org.apache.solr.client.api.endpoint.NodeRolesApi;
+import org.apache.solr.client.api.model.FlexibleSolrJerseyResponse;
 import org.apache.solr.client.api.model.NodeRolesResponse;
 import org.apache.solr.client.api.model.SupportedNodeRolesResponse;
 import org.apache.solr.client.api.model.SupportedNodeRolesResponse.SupportedRole;
@@ -112,6 +113,25 @@ public class NodeRolesAPI extends AdminAPIBase implements NodeRolesApi {
       throw new SolrException(NOT_FOUND, "No such node role/mode [" + role + "/" + mode + "]", e);
     }
     response.nodeRoles = Map.of(role, Map.of(mode, nodes));
+    return response;
+  }
+
+  @Override
+  @PermissionName(COLL_READ_PERM)
+  public FlexibleSolrJerseyResponse listRolesForNode(String node) throws Exception {
+    final var response = instantiateJerseyResponse(FlexibleSolrJerseyResponse.class);
+    validateZooKeeperAwareCoreContainer(coreContainer);
+    final var zk = coreContainer.getZkController().getSolrCloudManager().getDistribStateManager();
+
+    // Use the role and mode names advertised by other nodes during rolling upgrades.
+    for (String role : zk.listData(ZkStateReader.NODE_ROLES)) {
+      final String rolePath = ZkStateReader.NODE_ROLES + "/" + role;
+      for (String mode : zk.listData(rolePath)) {
+        if (zk.listData(rolePath + "/" + mode).contains(node)) {
+          response.setUnknownProperty(role, mode);
+        }
+      }
+    }
     return response;
   }
 }
