@@ -507,12 +507,10 @@ public class HttpSolrCall {
           return RETURN;
         case PROCESS:
           final Method reqMethod = Method.getMethod(req.getMethod());
-          if (shouldUseHttpCaching()) {
-            HttpCacheHeaderUtil.setCacheControlHeader(config, resp, reqMethod);
-          }
+          HttpCacheHeaderUtil.setCacheControlHeader(config, resp, reqMethod);
           // unless we have been explicitly told not to, do cache validation
           // if we fail cache validation, execute the query
-          if (!shouldUseHttpCaching()
+          if (!shouldValidateHttpCache()
               || config.getHttpCachingConfig().isNever304()
               || !HttpCacheHeaderUtil.doCacheHeaderValidation(solrReq, req, reqMethod, resp)) {
             SolrQueryResponse solrRsp = new SolrQueryResponse();
@@ -626,7 +624,7 @@ public class HttpSolrCall {
     return true;
   }
 
-  protected boolean shouldUseHttpCaching() {
+  protected boolean shouldValidateHttpCache() {
     return true;
   }
 

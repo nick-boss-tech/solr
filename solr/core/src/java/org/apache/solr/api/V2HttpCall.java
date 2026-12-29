@@ -543,7 +543,7 @@ public class V2HttpCall extends HttpSolrCall {
   }
 
   @Override
-  protected boolean shouldUseHttpCaching() {
+  protected boolean shouldValidateHttpCache() {
     // Jersey authorization must run before any conditional response can be returned.
     return api != null;
   }
