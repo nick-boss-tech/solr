@@ -50,6 +50,10 @@ public class ModifyConfigUserProperties extends JerseyResource
     if (body == null || !body.isValueProvided()) {
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Missing property value");
     }
+    if (body.value == null) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST, "User property value cannot be null");
+    }
     Map<String, Object> property = new HashMap<>();
     property.put(propertyName, body.value);
     return apply(new CommandOperation(SolrConfigHandler.SET_USER_PROPERTY, property));

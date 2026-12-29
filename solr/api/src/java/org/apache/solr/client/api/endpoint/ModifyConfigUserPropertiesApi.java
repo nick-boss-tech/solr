@@ -38,7 +38,7 @@ public interface ModifyConfigUserPropertiesApi {
       tags = {"config"})
   SolrJerseyResponse setUserProperty(
       @PathParam("propertyName") String propertyName,
-      @RequestBody(description = "Value to set for the property", required = true)
+      @RequestBody(description = "Non-null value to set for the property", required = true)
           SetConfigPropertyRequestBody body)
       throws Exception;
 

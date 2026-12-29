@@ -330,19 +330,24 @@ public class TestSolrConfigHandler extends RestTestBase {
             .method(HttpMethod.PUT)
             .body(new StringRequestContent("application/json", "{\"value\":null}"))
             .send();
-    assertEquals(set.getContentAsString(), 200, set.getStatus());
+    assertEquals(set.getContentAsString(), 400, set.getStatus());
     try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
-      Map<String, Object> root =
-          (Map<String, Object>)
-              Utils.fromJSONString(
-                  Files.readString(
-                      core.getResourceLoader()
-                          .getConfigPath()
-                          .resolve(ConfigOverlay.RESOURCE_NAME)));
-      Map<String, Object> properties = (Map<String, Object>) root.get("userProps");
-      assertTrue(properties.containsKey("example.null"));
-      assertNull(properties.get("example.null"));
+      Path overlayFile =
+          core.getResourceLoader().getConfigPath().resolve(ConfigOverlay.RESOURCE_NAME);
+      if (Files.exists(overlayFile)) {
+        Map<String, Object> root =
+            (Map<String, Object>) Utils.fromJSONString(Files.readString(overlayFile));
+        Map<String, Object> properties = (Map<String, Object>) root.get("userProps");
+        assertTrue(properties == null || !properties.containsKey("example.null"));
+      }
     }
+    ContentResponse valid =
+        v2.getHttpClient()
+            .newRequest(base + property)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"value\":\"ok\"}"))
+            .send();
+    assertEquals(valid.getContentAsString(), 200, valid.getStatus());
     ContentResponse unset =
         v2.getHttpClient().newRequest(base + property).method(HttpMethod.DELETE).send();
     assertEquals(unset.getContentAsString(), 200, unset.getStatus());
