@@ -47,7 +47,6 @@ import org.apache.solr.client.api.util.SolrVersion;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
-import org.apache.solr.client.solrj.impl.BaseHttpSolrClient.RemoteSolrException;
 import org.apache.solr.client.solrj.impl.SolrZkClientTimeout;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.GenericV2SolrRequest;
@@ -273,26 +272,25 @@ public class PackageManager implements Closeable {
 
   /**
    * Get a map of packages (key: package name, value: package instance) that have their plugins
-   * deployed as cluster level plugins. The returned packages also contain the "pluginMeta" from
-   * "clusterprops.json" as custom data.
+   * deployed as cluster level plugins. The returned packages also contain the plugin metadata as
+   * custom data.
    */
   @SuppressWarnings({"unchecked"})
   public Map<String, SolrPackageInstance> getPackagesDeployedAsClusterLevelPlugins() {
     Map<String, String> packageVersions = new HashMap<>();
     // map of package name to multiple values of pluginMeta(Map<String, String>)
     Map<String, Set<PluginMeta>> packagePlugins = new HashMap<>();
-    Map<String, Object> result = Collections.emptyMap();
+    Map<String, Object> result;
     try {
       NamedList<Object> response =
           solrClient.request(
-              new GenericV2SolrRequest(SolrRequest.METHOD.GET, PackageUtils.CLUSTERPROPS_PATH));
+              new GenericV2SolrRequest(SolrRequest.METHOD.GET, PackageUtils.CLUSTER_PLUGINS_PATH));
       Integer statusCode = (Integer) response._get(List.of("responseHeader", "status"), null);
-      if (statusCode != null && statusCode != ErrorCode.NOT_FOUND.code) {
-        // Cluster props exists, that means there are cluster level plugins installed.
-        result = response.asShallowMap();
+      if (statusCode == null || statusCode != 0) {
+        throw new SolrException(
+            ErrorCode.SERVER_ERROR, "Unable to fetch cluster plugins: " + response);
       }
-    } catch (RemoteSolrException ex) {
-      log.debug("Unable to fetch clusterprops for package plugins", ex);
+      result = response.asShallowMap();
     } catch (SolrServerException | IOException ex) {
       throw new SolrException(ErrorCode.SERVER_ERROR, ex);
     }
@@ -307,9 +305,7 @@ public class PackageManager implements Closeable {
             PackageUtils.getMapper().readValue(Utils.toJSON(entry.getValue()), PluginMeta.class);
       } catch (IOException e) {
         throw new SolrException(
-            ErrorCode.SERVER_ERROR,
-            "Exception while fetching plugins from /clusterprops.json in ZK.",
-            e);
+            ErrorCode.SERVER_ERROR, "Exception while reading cluster plugin metadata.", e);
       }
       if (pluginMeta.klass.contains(":")) {
         String packageName = pluginMeta.klass.substring(0, pluginMeta.klass.indexOf(':'));

@@ -27,6 +27,7 @@ import static org.hamcrest.Matchers.containsString;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.Callable;
@@ -39,8 +40,12 @@ import org.apache.solr.api.Command;
 import org.apache.solr.api.ConfigurablePlugin;
 import org.apache.solr.api.ContainerPluginsRegistry;
 import org.apache.solr.api.EndPoint;
+import org.apache.solr.cli.CLITestHelper;
 import org.apache.solr.client.solrj.SolrClient;
+import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.impl.BaseHttpSolrClient.RemoteExecutionException;
+import org.apache.solr.client.solrj.impl.Http2SolrClient;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.client.solrj.request.beans.PackagePayload;
@@ -50,13 +55,18 @@ import org.apache.solr.cloud.ClusterSingleton;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.annotation.JsonProperty;
+import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.ReflectMapWriter;
+import org.apache.solr.core.BlobRepository;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.SolrResourceLoader;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.apache.solr.filestore.ClusterFileStore;
 import org.apache.solr.filestore.TestDistribFileStore;
 import org.apache.solr.filestore.TestDistribFileStore.Fetcher;
+import org.apache.solr.packagemanager.PackageManager;
+import org.apache.solr.packagemanager.PackageUtils;
+import org.apache.solr.packagemanager.SolrPackageInstance;
 import org.apache.solr.pkg.PackageAPI;
 import org.apache.solr.pkg.PackageListeners;
 import org.apache.solr.pkg.SolrPackageLoader;
@@ -315,6 +325,18 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     add.version = "1.0";
     add.pkg = "mypkg";
     add.files = singletonList(FILE1);
+    add.manifest = "/package/mypkg/1.0/manifest.json";
+    byte[] manifestBytes =
+        "{\"plugins\":[{\"name\":\"myplugin\",\"type\":\"cluster\"}],\"parameter-defaults\":{}}"
+            .getBytes(StandardCharsets.UTF_8);
+    add.manifestSHA512 = BlobRepository.sha512Digest(ByteBuffer.wrap(manifestBytes));
+    PackageUtils.postFile(
+        cluster.getSolrClient(), ByteBuffer.wrap(manifestBytes), add.manifest, null);
+    TestDistribFileStore.checkAllNodesForFile(
+        cluster,
+        add.manifest,
+        Map.of(":files:" + add.manifest + ":sha512", add.manifestSHA512),
+        false);
     V2Request addPkgVersionReq =
         new V2Request.Builder("/cluster/package")
             .forceV2(forceV2)
@@ -353,7 +375,11 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     Callable<V2Response> invokePlugin = getPlugin("/plugin/my/path");
     TestDistribFileStore.assertResponseValues(invokePlugin, Map.of("/myplugin.version", "1.0"));
 
+    assertUninstallClusterPluginGuard(add);
+
     // now let's upload the jar file for version 2.0 of the plugin
+    add.manifest = null;
+    add.manifestSHA512 = null;
     add.version = "2.0";
     add.files = singletonList(FILE2);
     addPkgVersionReq.process(cluster.getSolrClient());
@@ -377,6 +403,86 @@ public class TestContainerPlugin extends SolrCloudTestCase {
     version = phaser.awaitAdvanceInterruptibly(version, 10, TimeUnit.SECONDS);
     assertNotNull(C5.classData);
     assertEquals(1452, C5.classData.limit());
+  }
+
+  private void assertUninstallClusterPluginGuard(PackagePayload.AddVersion pkg) throws Exception {
+    String solrUrl = cluster.getJettySolrRunner(0).getBaseUrl().toString();
+    final int errorResponse = 1;
+    final int transportError = 2;
+    final int noPlugins = 3;
+    final int missingStatus = 4;
+    int[] deleteRequests = {0};
+    int[] lookupMode = {0};
+    CLITestHelper.TestingRuntime runtime =
+        new CLITestHelper.TestingRuntime(true) {
+          @Override
+          public void exit(int status) {
+            throw new IllegalStateException("exit " + status);
+          }
+        };
+
+    try (Http2SolrClient http =
+        new Http2SolrClient.Builder(solrUrl.replaceFirst("/solr$", "")).build()) {
+      SolrClient recordingClient =
+          new SolrClient() {
+            @Override
+            public NamedList<Object> request(SolrRequest<?> request, String collection)
+                throws SolrServerException, IOException {
+              if (GET.equals(request.getMethod()) && "/cluster/plugin".equals(request.getPath())) {
+                if (lookupMode[0] == transportError) {
+                  throw new SolrServerException("cluster plugin lookup failed");
+                }
+                if (lookupMode[0] == missingStatus) {
+                  return new NamedList<>();
+                }
+                if (lookupMode[0] == errorResponse || lookupMode[0] == noPlugins) {
+                  NamedList<Object> header = new NamedList<>();
+                  header.add("status", lookupMode[0] == errorResponse ? 500 : 0);
+                  NamedList<Object> response = new NamedList<>();
+                  response.add("responseHeader", header);
+                  return response;
+                }
+              }
+              if (SolrRequest.METHOD.POST.equals(request.getMethod())
+                  && "/cluster/package".equals(request.getPath())) {
+                deleteRequests[0]++;
+                throw new IllegalStateException("blocked package delete");
+              }
+              assertEquals("only reads may be forwarded", GET, request.getMethod());
+              return http.request(request, collection);
+            }
+
+            @Override
+            public void close() {}
+          };
+
+      try (PackageManager manager =
+          new PackageManager(
+              runtime, recordingClient, solrUrl, cluster.getZkClient().getZkServerAddress())) {
+        Map<String, SolrPackageInstance> deployedPackages =
+            manager.getPackagesDeployedAsClusterLevelPlugins();
+        assertTrue("active package must be found", deployedPackages.containsKey(pkg.pkg));
+        assertEquals(pkg.version, deployedPackages.get(pkg.pkg).version);
+        IllegalStateException deployed =
+            expectThrows(
+                IllegalStateException.class, () -> manager.uninstall(pkg.pkg, pkg.version));
+        assertEquals("exit 1", deployed.getMessage());
+        assertEquals(0, deleteRequests[0]);
+
+        for (int mode : new int[] {errorResponse, transportError, missingStatus}) {
+          lookupMode[0] = mode;
+          expectThrows(SolrException.class, () -> manager.uninstall(pkg.pkg, pkg.version));
+          assertEquals("lookup failure must not delete", 0, deleteRequests[0]);
+        }
+
+        lookupMode[0] = noPlugins;
+        IllegalStateException unused =
+            expectThrows(
+                IllegalStateException.class, () -> manager.uninstall(pkg.pkg, pkg.version));
+        assertEquals("blocked package delete", unused.getMessage());
+        assertEquals(1, deleteRequests[0]);
+      }
+    }
   }
 
   @Test
