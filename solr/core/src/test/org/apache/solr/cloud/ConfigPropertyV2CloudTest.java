@@ -169,6 +169,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testUpdateProcessorWithGeneratedSolrJClient() throws Exception {
+    String collection = "updateprocessor_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutUpdateProcessor put =
+        new ConfigApi.PutUpdateProcessor(IndexType.COLLECTION, collection, "processorTest");
+    put.setPropertyClass("org.apache.solr.update.processor.LogUpdateProcessorFactory");
+    put.setAdditionalProperty("name", "processorTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.update.processor.LogUpdateProcessorFactory",
+        overlay._get("overlay/updateProcessor/processorTest/class"));
+    new ConfigApi.DeleteUpdateProcessor(IndexType.COLLECTION, collection, "processorTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
     String collection = "properties_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)

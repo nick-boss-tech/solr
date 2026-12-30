@@ -559,6 +559,71 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
   }
 
+  public void testV2UpdateProcessorWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/updateProcessors/v2processor";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String first = "org.apache.solr.update.processor.LogUpdateProcessorFactory";
+    String replacement = "org.apache.solr.update.processor.RunUpdateProcessorFactory";
+    for (String implementation : List.of(first, replacement)) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json", "{\"class\":\"" + implementation + "\"}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(
+          implementation,
+          getRespMap(v2, "/config/overlay")._get("overlay/updateProcessor/v2processor/class"));
+      try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+        assertNotNull(core);
+        assertEquals(
+            implementation, core.getUpdateProcessors().get("v2processor").getClass().getName());
+      }
+    }
+    ContentResponse mismatch =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent(
+                    "application/json", "{\"name\":\"different\",\"class\":\"" + first + "\"}"))
+            .send();
+    assertEquals(mismatch.getContentAsString(), 400, mismatch.getStatus());
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"class\":\"not.a.RealClass\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    assertEquals(
+        replacement,
+        getRespMap(v2, "/config/overlay")._get("overlay/updateProcessor/v2processor/class"));
+    ContentResponse get = v2.getHttpClient().newRequest(base + path).method(HttpMethod.GET).send();
+    assertEquals(get.getContentAsString(), 200, get.getStatus());
+    assertTrue(get.getContentAsString(), get.getContentAsString().contains(replacement));
+    runConfigCommandExpectFailure(
+        v2,
+        "/config",
+        "{'upsert-updateprocessor':{'name':'another','class':'org.apache.solr.update.processor.LogUpdateProcessorFactory'}}",
+        "Unknown operation");
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/updateProcessor/v2processor"));
+    try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+      assertNotNull(core);
+      assertNull(core.getUpdateProcessors().get("v2processor"));
+    }
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
   public void testUserProp() throws Exception {
     RestTestHarness harness = restTestHarness;
     String payload =
