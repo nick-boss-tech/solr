@@ -20,6 +20,7 @@ import static org.apache.solr.core.PluginInfo.APPENDS;
 import static org.apache.solr.core.PluginInfo.DEFAULTS;
 import static org.apache.solr.core.PluginInfo.INVARIANTS;
 import static org.apache.solr.core.RequestParams.USEPARAM;
+import static org.apache.solr.security.PermissionNameProvider.Name.CONFIG_EDIT_PERM;
 import static org.apache.solr.security.PermissionNameProvider.Name.CONFIG_READ_PERM;
 
 import jakarta.inject.Inject;
@@ -34,10 +35,13 @@ import org.apache.solr.client.api.endpoint.ConfigApi;
 import org.apache.solr.client.api.model.ConfigInfoResponse;
 import org.apache.solr.client.api.model.ConfigOverlayResponse;
 import org.apache.solr.client.api.model.ConfigZnodeVersionResponse;
+import org.apache.solr.client.api.model.PutConfigComponentRequestBody;
+import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.MapWriter;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.MapSolrParams;
 import org.apache.solr.common.params.SolrParams;
+import org.apache.solr.common.util.CommandOperation;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.common.util.SimpleOrderedMap;
 import org.apache.solr.common.util.StrUtils;
@@ -146,6 +150,47 @@ public class GetConfig extends JerseyResource implements ConfigApi.Get {
   @Inject
   public GetConfig(SolrQueryRequest solrQueryRequest) {
     this.solrQueryRequest = solrQueryRequest;
+  }
+
+  @Override
+  @PermissionName(CONFIG_EDIT_PERM)
+  public SolrJerseyResponse putRequestHandler(
+      String componentName, PutConfigComponentRequestBody configuration) throws Exception {
+    ensureRequiredParameterProvided("componentName", componentName);
+    if (configuration == null) {
+      throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Missing configuration");
+    }
+    if (configuration.getAdditionalProperties().containsKey("name")
+        && !componentName.equals(configuration.getAdditionalProperties().get("name"))) {
+      throw new SolrException(
+          SolrException.ErrorCode.BAD_REQUEST, "Body name must match componentName");
+    }
+    Map<String, Object> component = new HashMap<>(configuration.getAdditionalProperties());
+    component.put("name", componentName);
+    if (configuration.propertyClass != null) component.put("class", configuration.propertyClass);
+    configHandler()
+        .upsertOverlayComponent(
+            new CommandOperation("upsert-requesthandler", component), solrQueryRequest);
+    return instantiateJerseyResponse(SolrJerseyResponse.class);
+  }
+
+  @Override
+  @PermissionName(CONFIG_EDIT_PERM)
+  public SolrJerseyResponse deleteRequestHandler(String componentName) throws Exception {
+    ensureRequiredParameterProvided("componentName", componentName);
+    configHandler()
+        .processOverlayCommands(
+            List.of(new CommandOperation("delete-requesthandler", componentName)),
+            solrQueryRequest);
+    return instantiateJerseyResponse(SolrJerseyResponse.class);
+  }
+
+  private SolrConfigHandler configHandler() {
+    var handler = (SolrConfigHandler) solrQueryRequest.getCore().getRequestHandler("/config");
+    if (handler == null) {
+      throw new SolrException(SolrException.ErrorCode.SERVER_ERROR, "No config handler found");
+    }
+    return handler;
   }
 
   @Override

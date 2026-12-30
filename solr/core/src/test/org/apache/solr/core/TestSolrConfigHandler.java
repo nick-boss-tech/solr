@@ -561,6 +561,63 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
   }
 
+  public void testV2RequestHandlerWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/requestHandlers?componentName=%2Fv2%2Fnested";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String first = "org.apache.solr.handler.DumpRequestHandler";
+    String replacement = "org.apache.solr.handler.component.SearchHandler";
+    for (String implementation : List.of(first, replacement)) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json",
+                      "{\"class\":\""
+                          + implementation
+                          + "\",\"defaults\":{\"multi\":[\"one\",\"two\"]}}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      ContentResponse get =
+          v2.getHttpClient().newRequest(base + path).method(HttpMethod.GET).send();
+      assertEquals(get.getContentAsString(), 200, get.getStatus());
+      assertTrue(get.getContentAsString(), get.getContentAsString().contains(implementation));
+      String overlay = v2.query("/config/overlay");
+      assertTrue(overlay, overlay.contains("one") && overlay.contains("two"));
+    }
+    ContentResponse mismatch =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent(
+                    "application/json", "{\"name\":\"/different\",\"class\":\"" + first + "\"}"))
+            .send();
+    assertEquals(mismatch.getContentAsString(), 400, mismatch.getStatus());
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"class\":\"not.a.RealClass\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    ContentResponse unnamed =
+        v2.getHttpClient()
+            .newRequest(base + "/config/requestHandlers")
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"class\":\"" + first + "\"}"))
+            .send();
+    assertEquals(unnamed.getContentAsString(), 400, unnamed.getStatus());
+    ContentResponse deleted =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(deleted.getContentAsString(), 200, deleted.getStatus());
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
   public void testV2ExpressibleWrites() throws Exception {
     String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
     String path = "/config/expressibles/v2expressible";

@@ -448,6 +448,15 @@ Transformers use `/config/transformers/{name}`.
 Update processors use `/config/updateProcessors/{name}`.
 Streaming expression plugins use `/config/expressibles/{name}`.
 
+Request handler names can contain slashes, so provide the name with `componentName`, as for the read API:
+
+[source,bash]
+----
+curl -X PUT 'http://localhost:8983/api/collections/techproducts/config/requestHandlers?componentName=%2Fcustom%2Fnested' -H 'Content-type:application/json' -d '{"class":"solr.SearchHandler"}'
+----
+
+Use `DELETE` with the same `componentName` to remove the overlay entry. A handler defined in `solrconfig.xml` remains.
+
 The syntax is similar in each case: `add-<_component-name_>`, `update-<_component-name_>`, and `delete-<_component-name_>`.
 The command name is not case sensitive, so `Add-RequestHandler`, `ADD-REQUESTHANDLER` and `add-requesthandler` are equivalent.
 

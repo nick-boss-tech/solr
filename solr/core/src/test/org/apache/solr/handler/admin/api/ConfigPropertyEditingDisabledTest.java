@@ -16,6 +16,7 @@
  */
 package org.apache.solr.handler.admin.api;
 
+import static org.apache.solr.SolrTestCaseJ4.params;
 import static org.apache.solr.core.CoreContainer.ALLOW_PATHS_SYSPROP;
 
 import java.nio.file.Path;
@@ -144,6 +145,24 @@ public class ConfigPropertyEditingDisabledTest extends SolrTestCase {
       V2Request.Builder builder = new V2Request.Builder(path).withMethod(method);
       if (method == SolrRequest.METHOD.PUT) {
         builder.withPayload(Map.of("class", "org.apache.solr.client.solrj.io.stream.UniqueStream"));
+      }
+      V2Request request = builder.build();
+      RemoteSolrException error =
+          expectThrows(RemoteSolrException.class, () -> request.process(SOLR.getAdminClient()));
+      assertEquals(403, error.code());
+    }
+  }
+
+  @Test
+  public void testRequestHandlerWritesAreForbidden() {
+    String path = "/cores/config_disabled/config/requestHandlers";
+    for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+      V2Request.Builder builder =
+          new V2Request.Builder(path)
+              .withMethod(method)
+              .withParams(params("componentName", "/v2/nested"));
+      if (method == SolrRequest.METHOD.PUT) {
+        builder.withPayload(Map.of("class", "org.apache.solr.handler.DumpRequestHandler"));
       }
       V2Request request = builder.build();
       RemoteSolrException error =

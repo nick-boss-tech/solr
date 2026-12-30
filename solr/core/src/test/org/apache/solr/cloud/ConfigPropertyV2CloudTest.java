@@ -31,6 +31,7 @@ import org.apache.solr.client.solrj.response.json.JsonMapResponseParser;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
+import org.apache.solr.common.util.Utils;
 import org.apache.solr.embedded.JettySolrRunner;
 import org.junit.After;
 import org.junit.BeforeClass;
@@ -165,6 +166,29 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
         "org.apache.solr.response.transform.DocIdAugmenterFactory",
         overlay._get("overlay/transformer/transformerTest/class"));
     new ConfigApi.DeleteTransformer(IndexType.COLLECTION, collection, "transformerTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
+  public void testRequestHandlerWithGeneratedSolrJClient() throws Exception {
+    String collection = "handler_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutRequestHandler put =
+        new ConfigApi.PutRequestHandler(IndexType.COLLECTION, collection, "/v2/nested");
+    put.setPropertyClass("org.apache.solr.handler.DumpRequestHandler");
+    put.process(cluster.getSolrClient());
+    var read =
+        new V2Request.Builder("/collections/" + collection + "/config/requestHandlers")
+            .GET()
+            .withParams(params("componentName", "/v2/nested"))
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    String json = Utils.toJSONString(read);
+    assertTrue(json, json.contains("DumpRequestHandler"));
+    new ConfigApi.DeleteRequestHandler(IndexType.COLLECTION, collection, "/v2/nested")
         .process(cluster.getSolrClient());
   }
 

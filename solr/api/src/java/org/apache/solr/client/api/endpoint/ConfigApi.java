@@ -16,18 +16,26 @@
  */
 package org.apache.solr.client.api.endpoint;
 
+import static org.apache.solr.client.api.util.Constants.ADDTL_FIELDS_PROPERTY;
 import static org.apache.solr.client.api.util.Constants.INDEX_PATH_PREFIX;
 
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
+import io.swagger.v3.oas.annotations.parameters.RequestBody;
+import jakarta.ws.rs.DELETE;
 import jakarta.ws.rs.DefaultValue;
 import jakarta.ws.rs.GET;
+import jakarta.ws.rs.PUT;
 import jakarta.ws.rs.Path;
 import jakarta.ws.rs.PathParam;
 import jakarta.ws.rs.QueryParam;
 import org.apache.solr.client.api.model.ConfigInfoResponse;
 import org.apache.solr.client.api.model.ConfigOverlayResponse;
 import org.apache.solr.client.api.model.ConfigZnodeVersionResponse;
+import org.apache.solr.client.api.model.PutConfigComponentRequestBody;
+import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.client.api.util.StoreApiParameters;
 
 /** V2 API for reading and modifying a core/collection's config */
@@ -90,6 +98,40 @@ public interface ConfigApi {
             @DefaultValue("false")
             @Parameter(description = "Include package metadata (_packageinfo_)")
             boolean meta);
+
+    @PUT
+    @Path("/requestHandlers")
+    @StoreApiParameters
+    @Operation(
+        summary = "Create or replace a request handler",
+        tags = {"config"})
+    SolrJerseyResponse putRequestHandler(
+        @QueryParam("componentName")
+            @Parameter(description = "Request handler name", required = true)
+            String componentName,
+        @RequestBody(
+                description = "Request handler configuration",
+                required = true,
+                extensions = {
+                  @Extension(
+                      properties = {
+                        @ExtensionProperty(name = ADDTL_FIELDS_PROPERTY, value = "true")
+                      })
+                })
+            PutConfigComponentRequestBody configuration)
+        throws Exception;
+
+    @DELETE
+    @Path("/requestHandlers")
+    @StoreApiParameters
+    @Operation(
+        summary = "Delete a request handler from the overlay",
+        tags = {"config"})
+    SolrJerseyResponse deleteRequestHandler(
+        @QueryParam("componentName")
+            @Parameter(description = "Request handler name", required = true)
+            String componentName)
+        throws Exception;
 
     // TODO: Keep this regex in sync with GetConfig.MIGRATED_CONFIG_COMPONENTS
     @GET
