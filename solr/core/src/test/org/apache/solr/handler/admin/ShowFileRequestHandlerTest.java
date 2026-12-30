@@ -151,8 +151,8 @@ public class ShowFileRequestHandlerTest extends SolrTestCaseJ4 {
         var hidden =
             new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "managed-schema.xml")
                 .process(client);
-        assertEquals(403, hidden.getHttpStatus());
         try (InputStream ignored = hidden.getResponseStream()) {
+          assertEquals(403, hidden.getHttpStatus());
           ignored.readAllBytes();
         }
       } finally {
@@ -162,21 +162,21 @@ public class ShowFileRequestHandlerTest extends SolrTestCaseJ4 {
     var traversal =
         new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "../../solr.xml")
             .process(client);
-    assertEquals(400, traversal.getHttpStatus());
     try (InputStream ignored = traversal.getResponseStream()) {
+      assertEquals(400, traversal.getHttpStatus());
       ignored.readAllBytes();
     }
     var missing =
         new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "no-such-file.txt")
             .process(client);
-    assertEquals(404, missing.getHttpStatus());
     try (InputStream ignored = missing.getResponseStream()) {
+      assertEquals(404, missing.getHttpStatus());
       ignored.readAllBytes();
     }
     var directory =
-        new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", ".").process(client);
-    assertEquals(400, directory.getHttpStatus());
+        new ConfigApi.GetCoreConfigFile(IndexType.CORE, "collection1", "/").process(client);
     try (InputStream ignored = directory.getResponseStream()) {
+      assertEquals(400, directory.getHttpStatus());
       ignored.readAllBytes();
     }
   }
