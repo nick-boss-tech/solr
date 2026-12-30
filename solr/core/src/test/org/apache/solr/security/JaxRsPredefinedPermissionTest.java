@@ -19,6 +19,7 @@ package org.apache.solr.security;
 import java.util.List;
 import java.util.Map;
 import org.apache.solr.client.solrj.RemoteSolrException;
+import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.request.LoggingApi;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.util.Utils;
@@ -40,7 +41,7 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                 "class",
                 "solr.BasicAuthPlugin",
                 "credentials",
-                Map.of("admin", hash, "monitor", hash, "reader", hash)),
+                Map.of("admin", hash, "monitor", hash, "reader", hash, "editor", hash)),
             "authorization",
             Map.of(
                 "class",
@@ -48,9 +49,11 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                 "permissions",
                 List.of(
                     Map.of("name", "config-read", "role", "monitor"),
+                    Map.of("name", "collection-admin-edit", "role", "editor"),
                     Map.of("name", "all", "role", "admin")),
                 "user-role",
-                Map.of("admin", "admin", "monitor", "monitor", "reader", "reader")));
+                Map.of(
+                    "admin", "admin", "monitor", "monitor", "reader", "reader", "editor", "editor")));
     configureCluster(1).withSecurityJson(Utils.toJSONString(security)).configure();
   }
 
@@ -69,5 +72,21 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
   public void testUserWithoutPermissionForbidden() {
     RemoteSolrException e = expectThrows(RemoteSolrException.class, () -> listLoggers("reader"));
     assertEquals(403, e.code());
+  }
+
+  @Test
+  public void testUpgradeRequiresCollectionEdit() {
+    assertEquals(403, tryUpgrade("reader").code());
+    RemoteSolrException allowed = tryUpgrade("editor");
+    assertEquals(400, allowed.code());
+    assertTrue(allowed.getMessage().contains("not found"));
+  }
+
+  private static RemoteSolrException tryUpgrade(String user) {
+    var request = new CollectionsApi.UpgradeCollectionIndex("missing-upgrade-collection");
+    request.setBasicAuthCredentials(user, PASSWORD);
+    return expectThrows(
+        RemoteSolrException.class,
+        () -> request.process(cluster.getJettySolrRunner(0).getSolrClient()));
   }
 }
