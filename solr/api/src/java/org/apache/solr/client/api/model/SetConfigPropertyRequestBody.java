@@ -19,6 +19,8 @@ package org.apache.solr.client.api.model;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import io.swagger.v3.oas.annotations.extensions.Extension;
+import io.swagger.v3.oas.annotations.extensions.ExtensionProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Value to write to an editable configuration property. */
@@ -31,6 +33,9 @@ public class SetConfigPropertyRequestBody {
       description = "Value of the editable property; accepted types depend on the property",
       anyOf = {String.class, Boolean.class, Double.class},
       nullable = true,
+      extensions = {
+        @Extension(properties = {@ExtensionProperty(name = "solrjAnyValue", value = "true")})
+      },
       requiredMode = Schema.RequiredMode.REQUIRED)
   public Object value = UNSPECIFIED;
 

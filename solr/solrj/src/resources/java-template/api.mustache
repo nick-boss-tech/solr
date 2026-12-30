@@ -53,9 +53,11 @@ import {{import}};
 {{#vars}}
 
 {{! Catches all model types used "directly" (i.e. not in a container) in request/response classes. }}
+{{^vendorExtensions.x-solrjAnyValue}}
 {{#isModel}}
 import {{modelPackage}}.{{dataType}};
 {{/isModel}}
+{{/vendorExtensions.x-solrjAnyValue}}
 
 {{! Catches all model types used in a List<Foo>, Map<Bar>, or other container in request/response classes. }}
 {{#isContainer}}
@@ -191,7 +193,7 @@ public class {{classname}} {
              {{/description}}
              // the model field this writes to may itself be deprecated
              @SuppressWarnings("deprecation")
-             public void {{setter}}({{{dataType}}} {{name}}) {
+             public void {{setter}}({{#vendorExtensions.x-solrjAnyValue}}Object{{/vendorExtensions.x-solrjAnyValue}}{{^vendorExtensions.x-solrjAnyValue}}{{{dataType}}}{{/vendorExtensions.x-solrjAnyValue}} {{name}}) {
                this.requestBody.{{name}} = {{name}};
              }
             {{/vars}}

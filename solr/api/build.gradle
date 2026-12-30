@@ -58,6 +58,27 @@ resolve {
   readAllResources = false
 }
 
+// Swagger models Object-valued unions as both an object and an anyOf, excluding their scalar
+// alternatives. Normalize explicitly marked union fields after resolution for OpenAPI 3.0.
+resolve.doLast {
+  def specFile = file(project.openApiSpecFile)
+  def spec = new groovy.json.JsonSlurper().parse(specFile)
+  spec.components.schemas.values().each { schema ->
+    schema.properties?.values()?.each { property ->
+      if (property['x-solrjAnyValue'] in [true, 'true']) {
+        def stringOption = property.anyOf?.find { it.type == 'string' }
+        if (stringOption == null || property.type != 'object' || !property.nullable) {
+          throw new GradleException('Unexpected marked scalar union schema')
+        }
+        property.remove('type')
+        property.remove('nullable')
+        stringOption.nullable = true
+      }
+    }
+  }
+  specFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(spec)), 'UTF-8')
+}
+
 dependencies {
   api platform(project(":platform"))
   swaggerDeps platform(project(":platform"))
