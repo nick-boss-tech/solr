@@ -128,7 +128,8 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
 
   private Map<?, ?> storedAutoCommit() throws Exception {
     Object overlay =
-        Utils.fromJSON(cluster.getZkClient().getData("/configs/conf/configoverlay.json", null, null));
+        Utils.fromJSON(
+            cluster.getZkClient().getData("/configs/conf/configoverlay.json", null, null));
     return (Map<?, ?>)
         Utils.getObjectByPath(overlay, false, List.of("props", "updateHandler", "autoCommit"));
   }
