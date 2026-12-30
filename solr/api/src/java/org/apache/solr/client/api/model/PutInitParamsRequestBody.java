@@ -18,6 +18,7 @@ package org.apache.solr.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonAnyGetter;
 import com.fasterxml.jackson.annotation.JsonAnySetter;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.HashMap;
 import java.util.Map;
@@ -25,6 +26,10 @@ import java.util.Map;
 /** Named initParams fields, including optional path, defaults, appends and invariants. */
 @Schema(additionalProperties = Schema.AdditionalPropertiesValue.TRUE)
 public class PutInitParamsRequestBody {
+  @JsonProperty("class")
+  @Schema(description = "Optional implementation class")
+  public String propertyClass;
+
   private final Map<String, Object> additionalProperties = new HashMap<>();
 
   @Schema(hidden = true)
