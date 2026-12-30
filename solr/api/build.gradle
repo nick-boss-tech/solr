@@ -71,7 +71,8 @@ resolve.doLast {
           throw new GradleException('Unexpected marked scalar union schema')
         }
         property.remove('type')
-        property.remove('nullable')
+        // Keep the parent nullable hint for client generators; OpenAPI 3.0 null acceptance
+        // comes from the explicitly typed nullable alternative below.
         stringOption.nullable = true
       }
     }
