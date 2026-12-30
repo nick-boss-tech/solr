@@ -56,6 +56,22 @@ resolve {
   prettyPrint = true
 // Ignore resources not annotated with 'Operation', useful for omitting endpoints from OAS
   readAllResources = false
+
+  // Swagger resolves Object as an object schema even though this particular field accepts scalar
+  // values. Exclude arrays and objects instead of using a top-level union: the latter makes the
+  // Java and JavaScript generators emit incompatible wrapper models for this field.
+  doLast {
+    def specFile = file(project.openApiSpecFile)
+    def spec = new groovy.json.JsonSlurper().parse(specFile)
+    def value = spec.components.schemas.SetConfigPropertyRequestBody.properties.value
+    if (value.type != 'object') {
+      throw new GradleException('Unexpected generated config property value schema')
+    }
+    value.remove('type')
+    value.nullable = true
+    value.not = [oneOf: [[type: 'object'], [type: 'array', items: [:]]]]
+    specFile.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(spec)) + '\n', 'UTF-8')
+  }
 }
 
 dependencies {
