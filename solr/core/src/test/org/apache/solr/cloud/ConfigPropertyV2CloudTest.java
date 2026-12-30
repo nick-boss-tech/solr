@@ -145,6 +145,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testTransformerWithGeneratedSolrJClient() throws Exception {
+    String collection = "transformer_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutTransformer put =
+        new ConfigApi.PutTransformer(IndexType.COLLECTION, collection, "transformerTest");
+    put.setPropertyClass("org.apache.solr.response.transform.DocIdAugmenterFactory");
+    put.setAdditionalProperty("name", "transformerTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.response.transform.DocIdAugmenterFactory",
+        overlay._get("overlay/transformer/transformerTest/class"));
+    new ConfigApi.DeleteTransformer(IndexType.COLLECTION, collection, "transformerTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
     String collection = "properties_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
