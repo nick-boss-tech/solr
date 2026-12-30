@@ -170,6 +170,28 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testInitParamsWithGeneratedSolrJClient() throws Exception {
+    String collection = "init_params_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutInitParams put =
+        new ConfigApi.PutInitParams(IndexType.COLLECTION, collection, "v2init");
+    put.setAdditionalProperty("path", "/select");
+    put.setAdditionalProperty("defaults", Map.of("v2param", "value"));
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals("value", overlay._get("overlay/initParams/v2init/defaults/v2param"));
+    new ConfigApi.DeleteInitParams(IndexType.COLLECTION, collection, "v2init")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testRequestHandlerWithGeneratedSolrJClient() throws Exception {
     String collection = "handler_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)

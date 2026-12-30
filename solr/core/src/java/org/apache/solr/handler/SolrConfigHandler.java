@@ -86,6 +86,7 @@ import org.apache.solr.handler.admin.api.GetParamSets;
 import org.apache.solr.handler.admin.api.ModifyConfigComponentAPI;
 import org.apache.solr.handler.admin.api.ModifyConfigProperties;
 import org.apache.solr.handler.admin.api.ModifyExpressible;
+import org.apache.solr.handler.admin.api.ModifyInitParams;
 import org.apache.solr.handler.admin.api.ModifyParamSetAPI;
 import org.apache.solr.handler.admin.api.ModifyQueryParser;
 import org.apache.solr.handler.admin.api.ModifyResponseWriter;
@@ -1063,7 +1064,8 @@ public class SolrConfigHandler extends RequestHandlerBase
         ModifyValueSourceParser.class,
         ModifyTransformer.class,
         ModifyUpdateProcessor.class,
-        ModifyExpressible.class);
+        ModifyExpressible.class,
+        ModifyInitParams.class);
   }
 
   @Override

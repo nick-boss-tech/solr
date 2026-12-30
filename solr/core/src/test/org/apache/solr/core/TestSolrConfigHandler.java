@@ -561,6 +561,42 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
   }
 
+  public void testV2InitParamsWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/initParams/v2init";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    for (String value : List.of("one", "two")) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json",
+                      "{\"path\":\"/select\",\"defaults\":{\"v2param\":\"" + value + "\"}}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(
+          value,
+          getRespMap(v2, "/config/overlay")._get("overlay/initParams/v2init/defaults/v2param"));
+      assertTrue(v2.query("/config/initParams").contains(value));
+    }
+    ContentResponse mismatch =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"name\":\"different\"}"))
+            .send();
+    assertEquals(mismatch.getContentAsString(), 400, mismatch.getStatus());
+    ContentResponse deleted =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(deleted.getContentAsString(), 200, deleted.getStatus());
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/initParams/v2init"));
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
   public void testV2RequestHandlerWrites() throws Exception {
     String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
     String path = "/config/requestHandlers?componentName=%2Fv2%2Fnested";

@@ -154,6 +154,21 @@ public class ConfigPropertyEditingDisabledTest extends SolrTestCase {
   }
 
   @Test
+  public void testInitParamsWritesAreForbidden() {
+    String path = "/cores/config_disabled/config/initParams/example";
+    for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+      V2Request.Builder builder = new V2Request.Builder(path).withMethod(method);
+      if (method == SolrRequest.METHOD.PUT) {
+        builder.withPayload(Map.of("path", "/select"));
+      }
+      V2Request request = builder.build();
+      RemoteSolrException error =
+          expectThrows(RemoteSolrException.class, () -> request.process(SOLR.getAdminClient()));
+      assertEquals(403, error.code());
+    }
+  }
+
+  @Test
   public void testRequestHandlerWritesAreForbidden() {
     String path = "/cores/config_disabled/config/requestHandlers";
     for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {

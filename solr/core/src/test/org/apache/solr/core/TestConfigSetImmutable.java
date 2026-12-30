@@ -202,6 +202,22 @@ public class TestConfigSetImmutable extends RestTestBase {
   }
 
   @Test
+  public void testV2InitParamsWritesImmutable() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String url = base + "/config/initParams/component";
+    ContentResponse put =
+        v2.getHttpClient()
+            .newRequest(url)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"path\":\"/select\"}"))
+            .send();
+    ContentResponse delete = v2.getHttpClient().newRequest(url).method(HttpMethod.DELETE).send();
+    assertEquals(put.getContentAsString(), 403, put.getStatus());
+    assertEquals(delete.getContentAsString(), 403, delete.getStatus());
+  }
+
+  @Test
   public void testV2RequestHandlerWritesImmutable() throws Exception {
     String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
     RestTestHarness v2 = restTestHarness.newWithUrl(base);

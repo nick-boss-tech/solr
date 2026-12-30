@@ -426,6 +426,52 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testInitParamsEditPermissions() throws Exception {
+    String collection = "component_config_permissions";
+    var client = cluster.getJettySolrRunner(0).getSolrClient();
+    var create = CollectionAdminRequest.createCollection(collection, "conf", 1, 1);
+    create.setBasicAuthCredentials("admin", PASSWORD);
+    create.process(client);
+    cluster.waitForActiveCollection(collection, 1, 1);
+    try {
+      String path = "/collections/" + collection + "/config/initParams/example";
+      for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+        var builder = new V2Request.Builder(path).withMethod(method);
+        if (method == SolrRequest.METHOD.PUT) {
+          builder.withPayload(Map.of("path", "/select"));
+        }
+        var forbidden = builder.build();
+        forbidden.setBasicAuthCredentials("monitor", PASSWORD);
+        assertEquals(
+            403, expectThrows(RemoteSolrException.class, () -> forbidden.process(client)).code());
+        var allowed = builder.build();
+        allowed.setBasicAuthCredentials("editor", PASSWORD);
+        assertNotNull(allowed.process(client));
+        if (method == SolrRequest.METHOD.PUT) {
+          var readDenied =
+              new V2Request.Builder(path.substring(0, path.lastIndexOf('/')))
+                  .withMethod(SolrRequest.METHOD.GET)
+                  .build();
+          readDenied.setBasicAuthCredentials("reader", PASSWORD);
+          assertEquals(
+              403,
+              expectThrows(RemoteSolrException.class, () -> readDenied.process(client)).code());
+          var readAllowed =
+              new V2Request.Builder(path.substring(0, path.lastIndexOf('/')))
+                  .withMethod(SolrRequest.METHOD.GET)
+                  .build();
+          readAllowed.setBasicAuthCredentials("monitor", PASSWORD);
+          assertNotNull(readAllowed.process(client));
+        }
+      }
+    } finally {
+      var delete = CollectionAdminRequest.deleteCollection(collection);
+      delete.setBasicAuthCredentials("admin", PASSWORD);
+      delete.process(client);
+    }
+  }
+
+  @Test
   public void testRequestHandlerEditPermissions() throws Exception {
     String collection = "component_config_permissions";
     var client = cluster.getJettySolrRunner(0).getSolrClient();
