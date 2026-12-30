@@ -54,6 +54,9 @@ public class ModifyInitParams extends JerseyResource implements ModifyInitParams
       throw new SolrException(SolrException.ErrorCode.BAD_REQUEST, "Body name must match path");
     }
     Map<String, Object> component = new HashMap<>(configuration.getAdditionalProperties());
+    if (configuration.propertyClass != null) {
+      component.put("class", configuration.propertyClass);
+    }
     component.put("name", name);
     handler().upsertOverlayComponent(new CommandOperation("upsert-initparams", component), request);
     return instantiateJerseyResponse(SolrJerseyResponse.class);
