@@ -73,6 +73,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testResponseWriterWithGeneratedSolrJClient() throws Exception {
+    String collection = "response_writer_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutResponseWriter put =
+        new ConfigApi.PutResponseWriter(IndexType.COLLECTION, collection, "writerTest");
+    put.setPropertyClass("org.apache.solr.response.JSONResponseWriter");
+    put.setAdditionalProperty("name", "writerTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.response.JSONResponseWriter",
+        overlay._get("overlay/queryResponseWriter/writerTest/class"));
+    new ConfigApi.DeleteResponseWriter(IndexType.COLLECTION, collection, "writerTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
     String collection = "properties_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)

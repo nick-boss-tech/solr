@@ -75,4 +75,19 @@ public class ConfigPropertyEditingDisabledTest extends SolrTestCase {
       assertEquals(403, error.code());
     }
   }
+
+  @Test
+  public void testResponseWriterWritesAreForbidden() {
+    String path = "/cores/config_disabled/config/queryResponseWriters/example";
+    for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+      V2Request.Builder builder = new V2Request.Builder(path).withMethod(method);
+      if (method == SolrRequest.METHOD.PUT) {
+        builder.withPayload(Map.of("class", "org.apache.solr.response.JSONResponseWriter"));
+      }
+      V2Request request = builder.build();
+      RemoteSolrException error =
+          expectThrows(RemoteSolrException.class, () -> request.process(SOLR.getAdminClient()));
+      assertEquals(403, error.code());
+    }
+  }
 }
