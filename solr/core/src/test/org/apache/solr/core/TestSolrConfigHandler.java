@@ -206,6 +206,10 @@ public class TestSolrConfigHandler extends RestTestBase {
             .body(new StringRequestContent("application/json", "{}"))
             .send();
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+    assertEquals(
+        "101",
+        getRespMap(v2, "/config/overlay")
+            ._getStr("overlay/props/updateHandler/autoCommit/maxDocs"));
 
     ContentResponse forbiddenProperty =
         v2.getHttpClient()
