@@ -59,11 +59,16 @@ public class UpgradeCollectionIndexTest extends MockV2APITest {
         message ->
             assertEquals(
                 Map.of(
-                    "name", "books-alias",
-                    "followAliases", true,
-                    "maxPasses", 8,
-                    "update.chain", "index-chain",
-                    "replicaConvergenceTimeoutSecs", 45),
+                    "name",
+                    "books-alias",
+                    "followAliases",
+                    true,
+                    "maxPasses",
+                    8,
+                    "update.chain",
+                    "index-chain",
+                    "replicaConvergenceTimeoutSecs",
+                    45),
                 message));
   }
 
@@ -71,8 +76,7 @@ public class UpgradeCollectionIndexTest extends MockV2APITest {
   public void testSynchronousDefaultsReachCoordinator() throws Exception {
     assertNull(api.upgradeCollectionIndex("books", null).requestId);
     validateRunCommand(UPGRADEINDEX, message -> assertEquals(Map.of("name", "books"), message));
-    verify(mockCommandRunner)
-        .runCollectionCommand(any(), any(), eq(TimeUnit.HOURS.toMillis(1)));
+    verify(mockCommandRunner).runCollectionCommand(any(), any(), eq(TimeUnit.HOURS.toMillis(1)));
   }
 
   @Test

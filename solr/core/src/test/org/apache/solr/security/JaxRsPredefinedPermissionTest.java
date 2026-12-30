@@ -53,7 +53,8 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                     Map.of("name", "all", "role", "admin")),
                 "user-role",
                 Map.of(
-                    "admin", "admin", "monitor", "monitor", "reader", "reader", "editor", "editor")));
+                    "admin", "admin", "monitor", "monitor", "reader", "reader", "editor",
+                    "editor")));
     configureCluster(1).withSecurityJson(Utils.toJSONString(security)).configure();
   }
 
