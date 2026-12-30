@@ -189,6 +189,19 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
     assertEquals(timestampedBackupName, response.getResponse().get("snapshotName"));
     waitForRestoreState(EMPTY_BODY_CORE_NAME, RestoreStatusResponse.RestoreState.SUCCESS);
     assertEquals(INITIAL_DOCS, countDocs(EMPTY_BODY_CORE_NAME));
+
+    addDocs(EMPTY_BODY_CORE_NAME, INITIAL_DOCS, EXTRA_DOCS);
+    final Map<String, Object> unknownNullBody = new HashMap<>();
+    unknownNullBody.put("nmae", null);
+    final V2Response unknownNullResponse =
+        new V2Request.Builder("/cores/" + EMPTY_BODY_CORE_NAME + "/replication/restore")
+            .POST()
+            .withPayload(unknownNullBody)
+            .build()
+            .process(client(EMPTY_BODY_CORE_NAME));
+    assertEquals(timestampedBackupName, unknownNullResponse.getResponse().get("snapshotName"));
+    waitForRestoreState(EMPTY_BODY_CORE_NAME, RestoreStatusResponse.RestoreState.SUCCESS);
+    assertEquals(INITIAL_DOCS, countDocs(EMPTY_BODY_CORE_NAME));
   }
 
   @Test

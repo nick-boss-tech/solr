@@ -237,6 +237,8 @@ Searches will start reflecting the snapshot data once the restore is complete.
 
 The v2 API's response includes a `snapshotName` identifying the backup being restored.
 If a `name` is given and no such backup exists, the v2 API returns a 404 error, while the v1 API accepts the request and reports the failure through the restore status.
+The v2 API rejects unrecognized request properties with non-null values; unrecognized properties with null values are ignored.
+If no `name` is supplied, an empty request or a request containing only unrecognized null-valued properties restores the latest timestamped backup, if one is available.
 
 The `restore` request can take these additional parameters:
 
