@@ -21,6 +21,8 @@ import static org.hamcrest.Matchers.containsString;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 import org.apache.solr.SolrTestCase;
 import org.apache.solr.client.api.model.RestoreStatusResponse;
@@ -30,6 +32,8 @@ import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.ReplicationBackupsApi;
 import org.apache.solr.client.solrj.request.SolrQuery;
+import org.apache.solr.client.solrj.request.V2Request;
+import org.apache.solr.client.solrj.response.V2Response;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.params.ModifiableSolrParams;
@@ -47,6 +51,8 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
   private static final String CORE_NAME = "restoreAndDeleteBackupApiTestCore";
   // A failed restore can leave its core without a usable index, so that test gets its own core
   private static final String FAILED_RESTORE_CORE_NAME = "failedRestoreTestCore";
+  private static final String UNKNOWN_PROPERTIES_CORE_NAME = "unknownRestorePropertiesTestCore";
+  private static final String EMPTY_BODY_CORE_NAME = "emptyRestoreBodyTestCore";
   private static final int WAIT_SECONDS = 30;
   private static final int INITIAL_DOCS = 5;
   private static final int EXTRA_DOCS = 3;
@@ -60,6 +66,14 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
     solrTestRule.newCollection(CORE_NAME).withConfigSet(ExternalPaths.DEFAULT_CONFIGSET).create();
     solrTestRule
         .newCollection(FAILED_RESTORE_CORE_NAME)
+        .withConfigSet(ExternalPaths.DEFAULT_CONFIGSET)
+        .create();
+    solrTestRule
+        .newCollection(UNKNOWN_PROPERTIES_CORE_NAME)
+        .withConfigSet(ExternalPaths.DEFAULT_CONFIGSET)
+        .create();
+    solrTestRule
+        .newCollection(EMPTY_BODY_CORE_NAME)
         .withConfigSet(ExternalPaths.DEFAULT_CONFIGSET)
         .create();
   }
@@ -97,6 +111,84 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
 
     waitForRestoreState(CORE_NAME, RestoreStatusResponse.RestoreState.SUCCESS);
     assertEquals(INITIAL_DOCS, countDocs());
+  }
+
+  @Test
+  public void testUnknownRestorePropertyIsRejectedAndUnknownNullIsIgnored() throws Exception {
+    final Path location = allowedTempDir();
+    resetIndex(UNKNOWN_PROPERTIES_CORE_NAME, INITIAL_DOCS);
+    final String timestampedBackupName =
+        createUnnamedBackup(UNKNOWN_PROPERTIES_CORE_NAME, location);
+    assertTrue(timestampedBackupName.startsWith("snapshot."));
+
+    addDocs(UNKNOWN_PROPERTIES_CORE_NAME, INITIAL_DOCS, EXTRA_DOCS);
+    createBackup(UNKNOWN_PROPERTIES_CORE_NAME, "wanted", location);
+    addDocs(UNKNOWN_PROPERTIES_CORE_NAME, INITIAL_DOCS + EXTRA_DOCS, 2);
+    assertEquals(INITIAL_DOCS + EXTRA_DOCS + 2, countDocs(UNKNOWN_PROPERTIES_CORE_NAME));
+
+    final V2Request request =
+        new V2Request.Builder("/cores/" + UNKNOWN_PROPERTIES_CORE_NAME + "/replication/restore")
+            .POST()
+            .withPayload(Map.of("nmae", "wanted", "location", location.toString()))
+            .build();
+    final RemoteSolrException ex =
+        expectThrows(
+            RemoteSolrException.class, () -> request.process(client(UNKNOWN_PROPERTIES_CORE_NAME)));
+    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, ex.code());
+    assertThat(ex.getMessage(), containsString("nmae"));
+    assertEquals(INITIAL_DOCS + EXTRA_DOCS + 2, countDocs(UNKNOWN_PROPERTIES_CORE_NAME));
+    final var restoreStatus =
+        new ReplicationBackupsApi.FetchRestoreStatus(UNKNOWN_PROPERTIES_CORE_NAME)
+            .process(client(UNKNOWN_PROPERTIES_CORE_NAME));
+    assertEquals(
+        RestoreStatusResponse.RestoreState.NOT_STARTED, restoreStatus.restoreStatus.status);
+
+    final Map<String, Object> requestBody = new HashMap<>();
+    requestBody.put("name", "wanted");
+    requestBody.put("location", location.toString());
+    requestBody.put("newerClientProperty", null);
+    final V2Response response =
+        new V2Request.Builder("/cores/" + UNKNOWN_PROPERTIES_CORE_NAME + "/replication/restore")
+            .POST()
+            .withPayload(requestBody)
+            .build()
+            .process(client(UNKNOWN_PROPERTIES_CORE_NAME));
+    assertEquals("snapshot.wanted", response.getResponse().get("snapshotName"));
+    waitForRestoreState(UNKNOWN_PROPERTIES_CORE_NAME, RestoreStatusResponse.RestoreState.SUCCESS);
+    assertEquals(INITIAL_DOCS + EXTRA_DOCS, countDocs(UNKNOWN_PROPERTIES_CORE_NAME));
+  }
+
+  @Test
+  public void testRestoreWithoutNameRequiresTimestampedBackupButEmptyBodyIsValid() throws Exception {
+    final Path emptyLocation = allowedTempDir();
+    resetIndex(EMPTY_BODY_CORE_NAME, INITIAL_DOCS);
+
+    final var noBackupRequest = new ReplicationBackupsApi.RestoreIndex(EMPTY_BODY_CORE_NAME);
+    noBackupRequest.setLocation(emptyLocation.toString());
+    final RemoteSolrException noBackupException =
+        expectThrows(
+            RemoteSolrException.class,
+            () -> noBackupRequest.process(client(EMPTY_BODY_CORE_NAME)));
+    assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, noBackupException.code());
+    assertThat(noBackupException.getMessage(), containsString("No backup name specified"));
+    assertEquals(INITIAL_DOCS, countDocs(EMPTY_BODY_CORE_NAME));
+    final var restoreStatus =
+        new ReplicationBackupsApi.FetchRestoreStatus(EMPTY_BODY_CORE_NAME)
+            .process(client(EMPTY_BODY_CORE_NAME));
+    assertEquals(
+        RestoreStatusResponse.RestoreState.NOT_STARTED, restoreStatus.restoreStatus.status);
+
+    final String timestampedBackupName = createUnnamedBackup(EMPTY_BODY_CORE_NAME, null);
+    addDocs(EMPTY_BODY_CORE_NAME, INITIAL_DOCS, EXTRA_DOCS);
+    final V2Response response =
+        new V2Request.Builder("/cores/" + EMPTY_BODY_CORE_NAME + "/replication/restore")
+            .POST()
+            .withPayload(Map.of())
+            .build()
+            .process(client(EMPTY_BODY_CORE_NAME));
+    assertEquals(timestampedBackupName, response.getResponse().get("snapshotName"));
+    waitForRestoreState(EMPTY_BODY_CORE_NAME, RestoreStatusResponse.RestoreState.SUCCESS);
+    assertEquals(INITIAL_DOCS, countDocs(EMPTY_BODY_CORE_NAME));
   }
 
   @Test
@@ -194,6 +286,10 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
     return solrTestRule.getSolrClient(CORE_NAME);
   }
 
+  private static SolrClient client(String coreName) {
+    return solrTestRule.getSolrClient(coreName);
+  }
+
   private static Path allowedTempDir() {
     final Path dir = createTempDir();
     solrTestRule.getJetty().getCoreContainer().getAllowPaths().add(dir);
@@ -201,13 +297,26 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
   }
 
   private static void createBackup(String name, Path location) throws Exception {
-    final var request = new ReplicationBackupsApi.CreateBackup(CORE_NAME);
+    createBackup(CORE_NAME, name, location);
+  }
+
+  private static void createBackup(String coreName, String name, Path location) throws Exception {
+    final var request = new ReplicationBackupsApi.CreateBackup(coreName);
     request.setName(name);
     if (location != null) {
       request.setLocation(location.toString());
     }
-    assertNull(request.process(client()).error);
-    new BackupStatusChecker(client()).waitForBackupSuccess(name, WAIT_SECONDS);
+    assertNull(request.process(client(coreName)).error);
+    new BackupStatusChecker(client(coreName)).waitForBackupSuccess(name, WAIT_SECONDS);
+  }
+
+  private static String createUnnamedBackup(String coreName, Path location) throws Exception {
+    final var request = new ReplicationBackupsApi.CreateBackup(coreName);
+    if (location != null) {
+      request.setLocation(location.toString());
+    }
+    assertNull(request.process(client(coreName)).error);
+    return new BackupStatusChecker(client(coreName)).waitForDifferentBackupDir(null, WAIT_SECONDS);
   }
 
   private static void waitForRestoreState(String coreName, RestoreStatusResponse.RestoreState state)
@@ -231,16 +340,29 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
     addDocs(0, numDocs);
   }
 
+  private static void resetIndex(String coreName, int numDocs) throws Exception {
+    client(coreName).deleteByQuery("*:*");
+    addDocs(coreName, 0, numDocs);
+  }
+
   private static void addDocs(int startId, int count) throws Exception {
+    addDocs(CORE_NAME, startId, count);
+  }
+
+  private static void addDocs(String coreName, int startId, int count) throws Exception {
     for (int i = startId; i < startId + count; i++) {
       final SolrInputDocument doc = new SolrInputDocument();
       doc.addField("id", i);
-      client().add(doc);
+      client(coreName).add(doc);
     }
-    client().commit();
+    client(coreName).commit();
   }
 
   private static long countDocs() throws Exception {
     return client().query(new SolrQuery("*:*")).getResults().getNumFound();
+  }
+
+  private static long countDocs(String coreName) throws Exception {
+    return client(coreName).query(new SolrQuery("*:*")).getResults().getNumFound();
   }
 }

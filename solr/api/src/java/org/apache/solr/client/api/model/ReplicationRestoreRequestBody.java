@@ -20,7 +20,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Request body for restoring a core's index from a backup taken via the replication handler */
-public class ReplicationRestoreRequestBody {
+public class ReplicationRestoreRequestBody extends AdditionalPropertiesHolder {
 
   @Schema(
       description =

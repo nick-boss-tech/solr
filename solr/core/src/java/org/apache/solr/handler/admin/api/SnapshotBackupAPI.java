@@ -108,10 +108,12 @@ public class SnapshotBackupAPI extends JerseyResource implements ReplicationBack
   @PermissionName(CORE_EDIT_PERM)
   public ReplicationRestoreResponse restoreIndex(ReplicationRestoreRequestBody requestBody)
       throws IOException {
+    final ReplicationRestoreRequestBody body =
+        requestBody == null ? new ReplicationRestoreRequestBody() : requestBody;
+    ensureNoUnknownProperties("replication restore", body, "name", "location", "repository");
     final ReplicationRestoreResponse response =
         instantiateJerseyResponse(ReplicationRestoreResponse.class);
-    response.snapshotName =
-        doRestore(requestBody == null ? new ReplicationRestoreRequestBody() : requestBody, true);
+    response.snapshotName = doRestore(body, true);
     return response;
   }
 
