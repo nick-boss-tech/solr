@@ -447,6 +447,62 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
   }
 
+  public void testV2ValueSourceParserWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/valueSourceParsers/v2valueparser";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String first = "org.apache.solr.search.VectorSimilaritySourceParser";
+    String replacement = "org.apache.solr.search.function.distance.GeoDistValueSourceParser";
+    for (String implementation : List.of(first, replacement)) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json", "{\"class\":\"" + implementation + "\"}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(
+          implementation,
+          getRespMap(v2, "/config/overlay")._get("overlay/valueSourceParser/v2valueparser/class"));
+    }
+    ContentResponse mismatch =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent(
+                    "application/json", "{\"name\":\"different\",\"class\":\"" + first + "\"}"))
+            .send();
+    assertEquals(mismatch.getContentAsString(), 400, mismatch.getStatus());
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"class\":\"not.a.RealClass\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    assertEquals(
+        replacement,
+        getRespMap(v2, "/config/overlay")._get("overlay/valueSourceParser/v2valueparser/class"));
+    ContentResponse get = v2.getHttpClient().newRequest(base + path).method(HttpMethod.GET).send();
+    assertEquals(get.getContentAsString(), 200, get.getStatus());
+    assertTrue(get.getContentAsString(), get.getContentAsString().contains(replacement));
+    runConfigCommandExpectFailure(
+        v2,
+        "/config",
+        "{'upsert-valuesourceparser':{'name':'another','class':'org.apache.solr.search.VectorSimilaritySourceParser'}}",
+        "Unknown operation");
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/valueSourceParser/v2valueparser"));
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
   public void testUserProp() throws Exception {
     RestTestHarness harness = restTestHarness;
     String payload =

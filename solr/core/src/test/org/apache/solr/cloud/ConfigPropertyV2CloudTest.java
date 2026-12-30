@@ -121,6 +121,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testValueSourceParserWithGeneratedSolrJClient() throws Exception {
+    String collection = "value_parser_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutValueSourceParser put =
+        new ConfigApi.PutValueSourceParser(IndexType.COLLECTION, collection, "valueParserTest");
+    put.setPropertyClass("org.apache.solr.search.VectorSimilaritySourceParser");
+    put.setAdditionalProperty("name", "valueParserTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.search.VectorSimilaritySourceParser",
+        overlay._get("overlay/valueSourceParser/valueParserTest/class"));
+    new ConfigApi.DeleteValueSourceParser(IndexType.COLLECTION, collection, "valueParserTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
     String collection = "properties_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
