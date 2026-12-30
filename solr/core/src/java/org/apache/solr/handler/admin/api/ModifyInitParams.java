@@ -24,7 +24,7 @@ import java.util.List;
 import java.util.Map;
 import org.apache.solr.api.JerseyResource;
 import org.apache.solr.client.api.endpoint.ModifyInitParamsApi;
-import org.apache.solr.client.api.model.PutConfigComponentRequestBody;
+import org.apache.solr.client.api.model.PutInitParamsRequestBody;
 import org.apache.solr.client.api.model.SolrJerseyResponse;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.util.CommandOperation;
@@ -43,7 +43,7 @@ public class ModifyInitParams extends JerseyResource implements ModifyInitParams
 
   @Override
   @PermissionName(CONFIG_EDIT_PERM)
-  public SolrJerseyResponse putInitParams(String name, PutConfigComponentRequestBody configuration)
+  public SolrJerseyResponse putInitParams(String name, PutInitParamsRequestBody configuration)
       throws Exception {
     ensureRequiredParameterProvided("componentName", name);
     if (configuration == null) {
@@ -55,7 +55,6 @@ public class ModifyInitParams extends JerseyResource implements ModifyInitParams
     }
     Map<String, Object> component = new HashMap<>(configuration.getAdditionalProperties());
     component.put("name", name);
-    if (configuration.propertyClass != null) component.put("class", configuration.propertyClass);
     handler().upsertOverlayComponent(new CommandOperation("upsert-initparams", component), request);
     return instantiateJerseyResponse(SolrJerseyResponse.class);
   }
