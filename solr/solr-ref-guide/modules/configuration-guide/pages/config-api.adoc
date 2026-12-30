@@ -464,6 +464,9 @@ Named listener overlay entries use `PUT` and `DELETE` at `/config/listeners/{nam
 The PUT body includes a listener `class` and an `event`: `firstSearcher`, `newSearcher`, `postNewSearcher`, `postCommit`, or `postOptimize`.
 Deleting an overlay entry does not delete a listener defined in `solrconfig.xml`.
 
+Query converters use `PUT` and `DELETE` at `/config/queryConverters/{name}`.
+Because the spell-check component expects a single configured query converter, PUT rejects a different name while another converter is configured.
+
 The syntax is similar in each case: `add-<_component-name_>`, `update-<_component-name_>`, and `delete-<_component-name_>`.
 The command name is not case sensitive, so `Add-RequestHandler`, `ADD-REQUESTHANDLER` and `add-requesthandler` are equivalent.
 

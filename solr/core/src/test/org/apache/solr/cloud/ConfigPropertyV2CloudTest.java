@@ -74,6 +74,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testQueryConverterWithGeneratedSolrJClient() throws Exception {
+    String collection = "query_converter_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutQueryConverter put =
+        new ConfigApi.PutQueryConverter(IndexType.COLLECTION, collection, "converterTest");
+    put.setPropertyClass("org.apache.solr.spelling.SpellingQueryConverter");
+    put.setAdditionalProperty("name", "converterTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.spelling.SpellingQueryConverter",
+        overlay._get("overlay/queryConverter/converterTest/class"));
+    new ConfigApi.DeleteQueryConverter(IndexType.COLLECTION, collection, "converterTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testResponseWriterWithGeneratedSolrJClient() throws Exception {
     String collection = "response_writer_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)

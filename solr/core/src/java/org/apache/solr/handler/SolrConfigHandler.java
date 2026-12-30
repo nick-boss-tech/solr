@@ -89,6 +89,7 @@ import org.apache.solr.handler.admin.api.ModifyExpressible;
 import org.apache.solr.handler.admin.api.ModifyInitParams;
 import org.apache.solr.handler.admin.api.ModifyListener;
 import org.apache.solr.handler.admin.api.ModifyParamSetAPI;
+import org.apache.solr.handler.admin.api.ModifyQueryConverter;
 import org.apache.solr.handler.admin.api.ModifyQueryParser;
 import org.apache.solr.handler.admin.api.ModifyResponseWriter;
 import org.apache.solr.handler.admin.api.ModifySearchComponent;
@@ -103,6 +104,7 @@ import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.schema.SchemaManager;
 import org.apache.solr.security.AuthorizationContext;
 import org.apache.solr.security.PermissionNameProvider;
+import org.apache.solr.spelling.QueryConverter;
 import org.apache.solr.util.RTimer;
 import org.apache.solr.util.plugin.SolrCoreAware;
 import org.slf4j.Logger;
@@ -565,6 +567,20 @@ public class SolrConfigHandler extends RequestHandlerBase
       op.getMap(PluginInfo.APPENDS, null);
       if (op.hasError()) return overlay;
       if (!verifyClass(op, clz, info.clazz)) return overlay;
+      if (upsert && info.clazz == QueryConverter.class) {
+        // SpellCheckComponent selects a converter only when exactly one is configured.
+        // Include the core's current view as well as the retry overlay to cover static entries;
+        // a lagging core may conservatively reject until it refreshes.
+        Set<String> names = new HashSet<>(overlay.getNamedPlugins(info.getCleanTag()).keySet());
+        for (PluginInfo existing :
+            req.getCore().getSolrConfig().getPluginInfos(QueryConverter.class.getName())) {
+          if (existing.name != null) names.add(existing.name);
+        }
+        if (names.stream().anyMatch(existing -> !existing.equals(name))) {
+          op.addError("Only one query converter can be configured");
+          return overlay;
+        }
+      }
       if (upsert) return overlay.addNamedPlugin(op.getDataMap(), info.getCleanTag());
       if (pluginExists(info, overlay, name)) {
         if (isCeate) {
@@ -1067,7 +1083,8 @@ public class SolrConfigHandler extends RequestHandlerBase
         ModifyUpdateProcessor.class,
         ModifyExpressible.class,
         ModifyInitParams.class,
-        ModifyListener.class);
+        ModifyListener.class,
+        ModifyQueryConverter.class);
   }
 
   @Override
