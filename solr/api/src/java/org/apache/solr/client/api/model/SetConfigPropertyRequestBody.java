@@ -28,7 +28,9 @@ public class SetConfigPropertyRequestBody {
   @JsonProperty(required = true)
   @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = UnspecifiedValue.class)
   @Schema(
-      description = "Value of the editable property",
+      description = "Value of the editable property; accepted types depend on the property",
+      anyOf = {String.class, Boolean.class, Double.class},
+      nullable = true,
       requiredMode = Schema.RequiredMode.REQUIRED)
   public Object value = UNSPECIFIED;
 
