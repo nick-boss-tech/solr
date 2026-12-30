@@ -17,27 +17,41 @@
 package org.apache.solr.client.api.model;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import io.swagger.v3.oas.annotations.media.Schema;
 
 /** Value to write to an editable configuration property. */
 public class SetConfigPropertyRequestBody {
+  private static final UnspecifiedValue UNSPECIFIED = new UnspecifiedValue();
+
   @JsonProperty(required = true)
+  @JsonInclude(value = JsonInclude.Include.CUSTOM, valueFilter = UnspecifiedValue.class)
   @Schema(
       description = "Value of the editable property",
       requiredMode = Schema.RequiredMode.REQUIRED)
-  public Object value;
-
-  private boolean valueProvided;
+  public Object value = UNSPECIFIED;
 
   @JsonProperty("value")
   public void setValue(Object value) {
     this.value = value;
-    valueProvided = true;
   }
 
   @JsonIgnore
   public boolean isValueProvided() {
-    return valueProvided || value != null;
+    return !(value instanceof UnspecifiedValue);
+  }
+
+  /** Jackson omits the sentinel but retains a value explicitly set to null. */
+  public static final class UnspecifiedValue {
+    @Override
+    public boolean equals(Object other) {
+      return other instanceof UnspecifiedValue;
+    }
+
+    @Override
+    public int hashCode() {
+      return UnspecifiedValue.class.hashCode();
+    }
   }
 }
