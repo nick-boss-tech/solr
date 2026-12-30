@@ -435,6 +435,14 @@ curl -X PUT 'http://localhost:8983/api/collections/techproducts/config/queryResp
 
 Use `DELETE` on that path to remove the overlay entry. Any writer in `solrconfig.xml` remains.
 
+For query parsers, use the same methods at `/config/queryParsers/{name}`.
+For example:
+
+[source,bash]
+----
+curl -X PUT 'http://localhost:8983/api/collections/techproducts/config/queryParsers/myparser' -H 'Content-type:application/json' -d '{"class":"solr.LuceneQParserPlugin"}'
+----
+
 The syntax is similar in each case: `add-<_component-name_>`, `update-<_component-name_>`, and `delete-<_component-name_>`.
 The command name is not case sensitive, so `Add-RequestHandler`, `ADD-REQUESTHANDLER` and `add-requesthandler` are equivalent.
 

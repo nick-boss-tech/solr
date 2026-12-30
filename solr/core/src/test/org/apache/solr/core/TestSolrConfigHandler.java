@@ -392,6 +392,61 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
   }
 
+  public void testV2QueryParserWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/queryParsers/v2parser";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String first = "org.apache.solr.search.LuceneQParserPlugin";
+    String replacement = "org.apache.solr.search.DisMaxQParserPlugin";
+    for (String implementation : List.of(first, replacement)) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json", "{\"class\":\"" + implementation + "\"}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(
+          implementation,
+          getRespMap(v2, "/config/overlay")._get("overlay/queryParser/v2parser/class"));
+    }
+    ContentResponse mismatch =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent(
+                    "application/json", "{\"name\":\"different\",\"class\":\"" + first + "\"}"))
+            .send();
+    assertEquals(mismatch.getContentAsString(), 400, mismatch.getStatus());
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"class\":\"not.a.RealClass\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    assertEquals(
+        replacement, getRespMap(v2, "/config/overlay")._get("overlay/queryParser/v2parser/class"));
+    ContentResponse get = v2.getHttpClient().newRequest(base + path).method(HttpMethod.GET).send();
+    assertEquals(get.getContentAsString(), 200, get.getStatus());
+    assertTrue(get.getContentAsString(), get.getContentAsString().contains(replacement));
+    runConfigCommandExpectFailure(
+        v2,
+        "/config",
+        "{'upsert-queryparser':{'name':'another','class':'org.apache.solr.search.LuceneQParserPlugin'}}",
+        "Unknown operation");
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/queryParser/v2parser"));
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
   public void testUserProp() throws Exception {
     RestTestHarness harness = restTestHarness;
     String payload =

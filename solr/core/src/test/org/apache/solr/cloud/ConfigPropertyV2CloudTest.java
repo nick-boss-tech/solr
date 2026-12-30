@@ -97,6 +97,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testQueryParserWithGeneratedSolrJClient() throws Exception {
+    String collection = "query_parser_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutQueryParser put =
+        new ConfigApi.PutQueryParser(IndexType.COLLECTION, collection, "parserTest");
+    put.setPropertyClass("org.apache.solr.search.LuceneQParserPlugin");
+    put.setAdditionalProperty("name", "parserTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.search.LuceneQParserPlugin",
+        overlay._get("overlay/queryParser/parserTest/class"));
+    new ConfigApi.DeleteQueryParser(IndexType.COLLECTION, collection, "parserTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testSetPropertyWithGeneratedSolrJClient() throws Exception {
     String collection = "properties_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
