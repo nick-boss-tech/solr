@@ -561,6 +561,52 @@ public class TestSolrConfigHandler extends RestTestBase {
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
   }
 
+  public void testV2ListenerWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/listeners/v2listener";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    for (String event : List.of("firstSearcher", "newSearcher")) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json",
+                      "{\"class\":\"org.apache.solr.core.MockEventListener\",\"event\":\""
+                          + event
+                          + "\"}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(
+          event, getRespMap(v2, "/config/overlay")._get("overlay/listener/v2listener/event"));
+      assertTrue(v2.query("/config/listeners").contains(event));
+      try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+        assertNotNull(core);
+        var listeners =
+            event.equals("firstSearcher") ? core.firstSearcherListeners : core.newSearcherListeners;
+        assertTrue(listeners.stream().anyMatch(listener -> listener instanceof MockEventListener));
+      }
+    }
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent(
+                    "application/json",
+                    "{\"class\":\"org.apache.solr.core.MockEventListener\",\"event\":\"unknown\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    ContentResponse deleted =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(deleted.getContentAsString(), 200, deleted.getStatus());
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/listener/v2listener"));
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
   public void testV2InitParamsWrites() throws Exception {
     String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
     String path = "/config/initParams/v2init";

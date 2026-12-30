@@ -170,6 +170,28 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testListenerWithGeneratedSolrJClient() throws Exception {
+    String collection = "listener_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutListener put =
+        new ConfigApi.PutListener(IndexType.COLLECTION, collection, "v2listener");
+    put.setPropertyClass("org.apache.solr.core.MockEventListener");
+    put.setAdditionalProperty("event", "newSearcher");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals("newSearcher", overlay._get("overlay/listener/v2listener/event"));
+    new ConfigApi.DeleteListener(IndexType.COLLECTION, collection, "v2listener")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testInitParamsWithGeneratedSolrJClient() throws Exception {
     String collection = "init_params_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
