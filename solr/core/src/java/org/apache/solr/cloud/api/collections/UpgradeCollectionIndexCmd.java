@@ -422,17 +422,19 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
 
   private Map<String, Boolean> checkReplicas(
       AdminCmdContext adminCmdContext, Collection<Replica> replicas, String responseKey) {
-    final Map<String, Object> responses =
-        CollectionHandlingUtils.successMap(
+    final NamedList<?> responses =
+        (NamedList<?>)
             sendToReplicas(
-                adminCmdContext,
-                List.copyOf(replicas),
-                new ModifiableSolrParams().set("checkOnly", "true")));
+                    adminCmdContext,
+                    List.copyOf(replicas),
+                    new ModifiableSolrParams().set("checkOnly", "true"))
+                .get("success");
     final Map<String, Boolean> answers = new LinkedHashMap<>();
+    if (responses == null) {
+      return answers;
+    }
     for (Replica replica : replicas) {
-      final String key =
-          CollectionHandlingUtils.requestKey(
-              replica, CoreAdminParams.CoreAdminAction.UPGRADEINDEX.toString());
+      final String key = CollectionHandlingUtils.requestKey(replica);
       if (responses.get(key) instanceof NamedList<?> response) {
         answers.put(replica.getName(), Boolean.TRUE.equals(response.get(responseKey)));
       }
@@ -448,13 +450,13 @@ public class UpgradeCollectionIndexCmd implements CollApiCmds.CollectionApiComma
   }
 
   private static void throwOnFailure(NamedList<Object> results, String step) {
-    final Map<String, Object> failures = CollectionHandlingUtils.failureMap(results);
-    if (failures.isEmpty()) {
+    final NamedList<?> failures = (NamedList<?>) results.get("failure");
+    if (failures == null || failures.size() == 0) {
       return;
     }
     final List<String> messages = new ArrayList<>();
     SolrException.ErrorCode code = SolrException.ErrorCode.SERVER_ERROR;
-    for (Map.Entry<String, Object> failure : failures.entrySet()) {
+    for (Map.Entry<String, ?> failure : failures) {
       if (failure.getValue() instanceof SolrException e) {
         code = SolrException.ErrorCode.getErrorCode(e.code());
       }
