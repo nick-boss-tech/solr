@@ -169,6 +169,30 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
   }
 
   @Test
+  public void testExpressibleWithGeneratedSolrJClient() throws Exception {
+    String collection = "expressible_generated_client";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    ConfigApi.PutExpressible put =
+        new ConfigApi.PutExpressible(IndexType.COLLECTION, collection, "expressibleTest");
+    put.setPropertyClass("org.apache.solr.client.solrj.io.stream.UniqueStream");
+    put.setAdditionalProperty("name", "expressibleTest");
+    put.process(cluster.getSolrClient());
+    var overlay =
+        new V2Request.Builder("/collections/" + collection + "/config/overlay")
+            .GET()
+            .withResponseParser(new JsonMapResponseParser())
+            .build()
+            .process(cluster.getSolrClient());
+    assertEquals(
+        "org.apache.solr.client.solrj.io.stream.UniqueStream",
+        overlay._get("overlay/expressible/expressibleTest/class"));
+    new ConfigApi.DeleteExpressible(IndexType.COLLECTION, collection, "expressibleTest")
+        .process(cluster.getSolrClient());
+  }
+
+  @Test
   public void testUpdateProcessorWithGeneratedSolrJClient() throws Exception {
     String collection = "updateprocessor_generated_client";
     CollectionAdminRequest.createCollection(collection, "conf", 1, 1)

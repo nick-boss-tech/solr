@@ -185,6 +185,23 @@ public class TestConfigSetImmutable extends RestTestBase {
   }
 
   @Test
+  public void testV2ExpressibleWritesImmutable() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String url = base + "/config/expressibles/component";
+    ContentResponse put =
+        v2.getHttpClient()
+            .newRequest(url)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent("application/json", "{\"class\":\"solr.TermsComponent\"}"))
+            .send();
+    ContentResponse delete = v2.getHttpClient().newRequest(url).method(HttpMethod.DELETE).send();
+    assertEquals(put.getContentAsString(), 403, put.getStatus());
+    assertEquals(delete.getContentAsString(), 403, delete.getStatus());
+  }
+
+  @Test
   public void testV2UpdateProcessorWritesImmutable() throws Exception {
     String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
     RestTestHarness v2 = restTestHarness.newWithUrl(base);

@@ -34,6 +34,7 @@ import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import org.apache.commons.io.file.PathUtils;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.io.stream.expr.StreamFactory;
 import org.apache.solr.common.LinkedHashMapWriter;
 import org.apache.solr.common.MapWriter;
 import org.apache.solr.common.util.StrUtils;
@@ -41,6 +42,7 @@ import org.apache.solr.common.util.TimeSource;
 import org.apache.solr.common.util.Utils;
 import org.apache.solr.common.util.ValidatingJsonMap;
 import org.apache.solr.handler.DumpRequestHandler;
+import org.apache.solr.handler.StreamHandler;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.search.SolrCache;
@@ -554,6 +556,75 @@ public class TestSolrConfigHandler extends RestTestBase {
         v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
     assertEquals(unset.getContentAsString(), 200, unset.getStatus());
     assertNull(getRespMap(v2, "/config/overlay")._get("overlay/transformer/v2transformer"));
+    ContentResponse missing =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(missing.getContentAsString(), 400, missing.getStatus());
+  }
+
+  public void testV2ExpressibleWrites() throws Exception {
+    String base = getBaseUrl() + "/____v2/cores/" + DEFAULT_TEST_CORENAME;
+    String path = "/config/expressibles/v2expressible";
+    RestTestHarness v2 = restTestHarness.newWithUrl(base);
+    String first = "org.apache.solr.client.solrj.io.stream.UniqueStream";
+    String replacement = "org.apache.solr.client.solrj.io.stream.RankStream";
+    for (String implementation : List.of(first, replacement)) {
+      ContentResponse response =
+          v2.getHttpClient()
+              .newRequest(base + path)
+              .method(HttpMethod.PUT)
+              .body(
+                  new StringRequestContent(
+                      "application/json", "{\"class\":\"" + implementation + "\"}"))
+              .send();
+      assertEquals(response.getContentAsString(), 200, response.getStatus());
+      assertEquals(
+          implementation,
+          getRespMap(v2, "/config/overlay")._get("overlay/expressible/v2expressible/class"));
+      try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+        assertNotNull(core);
+        var factory = new StreamFactory();
+        StreamHandler.addExpressiblePlugins(factory, core);
+        assertEquals(
+            implementation, factory.getFunctionNames().get("v2expressible").get().getName());
+      }
+    }
+    ContentResponse mismatch =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(
+                new StringRequestContent(
+                    "application/json", "{\"name\":\"different\",\"class\":\"" + first + "\"}"))
+            .send();
+    assertEquals(mismatch.getContentAsString(), 400, mismatch.getStatus());
+    ContentResponse invalid =
+        v2.getHttpClient()
+            .newRequest(base + path)
+            .method(HttpMethod.PUT)
+            .body(new StringRequestContent("application/json", "{\"class\":\"not.a.RealClass\"}"))
+            .send();
+    assertEquals(invalid.getContentAsString(), 400, invalid.getStatus());
+    assertEquals(
+        replacement,
+        getRespMap(v2, "/config/overlay")._get("overlay/expressible/v2expressible/class"));
+    ContentResponse get = v2.getHttpClient().newRequest(base + path).method(HttpMethod.GET).send();
+    assertEquals(get.getContentAsString(), 200, get.getStatus());
+    assertTrue(get.getContentAsString(), get.getContentAsString().contains(replacement));
+    runConfigCommandExpectFailure(
+        v2,
+        "/config",
+        "{'upsert-expressible':{'name':'another','class':'org.apache.solr.client.solrj.io.stream.UniqueStream'}}",
+        "Unknown operation");
+    ContentResponse unset =
+        v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
+    assertEquals(unset.getContentAsString(), 200, unset.getStatus());
+    assertNull(getRespMap(v2, "/config/overlay")._get("overlay/expressible/v2expressible"));
+    try (SolrCore core = solrTestRule.getCoreContainer().getCore(DEFAULT_TEST_CORENAME)) {
+      assertNotNull(core);
+      var factory = new StreamFactory();
+      StreamHandler.addExpressiblePlugins(factory, core);
+      assertFalse(factory.getFunctionNames().containsKey("v2expressible"));
+    }
     ContentResponse missing =
         v2.getHttpClient().newRequest(base + path).method(HttpMethod.DELETE).send();
     assertEquals(missing.getContentAsString(), 400, missing.getStatus());
