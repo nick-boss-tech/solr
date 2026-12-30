@@ -1,0 +1,31 @@
+{
+  "author_host": "vm6",
+  "base": "bf226e0f548ffa3530329997efec2316118b30bb",
+  "commands": [
+    "mkdir -p /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230 && test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && sha256sum /workspace/tools/solr-912-rc1-smoke-r4/harness/dev-tools/scripts/smokeTestRelease.py /workspace/tools/solr-912-rc1-smoke-r4/harness/dev-tools/scripts/scriptutil.py /workspace/tools/solr-912-rc1-smoke-r4/harness/build.gradle /workspace/tools/solr-912-rc1-smoke-r4/workaround/test_prometheus.original.bats /workspace/tools/solr-912-rc1-smoke-r4/workaround/test_prometheus.bats /workspace/tools/solr-912-rc1-smoke-r4/workaround/smokeTestRelease.workaround.diff /workspace/tools/solr-912-rc1-smoke-r4/workaround/test_prometheus.bats.diff && df -Pk / && df -Pi /",
+    "curl -fsSL https://downloads.apache.org/solr/KEYS -o /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS && sha256sum /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS && grep -c '^pub' /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS",
+    "test ! -e /tmp/solr-912-rc1-smoke-linux-r4-20261230 && env -u ZK_HOST -u SOLR_CONNECTION -u SOLR_INCLUDE -u SOLR_HOME -u SOLR_PORT -u SOLR_URL -u SOLR_OPTS -u SOLR_JAVA_MEM -u SOLR_JAVA_HOME -u SOLR_AUTH_TYPE -u SOLR_AUTHENTICATION_OPTS -u SOLR_BASIC_AUTH NO_PROXY=localhost,127.0.0.1,::1 no_proxy=localhost,127.0.0.1,::1 JAVA_HOME=/workspace/jdk/jdk-21.0.12.1+1 GRADLE_USER_HOME=/workspace/gradle-home PATH=/workspace/jdk/jdk-21.0.12.1+1/bin:$PATH RC1_TEST_PROMETHEUS_WORKAROUND=/workspace/tools/solr-912-rc1-smoke-r4/workaround/test_prometheus.bats python3 -u /workspace/tools/solr-912-rc1-smoke-r4/harness/dev-tools/scripts/smokeTestRelease.py --tmp-dir /tmp/solr-912-rc1-smoke-linux-r4-20261230 --local-keys /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS --revision f44a92a63b41753e53ec290425f51de5c2b7e023 --version 9.12.0 https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023",
+    "test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && rm -rf /tmp/solr-912-rc1-smoke-linux-r4-20261230 && test ! -e /tmp/solr-912-rc1-smoke-linux-r4-20261230 && test -z \"$(pgrep -f '[s]mokeTestRelease.py|[s]olr-9.12.0' || true)\""
+  ],
+  "created_utc": "2026-12-30T07:50:00Z",
+  "environment": "vm6 Linux aarch64, 4 CPUs, 7.8 GiB RAM, JDK 21.0.12.1+1 at /workspace/jdk/jdk-21.0.12.1+1, GRADLE_USER_HOME=/workspace/gradle-home, build lock /workspace/tools/.gradle-vm6.lock, Docker unavailable, / had 25 GB free and 2.0M free inodes before start; RC1 URL https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/",
+  "id": "solr-912-rc1-smoke-linux-r4-20261230",
+  "job": "solr-912-rc1-smoke-linux-r4-20261230",
+  "origin": "Owner-directed patched-workaround continuation of solr-912-rc1-smoke-linux-r2-20261229 after r2 gate-failed at BATS test 79/120 test_prometheus.bats line 47; r3 job solr-912-rc1-smoke-linux-r3-20261230 completed smoke exit 0 but evidence capture failed on NFS xattr (OSError 524), so r4 repeats the exact gated validation with corrected capture.",
+  "phase": "Solr 9.12.0 RC1 release validation smoke (patched workaround r4, complete evidence)",
+  "requirements": [
+    "Run signed release validation against the exact RC1 URL and revision f44a92a63b41753e53ec290425f51de5c2b7e023 using JDK 21 and a fresh local temp tree. Release artifacts and the pinned source checkout must remain unmodified and clean.",
+    "Use downloads.apache.org/solr/KEYS because the vote thread noted archive.apache.org/solr/KEYS was unreachable; verify signatures, SHA512 digests, full and slim binary distributions, source build and tests, source dev build and CHANGELOG, and Maven artifacts as implemented by the pinned smokeTestRelease.py harness.",
+    "Owner-directed workaround: run the harness copy at /workspace/tools/solr-912-rc1-smoke-r4/harness/dev-tools/scripts/smokeTestRelease.py (byte-identical to pinned dev-tools/scripts/smokeTestRelease.py except for a documented injection block) with RC1_TEST_PROMETHEUS_WORKAROUND=/workspace/tools/solr-912-rc1-smoke-r4/workaround/test_prometheus.bats. The injection verifies the extracted temporary test_prometheus.bats sha256 8c3ac3d758fda1e3ca9a9c7385b2e066f6bc42c342b2a395de5b3f3548524a61, replaces it with the polling version sha256 fa48dee2f443db40fcb5e86f77ff3f3531b50652d961ec201efaa541002fcbcd only after source unit tests and before integrationTest, and records workaround.log. Assertions are unchanged; fixed sleep 5 and malformed single-slash curl URL are replaced by a 90-second readiness poll for the expected metric.",
+    "Include harness and patched-test diffs, hashes, workaround.log, full smoke logs (validate.log, test.log, itest.log, assemble.log, BATS output), JUnit counts, artifact hashes, and exact leg commands/exits in evidence. Evidence capture must use NFS-safe copy operations. If any later phase fails, stop, classify, document, and do not blindly rerun.",
+    "Docker image builds from the vote message are separate manual commands and are not executed by smokeTestRelease.py; record Docker legs as unrun because Docker is unavailable on vm6.",
+    "Antora/ref-guide validation is not enforced; preserve smoke-test output and evidence, keep free space at or above 2 GB and free inodes at or above 10 percent (target 15 percent), remove the temp tree after evidence capture, and leave no Solr or Gradle processes.",
+    "Never post to JIRA or GitHub and do not open or modify PRs; this is a private-board owner-directed validation only."
+  ],
+  "source": {
+    "branch": "branch_9_12",
+    "head": "f44a92a63b41753e53ec290425f51de5c2b7e023",
+    "repository": "apache/solr"
+  },
+  "type": "gate"
+}

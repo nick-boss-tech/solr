@@ -1,0 +1,237 @@
+# leg 3
+# command: test ! -e /tmp/solr-912-rc1-smoke-linux-r4-20261230 && env -u ZK_HOST -u SOLR_CONNECTION -u SOLR_INCLUDE -u SOLR_HOME -u SOLR_PORT -u SOLR_URL -u SOLR_OPTS -u SOLR_JAVA_MEM -u SOLR_JAVA_HOME -u SOLR_AUTH_TYPE -u SOLR_AUTHENTICATION_OPTS -u SOLR_BASIC_AUTH NO_PROXY=localhost,127.0.0.1,::1 no_proxy=localhost,127.0.0.1,::1 JAVA_HOME=/workspace/jdk/jdk-21.0.12.1+1 GRADLE_USER_HOME=/workspace/gradle-home PATH=/workspace/jdk/jdk-21.0.12.1+1/bin:$PATH RC1_TEST_PROMETHEUS_WORKAROUND=/workspace/tools/solr-912-rc1-smoke-r4/workaround/test_prometheus.bats python3 -u /workspace/tools/solr-912-rc1-smoke-r4/harness/dev-tools/scripts/smokeTestRelease.py --tmp-dir /tmp/solr-912-rc1-smoke-linux-r4-20261230 --local-keys /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS --revision f44a92a63b41753e53ec290425f51de5c2b7e023 --version 9.12.0 https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023
+# started_utc: 2026-12-30T07:43:26Z
+
+Java 21 JAVA_HOME=/workspace/jdk/jdk-21.0.12.1+1
+NOTE: output encoding is utf-8
+NOTE: Not running @Nightly tests. Please verify that recent Jenkins runs have passed.
+
+NOTE: to re-run (e.g. with a different Java version) reusing what is already downloaded to /tmp/solr-912-rc1-smoke-linux-r4-20261230:
+  JAVA_HOME=/path/to/java ./smokeTestRelease.py --tmp-dir /tmp/solr-912-rc1-smoke-linux-r4-20261230 --reuse-tmp-dir --revision f44a92a63b41753e53ec290425f51de5c2b7e023 --version 9.12.0 --local-keys /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023
+
+Load release URL "https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023"...
+
+Get KEYS...
+    Using local KEYS file /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS
+
+Test Solr...
+  test basics...
+  check changes HTML...
+  check OpenAPI specification...
+  download solr-9.12.0-slim.tgz...
+Downloading https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/solr/9.12.0/solr-9.12.0-slim.tgz
+    63.5 MB in 3.54 sec (17.9 MB/sec)
+    verify sha512 digest
+    verify sig
+Downloading https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/solr/9.12.0/solr-9.12.0-slim.tgz.asc
+File: /tmp/solr-912-rc1-smoke-linux-r4-20261230/solr.solr-9.12.0-slim.tgz.gpg.verify.log
+    verify trust
+      GPG: gpg: WARNING: This key is not certified with a trusted signature!
+  download solr-9.12.0-src.tgz...
+Downloading https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/solr/9.12.0/solr-9.12.0-src.tgz
+    86.2 MB in 4.35 sec (19.8 MB/sec)
+    verify sha512 digest
+    verify sig
+Downloading https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/solr/9.12.0/solr-9.12.0-src.tgz.asc
+File: /tmp/solr-912-rc1-smoke-linux-r4-20261230/solr.solr-9.12.0-src.tgz.gpg.verify.log
+    verify trust
+      GPG: gpg: WARNING: This key is not certified with a trusted signature!
+  download solr-9.12.0.tgz...
+Downloading https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/solr/9.12.0/solr-9.12.0.tgz
+    342.7 MB in 13.89 sec (24.7 MB/sec)
+    verify sha512 digest
+    verify sig
+Downloading https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/solr/9.12.0/solr-9.12.0.tgz.asc
+File: /tmp/solr-912-rc1-smoke-linux-r4-20261230/solr.solr-9.12.0.tgz.gpg.verify.log
+    verify trust
+      GPG: gpg: WARNING: This key is not certified with a trusted signature!
+  unpack solr-9.12.0.tgz...
+  solr-9.12.0.tgz
+    Checking LICENSE.txt
+    Checking NOTICE.txt
+    Checking README.txt
+    Checking CHANGELOG.md
+    Checking bin
+    Checking modules
+    Checking cross-dc-manager
+    Checking docker
+    Checking prometheus-exporter
+    Checking docs
+    Checking example
+    Checking licenses
+    Checking server
+    Checking lib
+    verify JAR metadata/identity/no javax.* or java.* classes...
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/server/solr-webapp/webapp/WEB-INF/lib/jakarta.validation-api-3.0.2.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/server/solr-webapp/webapp/WEB-INF/lib/jakarta.ws.rs-api-3.1.0.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/server/solr-webapp/webapp/WEB-INF/lib/jakarta.annotation-api-2.1.1.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/server/solr-webapp/webapp/WEB-INF/lib/jakarta.inject-api-2.0.1.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/server/lib/ext/jetty-servlet-api-4.0.9.jar: it has javax.* classes
+    test solr example w/ Java 21...
+      start Solr instance on port 8961 (log=/tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/solr-example.log)...
+      Running techproducts example on port 8961 from /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0
+
+Starting up Solr on port 8961 using command:
+"bin/solr" start -p 8961 --solr-home "server/solr" --server-dir "/tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/server" -Dsolr.modules=clustering,extraction,langid,ltr,scripting -Dsolr.ltr.enabled=true -Dsolr.clustering.enabled=true
+
+Solr will start in SolrCloud mode by default in version 10, and you will have to provide --user-managed if you want to stay on the user-managed (aka. standalone) mode.
+
+Java 21 detected. Enabled workaround for SOLR-16463
+Java 21 detected. Incubating Panama Vector APIs have been enabled
+NOTE: Please install lsof as this script needs it to determine if Solr is listening on port 8961.
+
+Started Solr server on port 8961 (pid=241112). Happy searching!
+
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8961/solr/] to [http://localhost:8961/].
+
+Created new core 'techproducts'
+Indexing tech product example docs from /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/example/exampledocs
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8961/solr] to [http://localhost:8961/].
+Posting files to [base] url http://localhost:8961/solr/techproducts/update using content-type application/xml...
+Entering recursive mode, max depth=1, delay=0s
+Indexing directory /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/example/exampledocs (13 files, depth=0)
+POSTing file solr.xml to [base]
+POSTing file sd500.xml to [base]
+POSTing file monitor2.xml to [base]
+POSTing file hd.xml to [base]
+POSTing file gb18030-example.xml to [base]
+POSTing file ipod_other.xml to [base]
+POSTing file mem.xml to [base]
+POSTing file monitor.xml to [base]
+POSTing file vidcard.xml to [base]
+POSTing file mp500.xml to [base]
+POSTing file manufacturers.xml to [base]
+POSTing file ipod_video.xml to [base]
+POSTing file money.xml to [base]
+13 files indexed.
+COMMITting Solr index changes to http://localhost:8961/solr/techproducts/update...
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8961/solr] to [http://localhost:8961/].
+Time spent: 0:00:00.360
+      run query...
+      stop server using: bin/solr stop -p 8961
+Sending stop command to Solr running on port 8961 ... waiting up to 180 seconds to allow Jetty process 241112 to stop gracefully.
+ [|]   [/]   [-]   [\]        unpack solr-9.12.0-slim.tgz...
+  solr-9.12.0-slim.tgz
+    Checking LICENSE.txt
+    Checking NOTICE.txt
+    Checking README.txt
+    Checking CHANGELOG.md
+    Checking bin
+    Checking docker
+    Checking docs
+    Checking example
+    Checking licenses
+    Checking server
+    Checking lib
+    verify JAR metadata/identity/no javax.* or java.* classes...
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/server/solr-webapp/webapp/WEB-INF/lib/jakarta.validation-api-3.0.2.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/server/solr-webapp/webapp/WEB-INF/lib/jakarta.ws.rs-api-3.1.0.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/server/solr-webapp/webapp/WEB-INF/lib/jakarta.annotation-api-2.1.1.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/server/solr-webapp/webapp/WEB-INF/lib/jakarta.inject-api-2.0.1.jar: it has javax.* classes
+      **WARNING**: skipping check of /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/server/lib/ext/jetty-servlet-api-4.0.9.jar: it has javax.* classes
+    test solr example w/ Java 21...
+      start Solr instance on port 8966 (log=/tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/solr-example.log)...
+      Running films example on port 8966 from /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim
+
+Starting up Solr on port 8966 using command:
+"bin/solr" start -p 8966 --solr-home "server/solr" --server-dir "/tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/server"
+
+Solr will start in SolrCloud mode by default in version 10, and you will have to provide --user-managed if you want to stay on the user-managed (aka. standalone) mode.
+
+Java 21 detected. Enabled workaround for SOLR-16463
+Java 21 detected. Incubating Panama Vector APIs have been enabled
+NOTE: Please install lsof as this script needs it to determine if Solr is listening on port 8966.
+
+Started Solr server on port 8966 (pid=241466). Happy searching!
+
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8966/solr/] to [http://localhost:8966/].
+
+Created new core 'films'
+Adding dense vector field type to films schema
+Adding name, genre, directed_by, initial_release_date, and film_vector fields to films schema
+Adding paramsets "algo" and "algo_b" to films configuration for relevancy tuning
+Indexing films example docs from /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0-slim/example/films/films.json
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8966/solr] to [http://localhost:8966/].
+Posting files to [base] url http://localhost:8966/solr/films/update using content-type application/json...
+POSTing file films.json to [base]
+1 files indexed.
+COMMITting Solr index changes to http://localhost:8966/solr/films/update...
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8966/solr] to [http://localhost:8966/].
+Time spent: 0:00:00.870
+
+Solr films example launched successfully. Direct your Web browser to http://localhost:8966 to visit the Solr Admin UI
+      run query...
+      stop server using: bin/solr stop -p 8966
+Sending stop command to Solr running on port 8966 ... waiting up to 180 seconds to allow Jetty process 241466 to stop gracefully.
+ [|]   [/]   [-]   [\]        unpack solr-9.12.0-src.tgz...
+  solr-9.12.0-src.tgz
+    make sure no JARs/WARs in src dist...
+    run "./gradlew --no-daemon check -p solr/documentation"
+    run tests w/ Java 21 and testArgs='-Dtests.nightly=false '...
+    applied documented prometheus test workaround from /workspace/tools/solr-912-rc1-smoke-r4/workaround/test_prometheus.bats (sha256 fa48dee2f443db40fcb5e86f77ff3f3531b50652d961ec201efaa541002fcbcd)
+    cleared inherited PORT for integrationTest (present=True)
+    run integration tests w/ Java 21
+    build binary release w/ Java 21
+      start Solr instance on port 8983 (log=/tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/solr/packaging/build/dev/solr-example.log)...
+      Running techproducts example on port 8983 from /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/solr/packaging/build/dev
+
+Starting up Solr on port 8983 using command:
+"bin/solr" start -p 8983 --solr-home "server/solr" --server-dir "/tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/solr/packaging/build/dev/server" -Dsolr.modules=clustering,extraction,langid,ltr,scripting -Dsolr.ltr.enabled=true -Dsolr.clustering.enabled=true
+
+Solr will start in SolrCloud mode by default in version 10, and you will have to provide --user-managed if you want to stay on the user-managed (aka. standalone) mode.
+
+Java 21 detected. Enabled workaround for SOLR-16463
+Java 21 detected. Incubating Panama Vector APIs have been enabled
+NOTE: Please install lsof as this script needs it to determine if Solr is listening on port 8983.
+
+Started Solr server on port 8983 (pid=469742). Happy searching!
+
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8983/solr/] to [http://localhost:8983/].
+
+Created new core 'techproducts'
+Indexing tech product example docs from /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/solr/packaging/build/dev/example/exampledocs
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8983/solr] to [http://localhost:8983/].
+Posting files to [base] url http://localhost:8983/solr/techproducts/update using content-type application/xml...
+Entering recursive mode, max depth=1, delay=0s
+Indexing directory /tmp/solr-912-rc1-smoke-linux-r4-20261230/unpack/solr-9.12.0/solr/packaging/build/dev/example/exampledocs (13 files, depth=0)
+POSTing file solr.xml to [base]
+POSTing file sd500.xml to [base]
+POSTing file monitor2.xml to [base]
+POSTing file hd.xml to [base]
+POSTing file gb18030-example.xml to [base]
+POSTing file ipod_other.xml to [base]
+POSTing file mem.xml to [base]
+POSTing file monitor.xml to [base]
+POSTing file vidcard.xml to [base]
+POSTing file mp500.xml to [base]
+POSTing file manufacturers.xml to [base]
+POSTing file ipod_video.xml to [base]
+POSTing file money.xml to [base]
+13 files indexed.
+COMMITting Solr index changes to http://localhost:8983/solr/techproducts/update...
+WARNING: URLs provided to this tool needn't include Solr's context-root (e.g. "/solr"). Such URLs are deprecated and support for them will be removed in a future release. Correcting from [http://localhost:8983/solr] to [http://localhost:8983/].
+Time spent: 0:00:00.360
+      run query...
+      stop server using: bin/solr stop -p 8983
+Sending stop command to Solr running on port 8983 ... waiting up to 180 seconds to allow Jetty process 469742 to stop gracefully.
+ [|]   [/]   [-]   [\]      
+Test Maven artifacts...
+    download artifacts
+.....................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+    verify that each binary artifact has a deployed POM...
+    verify Maven artifacts' md5/sha1 digests...
+    check for javadoc and sources artifacts...
+    verify deployed POMs' coordinates...
+    verify maven artifact sigs ....................................................................................................
+    unpack solr-9.12.0.tgz...
+    verify that Maven artifacts are same as in the binary distribution...
+    verify JAR metadata/identity/no javax.* or java.* classes...
+
+NOTE: to re-run (e.g. with a different Java version) reusing what is already downloaded to /tmp/solr-912-rc1-smoke-linux-r4-20261230:
+  JAVA_HOME=/path/to/java ./smokeTestRelease.py --tmp-dir /tmp/solr-912-rc1-smoke-linux-r4-20261230 --reuse-tmp-dir --revision f44a92a63b41753e53ec290425f51de5c2b7e023 --version 9.12.0 --local-keys /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r4-20261230/KEYS https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023
+
+SUCCESS! [1:38:41.801339]
+
+
+# finished_utc: 2026-12-30T09:22:09Z
+# exit: 0

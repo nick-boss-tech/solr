@@ -1,0 +1,22 @@
+--- workaround/test_prometheus.original.bats	2026-12-30 00:26:43.511000000 -0500
++++ workaround/test_prometheus.bats	2026-12-30 00:35:00.340000000 -0500
+@@ -40,9 +40,16 @@
+   echo "# starting solr-exporter on ${SOLR_EXPORTER_PORT}" >&3
+   run solr-exporter --cluster-id bats-test -p $SOLR_EXPORTER_PORT -b http://localhost:${SOLR_PORT}/solr >&3 &
+ 
+-  sleep 5
+-
+-  run curl "http:/localhost:$SOLR_EXPORTER_PORT/"
++  # Workaround for slow hosts: poll up to 90 seconds for the exporter endpoint
++  # and the expected metric instead of a single fixed 5-second wait.
++  for _attempt in $(seq 1 90); do
++    run curl -fsS "http://localhost:${SOLR_EXPORTER_PORT}/"
++    if [ "$status" -eq 0 ] && [[ "$output" == *'solr_metrics_core_query_requests_total'* ]]; then
++      break
++    fi
++    sleep 1
++  done
++  echo "# prometheus exporter responded after attempt ${_attempt}" >&3
+   
+   assert_output --partial 'solr_metrics_core_query_requests_total'
+   assert_output --partial 'core="COLL_NAME"'

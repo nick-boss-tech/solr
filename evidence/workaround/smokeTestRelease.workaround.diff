@@ -1,0 +1,42 @@
+--- workaround/smokeTestRelease.original.py	2026-12-30 00:27:02.932000000 -0500
++++ harness/dev-tools/scripts/smokeTestRelease.py	2026-12-30 00:37:52.701000000 -0500
+@@ -652,8 +652,38 @@
+ 
+   print("    run tests w/ Java %s and testArgs='%s'..." % (java.version, testArgs))
+   java.run_java('./gradlew --no-daemon test %s' % testArgs, '%s/test.log' % unpackPath)
++  workaroundFile = os.environ.get('RC1_TEST_PROMETHEUS_WORKAROUND')
++  savedPort = None
++  if workaroundFile:
++    target = os.path.join(unpackPath, 'solr', 'packaging', 'test', 'test_prometheus.bats')
++    expectedOriginal = '8c3ac3d758fda1e3ca9a9c7385b2e066f6bc42c342b2a395de5b3f3548524a61'
++    with open(target, 'rb') as f:
++      actualOriginal = hashlib.sha256(f.read()).hexdigest()
++    if actualOriginal != expectedOriginal:
++      raise RuntimeError('workaround target %s has sha256 %s, expected %s' % (target, actualOriginal, expectedOriginal))
++    shutil.copyfile(workaroundFile, target)
++    with open(target, 'rb') as f:
++      patchedHash = hashlib.sha256(f.read()).hexdigest()
++    workaroundLog = os.path.join(unpackPath, 'build', 'workaround.log')
++    os.makedirs(os.path.dirname(workaroundLog), exist_ok=True)
++    savedPort = os.environ.pop('PORT', None)
++    with open(workaroundLog, 'w', encoding='UTF-8') as f:
++      f.write('workaround=prometheus-exporter-readiness-poll\n')
++      f.write('target=%s\n' % target)
++      f.write('original_sha256=%s\n' % actualOriginal)
++      f.write('replacement=%s\n' % workaroundFile)
++      f.write('replacement_sha256=%s\n' % patchedHash)
++      f.write('applied_after=source unit tests, before integrationTest\n')
++      f.write('inherited_PORT_removed_for=integrationTest\n')
++      f.write('inherited_PORT_present=%s\n' % (savedPort is not None))
++    print('    applied documented prometheus test workaround from %s (sha256 %s)' % (workaroundFile, patchedHash))
++    print('    cleared inherited PORT for integrationTest (present=%s)' % (savedPort is not None))
+   print("    run integration tests w/ Java %s" % java.version)
+-  java.run_java('./gradlew --no-daemon integrationTest -Dversion.release=%s' % version, '%s/itest.log' % unpackPath)
++  try:
++    java.run_java('./gradlew --no-daemon integrationTest -Dversion.release=%s' % version, '%s/itest.log' % unpackPath)
++  finally:
++    if savedPort is not None:
++      os.environ['PORT'] = savedPort
+   print("    build binary release w/ Java %s" % java.version)
+   java.run_java('./gradlew --no-daemon dev -Dversion.release=%s' % version, '%s/assemble.log' % unpackPath)
+   testSolrExample("%s/solr/packaging/build/dev" % unpackPath, java.java_home, False)
