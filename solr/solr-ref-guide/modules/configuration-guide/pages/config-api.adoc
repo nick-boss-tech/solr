@@ -249,6 +249,16 @@ If the property has already been set, this command will overwrite the previous s
 The properties that can be configured with `set-property` and `unset-property` are predefined and listed below.
 The names of these properties are derived from their XML paths as found in `solrconfig.xml`.
 
+The v2 API also supports setting or unsetting one common property by name:
+
+[source,bash]
+----
+curl -X PUT -H 'Content-type: application/json' -d '{"value":15000}' \
+  http://localhost:8983/api/collections/techproducts/config/properties/updateHandler.autoCommit.maxTime
+curl -X DELETE \
+  http://localhost:8983/api/collections/techproducts/config/properties/updateHandler.autoCommit.maxTime
+----
+
 *Update Handler Settings*
 
 See xref:commits-transaction-logs.adoc[] for defaults and acceptable values for these settings.

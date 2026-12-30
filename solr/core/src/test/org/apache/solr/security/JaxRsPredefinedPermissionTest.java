@@ -16,13 +16,20 @@
  */
 package org.apache.solr.security;
 
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.List;
 import java.util.Map;
 import org.apache.solr.client.solrj.RemoteSolrException;
+import org.apache.solr.client.solrj.SolrRequest;
+import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.request.LoggingApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
 import org.apache.solr.common.util.Utils;
+import org.eclipse.jetty.client.ContentResponse;
+import org.eclipse.jetty.http.HttpHeader;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -41,27 +48,52 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
                 "class",
                 "solr.BasicAuthPlugin",
                 "credentials",
-                Map.of("admin", hash, "monitor", hash, "reader", hash, "collreader", hash)),
+                Map.of(
+                    "admin",
+                    hash,
+                    "monitor",
+                    hash,
+                    "reader",
+                    hash,
+                    "collreader",
+                    hash,
+                    "editor",
+                    hash)),
             "authorization",
             Map.of(
                 "class",
                 "solr.RuleBasedAuthorizationPlugin",
                 "permissions",
                 List.of(
+                    Map.of(
+                        "name",
+                        "locked-config",
+                        "collection",
+                        "locked",
+                        "path",
+                        "/config/properties/*",
+                        "role",
+                        "admin"),
                     Map.of("name", "config-read", "role", "monitor"),
+                    Map.of("name", "config-edit", "role", "editor"),
                     Map.of("name", "collection-admin-read", "role", "collreader"),
                     Map.of("name", "all", "role", "admin")),
                 "user-role",
                 Map.of(
                     "admin",
-                    "admin",
+                    List.of("admin", "editor", "monitor"),
                     "monitor",
                     "monitor",
                     "reader",
                     "reader",
                     "collreader",
-                    "collreader")));
-    configureCluster(1).withSecurityJson(Utils.toJSONString(security)).configure();
+                    "collreader",
+                    "editor",
+                    "editor")));
+    configureCluster(1)
+        .addConfig("conf", configset("cloud-minimal"))
+        .withSecurityJson(Utils.toJSONString(security))
+        .configure();
   }
 
   private static void listLoggers(String user) throws Exception {
@@ -104,5 +136,122 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
       allowed.setBasicAuthCredentials("collreader", PASSWORD);
       assertNotNull(path, allowed.process(cluster.getJettySolrRunner(0).getSolrClient()));
     }
+  }
+
+  @Test
+  public void testCommonPropertyEditPermissions() throws Exception {
+    String collection = "config_permissions";
+    var client = cluster.getJettySolrRunner(0).getSolrClient();
+    var create = CollectionAdminRequest.createCollection(collection, "conf", 1, 1);
+    create.setBasicAuthCredentials("admin", PASSWORD);
+    create.process(client);
+    cluster.waitForActiveCollection(collection, 1, 1);
+    try {
+      String core = getCollectionState(collection).getSlice("shard1").getLeader().getCoreName();
+      for (String prefix :
+          List.of("/collections/" + collection, "/c/" + collection, "/cores/" + core)) {
+        String path = prefix + "/config/properties/updateHandler.autoCommit.maxDocs";
+        for (SolrRequest.METHOD method :
+            List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+          var builder = new V2Request.Builder(path).withMethod(method);
+          if (method == SolrRequest.METHOD.PUT) builder.withPayload(Map.of("value", 100));
+          var forbidden = builder.build();
+          forbidden.setBasicAuthCredentials("monitor", PASSWORD);
+          assertEquals(
+              403, expectThrows(RemoteSolrException.class, () -> forbidden.process(client)).code());
+          var allowed = builder.build();
+          allowed.setBasicAuthCredentials("editor", PASSWORD);
+          assertNotNull(allowed.process(client));
+        }
+      }
+      var read =
+          new V2Request.Builder("/collections/" + collection + "/config/overlay").GET().build();
+      read.setBasicAuthCredentials("editor", PASSWORD);
+      assertEquals(403, expectThrows(RemoteSolrException.class, () -> read.process(client)).code());
+      var version = new GenericSolrRequest(SolrRequest.METHOD.GET, "/config/znodeVersion");
+      version.setRequiresCollection(true);
+      version.setBasicAuthCredentials("editor", PASSWORD);
+      assertEquals(
+          403,
+          expectThrows(RemoteSolrException.class, () -> version.process(client, collection))
+              .code());
+    } finally {
+      var delete = CollectionAdminRequest.deleteCollection(collection);
+      delete.setBasicAuthCredentials("admin", PASSWORD);
+      delete.process(client);
+    }
+  }
+
+  @Test
+  public void testCollectionSpecificPathPermissionStillApplies() throws Exception {
+    var client = cluster.getJettySolrRunner(0).getSolrClient();
+    var create = CollectionAdminRequest.createCollection("locked", "conf", 1, 1);
+    create.setBasicAuthCredentials("admin", PASSWORD);
+    create.process(client);
+    cluster.waitForActiveCollection("locked", 1, 1);
+    try {
+      String path = "/collections/locked/config/properties/updateHandler.autoCommit.maxDocs";
+      for (SolrRequest.METHOD method : List.of(SolrRequest.METHOD.PUT, SolrRequest.METHOD.DELETE)) {
+        var builder = new V2Request.Builder(path).withMethod(method);
+        if (method == SolrRequest.METHOD.PUT) builder.withPayload(Map.of("value", 100));
+        var forbidden = builder.build();
+        forbidden.setBasicAuthCredentials("editor", PASSWORD);
+        assertEquals(
+            403, expectThrows(RemoteSolrException.class, () -> forbidden.process(client)).code());
+        var allowed = builder.build();
+        allowed.setBasicAuthCredentials("admin", PASSWORD);
+        assertNotNull(allowed.process(client));
+      }
+    } finally {
+      var delete = CollectionAdminRequest.deleteCollection("locked");
+      delete.setBasicAuthCredentials("admin", PASSWORD);
+      delete.process(client);
+    }
+  }
+
+  @Test
+  public void testConditionalRequestsAreAuthorizedBeforeResponse() throws Exception {
+    var node = cluster.getJettySolrRunner(0);
+    var client = node.getSolrClient();
+    var create = CollectionAdminRequest.createCollection("cache_auth", "conf", 1, 1);
+    create.setBasicAuthCredentials("admin", PASSWORD);
+    create.process(client);
+    cluster.waitForActiveCollection("cache_auth", 1, 1);
+    try {
+      String configUrl =
+          node.getBaseUrl()
+              .toURI()
+              .resolve("/api/collections/cache_auth/config/overlay")
+              .toString();
+      assertEquals(403, conditionalGet(configUrl, "reader").getStatus());
+      assertEquals(200, conditionalGet(configUrl, "monitor").getStatus());
+      String unknownUrl =
+          node.getBaseUrl().toURI().resolve("/api/collections/cache_auth/not-an-api").toString();
+      assertEquals(404, conditionalGet(unknownUrl, "reader").getStatus());
+      String selectUrl = node.getBaseUrl() + "/cache_auth/select?q=*:*";
+      assertEquals(403, conditionalGet(selectUrl, "reader").getStatus());
+      assertEquals(304, conditionalGet(selectUrl, "admin").getStatus());
+    } finally {
+      var delete = CollectionAdminRequest.deleteCollection("cache_auth");
+      delete.setBasicAuthCredentials("admin", PASSWORD);
+      delete.process(client);
+    }
+  }
+
+  private ContentResponse conditionalGet(String url, String user) throws Exception {
+    String credentials =
+        Base64.getEncoder()
+            .encodeToString((user + ":" + PASSWORD).getBytes(StandardCharsets.UTF_8));
+    return cluster
+        .getJettySolrRunner(0)
+        .getSolrClient()
+        .getHttpClient()
+        .newRequest(url)
+        .headers(
+            headers -> {
+              headers.put(HttpHeader.AUTHORIZATION, "Basic " + credentials);
+              headers.put(HttpHeader.IF_NONE_MATCH, "*");
+            })
+        .send();
   }
 }

@@ -84,10 +84,12 @@ import org.apache.solr.core.SolrResourceLoader;
 import org.apache.solr.handler.admin.api.GetConfig;
 import org.apache.solr.handler.admin.api.GetParamSets;
 import org.apache.solr.handler.admin.api.ModifyConfigComponentAPI;
+import org.apache.solr.handler.admin.api.ModifyConfigProperties;
 import org.apache.solr.handler.admin.api.ModifyParamSetAPI;
 import org.apache.solr.handler.api.V2ApiUtils;
 import org.apache.solr.request.SolrQueryRequest;
 import org.apache.solr.request.SolrRequestHandler;
+import org.apache.solr.request.SolrRequestInfo;
 import org.apache.solr.response.SolrQueryResponse;
 import org.apache.solr.schema.SchemaManager;
 import org.apache.solr.security.AuthorizationContext;
@@ -158,6 +160,34 @@ public class SolrConfigHandler extends RequestHandlerBase
     isImmutableConfigSet = getImmutable(core);
   }
 
+  /** Apply overlay commands with the same edit guards and conflict retry as the config API. */
+  public void processOverlayCommands(List<CommandOperation> ops, SolrQueryRequest req)
+      throws IOException {
+    if (!configEditingEnabled || isImmutableConfigSet) {
+      final String reason =
+          !configEditingEnabled
+              ? "due to " + CONFIG_EDITING_ENABLED_ARG + " setting"
+              : "because ConfigSet is marked immutable";
+      throw new SolrException(
+          SolrException.ErrorCode.FORBIDDEN, " solrconfig editing is not enabled " + reason);
+    }
+    Command command =
+        new Command(req, new SolrQueryResponse(), SolrRequest.METHOD.POST.name(), true);
+    for (; ; ) {
+      List<CommandOperation> copies = new ArrayList<>(ops.size());
+      for (CommandOperation op : ops) copies.add(op.getCopy());
+      try {
+        ConfigOverlay overlay = SolrConfig.getConfigOverlay(req.getCore().getResourceLoader());
+        command.handleCommands(copies, overlay);
+        return;
+      } catch (ZkController.ResourceModifiedInZkException e) {
+        if (log.isInfoEnabled()) {
+          log.info("Race condition, the node is modified in ZK by someone else", e);
+        }
+      }
+    }
+  }
+
   public static boolean getImmutable(SolrCore core) {
     NamedList<?> configSetProperties = core.getConfigSetProperties();
     if (configSetProperties == null) return false;
@@ -169,13 +199,23 @@ public class SolrConfigHandler extends RequestHandlerBase
     private final SolrQueryRequest req;
     private final SolrQueryResponse resp;
     private final String method;
+    private final boolean internalOverlayVersionCheck;
     private String path;
     List<String> parts;
 
     private Command(SolrQueryRequest req, SolrQueryResponse resp, String httpMethod) {
+      this(req, resp, httpMethod, false);
+    }
+
+    private Command(
+        SolrQueryRequest req,
+        SolrQueryResponse resp,
+        String httpMethod,
+        boolean internalOverlayVersionCheck) {
       this.req = req;
       this.resp = resp;
       this.method = httpMethod;
+      this.internalOverlayVersionCheck = internalOverlayVersionCheck;
       path = (String) req.getContext().get("path");
       if (path == null) path = getDefaultPath();
       parts = StrUtils.splitSmart(path, '/', true);
@@ -385,7 +425,8 @@ public class SolrConfigHandler extends RequestHandlerBase
               req.getCoreContainer().getZkController(),
               RequestParams.NAME,
               latestVersion,
-              30);
+              30,
+              false);
         }
 
       } else {
@@ -458,7 +499,8 @@ public class SolrConfigHandler extends RequestHandlerBase
             req.getCoreContainer().getZkController(),
             ConfigOverlay.NAME,
             latestVersion,
-            30);
+            30,
+            internalOverlayVersionCheck);
       } else {
         SolrResourceLoader.persistConfLocally(
             loader, ConfigOverlay.RESOURCE_NAME, overlay.toByteArray());
@@ -700,7 +742,8 @@ public class SolrConfigHandler extends RequestHandlerBase
       ZkController zkController,
       String prop,
       int expectedVersion,
-      int maxWaitSecs) {
+      int maxWaitSecs,
+      boolean useServerIdentity) {
     final RTimer timer = new RTimer();
     // get a list of active replica cores to query for the schema zk version (skipping this core of
     // course)
@@ -709,7 +752,8 @@ public class SolrConfigHandler extends RequestHandlerBase
     var httpSolrClient = zkController.getCoreContainer().getDefaultHttpSolrClient();
     for (Replica replica : getActiveReplicas(zkController, collection)) {
       PerReplicaCallable e =
-          new PerReplicaCallable(httpSolrClient, replica, prop, expectedVersion, maxWaitSecs);
+          new PerReplicaCallable(
+              httpSolrClient, replica, prop, expectedVersion, maxWaitSecs, useServerIdentity);
       concurrentTasks.add(e);
     }
     if (concurrentTasks.isEmpty()) return; // nothing to wait for ...
@@ -883,19 +927,22 @@ public class SolrConfigHandler extends RequestHandlerBase
     int expectedZkVersion;
     Number remoteVersion = null;
     int maxWait;
+    private final boolean useServerIdentity;
 
     PerReplicaCallable(
         HttpSolrClient solrClient,
         Replica replica,
         String prop,
         int expectedZkVersion,
-        int maxWait) {
+        int maxWait,
+        boolean useServerIdentity) {
       super(METHOD.GET, "/config/" + ZNODEVER, SolrRequestType.ADMIN);
       this.solrClient = solrClient;
       this.replica = replica;
       this.expectedZkVersion = expectedZkVersion;
       this.prop = prop;
       this.maxWait = maxWait;
+      this.useServerIdentity = useServerIdentity;
     }
 
     @Override
@@ -919,8 +966,7 @@ public class SolrConfigHandler extends RequestHandlerBase
           log.info("Time elapsed : {} secs, maxWait {}", timeElapsed, maxWait);
           Thread.sleep(100);
 
-          NamedList<Object> resp =
-              solrClient.requestWithBaseUrl(replica.getBaseUrl(), this, replica.getCoreName());
+          NamedList<Object> resp = requestVersion();
           if (resp != null) {
             @SuppressWarnings({"rawtypes"})
             Map m = (Map) resp.get(ZNODEVER);
@@ -948,6 +994,21 @@ public class SolrConfigHandler extends RequestHandlerBase
       return true;
     }
 
+    private NamedList<Object> requestVersion() throws Exception {
+      if (!useServerIdentity) {
+        return solrClient.requestWithBaseUrl(replica.getBaseUrl(), this, replica.getCoreName());
+      }
+      // The probe verifies an already-authorized edit without granting its caller config-read.
+      SolrRequestInfo internal = new SolrRequestInfo((SolrQueryRequest) null, null);
+      internal.setUseServerToken(true);
+      SolrRequestInfo.setRequestInfo(internal);
+      try {
+        return solrClient.requestWithBaseUrl(replica.getBaseUrl(), this, replica.getCoreName());
+      } finally {
+        SolrRequestInfo.clearRequestInfo();
+      }
+    }
+
     @Override
     protected SolrResponse createResponse(NamedList<Object> namedList) {
       return new SimpleSolrResponse();
@@ -964,7 +1025,7 @@ public class SolrConfigHandler extends RequestHandlerBase
 
   @Override
   public Collection<Class<? extends JerseyResource>> getJerseyResources() {
-    return List.of(GetConfig.class, GetParamSets.class);
+    return List.of(GetConfig.class, GetParamSets.class, ModifyConfigProperties.class);
   }
 
   @Override
