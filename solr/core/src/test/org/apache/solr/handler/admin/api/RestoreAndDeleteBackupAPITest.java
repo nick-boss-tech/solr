@@ -159,7 +159,8 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
   }
 
   @Test
-  public void testRestoreWithoutNameRequiresTimestampedBackupButEmptyBodyIsValid() throws Exception {
+  public void testRestoreWithoutNameRequiresTimestampedBackupButEmptyBodyIsValid()
+      throws Exception {
     final Path emptyLocation = allowedTempDir();
     resetIndex(EMPTY_BODY_CORE_NAME, INITIAL_DOCS);
 
@@ -167,8 +168,7 @@ public class RestoreAndDeleteBackupAPITest extends SolrTestCase {
     noBackupRequest.setLocation(emptyLocation.toString());
     final RemoteSolrException noBackupException =
         expectThrows(
-            RemoteSolrException.class,
-            () -> noBackupRequest.process(client(EMPTY_BODY_CORE_NAME)));
+            RemoteSolrException.class, () -> noBackupRequest.process(client(EMPTY_BODY_CORE_NAME)));
     assertEquals(SolrException.ErrorCode.BAD_REQUEST.code, noBackupException.code());
     assertThat(noBackupException.getMessage(), containsString("No backup name specified"));
     assertEquals(INITIAL_DOCS, countDocs(EMPTY_BODY_CORE_NAME));
