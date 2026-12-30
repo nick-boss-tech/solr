@@ -16,6 +16,9 @@
  */
 package org.apache.solr.cloud;
 
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CountDownLatch;
@@ -28,6 +31,7 @@ import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.ConfigApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.client.solrj.response.json.JsonMapResponseParser;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.cloud.Replica;
 import org.apache.solr.common.util.ExecutorUtil;
 import org.apache.solr.common.util.SolrNamedThreadFactory;
@@ -283,6 +287,64 @@ public class ConfigPropertyV2CloudTest extends SolrCloudTestCase {
             .process(cluster.getSolrClient());
     assertEquals(
         654, ((Number) overlay._get("overlay/props/updateHandler/autoCommit/maxDocs")).intValue());
+  }
+
+  @Test
+  public void testGeneratedClientMissingValue() throws Exception {
+    String collection = "properties_missing_value";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    String property = "updateHandler.autoCommit.maxDocs";
+    var initial = new ConfigApi.SetProperty(IndexType.COLLECTION, collection, property);
+    initial.setValue(654);
+    initial.process(cluster.getSolrClient());
+    try {
+      var missing = new ConfigApi.SetProperty(IndexType.COLLECTION, collection, property);
+      assertEquals("{}", requestBody(missing));
+      SolrException error =
+          expectThrows(SolrException.class, () -> missing.process(cluster.getSolrClient()));
+      assertEquals(400, error.code());
+      assertEquals(654, ((Number) storedAutoCommit().get("maxDocs")).intValue());
+    } finally {
+      new ConfigApi.UnsetProperty(IndexType.COLLECTION, collection, property)
+          .process(cluster.getSolrClient());
+    }
+  }
+
+  @Test
+  public void testGeneratedClientExplicitNullValue() throws Exception {
+    String collection = "properties_null_value";
+    CollectionAdminRequest.createCollection(collection, "conf", 1, 1)
+        .process(cluster.getSolrClient());
+    cluster.waitForActiveCollection(collection, 1, 1);
+    String property = "updateHandler.autoCommit.maxDocs";
+    try {
+      var explicitNull = new ConfigApi.SetProperty(IndexType.COLLECTION, collection, property);
+      explicitNull.setValue(null);
+      assertEquals("{\"value\":null}", requestBody(explicitNull));
+      explicitNull.process(cluster.getSolrClient());
+      Map<?, ?> autoCommit = storedAutoCommit();
+      assertTrue(autoCommit.containsKey("maxDocs"));
+      assertNull(autoCommit.get("maxDocs"));
+    } finally {
+      new ConfigApi.UnsetProperty(IndexType.COLLECTION, collection, property)
+          .process(cluster.getSolrClient());
+    }
+  }
+
+  private static String requestBody(ConfigApi.SetProperty request) throws IOException {
+    var out = new ByteArrayOutputStream();
+    request.getContentWriter("application/json").write(out);
+    return out.toString(StandardCharsets.UTF_8);
+  }
+
+  private Map<?, ?> storedAutoCommit() throws Exception {
+    Object overlay =
+        Utils.fromJSON(
+            cluster.getZkClient().getData("/configs/conf/configoverlay.json", null, null));
+    return (Map<?, ?>)
+        Utils.getObjectByPath(overlay, false, List.of("props", "updateHandler", "autoCommit"));
   }
 
   @Test
