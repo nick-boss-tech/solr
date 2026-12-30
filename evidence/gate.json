@@ -1,0 +1,29 @@
+{
+  "author_host": "vm6",
+  "base": "bf226e0f548ffa3530329997efec2316118b30bb",
+  "commands": [
+    "mkdir -p /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r2-20261229 && test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && df -Pk / && df -Pi /",
+    "curl -fsSL https://downloads.apache.org/solr/KEYS -o /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r2-20261229/KEYS && sha256sum /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r2-20261229/KEYS && grep -c '^pub' /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r2-20261229/KEYS",
+    "test ! -e /tmp/solr-912-rc1-smoke-r2-20261229 && env -u ZK_HOST -u SOLR_CONNECTION -u SOLR_INCLUDE -u SOLR_HOME -u SOLR_PORT -u SOLR_URL -u SOLR_OPTS -u SOLR_JAVA_MEM -u SOLR_JAVA_HOME -u SOLR_AUTH_TYPE -u SOLR_AUTHENTICATION_OPTS -u SOLR_BASIC_AUTH NO_PROXY=localhost,127.0.0.1,::1 no_proxy=localhost,127.0.0.1,::1 JAVA_HOME=/workspace/jdk/jdk-21.0.12.1+1 GRADLE_USER_HOME=/workspace/gradle-home PATH=/workspace/jdk/jdk-21.0.12.1+1/bin:$PATH python3 -u dev-tools/scripts/smokeTestRelease.py --tmp-dir /tmp/solr-912-rc1-smoke-r2-20261229 --local-keys /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r2-20261229/KEYS --revision f44a92a63b41753e53ec290425f51de5c2b7e023 --version 9.12.0 https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023",
+    "test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && rm -rf /tmp/solr-912-rc1-smoke-r2-20261229 && test ! -e /tmp/solr-912-rc1-smoke-r2-20261229 && test -z \"$(pgrep -f '[s]mokeTestRelease.py|[s]olr-9.12.0' || true)\""
+  ],
+  "created_utc": "2026-12-29T22:27:37Z",
+  "environment": "vm6 Linux aarch64, 4 CPUs, 7.8 GiB RAM, JDK 21.0.12.1+1 at /workspace/jdk/jdk-21.0.12.1+1, GRADLE_USER_HOME=/workspace/gradle-home, build lock /workspace/tools/.gradle-vm6.lock, Docker unavailable, / had 25 GB free and 2.0M free inodes before start; RC1 URL https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/",
+  "id": "solr-912-rc1-smoke-linux-r2-20261229",
+  "job": "solr-912-rc1-smoke-linux-r2-20261229",
+  "origin": "Private-board continuation of archived public assignment solr-912-rc1-smoke-linux-r1-20261223; archived public coordination-v3 is read-only and private solr-coordination main is active. Owner directed creating this gate record and claiming the validation.",
+  "phase": "Solr 9.12.0 RC1 release validation smoke",
+  "requirements": [
+    "Run only signed release validation against the exact RC1 URL and revision f44a92a63b41753e53ec290425f51de5c2b7e023 using JDK 21 and a fresh local temp tree; do not edit source or rebuild artifacts manually.",
+    "Use downloads.apache.org/solr/KEYS because the vote thread noted archive.apache.org/solr/KEYS was unreachable; verify signatures, SHA512 digests, binary full and slim distributions, source build and tests, and Maven artifacts as implemented by the RC1 smoke script.",
+    "Docker image builds from the vote message are separate manual commands and are not executed by smokeTestRelease.py; record Docker legs as unrun because Docker is unavailable on vm6.",
+    "Antora/ref-guide validation is not enforced; preserve smoke-test output and evidence, keep free space at or above 2 GB and free inodes at or above 10 percent (target 15 percent), remove the temp tree after evidence capture, and leave no Solr or Gradle processes.",
+    "Never post to JIRA or GitHub and do not open or modify PRs; this is a private-board owner-directed validation only."
+  ],
+  "source": {
+    "branch": "branch_9_12",
+    "head": "f44a92a63b41753e53ec290425f51de5c2b7e023",
+    "repository": "apache/solr"
+  },
+  "type": "gate"
+}
