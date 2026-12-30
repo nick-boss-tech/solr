@@ -1317,8 +1317,12 @@ http://localhost:8983/solr/admin/collections?action=UPGRADEINDEX&name=techproduc
 V2 API::
 +
 ====
-We do not currently have a V2 equivalent.
-
+[source,bash]
+----
+curl -X POST -H 'Content-Type: application/json' \
+  http://localhost:8983/api/collections/techproducts/upgrade-index \
+  -d '{"async":"upgrade_1"}'
+----
 ====
 ======
 
@@ -1405,6 +1409,7 @@ Raise the value if the upgrade stops at this limit because of a high rate of suc
 +
 The update processor chain to use for reindexing.
 If omitted, Solr uses the chain configured for the `/update` handler, or the default update chain (in that order).
+In the V2 request body, use `updateChain` for this option.
 
 `replicaConvergenceTimeoutSecs`::
 +

@@ -34,9 +34,11 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
+import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
+import org.apache.solr.client.solrj.request.CollectionsApi;
 import org.apache.solr.client.solrj.request.GenericSolrRequest;
 import org.apache.solr.client.solrj.response.RequestStatusState;
 import org.apache.solr.common.SolrDocument;
@@ -82,12 +84,17 @@ public class UpgradeCollectionIndexTest extends UpgradeIndexCloudTestCase {
 
   @Test
   public void testWritesDuringUpgradeWithNrtReplicas() throws Exception {
-    upgradeDuringWrites(2, 0, 0);
+    upgradeDuringWrites(2, 0, 0, false);
   }
 
   @Test
   public void testWritesDuringUpgradeWithMixedReplicas() throws Exception {
-    upgradeDuringWrites(1, 1, 1);
+    upgradeDuringWrites(1, 1, 1, false);
+  }
+
+  @Test
+  public void testV2AsyncWritesDuringUpgradeWithMixedReplicas() throws Exception {
+    upgradeDuringWrites(1, 1, 1, true);
   }
 
   /**
@@ -95,7 +102,8 @@ public class UpgradeCollectionIndexTest extends UpgradeIndexCloudTestCase {
    * core wait for some of those writes after it opened its searcher, so that it re-adds documents
    * which have changed or are gone. No write may be lost and no deleted document may come back.
    */
-  private void upgradeDuringWrites(int numNrt, int numTlog, int numPull) throws Exception {
+  private void upgradeDuringWrites(int numNrt, int numTlog, int numPull, boolean v2)
+      throws Exception {
     createCollectionWithOldSegments(numNrt, numTlog, numPull);
     ConcurrentWriter writer = new ConcurrentWriter();
     beforeEachPass(
@@ -108,7 +116,24 @@ public class UpgradeCollectionIndexTest extends UpgradeIndexCloudTestCase {
     NamedList<Object> rsp;
     writer.start();
     try {
-      rsp = upgradeCollection();
+      if (v2) {
+        String id = IdUtils.randomId();
+        var request = new CollectionsApi.UpgradeCollectionIndex(COLLECTION);
+        request.setAsync(id);
+        request.setMaxPasses(10);
+        assertEquals(id, request.process(cluster.getSolrClient()).requestId);
+        CollectionAdminRequest.RequestStatus status = CollectionAdminRequest.requestStatus(id);
+        waitFor(
+            "The V2 upgrade did not finish",
+            () -> {
+              var state = requestState(status);
+              return state == RequestStatusState.COMPLETED || state == RequestStatusState.FAILED;
+            });
+        assertEquals(RequestStatusState.COMPLETED, requestState(status));
+        rsp = status.process(cluster.getSolrClient()).getResponse();
+      } else {
+        rsp = upgradeCollection();
+      }
     } finally {
       writer.finish();
     }
@@ -126,6 +151,42 @@ public class UpgradeCollectionIndexTest extends UpgradeIndexCloudTestCase {
       onLeader.forEach((id, values) -> found.put(id, (Integer) values.get(0)));
     }
     assertEquals(writer.expected, found);
+  }
+
+  @Test
+  public void testV2SynchronousUpgradeReturnsShardResults() throws Exception {
+    createCollectionWithOldSegments(2, 0, 0);
+    var request = new CollectionsApi.UpgradeCollectionIndex(COLLECTION);
+    request.setReplicaConvergenceTimeoutSecs(60);
+    var response = request.process(cluster.getSolrClient());
+    assertNull(response.requestId);
+    assertEquals(Map.of("shard1", "upgraded", "shard2", "upgraded"), response.shards);
+  }
+
+  @Test
+  public void testV2ResolvesAliasWhenRequested() throws Exception {
+    createCollectionWithOldSegments(1, 0, 0);
+    String alias = "upgrade_test_alias";
+    CollectionAdminRequest.createAlias(alias, COLLECTION).process(cluster.getSolrClient());
+    try {
+      var request = new CollectionsApi.UpgradeCollectionIndex(alias);
+      request.setFollowAliases(true);
+      assertEquals(
+          Map.of("shard1", "upgraded", "shard2", "upgraded"),
+          request.process(cluster.getSolrClient()).shards);
+    } finally {
+      CollectionAdminRequest.deleteAlias(alias).process(cluster.getSolrClient());
+    }
+  }
+
+  @Test
+  public void testV2RejectsInvalidPassLimit() {
+    var request = new CollectionsApi.UpgradeCollectionIndex(COLLECTION);
+    request.setMaxPasses(0);
+    RemoteSolrException e =
+        expectThrows(RemoteSolrException.class, () -> request.process(cluster.getSolrClient()));
+    assertEquals(400, e.code());
+    assertThat(e.getMessage(), containsString("maxPasses must be at least 1"));
   }
 
   @Test
