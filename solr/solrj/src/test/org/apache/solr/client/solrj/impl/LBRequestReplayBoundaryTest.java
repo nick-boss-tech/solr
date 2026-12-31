@@ -72,6 +72,7 @@ public class LBRequestReplayBoundaryTest extends SolrTestCase {
       expectThrows(
           SolrServerException.class, () -> lb.request(new UpdateRequest().add("id", "1"), null));
       assertEquals(1, lb.attempts);
+      assertEquals(1, lb.zombieServers.size());
     }
   }
 

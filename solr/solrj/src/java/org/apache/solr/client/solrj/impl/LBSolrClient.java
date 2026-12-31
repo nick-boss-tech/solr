@@ -896,9 +896,10 @@ public abstract class LBSolrClient extends SolrClient {
         // Server is alive but the request was malformed or invalid
         throw e;
       } catch (SolrServerException e) {
-        if (e.getRootCause() instanceof IOException && mayReplayAfterFailure(request, e)) {
-          ex = e;
+        if (e.getRootCause() instanceof IOException) {
           makeServerAZombie(wrapper);
+          if (!mayReplayAfterFailure(request, e)) throw e;
+          ex = e;
           if (justFailed == null) {
             justFailed = new HashMap<>();
           }
@@ -907,9 +908,9 @@ public abstract class LBSolrClient extends SolrClient {
           throw e;
         }
       } catch (IOException e) {
+        makeServerAZombie(wrapper);
         if (!mayReplayAfterFailure(request, e)) throw e;
         ex = e;
-        makeServerAZombie(wrapper);
         if (justFailed == null) {
           justFailed = new HashMap<>();
         }
