@@ -30,7 +30,6 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
   private final SolrParams params; // not null
   public SimpleSolrResponse response = new SimpleSolrResponse();
   public ContentWriter contentWriter;
-  private ContentWriter repeatableContentWriter;
   public boolean requiresCollection;
 
   /**
@@ -99,25 +98,32 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
 
   public GenericSolrRequest setContentWriter(ContentWriter contentWriter) {
     this.contentWriter = contentWriter;
-    this.repeatableContentWriter = null;
     return this;
   }
 
   public GenericSolrRequest withContent(byte[] buf, String type) {
-    contentWriter =
-        new ContentWriter() {
-          @Override
-          public void write(OutputStream os) throws IOException {
-            os.write(buf);
-          }
-
-          @Override
-          public String getContentType() {
-            return type;
-          }
-        };
-    repeatableContentWriter = contentWriter;
+    contentWriter = new ByteArrayContentWriter(buf, type);
     return this;
+  }
+
+  private static final class ByteArrayContentWriter implements ContentWriter {
+    private final byte[] bytes;
+    private final String contentType;
+
+    private ByteArrayContentWriter(byte[] bytes, String contentType) {
+      this.bytes = bytes;
+      this.contentType = contentType;
+    }
+
+    @Override
+    public void write(OutputStream os) throws IOException {
+      os.write(bytes);
+    }
+
+    @Override
+    public String getContentType() {
+      return contentType;
+    }
   }
 
   @Override
@@ -131,7 +137,7 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
     return declared != null
         ? declared
         : getClass() == GenericSolrRequest.class
-            && (contentWriter == null || contentWriter == repeatableContentWriter);
+            && (contentWriter == null || contentWriter instanceof ByteArrayContentWriter);
   }
 
   @Override

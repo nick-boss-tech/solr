@@ -40,6 +40,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.solr.SolrTestCaseJ4.SuppressSSL;
+import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.request.CollectionAdminRequest;
@@ -177,6 +178,40 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
     }
   }
 
+  private static class OneShotWriter extends ObservedWriter {
+    private final AtomicBoolean written = new AtomicBoolean();
+
+    @Override
+    public boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+      return false;
+    }
+
+    @Override
+    public ContentWriter getContentWriter(SolrRequest<?> request) {
+      ContentWriter actual = super.getContentWriter(request);
+      if (actual == null) return null;
+      int writerAttempt = attempt.get();
+      return new ContentWriter() {
+        @Override
+        public void write(OutputStream output) throws IOException {
+          if (written.compareAndSet(false, true)) {
+            actual.write(output);
+          } else {
+            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+            new JavaBinUpdateRequestCodec().marshal(new UpdateRequest(), bytes);
+            bodies.add(writerAttempt + ":[]:bytes=" + bytes.size());
+            bytes.writeTo(output);
+          }
+        }
+
+        @Override
+        public String getContentType() {
+          return actual.getContentType();
+        }
+      };
+    }
+  }
+
   private static class ObservedClient extends HttpJdkSolrClient {
     final ObservedWriter writer;
     final String label;
@@ -193,6 +228,11 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
       this.writer = writer;
       this.label = label;
       this.boundary = boundary;
+    }
+
+    // This also compiles on the comparison parent, before the client capability was added.
+    public boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+      return request.isRequestBodyRepeatable() && writer.isRequestBodyRepeatable(request);
     }
 
     @Override
@@ -216,8 +256,33 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
     }
   }
 
+  private static class MismatchedClientLB extends LBSolrClient {
+    private final SolrClient actual;
+
+    MismatchedClientLB(HttpSolrClient configured, SolrClient actual, Endpoint... endpoints) {
+      super(new LBSolrClient.Builder<>(configured, endpoints));
+      this.actual = actual;
+    }
+
+    @Override
+    protected SolrClient getClient(Endpoint endpoint) {
+      return actual;
+    }
+  }
+
   private static String observe(
       String label, boolean iterator, Boundary boundary, String first, boolean allowReplay)
+      throws Exception {
+    return observe(label, iterator, boundary, first, allowReplay, false);
+  }
+
+  private static String observe(
+      String label,
+      boolean iterator,
+      Boundary boundary,
+      String first,
+      boolean allowReplay,
+      boolean mismatchedWriter)
       throws Exception {
     List<SolrInputDocument> docs =
         List.of(sdoc("id", label + "A"), sdoc("id", label + "B"), sdoc("id", label + "C"));
@@ -226,13 +291,23 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
     update.setRetryOnAmbiguousFailure(allowReplay);
     if (iterator) update.setDocIterator(counting);
     else update.add(docs);
-    ObservedWriter writer = new ObservedWriter();
-    try (var http = new ObservedClient(writer, label, boundary);
+    ObservedWriter writer = mismatchedWriter ? new OneShotWriter() : new ObservedWriter();
+    try (var reference =
+            mismatchedWriter
+                ? new HttpJdkSolrClient.Builder(url(0)).useHttp1_1(true).build()
+                : null;
+        var http = new ObservedClient(writer, label, boundary);
         var lb =
-            new LBSolrClient.Builder<>(
-                    http, new LBSolrClient.Endpoint(first), new LBSolrClient.Endpoint(url(1)))
-                .setAliveCheckInterval(10, TimeUnit.MINUTES)
-                .build()) {
+            mismatchedWriter
+                ? new MismatchedClientLB(
+                    reference,
+                    http,
+                    new LBSolrClient.Endpoint(first),
+                    new LBSolrClient.Endpoint(url(1)))
+                : new LBSolrClient.Builder<>(
+                        http, new LBSolrClient.Endpoint(first), new LBSolrClient.Endpoint(url(1)))
+                    .setAliveCheckInterval(10, TimeUnit.MINUTES)
+                    .build()) {
       String outcome;
       try {
         outcome = "status=" + update.process(lb, COLLECTION).getStatus();
@@ -299,7 +374,7 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
                       body ->
                           body.startsWith("1:[" + label + "A, " + label + "B, " + label + "C]")));
         }
-        if (iterator) {
+        if (iterator || mismatchedWriter) {
           assertEquals(row, 1, http.targets.size());
           assertTrue(row, ids.isEmpty());
           assertTrue(row, seen.isEmpty());
@@ -356,6 +431,11 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
   @Test
   public void testIteratorAfter() throws Exception {
     assertNotEquals("status=0", observe("iterafter", true, Boundary.AFTER, url(0), true));
+  }
+
+  @Test
+  public void testCustomEndpointWriterMismatchStops() throws Exception {
+    assertNotEquals("status=0", observe("customwriter", false, Boundary.AFTER, url(0), true, true));
   }
 
   @Test
