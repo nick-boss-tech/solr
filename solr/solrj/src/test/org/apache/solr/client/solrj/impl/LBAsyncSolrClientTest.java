@@ -17,6 +17,8 @@
 package org.apache.solr.client.solrj.impl;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.nio.channels.ClosedChannelException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +41,43 @@ import org.junit.Test;
 
 /** Test the LBAsyncSolrClient. */
 public class LBAsyncSolrClientTest extends SolrTestCase {
+
+  @Test
+  public void testAsyncWrappedRefusalWithNestedChannelFailure() throws Exception {
+    LBSolrClient.Endpoint ep1 = new LBSolrClient.Endpoint("http://endpoint.one");
+    LBSolrClient.Endpoint ep2 = new LBSolrClient.Endpoint("http://endpoint.two");
+    var builder = new HttpJettySolrClient.Builder("http://base.url");
+    try (MockHttpSolrClient client = new MockHttpSolrClient("http://base.url", builder);
+        var lb = new LBJettySolrClient.Builder(client, ep1, ep2).build()) {
+      ConnectException refused = new ConnectException("refused");
+      refused.initCause(new ClosedChannelException());
+      client.asyncFailure = new SolrServerException("transport", refused);
+      client.basePathToFail = ep1.getBaseUrl();
+      UpdateRequest update = new UpdateRequest().add("id", "1").withParam("q", "update");
+      assertNotNull(lb.requestAsync(new LBSolrClient.Req(update, List.of(ep1, ep2))).get());
+      assertEquals(List.of(ep1.toString(), ep2.toString()), client.lastBasePaths);
+    }
+  }
+
+  @Test
+  public void testAsyncAmbiguousWrapperAroundRefusalIsNotRetried() throws Exception {
+    LBSolrClient.Endpoint ep1 = new LBSolrClient.Endpoint("http://endpoint.one");
+    LBSolrClient.Endpoint ep2 = new LBSolrClient.Endpoint("http://endpoint.two");
+    var builder = new HttpJettySolrClient.Builder("http://base.url");
+    try (MockHttpSolrClient client = new MockHttpSolrClient("http://base.url", builder);
+        var lb = new LBJettySolrClient.Builder(client, ep1, ep2).build()) {
+      ConnectException refused = new ConnectException("refused");
+      refused.initCause(new ClosedChannelException());
+      client.asyncFailure =
+          new SolrServerException("transport", new IOException("ambiguous", refused));
+      client.basePathToFail = ep1.getBaseUrl();
+      UpdateRequest update = new UpdateRequest().add("id", "1").withParam("q", "update");
+      expectThrows(
+          ExecutionException.class,
+          () -> lb.requestAsync(new LBSolrClient.Req(update, List.of(ep1, ep2))).get());
+      assertEquals(List.of(ep1.toString()), client.lastBasePaths);
+    }
+  }
 
   @Test
   public void testAsyncUpdateReplayRequiresBothDeclarations() throws Exception {
@@ -338,6 +377,8 @@ public class LBAsyncSolrClientTest extends SolrTestCase {
 
     public String basePathToFail = null;
 
+    public Throwable asyncFailure;
+
     public String tmpBaseUrl = null;
 
     protected MockHttpSolrClient(String serverBaseUrl, Builder builder) {
@@ -387,7 +428,9 @@ public class LBAsyncSolrClientTest extends SolrTestCase {
       lastCollections.add(collection);
       if (tmpBaseUrl != null && tmpBaseUrl.equals(basePathToFail)) {
         cf.completeExceptionally(
-            new SolrException(SolrException.ErrorCode.SERVER_ERROR, "We should retry this."));
+            asyncFailure != null
+                ? asyncFailure
+                : new SolrException(SolrException.ErrorCode.SERVER_ERROR, "We should retry this."));
       } else {
         cf.complete(generateResponse(solrRequest));
       }

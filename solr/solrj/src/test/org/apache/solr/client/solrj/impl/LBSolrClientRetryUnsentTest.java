@@ -17,6 +17,8 @@
 package org.apache.solr.client.solrj.impl;
 
 import java.io.IOException;
+import java.net.ConnectException;
+import java.nio.channels.ClosedChannelException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -96,6 +98,68 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
     return new SolrServerException(
         "IOException occurred when talking to server at: " + DEAD_HOST_1.getUrl(),
         new IOException("Broken pipe"));
+  }
+
+  private static ConnectException refusedConnection() {
+    ConnectException refused = new ConnectException("refused before dispatch");
+    refused.initCause(new ClosedChannelException());
+    return refused;
+  }
+
+  @Test
+  public void testStandaloneRefusalWithNestedChannelFailure() throws Exception {
+    try (FailFirstEndpoint client = new FailFirstEndpoint(refusedConnection())) {
+      assertNotNull(client.request(new UpdateRequest().add("id", "1"), null));
+      assertEquals(2, client.attempted.size());
+    }
+  }
+
+  @Test
+  public void testStandaloneWrappedRefusalWithNestedChannelFailure() throws Exception {
+    try (FailFirstEndpoint client =
+        new FailFirstEndpoint(new SolrServerException("transport", refusedConnection()))) {
+      assertNotNull(client.request(new UpdateRequest().add("id", "1"), null));
+      assertEquals(2, client.attempted.size());
+    }
+  }
+
+  @Test
+  public void testReqWrappedRefusalWithNestedChannelFailure() throws Exception {
+    assertEquals(
+        List.of(DEAD_HOST_1.getBaseUrl(), DEAD_HOST_2.getBaseUrl()),
+        requestReturningAttemptedUrls(
+            new SolrServerException("transport", refusedConnection()),
+            new UpdateRequest().add("id", "1")));
+  }
+
+  @Test
+  public void testRefusalDoesNotOverrideOneShotBody() throws Exception {
+    UpdateRequest update = new UpdateRequest();
+    update.setDocIterator(List.of(new SolrInputDocument()).iterator());
+    try (FailFirstEndpoint client = new FailFirstEndpoint(refusedConnection())) {
+      expectThrows(ConnectException.class, () -> client.request(update, null));
+      assertEquals(1, client.attempted.size());
+    }
+  }
+
+  @Test
+  public void testAmbiguousWrapperAroundRefusalIsNotRetried() throws Exception {
+    IOException ambiguous = new IOException("failure after dispatch", refusedConnection());
+    try (FailFirstEndpoint client = new FailFirstEndpoint(ambiguous)) {
+      expectThrows(
+          IOException.class, () -> client.request(new UpdateRequest().add("id", "1"), null));
+      assertEquals(1, client.attempted.size());
+    }
+    try (FailFirstEndpoint client =
+        new FailFirstEndpoint(new SolrServerException("transport", ambiguous))) {
+      expectThrows(
+          SolrServerException.class,
+          () ->
+              client.request(
+                  new LBSolrClient.Req(
+                      new UpdateRequest().add("id", "1"), List.of(DEAD_HOST_1, DEAD_HOST_2))));
+      assertEquals(1, client.attempted.size());
+    }
   }
 
   private static List<String> requestReturningAttemptedUrls(
