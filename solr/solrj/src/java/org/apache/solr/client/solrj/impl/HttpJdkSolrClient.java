@@ -70,6 +70,12 @@ import org.slf4j.LoggerFactory;
  * Integer.MAX_VALUE).
  */
 public class HttpJdkSolrClient extends HttpSolrClient {
+
+  @Override
+  public boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+    return getClass() == HttpJdkSolrClient.class && isRequestBodyRepeatableByWriter(request);
+  }
+
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());
 
   private static final String USER_AGENT =

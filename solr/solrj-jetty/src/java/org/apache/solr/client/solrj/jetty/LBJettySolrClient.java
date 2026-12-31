@@ -32,6 +32,12 @@ public class LBJettySolrClient extends LBAsyncSolrClient {
     super(builder);
   }
 
+  @Override
+  protected boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+    return getClass() == LBJettySolrClient.class
+        && isRequestBodyRepeatableByClient(request, solrClient);
+  }
+
   public static class Builder extends LBSolrClient.Builder<HttpJettySolrClient> {
 
     public Builder(HttpJettySolrClient solrClient, Endpoint... endpoints) {

@@ -213,6 +213,11 @@ public abstract class LBSolrClient extends SolrClient {
         protected SolrClient getClient(Endpoint endpoint) {
           return solrClient;
         }
+
+        @Override
+        protected boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+          return isRequestBodyRepeatableByClient(request, solrClient);
+        }
       };
     }
   }
@@ -703,12 +708,21 @@ public abstract class LBSolrClient extends SolrClient {
     return t != null && t.getClass().getName().endsWith("ConnectTimeoutException");
   }
 
-  /** Whether the configured writer can reproduce the request for another attempt. */
+  /**
+   * Whether every client selected by this load balancer can reproduce the request body. Custom
+   * implementations default to false and may override this when they can establish that guarantee.
+   */
   protected boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+    return false;
+  }
+
+  /** Checks a request against a client whose identity is fixed for the retry sequence. */
+  protected static boolean isRequestBodyRepeatableByClient(
+      SolrRequest<?> request, HttpSolrClient client) {
     try {
       return request.isRequestBodyRepeatable()
-          && requestWriter != null
-          && requestWriter.isRequestBodyRepeatable(request);
+          && client != null
+          && client.isRequestBodyRepeatable(request);
     } catch (RuntimeException inspectionFailure) {
       return false;
     }

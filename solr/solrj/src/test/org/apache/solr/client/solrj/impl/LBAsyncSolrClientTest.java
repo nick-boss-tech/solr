@@ -78,6 +78,39 @@ public class LBAsyncSolrClientTest extends SolrTestCase {
   }
 
   @Test
+  public void testAsyncCustomClientSelectionDoesNotAssumeConfiguredWriter() throws Exception {
+    LBSolrClient.Endpoint ep1 = new LBSolrClient.Endpoint("http://endpoint.one");
+    LBSolrClient.Endpoint ep2 = new LBSolrClient.Endpoint("http://endpoint.two");
+    var builder = new HttpJettySolrClient.Builder("http://base.url");
+    var actualBuilder = new HttpJettySolrClient.Builder("http://base.url");
+    try (HttpJettySolrClient configured = builder.build();
+        MockHttpSolrClient actual = new MockHttpSolrClient("http://base.url", actualBuilder);
+        var lb =
+            new SwitchingClientLB(new LBJettySolrClient.Builder(configured, ep1, ep2), actual)) {
+      actual.basePathToFail = ep1.getBaseUrl();
+      UpdateRequest update = new UpdateRequest().add("id", "1").withParam("q", "update");
+      update.setRetryOnAmbiguousFailure(true);
+      LBSolrClient.Req req = new LBSolrClient.Req(update, List.of(ep1, ep2));
+      expectThrows(ExecutionException.class, () -> lb.requestAsync(req).get());
+      assertEquals(List.of(ep1.toString()), actual.lastBasePaths);
+    }
+  }
+
+  private static class SwitchingClientLB extends LBJettySolrClient {
+    private final HttpSolrClient actual;
+
+    SwitchingClientLB(Builder builder, HttpSolrClient actual) {
+      super(builder);
+      this.actual = actual;
+    }
+
+    @Override
+    protected HttpSolrClient getClient(Endpoint endpoint) {
+      return actual;
+    }
+  }
+
+  @Test
   public void testSynchronous() throws Exception {
     LBSolrClient.Endpoint ep1 = new LBSolrClient.Endpoint("http://endpoint.one");
     LBSolrClient.Endpoint ep2 = new LBSolrClient.Endpoint("http://endpoint.two");
@@ -313,6 +346,11 @@ public class LBAsyncSolrClientTest extends SolrTestCase {
       // so mocks can Implement, not Extend, and not actually need to
       // build an (unused) client
       super(serverBaseUrl, builder);
+    }
+
+    @Override
+    public boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+      return isRequestBodyRepeatableByWriter(request);
     }
 
     @Override

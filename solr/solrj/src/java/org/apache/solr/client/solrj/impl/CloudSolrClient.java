@@ -908,7 +908,19 @@ public abstract class CloudSolrClient extends SolrClient {
 
   /** Whether the transport used by this client can reproduce the request body. */
   protected boolean isRequestBodyRepeatableForRetry(SolrRequest<?> request) {
-    return getLbClient().isRequestBodyRepeatable(request);
+    try {
+      for (Class<?> type = getClass(); type != CloudSolrClient.class; type = type.getSuperclass()) {
+        if (type == null) return false;
+        for (var method : type.getDeclaredMethods()) {
+          if (method.getName().equals("sendRequest") || method.getName().equals("createRoutes")) {
+            return false;
+          }
+        }
+      }
+      return getLbClient().isRequestBodyRepeatable(request);
+    } catch (SecurityException | LinkageError inspectionFailure) {
+      return false;
+    }
   }
 
   private static boolean hasSkipRetryMarker(Throwable failure) {

@@ -97,6 +97,12 @@ import org.slf4j.MDC;
  * direct HTTP.
  */
 public class HttpJettySolrClient extends HttpSolrClient {
+
+  @Override
+  public boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+    return getClass() == HttpJettySolrClient.class && isRequestBodyRepeatableByWriter(request);
+  }
+
   // formerly known at Http2SolrClient
 
   private static final Logger log = LoggerFactory.getLogger(MethodHandles.lookup().lookupClass());

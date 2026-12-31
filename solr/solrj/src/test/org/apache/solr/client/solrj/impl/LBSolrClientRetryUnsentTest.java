@@ -19,6 +19,7 @@ package org.apache.solr.client.solrj.impl;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.solr.SolrTestCase;
 import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrClient;
@@ -54,6 +55,11 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
       super(List.of(DEAD_HOST_1, DEAD_HOST_2));
       this.failure = failure;
       this.requestWriter = new JavaBinRequestWriter();
+    }
+
+    @Override
+    protected boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+      return request.isRequestBodyRepeatable() && requestWriter.isRequestBodyRepeatable(request);
     }
 
     @Override
@@ -198,6 +204,26 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
                   new LBSolrClient.Req(
                       new UpdateRequest().add("id", "1"), List.of(DEAD_HOST_1, DEAD_HOST_2))));
       assertEquals(1, client.attempted.size());
+    }
+  }
+
+  @Test
+  public void testConnectExceptionHookStillControlsUnsentClassification() throws Exception {
+    AtomicInteger calls = new AtomicInteger();
+    try (FailFirstEndpoint client =
+        new FailFirstEndpoint(maybeSentException()) {
+          @Override
+          protected boolean isConnectException(Throwable failure) {
+            calls.incrementAndGet();
+            return failure instanceof IOException;
+          }
+        }) {
+      assertNotNull(
+          client.request(
+              new LBSolrClient.Req(
+                  new UpdateRequest().add("id", "1"), List.of(DEAD_HOST_1, DEAD_HOST_2))));
+      assertEquals(2, client.attempted.size());
+      assertTrue(calls.get() > 0);
     }
   }
 }

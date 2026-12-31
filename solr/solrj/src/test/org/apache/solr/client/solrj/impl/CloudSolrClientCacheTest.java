@@ -245,6 +245,26 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testOverriddenCloudDispatchDoesNotAssumeLoadBalancerWriter() throws Exception {
+    String collName = "gettingstarted";
+    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
+    AtomicInteger refGets = new AtomicInteger();
+    AtomicReference<DocCollection> currentDoc = new AtomicReference<>(loadCollection(collName, 1));
+    Map<String, ClusterState.CollectionRef> refs =
+        Map.of(collName, new TestCollectionRef(currentDoc::get, refGets, null, null, -1));
+    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 3)) {
+      client.useDefaultReplayProof = true;
+      client.enqueue(
+          (req, cols) -> {
+            throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "503");
+          });
+      expectThrows(SolrException.class, () -> client.request(new DummyRequest(collName), collName));
+      assertEquals(1, client.getStateVersionHistory().size());
+      assertTrue(client.communicationChecks.get() > 0);
+    }
+  }
+
   public void testStaleStateVersionsParsedAsLong() throws Exception {
     String collName = "gettingstarted";
     Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
@@ -612,6 +632,8 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     private volatile Invocation defaultInvocation;
     private final List<String> stateHistory = Collections.synchronizedList(new ArrayList<>());
     private final NamedList<Object> okResponse;
+    private boolean useDefaultReplayProof;
+    private final AtomicInteger communicationChecks = new AtomicInteger();
 
     RecordingCloudSolrClient(ClusterStateProvider provider, int refreshThreads) {
       this(provider, true, true, false, refreshThreads);
@@ -675,7 +697,15 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
 
     @Override
     protected boolean isRequestBodyRepeatableForRetry(SolrRequest<?> request) {
-      return request.isRequestBodyRepeatable();
+      return useDefaultReplayProof
+          ? super.isRequestBodyRepeatableForRetry(request)
+          : request.isRequestBodyRepeatable();
+    }
+
+    @Override
+    protected boolean wasCommError(Throwable failure) {
+      communicationChecks.incrementAndGet();
+      return super.wasCommError(failure);
     }
 
     @Override

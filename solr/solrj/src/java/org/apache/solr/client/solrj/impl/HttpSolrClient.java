@@ -151,6 +151,22 @@ public abstract class HttpSolrClient extends SolrClient {
     return requestWriter;
   }
 
+  /** Whether this client and its writer can reproduce the entire body on another attempt. */
+  public boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+    return false;
+  }
+
+  /** Checks a request against this client's configured writer. */
+  protected final boolean isRequestBodyRepeatableByWriter(SolrRequest<?> request) {
+    try {
+      return request.isRequestBodyRepeatable()
+          && requestWriter != null
+          && requestWriter.isRequestBodyRepeatable(request);
+    } catch (RuntimeException inspectionFailure) {
+      return false;
+    }
+  }
+
   protected ModifiableSolrParams initializeSolrParams(
       SolrRequest<?> solrRequest, ResponseParser parserToUse) {
 

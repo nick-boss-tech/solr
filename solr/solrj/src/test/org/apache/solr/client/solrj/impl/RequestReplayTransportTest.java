@@ -40,6 +40,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.solr.SolrTestCaseJ4.SuppressSSL;
+import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
@@ -115,7 +116,8 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
   private enum Boundary {
     NONE,
     BEFORE,
-    AFTER
+    AFTER,
+    AFTER_UNSENT
   }
 
   private static class CountingDocs implements Iterator<SolrInputDocument> {
@@ -231,6 +233,7 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
     }
 
     // This also compiles on the comparison parent, before the client capability was added.
+    @SuppressWarnings("MissingOverride")
     public boolean isRequestBodyRepeatable(SolrRequest<?> request) {
       return request.isRequestBodyRepeatable() && writer.isRequestBodyRepeatable(request);
     }
@@ -244,12 +247,16 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
       writer.attempt.set(attempt);
       request.addHeader(HEADER, label + "-" + attempt);
       if (attempt == 1 && boundary != Boundary.NONE) {
-        if (boundary == Boundary.AFTER) {
+        if (boundary == Boundary.AFTER || boundary == Boundary.AFTER_UNSENT) {
           ContentWriter content = writer.getContentWriter(request);
           if (content == null) throw new IOException("No content writer for control");
           content.write(new ByteArrayOutputStream());
         }
         // Neither branch calls the transport for attempt one; the injected exception is identical.
+        if (boundary == Boundary.AFTER_UNSENT) {
+          throw new SolrServerException(
+              "injected before dispatch", new RequestNotSentException("unsent", null));
+        }
         throw new IOException("injected before dispatch");
       }
       return super.requestWithBaseUrl(baseUrl, request, collection);
@@ -284,6 +291,18 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
       boolean allowReplay,
       boolean mismatchedWriter)
       throws Exception {
+    return observe(label, iterator, boundary, first, allowReplay, mismatchedWriter, false);
+  }
+
+  private static String observe(
+      String label,
+      boolean iterator,
+      Boundary boundary,
+      String first,
+      boolean allowReplay,
+      boolean mismatchedWriter,
+      boolean useReq)
+      throws Exception {
     List<SolrInputDocument> docs =
         List.of(sdoc("id", label + "A"), sdoc("id", label + "B"), sdoc("id", label + "C"));
     CountingDocs counting = new CountingDocs(docs);
@@ -310,7 +329,17 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
                     .build()) {
       String outcome;
       try {
-        outcome = "status=" + update.process(lb, COLLECTION).getStatus();
+        if (useReq) {
+          lb.request(
+              new LBSolrClient.Req(
+                  update,
+                  List.of(
+                      new LBSolrClient.Endpoint(first, COLLECTION),
+                      new LBSolrClient.Endpoint(url(1), COLLECTION))));
+          outcome = "status=0";
+        } else {
+          outcome = "status=" + update.process(lb, COLLECTION).getStatus();
+        }
       } catch (IOException | SolrServerException | RuntimeException e) {
         Throwable cause = e;
         while (cause.getCause() != null) cause = cause.getCause();
@@ -436,6 +465,12 @@ public class RequestReplayTransportTest extends SolrCloudTestCase {
   @Test
   public void testCustomEndpointWriterMismatchStops() throws Exception {
     assertNotEquals("status=0", observe("customwriter", false, Boundary.AFTER, url(0), true, true));
+  }
+
+  @Test
+  public void testCustomEndpointWriterMismatchReqStops() throws Exception {
+    assertNotEquals(
+        "status=0", observe("customreq", false, Boundary.AFTER_UNSENT, url(0), true, true, true));
   }
 
   @Test

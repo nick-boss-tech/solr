@@ -21,8 +21,8 @@ import java.io.Serial;
 
 /**
  * Indicates that a request failed before any of it was written to the network, so the server cannot
- * have processed it. Retrying such a request on another node is safe even when it is not
- * idempotent.
+ * have processed it. A retry also requires the complete request body to be reproducible, even when
+ * the operation is not idempotent.
  *
  * <p>Typically a pooled connection that the server had already closed.
  */

@@ -45,6 +45,12 @@ public class LBRequestReplayBoundaryTest extends SolrTestCase {
       requestWriter = new JavaBinRequestWriter();
     }
 
+    // Also compiles against the comparison base, which did not have this hook.
+    @SuppressWarnings("MissingOverride")
+    protected boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+      return !(request instanceof UpdateRequest update) || update.getDocIterator() == null;
+    }
+
     @Override
     protected SolrClient getClient(Endpoint endpoint) {
       return new SolrClient() {
