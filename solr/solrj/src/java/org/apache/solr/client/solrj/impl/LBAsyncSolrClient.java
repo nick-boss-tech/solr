@@ -227,7 +227,7 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
           && (rootCause instanceof IOException || rootCause instanceof TimeoutException)) {
         listener.onFailure((!isZombie) ? makeServerAZombie(endpoint, e) : e, true);
       } else if (isNonRetryable
-          && (isConnectException(rootCause)
+          && (isDirectConnectFailure(e)
               || SolrException.hasCause(e, RequestNotSentException.class))) {
         // Nothing of the request reached the server, so replaying it elsewhere is safe even though
         // it isn't idempotent.

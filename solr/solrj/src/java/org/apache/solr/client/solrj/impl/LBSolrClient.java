@@ -684,7 +684,7 @@ public abstract class LBSolrClient extends SolrClient {
           && (rootCause instanceof IOException || rootCause instanceof TimeoutException)) {
         ex = (!isZombie) ? makeServerAZombie(baseUrl, e) : e;
       } else if (isNonRetryable
-          && (isConnectException(rootCause)
+          && (isDirectConnectFailure(e)
               || SolrException.hasCause(e, RequestNotSentException.class))) {
         // Nothing of the request reached the server, so replaying it elsewhere is safe even though
         // it isn't idempotent.
@@ -706,6 +706,12 @@ public abstract class LBSolrClient extends SolrClient {
     // Check for common connection timeout exceptions by name to avoid hard dependencies on
     // specific HTTP client libraries (e.g., Jetty or Apache HttpClient).
     return t != null && t.getClass().getName().endsWith("ConnectTimeoutException");
+  }
+
+  /** Classify the transport failure, rather than only its potentially unrelated deepest cause. */
+  protected final boolean isDirectConnectFailure(Throwable failure) {
+    return isConnectException(
+        failure instanceof SolrServerException ? failure.getCause() : failure);
   }
 
   /**
@@ -740,7 +746,7 @@ public abstract class LBSolrClient extends SolrClient {
     if (!isRequestBodyRepeatable(request)) return false;
     if (request.getRequestType() != SolrRequestType.UPDATE || request.isRetryOnAmbiguousFailure())
       return true;
-    return isConnectException(SolrException.getRootCause(failure))
+    return isDirectConnectFailure(failure)
         || SolrException.hasCause(failure, RequestNotSentException.class);
   }
 
