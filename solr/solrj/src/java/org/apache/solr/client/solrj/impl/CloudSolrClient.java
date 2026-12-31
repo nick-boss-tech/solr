@@ -912,7 +912,10 @@ public abstract class CloudSolrClient extends SolrClient {
   }
 
   private static boolean hasSkipRetryMarker(Throwable failure) {
-    for (Throwable current = failure; current != null; current = current.getCause()) {
+    int depth = 0;
+    for (Throwable current = failure;
+        current != null && depth++ < 100;
+        current = current.getCause()) {
       if (current instanceof RemoteSolrException remote && remote.shouldSkipRetry()) return true;
     }
     return false;

@@ -28,6 +28,7 @@ import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.request.JavaBinRequestWriter;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
+import org.apache.solr.common.SolrException;
 import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.util.NamedList;
 import org.junit.Test;
@@ -68,6 +69,7 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
           if (failure instanceof SolrServerException sse) {
             throw sse;
           }
+          if (failure instanceof RuntimeException runtime) throw runtime;
           throw (IOException) failure;
         }
 
@@ -136,6 +138,22 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
     assertEquals(
         List.of(DEAD_HOST_1.getBaseUrl(), DEAD_HOST_2.getBaseUrl()),
         requestReturningAttemptedUrls(maybeSentException(), update));
+  }
+
+  @Test
+  public void testServiceUnavailableRequiresOptIn() throws Exception {
+    SolrException failure = new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "503");
+    UpdateRequest update = new UpdateRequest().add("id", "1");
+    try (FailFirstEndpoint client = new FailFirstEndpoint(failure)) {
+      expectThrows(
+          SolrException.class,
+          () -> client.request(new LBSolrClient.Req(update, List.of(DEAD_HOST_1, DEAD_HOST_2))));
+      assertEquals(1, client.attempted.size());
+    }
+    update.setRetryOnAmbiguousFailure(true);
+    assertEquals(
+        List.of(DEAD_HOST_1.getBaseUrl(), DEAD_HOST_2.getBaseUrl()),
+        requestReturningAttemptedUrls(failure, update));
   }
 
   @Test

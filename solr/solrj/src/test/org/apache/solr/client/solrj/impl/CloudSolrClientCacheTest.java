@@ -47,6 +47,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 import org.apache.solr.SolrTestCaseJ4;
+import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrServerException;
@@ -207,6 +208,40 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       assertEquals(1, client.getStateVersionHistory().size());
       assertNotNull(client.request(new DummyRequest(collName), collName));
       assertTrue(refGets.get() >= 2);
+    }
+  }
+
+  public void testUpdate503RequiresOptInAndHonorsSkipMarker() throws Exception {
+    String collName = "gettingstarted";
+    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
+    AtomicInteger refGets = new AtomicInteger();
+    AtomicReference<DocCollection> currentDoc = new AtomicReference<>(loadCollection(collName, 1));
+    Map<String, ClusterState.CollectionRef> refs =
+        Map.of(collName, new TestCollectionRef(currentDoc::get, refGets, null, null, -1));
+    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 3)) {
+      DummyUpdateRequest update = new DummyUpdateRequest(collName);
+      client.enqueue(
+          (req, cols) -> {
+            throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "503");
+          });
+      expectThrows(SolrException.class, () -> client.request(update, collName));
+      assertEquals(1, client.getStateVersionHistory().size());
+
+      update.setRetryOnAmbiguousFailure(true);
+      client.enqueue(
+          (req, cols) -> {
+            throw new SolrException(SolrException.ErrorCode.SERVICE_UNAVAILABLE, "503");
+          });
+      assertNotNull(client.request(update, collName));
+      assertEquals(3, client.getStateVersionHistory().size());
+
+      client.enqueue(
+          (req, cols) -> {
+            throw new RemoteSolrException("node", 503, Map.of("msg", "503"), true);
+          });
+      expectThrows(RemoteSolrException.class, () -> client.request(update, collName));
+      assertEquals(4, client.getStateVersionHistory().size());
     }
   }
 
