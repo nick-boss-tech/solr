@@ -16,8 +16,11 @@
  */
 package org.apache.solr.client.solrj.request;
 
+import java.util.AbstractMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.apache.solr.SolrTestCase;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.WrappedSolrRequest;
@@ -98,5 +101,28 @@ public class RequestReplayPolicyTest extends SolrTestCase {
     optimize.commitAndOptimize(1);
     assertTrue(optimize.isRequestBodyRepeatable());
     assertFalse(optimize.isRetryOnAmbiguousFailure());
+  }
+
+  @Test
+  public void testUnknownMapIsNotInspectedWithoutADeclaration() {
+    AtomicInteger traversals = new AtomicInteger();
+    Map<String, Object> custom =
+        new AbstractMap<>() {
+          @Override
+          public Set<Entry<String, Object>> entrySet() {
+            traversals.incrementAndGet();
+            return Map.<String, Object>of("set", "value").entrySet();
+          }
+        };
+    SolrInputDocument doc = new SolrInputDocument();
+    doc.setField("id", "1");
+    doc.setField("field", custom);
+    UpdateRequest update = new UpdateRequest().add(doc);
+    traversals.set(0);
+    assertFalse(update.isRequestBodyRepeatable());
+    assertEquals(0, traversals.get());
+    update.setRequestBodyRepeatable(true);
+    assertTrue(update.isRequestBodyRepeatable());
+    assertEquals(0, traversals.get());
   }
 }

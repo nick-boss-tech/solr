@@ -265,6 +265,33 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testUnsafeUpdatePreservesSendErrorWhenRefreshFindsNoCollection() throws Exception {
+    String collName = "gettingstarted";
+    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
+    AtomicInteger refGets = new AtomicInteger();
+    AtomicReference<DocCollection> currentDoc = new AtomicReference<>(loadCollection(collName, 1));
+    Map<String, ClusterState.CollectionRef> refs =
+        Map.of(collName, new TestCollectionRef(currentDoc::get, refGets, null, null, -1));
+    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 3)) {
+      client.missingAfterFirstLookup = true;
+      SolrServerException original =
+          new SolrServerException("send failed", new SocketException("lost"));
+      client.enqueue(
+          (req, cols) -> {
+            throw original;
+          });
+      SolrServerException actual =
+          expectThrows(
+              SolrServerException.class,
+              () -> client.request(new DummyUpdateRequest(collName), collName));
+      assertSame(original, actual);
+      assertEquals(1, client.getStateVersionHistory().size());
+      client.missingAfterFirstLookup = false;
+      assertNotNull(client.request(new DummyRequest(collName), collName));
+    }
+  }
+
   public void testStaleStateVersionsParsedAsLong() throws Exception {
     String collName = "gettingstarted";
     Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
@@ -509,7 +536,7 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       throws Exception {
     var mockLbclient = mock(LBJettySolrClient.class);
 
-    when(mockLbclient.isRequestBodyRepeatable(any(SolrRequest.class)))
+    when(((LBSolrClient) mockLbclient).isRequestBodyRepeatable(any(SolrRequest.class)))
         .thenAnswer(
             invocation -> ((SolrRequest<?>) invocation.getArgument(0)).isRequestBodyRepeatable());
 
@@ -634,6 +661,8 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     private final NamedList<Object> okResponse;
     private boolean useDefaultReplayProof;
     private final AtomicInteger communicationChecks = new AtomicInteger();
+    private final AtomicInteger stateLookups = new AtomicInteger();
+    private boolean missingAfterFirstLookup;
 
     RecordingCloudSolrClient(ClusterStateProvider provider, int refreshThreads) {
       this(provider, true, true, false, refreshThreads);
@@ -706,6 +735,12 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     protected boolean wasCommError(Throwable failure) {
       communicationChecks.incrementAndGet();
       return super.wasCommError(failure);
+    }
+
+    @Override
+    protected DocCollection getDocCollection(String collection, Integer expectedVersion) {
+      if (missingAfterFirstLookup && stateLookups.incrementAndGet() > 1) return null;
+      return super.getDocCollection(collection, expectedVersion);
     }
 
     @Override
