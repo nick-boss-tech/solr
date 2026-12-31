@@ -79,13 +79,7 @@ public class UpdateRequest extends AbstractUpdateRequest {
           Set.of().getClass(),
           Set.of("x").getClass(),
           Map.of().getClass(),
-          Map.of("x", "y").getClass(),
-          Collections.emptyList().getClass(),
-          Collections.singletonList("x").getClass(),
-          Collections.emptySet().getClass(),
-          Collections.singleton("x").getClass(),
-          Collections.emptyMap().getClass(),
-          Collections.singletonMap("x", "y").getClass());
+          Map.of("x", "y").getClass());
 
   public static final String REPFACT = "rf";
   public static final String VER = "ver";
@@ -113,6 +107,13 @@ public class UpdateRequest extends AbstractUpdateRequest {
     return this;
   }
 
+  /**
+   * {@inheritDoc}
+   *
+   * <p>For unrecognized collection or map implementations, a {@code true} declaration covers their
+   * complete contents as well as the containers themselves. A document iterator remains
+   * non-repeatable.
+   */
   @Override
   public UpdateRequest setRequestBodyRepeatable(boolean repeatable) {
     super.setRequestBodyRepeatable(repeatable);
