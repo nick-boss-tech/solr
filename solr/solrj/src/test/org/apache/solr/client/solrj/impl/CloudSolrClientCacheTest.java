@@ -274,20 +274,22 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
         Map.of(collName, new TestCollectionRef(currentDoc::get, refGets, null, null, -1));
     try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
         RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 3)) {
-      client.missingAfterFirstLookup = true;
+      AtomicInteger sends = new AtomicInteger();
       SolrServerException original =
           new SolrServerException("send failed", new SocketException("lost"));
       client.enqueue(
           (req, cols) -> {
+            sends.incrementAndGet();
+            client.missingAfterSendFailure = true;
             throw original;
           });
-      SolrServerException actual =
+      Exception actual =
           expectThrows(
-              SolrServerException.class,
-              () -> client.request(new DummyUpdateRequest(collName), collName));
-      assertSame(original, actual);
+              Exception.class, () -> client.request(new DummyUpdateRequest(collName), collName));
+      assertEquals("CLOUD_POST_SEND_ATTEMPTS", 1, sends.get());
+      assertSame("CLOUD_POST_SEND_ORIGINAL", original, actual);
       assertEquals(1, client.getStateVersionHistory().size());
-      client.missingAfterFirstLookup = false;
+      client.missingAfterSendFailure = false;
       assertNotNull(client.request(new DummyRequest(collName), collName));
     }
   }
@@ -661,8 +663,7 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     private final NamedList<Object> okResponse;
     private boolean useDefaultReplayProof;
     private final AtomicInteger communicationChecks = new AtomicInteger();
-    private final AtomicInteger stateLookups = new AtomicInteger();
-    private boolean missingAfterFirstLookup;
+    private boolean missingAfterSendFailure;
 
     RecordingCloudSolrClient(ClusterStateProvider provider, int refreshThreads) {
       this(provider, true, true, false, refreshThreads);
@@ -739,7 +740,7 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
 
     @Override
     protected DocCollection getDocCollection(String collection, Integer expectedVersion) {
-      if (missingAfterFirstLookup && stateLookups.incrementAndGet() > 1) return null;
+      if (missingAfterSendFailure) return null;
       return super.getDocCollection(collection, expectedVersion);
     }
 
