@@ -20,18 +20,25 @@ import static org.apache.solr.common.params.ShardParams._ROUTE_;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.Vector;
 import java.util.concurrent.TimeUnit;
 import java.util.stream.Collectors;
 import org.apache.solr.client.solrj.SolrClient;
@@ -53,6 +60,32 @@ import org.apache.solr.common.util.CollectionUtil;
  * @since solr 1.3
  */
 public class UpdateRequest extends AbstractUpdateRequest {
+
+  // Exact classes only: a wrapper or subclass can contain a one-shot custom collection.
+  private static final List<Class<?>> REPEATABLE_CONTAINERS =
+      List.of(
+          ArrayList.class,
+          LinkedList.class,
+          Vector.class,
+          HashSet.class,
+          LinkedHashSet.class,
+          TreeSet.class,
+          HashMap.class,
+          LinkedHashMap.class,
+          TreeMap.class,
+          Arrays.asList("x").getClass(),
+          List.of().getClass(),
+          List.of("x").getClass(),
+          Set.of().getClass(),
+          Set.of("x").getClass(),
+          Map.of().getClass(),
+          Map.of("x", "y").getClass(),
+          Collections.emptyList().getClass(),
+          Collections.singletonList("x").getClass(),
+          Collections.emptySet().getClass(),
+          Collections.singleton("x").getClass(),
+          Collections.emptyMap().getClass(),
+          Collections.singletonMap("x", "y").getClass());
 
   public static final String REPFACT = "rf";
   public static final String VER = "ver";
@@ -118,6 +151,7 @@ public class UpdateRequest extends AbstractUpdateRequest {
       }
       if (value instanceof MapWriter) return false;
       if (value instanceof Map<?, ?> map) {
+        if (!REPEATABLE_CONTAINERS.contains(value.getClass())) return allowOpaque;
         for (Map.Entry<?, ?> entry : map.entrySet()) {
           if (!repeatableValue(entry.getKey(), visiting, allowOpaque)
               || !repeatableValue(entry.getValue(), visiting, allowOpaque)) return false;
@@ -125,6 +159,7 @@ public class UpdateRequest extends AbstractUpdateRequest {
         return true;
       }
       if (value instanceof Collection<?> collection) {
+        if (!REPEATABLE_CONTAINERS.contains(value.getClass())) return allowOpaque;
         for (Object element : collection) {
           if (!repeatableValue(element, visiting, allowOpaque)) return false;
         }

@@ -818,6 +818,15 @@ public abstract class CloudSolrClient extends SolrClient {
         }
       }
 
+      // A refresh is useful for a subsequent request, but must not mask the original
+      // failure when this request is not eligible for replay.
+      if (!mayReplay) {
+        if (exc instanceof SolrServerException serverException) throw serverException;
+        if (exc instanceof IOException ioException) throw ioException;
+        if (exc instanceof RuntimeException runtimeException) throw runtimeException;
+        throw new SolrServerException(exc);
+      }
+
       // if we experienced a communication error, it's worth checking the state
       // with ZK just to make sure the node we're trying to hit is still part of the collection
       if (retryCount < MAX_STALE_RETRIES
