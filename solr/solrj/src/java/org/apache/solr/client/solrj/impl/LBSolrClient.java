@@ -573,7 +573,10 @@ public abstract class LBSolrClient extends SolrClient {
     Exception ex = null;
     boolean isAdmin =
         req.request.getRequestType() == SolrRequestType.ADMIN && !req.request.requiresCollection();
-    boolean isNonRetryable = req.request.getRequestType() == SolrRequestType.UPDATE || isAdmin;
+    boolean isNonRetryable =
+        (req.request.getRequestType() == SolrRequestType.UPDATE
+                && !req.request.isRetryOnAmbiguousFailure())
+            || isAdmin;
     EndpointIterator endpointIterator = new EndpointIterator(req, zombieServers);
     Endpoint serverStr;
     while ((serverStr = endpointIterator.nextOrError(ex)) != null) {
@@ -584,6 +587,9 @@ public abstract class LBSolrClient extends SolrClient {
                 serverStr, req, rsp, isNonRetryable, endpointIterator.isServingZombieServer());
         if (ex == null) {
           return rsp; // SUCCESS
+        }
+        if (!isRequestBodyRepeatable(req.request)) {
+          rethrowRequestFailure(ex);
         }
       } finally {
         MDC.remove("LBSolrClient.url");
@@ -695,6 +701,33 @@ public abstract class LBSolrClient extends SolrClient {
     // Check for common connection timeout exceptions by name to avoid hard dependencies on
     // specific HTTP client libraries (e.g., Jetty or Apache HttpClient).
     return t != null && t.getClass().getName().endsWith("ConnectTimeoutException");
+  }
+
+  /** Whether the configured writer can reproduce the request for another attempt. */
+  protected boolean isRequestBodyRepeatable(SolrRequest<?> request) {
+    try {
+      return request.isRequestBodyRepeatable()
+          && requestWriter != null
+          && requestWriter.isRequestBodyRepeatable(request);
+    } catch (RuntimeException inspectionFailure) {
+      return false;
+    }
+  }
+
+  private static void rethrowRequestFailure(Exception failure)
+      throws IOException, SolrServerException {
+    if (failure instanceof SolrServerException serverException) throw serverException;
+    if (failure instanceof IOException ioException) throw ioException;
+    if (failure instanceof RuntimeException runtimeException) throw runtimeException;
+    throw new SolrServerException(failure);
+  }
+
+  private boolean mayReplayAfterFailure(SolrRequest<?> request, Throwable failure) {
+    if (!isRequestBodyRepeatable(request)) return false;
+    if (request.getRequestType() != SolrRequestType.UPDATE || request.isRetryOnAmbiguousFailure())
+      return true;
+    return isConnectException(SolrException.getRootCause(failure))
+        || SolrException.hasCause(failure, RequestNotSentException.class);
   }
 
   protected abstract SolrClient getClient(Endpoint endpoint);
@@ -863,7 +896,7 @@ public abstract class LBSolrClient extends SolrClient {
         // Server is alive but the request was malformed or invalid
         throw e;
       } catch (SolrServerException e) {
-        if (e.getRootCause() instanceof IOException) {
+        if (e.getRootCause() instanceof IOException && mayReplayAfterFailure(request, e)) {
           ex = e;
           makeServerAZombie(wrapper);
           if (justFailed == null) {
@@ -874,6 +907,7 @@ public abstract class LBSolrClient extends SolrClient {
           throw e;
         }
       } catch (IOException e) {
+        if (!mayReplayAfterFailure(request, e)) throw e;
         ex = e;
         makeServerAZombie(wrapper);
         if (justFailed == null) {
@@ -911,12 +945,15 @@ public abstract class LBSolrClient extends SolrClient {
         reviveZombieServer(wrapper.getEndpoint());
         throw e;
       } catch (SolrServerException e) {
-        if (e.getRootCause() instanceof IOException) {
+        if (e.getRootCause() instanceof IOException && mayReplayAfterFailure(request, e)) {
           ex = e;
           // still dead
         } else {
           throw e;
         }
+      } catch (IOException e) {
+        if (!mayReplayAfterFailure(request, e)) throw e;
+        ex = e;
       } catch (Exception e) {
         throw new SolrServerException(e);
       }

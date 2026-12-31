@@ -135,6 +135,7 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
             return okResponse;
           });
       UpdateRequest update = new UpdateRequest().add("id", "123", "desc", "Something 0");
+      update.setRetryOnAmbiguousFailure(true);
 
       cloudClient.request(update, collName);
       // The initial fetch, plus at most one async refresh per comm error (3). Rapid retries may
@@ -188,6 +189,27 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     }
   }
 
+  public void testStaleUpdateFailureDoesNotReplayWithoutOptIn() throws Exception {
+    String collName = "gettingstarted";
+    Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
+    AtomicInteger refGets = new AtomicInteger();
+    AtomicReference<DocCollection> currentDoc = new AtomicReference<>(loadCollection(collName, 1));
+    Map<String, ClusterState.CollectionRef> refs =
+        Map.of(collName, new TestCollectionRef(currentDoc::get, refGets, null, null, -1));
+    try (ClusterStateProvider provider = getStateProvider(liveNodes, refs);
+        RecordingCloudSolrClient client = new RecordingCloudSolrClient(provider, 3)) {
+      client.enqueue(
+          (req, cols) -> {
+            throw new SolrException(SolrException.ErrorCode.INVALID_STATE, "stale");
+          });
+      DummyUpdateRequest update = new DummyUpdateRequest(collName);
+      expectThrows(SolrException.class, () -> client.request(update, collName));
+      assertEquals(1, client.getStateVersionHistory().size());
+      assertNotNull(client.request(new DummyRequest(collName), collName));
+      assertTrue(refGets.get() >= 2);
+    }
+  }
+
   public void testStaleStateVersionsParsedAsLong() throws Exception {
     String collName = "gettingstarted";
     Set<String> liveNodes = new HashSet<>(Set.of("192.168.1.108:8983_solr"));
@@ -225,6 +247,7 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       client.enqueue((req, cols) -> null);
 
       DummyUpdateRequest request = new DummyUpdateRequest(collName);
+      request.setRetryOnAmbiguousFailure(true);
       NamedList<Object> resp = client.request(request, collName);
       assertNotNull(resp);
 
@@ -431,6 +454,10 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
       throws Exception {
     var mockLbclient = mock(LBJettySolrClient.class);
 
+    when(mockLbclient.isRequestBodyRepeatable(any(SolrRequest.class)))
+        .thenAnswer(
+            invocation -> ((SolrRequest<?>) invocation.getArgument(0)).isRequestBodyRepeatable());
+
     when(mockLbclient.request(any(LBSolrClient.Req.class)))
         .then(
             invocationOnMock -> {
@@ -609,6 +636,11 @@ public class CloudSolrClientCacheTest extends SolrTestCaseJ4 {
     @Override
     protected LBSolrClient getLbClient() {
       throw new UnsupportedOperationException("LB client not used in test harness");
+    }
+
+    @Override
+    protected boolean isRequestBodyRepeatableForRetry(SolrRequest<?> request) {
+      return request.isRequestBodyRepeatable();
     }
 
     @Override

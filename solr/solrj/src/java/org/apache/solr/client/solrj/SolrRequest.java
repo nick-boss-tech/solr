@@ -118,6 +118,8 @@ public abstract class SolrRequest<T> implements Serializable {
   private METHOD method = METHOD.GET;
   private String path = null;
   private SolrRequestType requestType = SolrRequestType.UNSPECIFIED;
+  private boolean retryOnAmbiguousFailure;
+  private Boolean requestBodyRepeatable;
   private Map<String, String> headers;
   private List<String> preferredNodes;
 
@@ -237,6 +239,47 @@ public abstract class SolrRequest<T> implements Serializable {
 
   public void setRequestType(SolrRequestType requestType) {
     this.requestType = requestType;
+  }
+
+  /**
+   * Allow an update to be retried when an earlier attempt may already have been applied.
+   *
+   * <p>The caller must account for concurrent writes, update processors and all operations in the
+   * request. This does not make a one-shot body repeatable.
+   */
+  public SolrRequest<T> setRetryOnAmbiguousFailure(boolean allow) {
+    retryOnAmbiguousFailure = allow;
+    return this;
+  }
+
+  /** Whether the caller accepts repeating an update after possible application. */
+  public boolean isRetryOnAmbiguousFailure() {
+    return retryOnAmbiguousFailure;
+  }
+
+  /**
+   * Declare that the configured writer can reproduce the complete body on every attempt. The caller
+   * must keep the request, its values and the writer stable throughout the operation.
+   */
+  public SolrRequest<T> setRequestBodyRepeatable(boolean repeatable) {
+    requestBodyRepeatable = repeatable;
+    return this;
+  }
+
+  /** Whether a complete request body can be written again for this request. */
+  public boolean isRequestBodyRepeatable() {
+    if (requestBodyRepeatable != null) return requestBodyRepeatable;
+    try {
+      return getClass().getMethod("getContentWriter", String.class).getDeclaringClass()
+          == SolrRequest.class;
+    } catch (ReflectiveOperationException | SecurityException e) {
+      return false;
+    }
+  }
+
+  /** Returns the caller's explicit body declaration, or null if none was provided. */
+  protected Boolean getRequestBodyRepeatableOverride() {
+    return requestBodyRepeatable;
   }
 
   /**

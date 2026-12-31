@@ -38,6 +38,11 @@ import org.apache.solr.common.util.XML;
 public class XMLRequestWriter extends RequestWriter {
 
   @Override
+  public boolean isRequestBodyRepeatable(SolrRequest<?> req) {
+    return getClass() == XMLRequestWriter.class && req.isRequestBodyRepeatable();
+  }
+
+  @Override
   public RequestWriter.ContentWriter getContentWriter(SolrRequest<?> req) {
     if (req instanceof UpdateRequest updateRequest) {
       if (isEmpty(updateRequest)) return null;

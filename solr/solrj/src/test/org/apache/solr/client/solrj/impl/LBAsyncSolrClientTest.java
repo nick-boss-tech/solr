@@ -30,6 +30,7 @@ import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.jetty.HttpJettySolrClient;
 import org.apache.solr.client.solrj.jetty.LBJettySolrClient;
 import org.apache.solr.client.solrj.request.QueryRequest;
+import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.common.SolrException;
 import org.apache.solr.common.params.MapSolrParams;
 import org.apache.solr.common.util.NamedList;
@@ -37,6 +38,26 @@ import org.junit.Test;
 
 /** Test the LBAsyncSolrClient. */
 public class LBAsyncSolrClientTest extends SolrTestCase {
+
+  @Test
+  public void testAsyncUpdateReplayRequiresBothDeclarations() throws Exception {
+    LBSolrClient.Endpoint ep1 = new LBSolrClient.Endpoint("http://endpoint.one");
+    LBSolrClient.Endpoint ep2 = new LBSolrClient.Endpoint("http://endpoint.two");
+    var builder = new HttpJettySolrClient.Builder("http://base.url");
+    try (MockHttpSolrClient client = new MockHttpSolrClient("http://base.url", builder);
+        var lb = new LBJettySolrClient.Builder(client, ep1, ep2).build()) {
+      client.basePathToFail = ep1.getBaseUrl();
+      UpdateRequest update = new UpdateRequest().add("id", "1").withParam("q", "update");
+      LBSolrClient.Req req = new LBSolrClient.Req(update, List.of(ep1, ep2));
+      expectThrows(ExecutionException.class, () -> lb.requestAsync(req).get());
+      assertEquals(List.of(ep1.toString()), client.lastBasePaths);
+
+      client.lastBasePaths.clear();
+      update.setRetryOnAmbiguousFailure(true);
+      assertNotNull(lb.requestAsync(req).get());
+      assertEquals(List.of(ep1.toString(), ep2.toString()), client.lastBasePaths);
+    }
+  }
 
   @Test
   public void testSynchronous() throws Exception {

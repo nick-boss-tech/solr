@@ -51,4 +51,10 @@ public class DirectJsonQueryRequest extends QueryRequest {
   public RequestWriter.ContentWriter getContentWriter(String expectedType) {
     return new RequestWriter.StringPayloadContentWriter(jsonString, ClientUtils.TEXT_JSON);
   }
+
+  @Override
+  public boolean isRequestBodyRepeatable() {
+    Boolean declared = getRequestBodyRepeatableOverride();
+    return declared != null ? declared : getClass() == DirectJsonQueryRequest.class;
+  }
 }

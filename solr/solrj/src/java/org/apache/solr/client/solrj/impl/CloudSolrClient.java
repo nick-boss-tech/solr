@@ -46,6 +46,7 @@ import java.util.concurrent.atomic.AtomicLong;
 import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 import java.util.stream.Collectors;
+import org.apache.solr.client.solrj.RemoteSolrException;
 import org.apache.solr.client.solrj.RequestNotSentException;
 import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
@@ -392,6 +393,8 @@ public abstract class CloudSolrClient extends SolrClient {
       if (nonRoutableRequest == null) {
         nonRoutableRequest = new UpdateRequest();
       }
+      nonRoutableRequest.setRetryOnAmbiguousFailure(request.isRetryOnAmbiguousFailure());
+      nonRoutableRequest.setRequestBodyRepeatable(request.isRequestBodyRepeatable());
       nonRoutableRequest.setParams(nonRoutableParams);
       nonRoutableRequest.setBasicAuthCredentials(
           request.getBasicAuthUser(), request.getBasicAuthPassword());
@@ -730,6 +733,11 @@ public abstract class CloudSolrClient extends SolrClient {
               : SolrException.ErrorCode.UNKNOWN.code;
 
       final boolean wasCommError = wasCommError(exc);
+      final boolean mayReplay =
+          !hasSkipRetryMarker(exc)
+              && isRequestBodyRepeatableForRetry(request)
+              && (request.getRequestType() != SolrRequestType.UPDATE
+                  || request.isRetryOnAmbiguousFailure());
 
       // 503 emitted on node shutdown and by shard-handler when no replicas available
       if (wasCommError || errorCode == 503) {
@@ -757,7 +765,7 @@ public abstract class CloudSolrClient extends SolrClient {
             }
           }
         }
-        if (retryCount < MAX_STALE_RETRIES) { // if it is a communication error , we must try again
+        if (mayReplay && retryCount < MAX_STALE_RETRIES) {
           // may be, we have a stale version of the collection state,
           // and we could not get any information from the server
           // it is probably not worth trying again and again because
@@ -830,7 +838,7 @@ public abstract class CloudSolrClient extends SolrClient {
       }
 
       // if the state was stale, then we retry the request once with new state pulled from Zk
-      if (stateWasStale) {
+      if (stateWasStale && mayReplay) {
         log.warn(
             "Re-trying request to collection(s) {} after stale state error from server.",
             inputCollections);
@@ -896,6 +904,18 @@ public abstract class CloudSolrClient extends SolrClient {
     }
 
     return resp;
+  }
+
+  /** Whether the transport used by this client can reproduce the request body. */
+  protected boolean isRequestBodyRepeatableForRetry(SolrRequest<?> request) {
+    return getLbClient().isRequestBodyRepeatable(request);
+  }
+
+  private static boolean hasSkipRetryMarker(Throwable failure) {
+    for (Throwable current = failure; current != null; current = current.getCause()) {
+      if (current instanceof RemoteSolrException remote && remote.shouldSkipRetry()) return true;
+    }
+    return false;
   }
 
   protected NamedList<Object> sendRequest(SolrRequest<?> request, List<String> inputCollections)

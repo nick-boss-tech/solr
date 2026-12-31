@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import org.apache.solr.client.solrj.request.RequestWriter;
+import org.apache.solr.client.solrj.request.UpdateRequest;
 import org.apache.solr.client.solrj.response.ResponseParser;
 import org.apache.solr.client.solrj.response.StreamingResponseCallback;
 import org.apache.solr.common.params.SolrParams;
@@ -108,6 +109,30 @@ public class WrappedSolrRequest<T> extends SolrRequest<T> {
   @Override
   public void setRequestType(SolrRequestType requestType) {
     wrapped.setRequestType(requestType);
+  }
+
+  @Override
+  public SolrRequest<T> setRetryOnAmbiguousFailure(boolean allow) {
+    wrapped.setRetryOnAmbiguousFailure(allow);
+    return this;
+  }
+
+  @Override
+  public boolean isRetryOnAmbiguousFailure() {
+    return wrapped.isRetryOnAmbiguousFailure();
+  }
+
+  @Override
+  public SolrRequest<T> setRequestBodyRepeatable(boolean repeatable) {
+    wrapped.setRequestBodyRepeatable(repeatable);
+    return this;
+  }
+
+  @Override
+  public boolean isRequestBodyRepeatable() {
+    return getClass() == WrappedSolrRequest.class
+        && !(wrapped instanceof UpdateRequest)
+        && wrapped.isRequestBodyRepeatable();
   }
 
   @Override

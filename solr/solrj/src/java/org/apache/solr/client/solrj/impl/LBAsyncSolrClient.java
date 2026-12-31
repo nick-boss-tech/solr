@@ -65,7 +65,10 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
     Rsp rsp = new Rsp();
     boolean isAdmin =
         req.request.getRequestType() == SolrRequestType.ADMIN && !req.request.requiresCollection();
-    boolean isNonRetryable = req.request.getRequestType() == SolrRequestType.UPDATE || isAdmin;
+    boolean isNonRetryable =
+        (req.request.getRequestType() == SolrRequestType.UPDATE
+                && !req.request.isRetryOnAmbiguousFailure())
+            || isAdmin;
     EndpointIterator it = new EndpointIterator(req, zombieServers);
     AtomicReference<CompletableFuture<NamedList<Object>>> currentFuture = new AtomicReference<>();
     RetryListener retryListener =
@@ -78,6 +81,10 @@ public abstract class LBAsyncSolrClient extends LBSolrClient {
 
           @Override
           public void onFailure(Exception e, boolean retryReq) {
+            if (retryReq && !isRequestBodyRepeatable(req.request)) {
+              apiFuture.completeExceptionally(e);
+              return;
+            }
             if (retryReq) {
               Endpoint url;
               try {

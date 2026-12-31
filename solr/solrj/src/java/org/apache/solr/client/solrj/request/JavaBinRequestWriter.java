@@ -31,6 +31,11 @@ import org.apache.solr.client.solrj.SolrRequest;
 public class JavaBinRequestWriter extends RequestWriter {
 
   @Override
+  public boolean isRequestBodyRepeatable(SolrRequest<?> req) {
+    return getClass() == JavaBinRequestWriter.class && req.isRequestBodyRepeatable();
+  }
+
+  @Override
   public ContentWriter getContentWriter(SolrRequest<?> req) {
     if (req instanceof UpdateRequest updateRequest) {
       if (isEmpty(updateRequest)) return null;

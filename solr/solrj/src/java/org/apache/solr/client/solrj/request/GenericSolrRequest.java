@@ -123,6 +123,14 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
   }
 
   @Override
+  public boolean isRequestBodyRepeatable() {
+    Boolean declared = getRequestBodyRepeatableOverride();
+    return declared != null
+        ? declared
+        : getClass() == GenericSolrRequest.class && contentWriter == null;
+  }
+
+  @Override
   public SolrParams getParams() {
     return params;
   }

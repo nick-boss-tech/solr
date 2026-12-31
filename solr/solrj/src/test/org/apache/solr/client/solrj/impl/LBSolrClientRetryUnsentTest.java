@@ -25,8 +25,10 @@ import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrRequest;
 import org.apache.solr.client.solrj.SolrRequest.SolrRequestType;
 import org.apache.solr.client.solrj.SolrServerException;
+import org.apache.solr.client.solrj.request.JavaBinRequestWriter;
 import org.apache.solr.client.solrj.request.QueryRequest;
 import org.apache.solr.client.solrj.request.UpdateRequest;
+import org.apache.solr.common.SolrInputDocument;
 import org.apache.solr.common.util.NamedList;
 import org.junit.Test;
 
@@ -50,6 +52,7 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
     FailFirstEndpoint(Exception failure) {
       super(List.of(DEAD_HOST_1, DEAD_HOST_2));
       this.failure = failure;
+      this.requestWriter = new JavaBinRequestWriter();
     }
 
     @Override
@@ -118,5 +121,65 @@ public class LBSolrClientRetryUnsentTest extends SolrTestCase {
     assertEquals(
         List.of(DEAD_HOST_1.getBaseUrl(), DEAD_HOST_2.getBaseUrl()),
         requestReturningAttemptedUrls(maybeSentException(), new QueryRequest()));
+  }
+
+  @Test
+  public void testAmbiguousUpdateRequiresOptIn() throws Exception {
+    UpdateRequest update = new UpdateRequest().add("id", "1");
+    try (FailFirstEndpoint client = new FailFirstEndpoint(maybeSentException())) {
+      expectThrows(
+          SolrServerException.class,
+          () -> client.request(new LBSolrClient.Req(update, List.of(DEAD_HOST_1, DEAD_HOST_2))));
+      assertEquals(1, client.attempted.size());
+    }
+    update.setRetryOnAmbiguousFailure(true);
+    assertEquals(
+        List.of(DEAD_HOST_1.getBaseUrl(), DEAD_HOST_2.getBaseUrl()),
+        requestReturningAttemptedUrls(maybeSentException(), update));
+  }
+
+  @Test
+  public void testUnsentDoesNotOverrideOneShotBody() throws Exception {
+    UpdateRequest update = new UpdateRequest().setRequestBodyRepeatable(true);
+    update.setDocIterator(List.of(new SolrInputDocument()).iterator());
+    try (FailFirstEndpoint client = new FailFirstEndpoint(unsentException())) {
+      expectThrows(
+          SolrServerException.class,
+          () -> client.request(new LBSolrClient.Req(update, List.of(DEAD_HOST_1, DEAD_HOST_2))));
+      assertEquals(1, client.attempted.size());
+    }
+  }
+
+  @Test
+  public void testNestedOneShotValueIsNotAssumedRepeatable() {
+    SolrInputDocument doc = new SolrInputDocument();
+    doc.setField("id", "1");
+    doc.setField("values", List.of("a", "b").iterator());
+    UpdateRequest update = new UpdateRequest().add(doc);
+    assertFalse(update.isRequestBodyRepeatable());
+  }
+
+  @Test
+  public void testStandaloneDoesNotRepeatAmbiguousUpdateByDefault() throws Exception {
+    try (FailFirstEndpoint client = new FailFirstEndpoint(maybeSentException())) {
+      expectThrows(
+          SolrServerException.class,
+          () -> client.request(new UpdateRequest().add("id", "1"), null));
+      assertEquals(1, client.attempted.size());
+    }
+  }
+
+  @Test
+  public void testUnknownWriterDoesNotInheritRepeatability() throws Exception {
+    try (FailFirstEndpoint client = new FailFirstEndpoint(unsentException())) {
+      client.requestWriter = new JavaBinRequestWriter() {};
+      expectThrows(
+          SolrServerException.class,
+          () ->
+              client.request(
+                  new LBSolrClient.Req(
+                      new UpdateRequest().add("id", "1"), List.of(DEAD_HOST_1, DEAD_HOST_2))));
+      assertEquals(1, client.attempted.size());
+    }
   }
 }

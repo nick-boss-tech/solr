@@ -74,6 +74,14 @@ public abstract class RequestWriter {
   /** To be implemented by subclasses to serialize update requests into the appropriate format. */
   public abstract ContentWriter getContentWriter(SolrRequest<?> req);
 
+  /**
+   * Whether this writer can reproduce the complete body of the supplied request. Custom writers
+   * default to false and may override this method when they can make that guarantee.
+   */
+  public boolean isRequestBodyRepeatable(SolrRequest<?> req) {
+    return false;
+  }
+
   protected boolean isEmpty(UpdateRequest updateRequest) {
     return isNull(updateRequest.getDocuments())
         && isNull(updateRequest.getDeleteByIdMap())

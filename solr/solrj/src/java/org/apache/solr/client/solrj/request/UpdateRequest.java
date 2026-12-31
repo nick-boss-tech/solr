@@ -21,7 +21,10 @@ import static org.apache.solr.common.params.ShardParams._ROUTE_;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -35,7 +38,10 @@ import org.apache.solr.client.solrj.SolrClient;
 import org.apache.solr.client.solrj.SolrServerException;
 import org.apache.solr.client.solrj.impl.LBSolrClient;
 import org.apache.solr.client.solrj.response.UpdateResponse;
+import org.apache.solr.common.IteratorWriter;
+import org.apache.solr.common.MapWriter;
 import org.apache.solr.common.SolrInputDocument;
+import org.apache.solr.common.SolrInputField;
 import org.apache.solr.common.cloud.DocCollection;
 import org.apache.solr.common.cloud.DocRouter;
 import org.apache.solr.common.cloud.Slice;
@@ -66,6 +72,75 @@ public class UpdateRequest extends AbstractUpdateRequest {
 
   public UpdateRequest(String path) {
     super(METHOD.POST, path);
+  }
+
+  @Override
+  public UpdateRequest setRetryOnAmbiguousFailure(boolean allow) {
+    super.setRetryOnAmbiguousFailure(allow);
+    return this;
+  }
+
+  @Override
+  public UpdateRequest setRequestBodyRepeatable(boolean repeatable) {
+    super.setRequestBodyRepeatable(repeatable);
+    return this;
+  }
+
+  @Override
+  public boolean isRequestBodyRepeatable() {
+    if (docIterator != null) return false;
+    Boolean declared = getRequestBodyRepeatableOverride();
+    if (Boolean.FALSE.equals(declared)) return false;
+    if (getClass() != UpdateRequest.class && declared == null) return false;
+    Set<Object> visiting = Collections.newSetFromMap(new IdentityHashMap<>());
+    boolean allowOpaque = Boolean.TRUE.equals(declared);
+    return repeatableValue(documents, visiting, allowOpaque)
+        && repeatableValue(deleteById, visiting, allowOpaque)
+        && repeatableValue(deleteQuery, visiting, allowOpaque);
+  }
+
+  private static boolean repeatableValue(Object value, Set<Object> visiting, boolean allowOpaque) {
+    if (value == null
+        || value instanceof String
+        || value instanceof Number
+        || value instanceof Boolean
+        || value instanceof Date
+        || value instanceof byte[]) return true;
+    if (value instanceof Iterator<?> || value instanceof IteratorWriter) return false;
+    if (visiting.size() >= 64) return false;
+    if (!visiting.add(value)) return false;
+    try {
+      if (value instanceof SolrInputDocument document) {
+        for (SolrInputField field : document) {
+          if (!repeatableValue(field.getValue(), visiting, allowOpaque)) return false;
+        }
+        return repeatableValue(document.getChildDocuments(), visiting, allowOpaque);
+      }
+      if (value instanceof MapWriter) return false;
+      if (value instanceof Map<?, ?> map) {
+        for (Map.Entry<?, ?> entry : map.entrySet()) {
+          if (!repeatableValue(entry.getKey(), visiting, allowOpaque)
+              || !repeatableValue(entry.getValue(), visiting, allowOpaque)) return false;
+        }
+        return true;
+      }
+      if (value instanceof Collection<?> collection) {
+        for (Object element : collection) {
+          if (!repeatableValue(element, visiting, allowOpaque)) return false;
+        }
+        return true;
+      }
+      if (value instanceof Object[] array) {
+        for (Object element : array) {
+          if (!repeatableValue(element, visiting, allowOpaque)) return false;
+        }
+        return true;
+      }
+      if (value instanceof Iterable<?>) return false;
+      return allowOpaque;
+    } finally {
+      visiting.remove(value);
+    }
   }
 
   /** clear the pending documents and delete commands */
@@ -283,6 +358,8 @@ public class UpdateRequest extends AbstractUpdateRequest {
         LBSolrClient.Req request = routes.get(leaderUrl);
         if (request == null) {
           UpdateRequest updateRequest = new UpdateRequest(getPath());
+          updateRequest.setRetryOnAmbiguousFailure(isRetryOnAmbiguousFailure());
+          updateRequest.setRequestBodyRepeatable(isRequestBodyRepeatable());
           updateRequest.setMethod(getMethod());
           updateRequest.commitWithin(getCommitWithin(), TimeUnit.MILLISECONDS);
           updateRequest.setParams(params);
@@ -343,6 +420,8 @@ public class UpdateRequest extends AbstractUpdateRequest {
           urequest.deleteById(deleteId, route, version);
         } else {
           UpdateRequest urequest = new UpdateRequest();
+          urequest.setRetryOnAmbiguousFailure(isRetryOnAmbiguousFailure());
+          urequest.setRequestBodyRepeatable(isRequestBodyRepeatable());
           urequest.setParams(params);
           urequest.deleteById(deleteId, route, version);
           urequest.commitWithin(getCommitWithin(), TimeUnit.MILLISECONDS);
