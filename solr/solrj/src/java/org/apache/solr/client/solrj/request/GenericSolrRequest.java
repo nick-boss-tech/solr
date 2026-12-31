@@ -30,6 +30,7 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
   private final SolrParams params; // not null
   public SimpleSolrResponse response = new SimpleSolrResponse();
   public ContentWriter contentWriter;
+  private ContentWriter repeatableContentWriter;
   public boolean requiresCollection;
 
   /**
@@ -98,6 +99,7 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
 
   public GenericSolrRequest setContentWriter(ContentWriter contentWriter) {
     this.contentWriter = contentWriter;
+    this.repeatableContentWriter = null;
     return this;
   }
 
@@ -114,6 +116,7 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
             return type;
           }
         };
+    repeatableContentWriter = contentWriter;
     return this;
   }
 
@@ -127,7 +130,8 @@ public class GenericSolrRequest extends SolrRequest<SimpleSolrResponse> {
     Boolean declared = getRequestBodyRepeatableOverride();
     return declared != null
         ? declared
-        : getClass() == GenericSolrRequest.class && contentWriter == null;
+        : getClass() == GenericSolrRequest.class
+            && (contentWriter == null || contentWriter == repeatableContentWriter);
   }
 
   @Override

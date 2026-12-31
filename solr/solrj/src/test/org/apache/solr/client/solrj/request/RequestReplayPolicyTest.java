@@ -45,6 +45,12 @@ public class RequestReplayPolicyTest extends SolrTestCase {
     assertTrue(opaque.isRequestBodyRepeatable());
     assertFalse(new JavaBinRequestWriter() {}.isRequestBodyRepeatable(opaque));
     assertTrue(new JavaBinRequestWriter().isRequestBodyRepeatable(opaque));
+
+    GenericSolrRequest bytes = new GenericSolrRequest(SolrRequest.METHOD.POST, "/select");
+    bytes.withContent(new byte[] {1, 2, 3}, "application/octet-stream");
+    assertTrue(bytes.isRequestBodyRepeatable());
+    bytes.setContentWriter(new RequestWriter.StringPayloadContentWriter("other", "text/plain"));
+    assertFalse(bytes.isRequestBodyRepeatable());
   }
 
   @Test
@@ -74,5 +80,23 @@ public class RequestReplayPolicyTest extends SolrTestCase {
     parent.addChildDocument(child);
     UpdateRequest update = new UpdateRequest().add(parent).setRequestBodyRepeatable(true);
     assertFalse(update.isRequestBodyRepeatable());
+  }
+
+  @Test
+  public void testAtomicOperationNamesDoNotImplyReplayPermission() {
+    for (String operation : List.of("set", "inc", "add", "add-distinct", "remove", "removeregex")) {
+      SolrInputDocument doc = new SolrInputDocument();
+      doc.setField("id", operation);
+      doc.setField("field", Map.of(operation, "value"));
+      UpdateRequest update = new UpdateRequest().add(doc);
+      assertTrue(operation, update.isRequestBodyRepeatable());
+      assertFalse(operation, update.isRetryOnAmbiguousFailure());
+      update.setRetryOnAmbiguousFailure(true);
+      assertTrue(operation, update.isRetryOnAmbiguousFailure());
+    }
+    UpdateRequest optimize = new UpdateRequest();
+    optimize.commitAndOptimize(1);
+    assertTrue(optimize.isRequestBodyRepeatable());
+    assertFalse(optimize.isRetryOnAmbiguousFailure());
   }
 }
