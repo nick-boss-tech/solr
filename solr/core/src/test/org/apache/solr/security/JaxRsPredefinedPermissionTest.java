@@ -19,6 +19,7 @@ package org.apache.solr.security;
 import java.util.List;
 import java.util.Map;
 import org.apache.solr.client.solrj.RemoteSolrException;
+import org.apache.solr.client.solrj.request.CollectionAdminRequest;
 import org.apache.solr.client.solrj.request.LoggingApi;
 import org.apache.solr.client.solrj.request.V2Request;
 import org.apache.solr.cloud.SolrCloudTestCase;
@@ -104,5 +105,31 @@ public class JaxRsPredefinedPermissionTest extends SolrCloudTestCase {
       allowed.setBasicAuthCredentials("collreader", PASSWORD);
       assertNotNull(path, allowed.process(cluster.getJettySolrRunner(0).getSolrClient()));
     }
+  }
+
+  @Test
+  public void testOverseerStatusReadPermission() throws Exception {
+    final var legacyAllowed = CollectionAdminRequest.getOverseerStatus();
+    legacyAllowed.setBasicAuthCredentials("collreader", PASSWORD);
+    assertNotNull(legacyAllowed.process(cluster.getJettySolrRunner(0).getSolrClient()));
+    final var legacyForbidden = CollectionAdminRequest.getOverseerStatus();
+    legacyForbidden.setBasicAuthCredentials("reader", PASSWORD);
+    assertEquals(
+        403,
+        expectThrows(
+                RemoteSolrException.class,
+                () -> legacyForbidden.process(cluster.getJettySolrRunner(0).getSolrClient()))
+            .code());
+    final var allowed = new V2Request.Builder("/cluster/overseer").GET().build();
+    allowed.setBasicAuthCredentials("collreader", PASSWORD);
+    assertNotNull(allowed.process(cluster.getJettySolrRunner(0).getSolrClient()));
+    final var forbidden = new V2Request.Builder("/cluster/overseer").GET().build();
+    forbidden.setBasicAuthCredentials("reader", PASSWORD);
+    assertEquals(
+        403,
+        expectThrows(
+                RemoteSolrException.class,
+                () -> forbidden.process(cluster.getJettySolrRunner(0).getSolrClient()))
+            .code());
   }
 }

@@ -158,7 +158,6 @@ import org.apache.solr.core.CloudConfig;
 import org.apache.solr.core.CoreContainer;
 import org.apache.solr.core.snapshots.CollectionSnapshotMetaData;
 import org.apache.solr.core.snapshots.SolrSnapshotManager;
-import org.apache.solr.handler.ClusterAPI;
 import org.apache.solr.handler.RequestHandlerBase;
 import org.apache.solr.handler.admin.api.AddReplicaProperty;
 import org.apache.solr.handler.admin.api.AdminAPIBase;
@@ -195,6 +194,7 @@ import org.apache.solr.handler.admin.api.MigrateReplicas;
 import org.apache.solr.handler.admin.api.ModifyCollectionAPI;
 import org.apache.solr.handler.admin.api.MoveReplica;
 import org.apache.solr.handler.admin.api.NodeRolesAPI;
+import org.apache.solr.handler.admin.api.OverseerStatus;
 import org.apache.solr.handler.admin.api.RebalanceLeaders;
 import org.apache.solr.handler.admin.api.ReloadCollectionAPI;
 import org.apache.solr.handler.admin.api.RenameCollection;
@@ -753,8 +753,7 @@ public class CollectionsHandler extends RequestHandlerBase implements Permission
           return null;
         }),
     /**
-     * V2 equivalent: {@link ClusterAPI#getOverseerStatus} ({@code GET /cluster/overseer}), which
-     * calls this operation.
+     * V2 equivalent: {@link OverseerStatus} ({@code GET /cluster/overseer}).
      */
     OVERSEERSTATUS_OP(OVERSEERSTATUS, (req, rsp, h) -> new LinkedHashMap<>()),
     /** No V2 equivalent yet. */
@@ -1222,6 +1221,7 @@ public class CollectionsHandler extends RequestHandlerBase implements Permission
         CreateCollectionSnapshot.class,
         DeleteCollectionSnapshot.class,
         ClusterProperty.class,
+        OverseerStatus.class,
         ClusterCommands.class);
   }
 

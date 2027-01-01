@@ -19,7 +19,6 @@ package org.apache.solr.handler;
 
 import static org.apache.solr.client.solrj.SolrRequest.METHOD.GET;
 import static org.apache.solr.client.solrj.SolrRequest.METHOD.POST;
-import static org.apache.solr.common.params.CollectionParams.CollectionAction.OVERSEERSTATUS;
 import static org.apache.solr.core.RateLimiterConfig.RL_CONFIG_KEY;
 import static org.apache.solr.security.PermissionNameProvider.Name.COLL_EDIT_PERM;
 import static org.apache.solr.security.PermissionNameProvider.Name.COLL_READ_PERM;
@@ -157,11 +156,6 @@ public class ClusterAPI {
     } catch (NoSuchElementException e) {
       return List.of();
     }
-  }
-
-  @EndPoint(method = GET, path = "/cluster/overseer", permission = COLL_READ_PERM)
-  public void getOverseerStatus(SolrQueryRequest req, SolrQueryResponse rsp) throws Exception {
-    collectionsHandler.handleRequestBody(wrapParams(req, "action", OVERSEERSTATUS.lowerName), rsp);
   }
 
   public static SolrQueryRequest wrapParams(SolrQueryRequest req, Object... def) {
