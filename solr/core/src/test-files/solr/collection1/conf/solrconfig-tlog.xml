@@ -64,6 +64,20 @@
     </autoSoftCommit>
   </updateHandler>
 
+  <updateRequestProcessorChain name="atomic-remove-blank">
+    <processor class="solr.RemoveBlankFieldUpdateProcessorFactory" />
+    <processor class="solr.DistributedUpdateProcessorFactory" />
+    <processor class="solr.RunUpdateProcessorFactory" />
+  </updateRequestProcessorChain>
+
+  <updateRequestProcessorChain name="atomic-ignore-drop">
+    <processor class="solr.IgnoreFieldUpdateProcessorFactory">
+      <str name="fieldName">drop_s</str>
+    </processor>
+    <processor class="solr.DistributedUpdateProcessorFactory" />
+    <processor class="solr.RunUpdateProcessorFactory" />
+  </updateRequestProcessorChain>
+
   <updateRequestProcessorChain name="distrib-dup-test-chain-explicit">
     <!-- explicit test using processors before and after distrib -->
     <processor class="solr.RegexReplaceProcessorFactory">
