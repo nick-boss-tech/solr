@@ -362,15 +362,21 @@ public class GCSBackupRepository extends AbstractBackupRepository {
     blobName = appendTrailingSeparatorIfNecessary(blobName);
     blobName += sourceFileName;
     final BlobId blobId = BlobId.of(bucketName, blobName);
+    boolean outputCreated = false;
     boolean success = false;
-    try (final ReadChannel readChannel = storage.reader(blobId);
-        IndexOutput output = dest.createOutput(destFileName, DirectoryFactory.IOCONTEXT_NO_CACHE)) {
-      ByteBuffer buffer = ByteBuffer.allocate(readBufferSizeBytes);
-      while (readChannel.read(buffer) != -1) {
-        buffer.flip();
-        byte[] arr = buffer.array();
-        output.writeBytes(arr, buffer.position(), buffer.limit() - buffer.position());
-        buffer.clear();
+    try {
+      try (final ReadChannel readChannel = storage.reader(blobId)) {
+        IndexOutput output = dest.createOutput(destFileName, DirectoryFactory.IOCONTEXT_NO_CACHE);
+        outputCreated = true;
+        try (output) {
+          ByteBuffer buffer = ByteBuffer.allocate(readBufferSizeBytes);
+          while (readChannel.read(buffer) != -1) {
+            buffer.flip();
+            byte[] arr = buffer.array();
+            output.writeBytes(arr, buffer.position(), buffer.limit() - buffer.position());
+            buffer.clear();
+          }
+        }
       }
       success = true;
     } catch (IOException e) {
@@ -381,7 +387,7 @@ public class GCSBackupRepository extends AbstractBackupRepository {
       throw new IOException(
           "Failed to copy index file from GCS: " + bucketName + "/" + blobName, e);
     } finally {
-      if (!success) {
+      if (outputCreated && !success) {
         IOUtils.deleteFilesIgnoringExceptions(dest, destFileName);
       }
     }

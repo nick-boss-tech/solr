@@ -39,9 +39,9 @@ import java.util.HashMap;
 import java.util.Map;
 import org.apache.lucene.store.ByteBuffersDirectory;
 import org.apache.lucene.store.Directory;
+import org.apache.lucene.store.FSDirectory;
 import org.apache.lucene.store.FilterDirectory;
 import org.apache.lucene.store.FilterIndexOutput;
-import org.apache.lucene.store.FSDirectory;
 import org.apache.lucene.store.IOContext;
 import org.apache.lucene.store.IndexInput;
 import org.apache.lucene.store.IndexOutput;
@@ -180,7 +180,9 @@ public class GCSBackupRepositoryTest extends AbstractBackupRepositoryTest {
 
     try (Directory dest = failFirstOutputClose(FSDirectory.open(createTempDir()))) {
       IOException failure =
-          expectThrows(IOException.class, () -> repo.copyIndexFileTo(sourceDir, "source.dat", dest, "dest.dat"));
+          expectThrows(
+              IOException.class,
+              () -> repo.copyIndexFileTo(sourceDir, "source.dat", dest, "dest.dat"));
       assertEquals("injected output close failure", failure.getMessage());
       assertEquals("failed output must be removed before retry", 0, dest.listAll().length);
     }
@@ -215,7 +217,9 @@ public class GCSBackupRepositoryTest extends AbstractBackupRepositoryTest {
       try (IndexOutput output = dest.createOutput("dest.dat", IOContext.DEFAULT)) {
         output.writeBytes(sentinel, 0, sentinel.length);
       }
-      expectThrows(IOException.class, () -> repo.copyIndexFileTo(getBaseUri(), "source.dat", dest, "dest.dat"));
+      expectThrows(
+          IOException.class,
+          () -> repo.copyIndexFileTo(getBaseUri(), "source.dat", dest, "dest.dat"));
       try (IndexInput input = dest.openInput("dest.dat", IOContext.DEFAULT)) {
         byte[] actual = new byte[sentinel.length];
         assertEquals(sentinel.length, input.length());
@@ -231,9 +235,7 @@ public class GCSBackupRepositoryTest extends AbstractBackupRepositoryTest {
     GCSBackupRepository repo = createRepositoryWithStorage(storage);
     URI sourceDir = repo.resolve(getBaseUri(), "create-failure");
     createBlob(
-        storage,
-        BlobId.of("solrBackupsBucket", sourceDir + "/source.dat"),
-        new byte[] {4, 5, 6});
+        storage, BlobId.of("solrBackupsBucket", sourceDir + "/source.dat"), new byte[] {4, 5, 6});
     byte[] sentinel = new byte[] {1, 2, 3};
 
     Directory existingDest = FSDirectory.open(createTempDir());

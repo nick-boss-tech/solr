@@ -350,17 +350,23 @@ public class S3BackupRepository extends AbstractBackupRepository {
       log.debug("Download started from S3 '{}'", s3Path);
     }
 
+    boolean outputCreated = false;
     boolean success = false;
-    try (InputStream inputStream = client.pullStream(s3Path);
-        IndexOutput indexOutput = dest.createOutput(destFileName, IOContext.DEFAULT)) {
-      byte[] buffer = new byte[CHUNK_SIZE];
-      int len;
-      while ((len = inputStream.read(buffer)) != -1) {
-        indexOutput.writeBytes(buffer, 0, len);
+    try {
+      try (InputStream inputStream = client.pullStream(s3Path)) {
+        IndexOutput indexOutput = dest.createOutput(destFileName, IOContext.DEFAULT);
+        outputCreated = true;
+        try (indexOutput) {
+          byte[] buffer = new byte[CHUNK_SIZE];
+          int len;
+          while ((len = inputStream.read(buffer)) != -1) {
+            indexOutput.writeBytes(buffer, 0, len);
+          }
+        }
       }
       success = true;
     } finally {
-      if (!success) {
+      if (outputCreated && !success) {
         IOUtils.deleteFilesIgnoringExceptions(dest, destFileName);
       }
     }
