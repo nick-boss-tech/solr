@@ -225,6 +225,36 @@ public class GCSBackupRepositoryTest extends AbstractBackupRepositoryTest {
     }
   }
 
+  @Test
+  public void testDestinationCreateFailurePreservesExistingDestination() throws Exception {
+    Storage storage = LocalStorageHelper.customOptions(false).getService();
+    GCSBackupRepository repo = createRepositoryWithStorage(storage);
+    URI sourceDir = repo.resolve(getBaseUri(), "create-failure");
+    createBlob(
+        storage,
+        BlobId.of("solrBackupsBucket", sourceDir + "/source.dat"),
+        new byte[] {4, 5, 6});
+    byte[] sentinel = new byte[] {1, 2, 3};
+
+    Directory existingDest = FSDirectory.open(createTempDir());
+    try (IndexOutput output = existingDest.createOutput("dest.dat", IOContext.DEFAULT)) {
+      output.writeBytes(sentinel, 0, sentinel.length);
+    }
+    try (Directory dest = failOutputCreation(existingDest)) {
+      IOException failure =
+          expectThrows(
+              IOException.class,
+              () -> repo.copyIndexFileTo(sourceDir, "source.dat", dest, "dest.dat"));
+      assertEquals("injected output creation failure", failure.getMessage());
+      try (IndexInput input = dest.openInput("dest.dat", IOContext.DEFAULT)) {
+        byte[] actual = new byte[sentinel.length];
+        assertEquals(sentinel.length, input.length());
+        input.readBytes(actual, 0, actual.length);
+        assertArrayEquals(sentinel, actual);
+      }
+    }
+  }
+
   private Directory failFirstOutputClose(Directory delegate) {
     return new FilterDirectory(delegate) {
       private boolean failed;
@@ -251,6 +281,15 @@ public class GCSBackupRepositoryTest extends AbstractBackupRepositoryTest {
             throw new IOException("injected output close failure");
           }
         };
+      }
+    };
+  }
+
+  private Directory failOutputCreation(Directory delegate) {
+    return new FilterDirectory(delegate) {
+      @Override
+      public IndexOutput createOutput(String name, IOContext context) throws IOException {
+        throw new IOException("injected output creation failure");
       }
     };
   }

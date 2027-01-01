@@ -35,6 +35,9 @@ import org.apache.commons.io.file.PathUtils;
 import org.apache.lucene.codecs.CodecUtil;
 import org.apache.lucene.store.BufferedIndexInput;
 import org.apache.lucene.store.Directory;
+import org.apache.lucene.store.FSDirectory;
+import org.apache.lucene.store.FilterDirectory;
+import org.apache.lucene.store.FilterIndexOutput;
 import org.apache.lucene.store.IOContext;
 import org.apache.lucene.store.IndexInput;
 import org.apache.lucene.store.IndexOutput;
@@ -44,6 +47,7 @@ import org.apache.solr.SolrIgnoredThreadsFilter;
 import org.apache.solr.cloud.api.collections.AbstractBackupRepositoryTest;
 import org.apache.solr.common.util.NamedList;
 import org.apache.solr.core.backup.repository.BackupRepository;
+import org.apache.solr.core.backup.repository.RetryingBackupRepository;
 import org.junit.Before;
 import org.junit.ClassRule;
 import org.junit.Test;
@@ -51,6 +55,7 @@ import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.core.sync.ResponseTransformer;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 import software.amazon.awssdk.services.s3.model.S3Object;
 
 @ThreadLeakFilters(
@@ -280,6 +285,89 @@ public class S3BackupRepositoryTest extends AbstractBackupRepositoryTest {
     }
   }
 
+  @Test
+  public void testFailedOutputCloseRemovesPartialFile() throws Exception {
+    try (S3BackupRepository repo = getRepository()) {
+      pushObject("close-failure/source.dat", "source data");
+      URI sourceDir = new URI("s3:///close-failure");
+
+      try (Directory dest = failFirstOutputClose(FSDirectory.open(createTempDir()))) {
+        IOException failure =
+            expectThrows(
+                IOException.class,
+                () -> repo.copyIndexFileTo(sourceDir, "source.dat", dest, "dest.dat"));
+        assertEquals("injected output close failure", failure.getMessage());
+        assertEquals("failed output must be removed before retry", 0, dest.listAll().length);
+      }
+    }
+  }
+
+  @Test
+  public void testRetryAfterFailedOutputClose() throws Exception {
+    try (S3BackupRepository repo = getRepository();
+        Directory dest = failFirstOutputClose(FSDirectory.open(createTempDir()))) {
+      pushObject("close-retry/source.dat", "source data");
+      URI sourceDir = new URI("s3:///close-retry");
+      BackupRepository retry = new RetryingBackupRepository(repo, 1, 0);
+      retry.copyIndexFileTo(sourceDir, "source.dat", dest, "dest.dat");
+
+      try (IndexInput input = dest.openInput("dest.dat", IOContext.DEFAULT)) {
+        byte[] actual = new byte[Math.toIntExact(input.length())];
+        input.readBytes(actual, 0, actual.length);
+        assertArrayEquals("source data".getBytes(StandardCharsets.UTF_8), actual);
+      }
+    }
+  }
+
+  @Test
+  public void testSourceOpenFailurePreservesExistingDestination() throws Exception {
+    try (S3BackupRepository repo = getRepository();
+        Directory dest = FSDirectory.open(createTempDir())) {
+      byte[] sentinel = new byte[] {1, 2, 3};
+      try (IndexOutput output = dest.createOutput("dest.dat", IOContext.DEFAULT)) {
+        output.writeBytes(sentinel, 0, sentinel.length);
+      }
+
+      expectThrows(
+          S3Exception.class,
+          () -> repo.copyIndexFileTo(new URI("s3:///missing"), "source.dat", dest, "dest.dat"));
+      try (IndexInput input = dest.openInput("dest.dat", IOContext.DEFAULT)) {
+        byte[] actual = new byte[sentinel.length];
+        assertEquals(sentinel.length, input.length());
+        input.readBytes(actual, 0, actual.length);
+        assertArrayEquals(sentinel, actual);
+      }
+    }
+  }
+
+  @Test
+  public void testDestinationCreateFailurePreservesExistingDestination() throws Exception {
+    try (S3BackupRepository repo = getRepository()) {
+      pushObject("create-failure/source.dat", "source data");
+      byte[] sentinel = new byte[] {1, 2, 3};
+      Directory existingDest = FSDirectory.open(createTempDir());
+      try (IndexOutput output = existingDest.createOutput("dest.dat", IOContext.DEFAULT)) {
+        output.writeBytes(sentinel, 0, sentinel.length);
+      }
+
+      try (Directory dest = failOutputCreation(existingDest)) {
+        IOException failure =
+            expectThrows(
+                IOException.class,
+                () ->
+                    repo.copyIndexFileTo(
+                        new URI("s3:///create-failure"), "source.dat", dest, "dest.dat"));
+        assertEquals("injected output creation failure", failure.getMessage());
+        try (IndexInput input = dest.openInput("dest.dat", IOContext.DEFAULT)) {
+          byte[] actual = new byte[sentinel.length];
+          assertEquals(sentinel.length, input.length());
+          input.readBytes(actual, 0, actual.length);
+          assertArrayEquals(sentinel, actual);
+        }
+      }
+    }
+  }
+
   /** Check reading input with random access stream. */
   @Test
   public void testRandomAccessInput() throws Exception {
@@ -324,6 +412,45 @@ public class S3BackupRepositoryTest extends AbstractBackupRepositoryTest {
           "content",
           new String(buffer, 0, 7, StandardCharsets.UTF_8));
     }
+  }
+
+  private Directory failFirstOutputClose(Directory delegate) {
+    return new FilterDirectory(delegate) {
+      private boolean failed;
+
+      @Override
+      public IndexOutput createOutput(String name, IOContext context) throws IOException {
+        IndexOutput output = super.createOutput(name, context);
+        if (failed) return output;
+        return new FilterIndexOutput("close-failure", name, output) {
+          private boolean wrotePrefix;
+
+          @Override
+          public void writeBytes(byte[] bytes, int offset, int length) throws IOException {
+            if (!wrotePrefix && length > 0) {
+              super.writeBytes(bytes, offset, Math.max(1, length / 2));
+              wrotePrefix = true;
+            }
+          }
+
+          @Override
+          public void close() throws IOException {
+            super.close();
+            failed = true;
+            throw new IOException("injected output close failure");
+          }
+        };
+      }
+    };
+  }
+
+  private Directory failOutputCreation(Directory delegate) {
+    return new FilterDirectory(delegate) {
+      @Override
+      public IndexOutput createOutput(String name, IOContext context) throws IOException {
+        throw new IOException("injected output creation failure");
+      }
+    };
   }
 
   /** Check we gracefully fail when seeking before current position of the stream. */
