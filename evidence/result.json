@@ -1,0 +1,110 @@
+{
+  "cleanup_exit": 0,
+  "evidence_archive": "/workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/rc1-smoke-evidence-logs.tar.gz",
+  "evidence_dir": "/workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231",
+  "finished_utc": "2027-01-01T05:08:18Z",
+  "heartbeats": [
+    {
+      "at": "2027-01-01T03:38:21Z",
+      "exit": 0,
+      "leg": "preflight",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at 16cc004d2701"
+    },
+    {
+      "at": "2027-01-01T03:38:27Z",
+      "exit": 0,
+      "leg": "smoke-start",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at a20d8e295d78"
+    },
+    {
+      "at": "2027-01-01T03:53:29Z",
+      "exit": 0,
+      "leg": "smoke-running",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at 9299010189c1"
+    },
+    {
+      "at": "2027-01-01T04:08:30Z",
+      "exit": 0,
+      "leg": "smoke-running",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at 302a50a133ec"
+    },
+    {
+      "at": "2027-01-01T04:23:32Z",
+      "exit": 0,
+      "leg": "smoke-running",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at 06dcf8b671e7"
+    },
+    {
+      "at": "2027-01-01T04:38:34Z",
+      "exit": 0,
+      "leg": "smoke-running",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at 25779bbd732b"
+    },
+    {
+      "at": "2027-01-01T04:53:36Z",
+      "exit": 0,
+      "leg": "smoke-running",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at 817bf6983689"
+    },
+    {
+      "at": "2027-01-01T05:07:16Z",
+      "exit": 0,
+      "leg": "evidence-capture",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at ec07d8b9fc00"
+    },
+    {
+      "at": "2027-01-01T05:08:16Z",
+      "exit": 0,
+      "leg": "complete",
+      "out": "posted records/heartbeat/solr-912-rc1-smoke-linux-r5-20261231.json at 8ed11ac20ba0"
+    }
+  ],
+  "job": "solr-912-rc1-smoke-linux-r5-20261231",
+  "legs": [
+    {
+      "command": "mkdir -p /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231 && test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && sha256sum /workspace/tools/solr-912-rc1-smoke-r5/harness/dev-tools/scripts/smokeTestRelease.py /workspace/tools/solr-912-rc1-smoke-r5/harness/dev-tools/scripts/scriptutil.py /workspace/tools/solr-912-rc1-smoke-r5/harness/build.gradle /workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.original.bats /workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.bats /workspace/tools/solr-912-rc1-smoke-r5/workaround/smokeTestRelease.workaround.diff /workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.bats.diff && df -Pk / && df -Pi /",
+      "duration_s": 3.451,
+      "end_utc": "2027-01-01T03:38:26Z",
+      "exit": 0,
+      "leg": 1,
+      "log": "/workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/leg-1.log",
+      "start_utc": "2027-01-01T03:38:22Z"
+    },
+    {
+      "command": "curl -fsSL https://downloads.apache.org/solr/KEYS -o /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS && sha256sum /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS && grep -c '^pub' /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS",
+      "duration_s": 1.018,
+      "end_utc": "2027-01-01T03:38:27Z",
+      "exit": 0,
+      "leg": 2,
+      "log": "/workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/leg-2.log",
+      "start_utc": "2027-01-01T03:38:26Z"
+    },
+    {
+      "command": "test ! -e /tmp/solr-912-rc1-smoke-linux-r5-20261231 && env -u ZK_HOST -u SOLR_CONNECTION -u SOLR_INCLUDE -u SOLR_HOME -u SOLR_PORT -u SOLR_URL -u SOLR_OPTS -u SOLR_JAVA_MEM -u SOLR_JAVA_HOME -u SOLR_AUTH_TYPE -u SOLR_AUTHENTICATION_OPTS -u SOLR_BASIC_AUTH NO_PROXY=localhost,127.0.0.1,::1 no_proxy=localhost,127.0.0.1,::1 JAVA_HOME=/workspace/jdk/jdk-21.0.12.1+1 GRADLE_USER_HOME=/workspace/gradle-home PATH=/workspace/jdk/jdk-21.0.12.1+1/bin:$PATH RC1_TEST_PROMETHEUS_WORKAROUND=/workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.bats python3 -u /workspace/tools/solr-912-rc1-smoke-r5/harness/dev-tools/scripts/smokeTestRelease.py --tmp-dir /tmp/solr-912-rc1-smoke-linux-r5-20261231 --local-keys /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS --revision f44a92a63b41753e53ec290425f51de5c2b7e023 --version 9.12.0 https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023",
+      "duration_s": 5326.896,
+      "end_utc": "2027-01-01T05:07:15Z",
+      "exit": 0,
+      "leg": 3,
+      "log": "/workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/leg-3.log",
+      "start_utc": "2027-01-01T03:38:29Z"
+    },
+    {
+      "command": "test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && rm -rf /tmp/solr-912-rc1-smoke-linux-r5-20261231 && test ! -e /tmp/solr-912-rc1-smoke-linux-r5-20261231 && test -z \"$(pgrep -f '[s]mokeTestRelease.py|[s]olr-9.12.0' || true)\"",
+      "duration_s": 3.12,
+      "end_utc": "2027-01-01T05:08:16Z",
+      "exit": 0,
+      "leg": 4,
+      "log": "/workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/leg-4.log",
+      "start_utc": "2027-01-01T05:08:13Z"
+    }
+  ],
+  "lock": {
+    "acquired_utc": "2027-01-01T03:38:27Z",
+    "mode": "exclusive-nonblocking",
+    "path": "/workspace/tools/.gradle-vm6.lock",
+    "released_utc": "2027-01-01T05:08:16Z"
+  },
+  "smoke_exit": 0,
+  "stage": "complete",
+  "started_utc": "2027-01-01T03:38:21Z"
+}

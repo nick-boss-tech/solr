@@ -1,0 +1,31 @@
+{
+  "author_host": "vm6",
+  "base": "bf226e0f548ffa3530329997efec2316118b30bb",
+  "commands": [
+    "mkdir -p /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231 && test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && sha256sum /workspace/tools/solr-912-rc1-smoke-r5/harness/dev-tools/scripts/smokeTestRelease.py /workspace/tools/solr-912-rc1-smoke-r5/harness/dev-tools/scripts/scriptutil.py /workspace/tools/solr-912-rc1-smoke-r5/harness/build.gradle /workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.original.bats /workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.bats /workspace/tools/solr-912-rc1-smoke-r5/workaround/smokeTestRelease.workaround.diff /workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.bats.diff && df -Pk / && df -Pi /",
+    "curl -fsSL https://downloads.apache.org/solr/KEYS -o /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS && sha256sum /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS && grep -c '^pub' /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS",
+    "test ! -e /tmp/solr-912-rc1-smoke-linux-r5-20261231 && env -u ZK_HOST -u SOLR_CONNECTION -u SOLR_INCLUDE -u SOLR_HOME -u SOLR_PORT -u SOLR_URL -u SOLR_OPTS -u SOLR_JAVA_MEM -u SOLR_JAVA_HOME -u SOLR_AUTH_TYPE -u SOLR_AUTHENTICATION_OPTS -u SOLR_BASIC_AUTH NO_PROXY=localhost,127.0.0.1,::1 no_proxy=localhost,127.0.0.1,::1 JAVA_HOME=/workspace/jdk/jdk-21.0.12.1+1 GRADLE_USER_HOME=/workspace/gradle-home PATH=/workspace/jdk/jdk-21.0.12.1+1/bin:$PATH RC1_TEST_PROMETHEUS_WORKAROUND=/workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.bats python3 -u /workspace/tools/solr-912-rc1-smoke-r5/harness/dev-tools/scripts/smokeTestRelease.py --tmp-dir /tmp/solr-912-rc1-smoke-linux-r5-20261231 --local-keys /workspace/gates/logs/vm6/solr-912-rc1-smoke-linux-r5-20261231/KEYS --revision f44a92a63b41753e53ec290425f51de5c2b7e023 --version 9.12.0 https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023",
+    "test \"$(git rev-parse HEAD)\" = f44a92a63b41753e53ec290425f51de5c2b7e023 && test -z \"$(git status --porcelain)\" && rm -rf /tmp/solr-912-rc1-smoke-linux-r5-20261231 && test ! -e /tmp/solr-912-rc1-smoke-linux-r5-20261231 && test -z \"$(pgrep -f '[s]mokeTestRelease.py|[s]olr-9.12.0' || true)\""
+  ],
+  "created_utc": "2027-01-01T03:22:32Z",
+  "environment": "vm6 Linux aarch64, 4 CPUs, 7.8 GiB RAM, JDK 21.0.12.1+1 at /workspace/jdk/jdk-21.0.12.1+1, GRADLE_USER_HOME=/workspace/gradle-home, build lock /workspace/tools/.gradle-vm6.lock, Docker unavailable; / had 25 GB free and 2.0M free inodes before start; RC1 URL https://dist.apache.org/repos/dist/dev/solr/solr-9.12.0-RC1-rev-f44a92a63b41753e53ec290425f51de5c2b7e023/",
+  "id": "solr-912-rc1-smoke-linux-r5-20261231",
+  "job": "solr-912-rc1-smoke-linux-r5-20261231",
+  "origin": "Owner-directed repeat of passed r4 smoke validation on the same RC1 signed artifacts and source head to exercise a new randomized test seed and detect flaky tests. Prior r2/r4 receipts unchanged.",
+  "phase": "Solr 9.12.0 RC1 repeat release validation smoke (fresh seed, flake check)",
+  "requirements": [
+    "Run signed release validation against the exact RC1 URL and revision f44a92a63b41753e53ec290425f51de5c2b7e023 using JDK 21 and a fresh local temp tree. Release artifacts and the pinned source checkout must remain unmodified and clean. This repeat exists to expose flaky tests across multiple runs; it uses a fresh automatic Gradle randomized test seed and must record that seed in evidence.",
+    "Use downloads.apache.org/solr/KEYS because the vote thread noted archive.apache.org/solr/KEYS was unreachable; verify signatures, SHA512 digests, full and slim binary distributions, source build and tests, source dev build and CHANGELOG, and Maven artifacts as implemented by the pinned smokeTestRelease.py harness.",
+    "Reuse the owner-directed documented workaround unchanged from passed r4: run the harness copy at /workspace/tools/solr-912-rc1-smoke-r5/harness/dev-tools/scripts/smokeTestRelease.py (byte-identical to pinned dev-tools/scripts/smokeTestRelease.py except for the documented injection block, sha256 3afc27392910859c7403d1354aa1b63d22df0cd4a443d5cf9d6d6b59f6dc9863) with RC1_TEST_PROMETHEUS_WORKAROUND=/workspace/tools/solr-912-rc1-smoke-r5/workaround/test_prometheus.bats (sha256 fa48dee2f443db40fcb5e86f77ff3f3531b50652d961ec201efaa541002fcbcd). The injection verifies the extracted temporary test_prometheus.bats sha256 8c3ac3d758fda1e3ca9a9c7385b2e066f6bc42c342b2a395de5b3f3548524a61, replaces it only after source unit tests and before integrationTest, clears inherited PORT for integrationTest, and records workaround.log. Assertions are unchanged; fixed sleep 5 and malformed single-slash curl URL are replaced by a 90-second readiness poll for the expected metric.",
+    "Include harness and patched-test diffs, hashes, workaround.log, randomization-seeds.txt, full smoke logs (validate.log, test.log, itest.log, assemble.log, BATS output), JUnit counts, failing-test XML/logs if any, artifact hashes, and exact leg commands/exits in evidence. Evidence capture must use NFS-safe copy operations. If any later phase fails, stop, classify, preserve failure evidence, document, and do not blindly rerun.",
+    "Docker image builds from the vote message are separate manual commands and are not executed by smokeTestRelease.py; record Docker legs as unrun because Docker is unavailable on vm6.",
+    "Antora/ref-guide validation is not enforced; preserve smoke-test output and evidence, keep free space at or above 2 GB and free inodes at or above 10 percent (target 15 percent), remove the temp tree after evidence capture, and leave no Solr or Gradle processes.",
+    "Never post to JIRA or GitHub and do not open or modify PRs; this is a private-board owner-directed validation only."
+  ],
+  "source": {
+    "branch": "branch_9_12",
+    "head": "f44a92a63b41753e53ec290425f51de5c2b7e023",
+    "repository": "apache/solr"
+  },
+  "type": "gate"
+}
